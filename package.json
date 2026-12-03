@@ -1,0 +1,6 @@
+{
+  "name": "clento-platform",
+  "private": true,
+  "workspaces": ["apps/*", "packages/*"],
+  "engines": { "node": ">=20" }
+}
