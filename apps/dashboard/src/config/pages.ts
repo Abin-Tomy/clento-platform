@@ -1,0 +1,80 @@
+import { findNavItem } from '@/config/nav';
+
+export interface PageMeta {
+  breadcrumb: string;
+  title: string;
+  subtitle: string;
+}
+
+interface PageConfig {
+  /**
+   * Shown above the title, written out per page (never derived from the path).
+   * Top-level pages (Workspace) show only their name; other pages use "Group / Page".
+   */
+  breadcrumb: string;
+  /** Placeholder one-liner until each page is built. */
+  subtitle: string;
+  /** Only for pages that are not rail items; rail items take their title from the nav config. */
+  title?: string;
+}
+
+const PAGES: Record<string, PageConfig> = {
+  // Workspace (top level)
+  '/overview': { breadcrumb: 'Overview', subtitle: 'Today across bookings, orders and staff.' },
+  '/analytics': {
+    breadcrumb: 'Analytics',
+    subtitle: 'Revenue, bookings and order trends over time.',
+  },
+  // Services
+  '/bookings': {
+    breadcrumb: 'Services / Bookings',
+    subtitle: 'Housekeeping bookings and their schedules.',
+  },
+  '/assign-staff': {
+    breadcrumb: 'Services / Assign staff',
+    title: 'Assign staff',
+    subtitle: 'Match available staff to unassigned bookings.',
+  },
+  '/contracts': {
+    breadcrumb: 'Services / Contracts',
+    subtitle: 'Recurring service contracts with business clients.',
+  },
+  // Store
+  '/orders': { breadcrumb: 'Store / Orders', subtitle: 'Store orders, from payment to delivery.' },
+  '/products': { breadcrumb: 'Store / Products', subtitle: 'Cleaning products sold in the store.' },
+  '/inventory': {
+    breadcrumb: 'Store / Inventory',
+    subtitle: 'Stock levels and items below reorder level.',
+  },
+  '/purchase-orders': {
+    breadcrumb: 'Store / Purchase orders',
+    subtitle: 'Restock orders placed with suppliers.',
+  },
+  // People
+  '/customers': {
+    breadcrumb: 'People / Customers',
+    subtitle: 'Business customers, their sites and contacts.',
+  },
+  '/staff': {
+    breadcrumb: 'People / Staff',
+    subtitle: 'Housekeeping staff, shifts and availability.',
+  },
+  '/complaints': {
+    breadcrumb: 'People / Complaints',
+    subtitle: 'Customer complaints and how they were resolved.',
+  },
+  // Business
+  '/finance': { breadcrumb: 'Business / Finance', subtitle: 'Payments, invoices and payouts.' },
+  '/settings': {
+    breadcrumb: 'Business / Settings',
+    subtitle: 'Company, cities, roles and notifications.',
+  },
+};
+
+export function getPageMeta(href: string): PageMeta {
+  const page = PAGES[href];
+  if (!page) throw new Error(`No page config for ${href}`);
+  const title = page.title ?? findNavItem(href)?.item.label;
+  if (!title) throw new Error(`No title for ${href}: add it to the nav config or to PAGES`);
+  return { breadcrumb: page.breadcrumb, title, subtitle: page.subtitle };
+}

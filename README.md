@@ -1,6 +1,7 @@
 # Clento Platform
 
-API (Node.js + PostgreSQL) and admin dashboard (Next.js).
+API and admin dashboard (Next.js).
+Backend: TBD
 Customer app and staff app live in their own repos.
 
-Branches: master = stable, develop = integration. Work on feature branches off develop.
+Branches: master = stable. Work on feature branches.

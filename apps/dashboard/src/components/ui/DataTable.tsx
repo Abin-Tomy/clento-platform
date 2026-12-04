@@ -1,0 +1,179 @@
+import type { KeyboardEvent, ReactNode } from 'react';
+import { cn } from '@/lib/cn';
+import { Checkbox } from './Checkbox';
+
+export interface DataTableColumn<Row> {
+  key: string;
+  header: ReactNode;
+  align?: 'left' | 'right' | 'center';
+  /** CSS width, e.g. "120px" or "30%". */
+  width?: string;
+  /** Right-aligns and uses tabular figures. */
+  numeric?: boolean;
+  /** Cell content. Defaults to row[key]. */
+  render?: (row: Row) => ReactNode;
+}
+
+export interface DataTableProps<Row> {
+  columns: DataTableColumn<Row>[];
+  rows: Row[];
+  getRowId: (row: Row) => string;
+  /** Accessible table name (visually hidden caption). */
+  caption: string;
+  /** Adds a checkbox column and a header checkbox. Pass selectedIds + onSelectionChange to control it. */
+  selectable?: boolean;
+  selectedIds?: string[];
+  onSelectionChange?: (ids: string[]) => void;
+  /** Makes rows clickable (and focusable, Enter activates). */
+  onRowClick?: (row: Row) => void;
+  /** Shown in place of the body when rows is empty. */
+  empty?: ReactNode;
+  /**
+   * Row pitch: default 51px (07-orders), media 76px for rows with a TableCell.Product
+   * thumbnail (09-products). Both include the 1px separator.
+   */
+  rowSize?: 'default' | 'media';
+  className?: string;
+}
+
+const ROW_HEIGHT = { default: 'h-[51px]', media: 'h-[76px]' } as const;
+
+const ALIGN = { left: 'text-left', right: 'text-right', center: 'text-center' } as const;
+
+/**
+ * Presentational table: no sorting or pagination. Callbacks (selection, row click) need a
+ * client parent; without them it renders fine from a server component.
+ */
+export function DataTable<Row>({
+  columns,
+  rows,
+  getRowId,
+  caption,
+  selectable = false,
+  selectedIds = [],
+  onSelectionChange,
+  onRowClick,
+  empty,
+  rowSize = 'default',
+  className,
+}: DataTableProps<Row>) {
+  const selected = new Set(selectedIds);
+  const allIds = rows.map(getRowId);
+  const allSelected = rows.length > 0 && allIds.every((id) => selected.has(id));
+  const someSelected = !allSelected && allIds.some((id) => selected.has(id));
+  const colCount = columns.length + (selectable ? 1 : 0);
+
+  function toggleAll() {
+    onSelectionChange?.(allSelected ? [] : allIds);
+  }
+  function toggleRow(id: string) {
+    const next = new Set(selected);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    onSelectionChange?.(allIds.filter((rowId) => next.has(rowId)));
+  }
+  function onRowKeyDown(event: KeyboardEvent<HTMLTableRowElement>, row: Row) {
+    if (event.target !== event.currentTarget) return;
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      onRowClick?.(row);
+    }
+  }
+
+  const controlled = onSelectionChange !== undefined;
+
+  return (
+    <div className={cn('w-full overflow-x-auto', className)}>
+      <table className="w-full min-w-[640px] border-collapse text-[13px]">
+        <caption className="sr-only">{caption}</caption>
+        <thead>
+          <tr className="border-b border-line">
+            {selectable && (
+              <th scope="col" className="w-12 px-3 py-2.5 text-left">
+                <Checkbox
+                  aria-label="Select all rows"
+                  {...(controlled
+                    ? { checked: allSelected, onChange: toggleAll }
+                    : { defaultChecked: false })}
+                  indeterminate={someSelected}
+                  disabled={rows.length === 0}
+                />
+              </th>
+            )}
+            {columns.map((col) => (
+              <th
+                key={col.key}
+                scope="col"
+                style={col.width ? { width: col.width } : undefined}
+                className={cn(
+                  'px-3 py-2.5 text-[11px] font-semibold tracking-[0.08em] whitespace-nowrap text-muted uppercase',
+                  ALIGN[col.numeric ? 'right' : (col.align ?? 'left')],
+                )}
+              >
+                {col.header}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.length === 0 ? (
+            <tr>
+              <td colSpan={colCount} className="px-3 py-10 text-center text-muted">
+                {empty ?? 'Nothing to show yet.'}
+              </td>
+            </tr>
+          ) : (
+            rows.map((row) => {
+              const id = getRowId(row);
+              const isSelected = selected.has(id);
+              return (
+                <tr
+                  key={id}
+                  tabIndex={onRowClick ? 0 : undefined}
+                  onClick={onRowClick ? () => onRowClick(row) : undefined}
+                  onKeyDown={onRowClick ? (e) => onRowKeyDown(e, row) : undefined}
+                  className={cn(
+                    'border-b border-line-soft transition-colors hover:bg-mist/70 motion-reduce:transition-none',
+                    ROW_HEIGHT[rowSize],
+                    isSelected && 'bg-mist',
+                    onRowClick &&
+                      'cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-violet',
+                  )}
+                >
+                  {selectable && (
+                    <td
+                      className="px-3 py-0"
+                      // Only with a row handler: functions cannot cross from a server render.
+                      onClick={onRowClick ? (e) => e.stopPropagation() : undefined}
+                    >
+                      <Checkbox
+                        aria-label={`Select row ${id}`}
+                        {...(controlled
+                          ? { checked: isSelected, onChange: () => toggleRow(id) }
+                          : { defaultChecked: false })}
+                      />
+                    </td>
+                  )}
+                  {columns.map((col) => (
+                    <td
+                      key={col.key}
+                      className={cn(
+                        'px-3 py-0 text-ink',
+                        ALIGN[col.numeric ? 'right' : (col.align ?? 'left')],
+                        col.numeric && 'tabular-nums',
+                      )}
+                    >
+                      {col.render
+                        ? col.render(row)
+                        : String((row as Record<string, unknown>)[col.key] ?? '')}
+                    </td>
+                  ))}
+                </tr>
+              );
+            })
+          )}
+        </tbody>
+      </table>
+    </div>
+  );
+}

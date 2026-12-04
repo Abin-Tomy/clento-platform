@@ -1,0 +1,70 @@
+# Clento dashboard design tokens (from Clento_Dashboard_UI_v9.pdf)
+
+## Colour
+- ink / rail / primary button: #0B0B0B
+- dark-end #2E2C4A: end stop of the dark gradient card only (never a solid)
+- lavender accent (badges, dots, login button): #B9B4FF
+- violet (charts, links, active dots): #7B6FE0
+- violet text on pale: #4B3FB8
+- pale lavender fill (selected chip, metric): #E4E0FF / #ECE9FF
+- page background: white with ONE lavender glow top right. Use OPAQUE stops only:
+  radial-gradient(760px 460px at 100% -12%, #E2DEFF 0%, #EEEBFF 30%, #F8F7FF 48%, #FFFFFF 66%)
+  Never use rgba or "transparent" in gradients (PDF viewers turn them pink).
+- card: linear-gradient(165deg, #FFFFFF 0%, #F4F3FC 100%), border 1px #F0EFF8, no shadow
+- selected metric card (dark tone): linear-gradient(135deg, ink, graphite-2) = #0B0B0B 0% to #2A2A2E 100%
+- muted text: #7A7A75, line: #E6E6E1
+- status: green text #1E8A5C on #DDF3E7, red #C93B3B on #FADFDF, amber #B7791F on #FBEFD2 (use sparingly, chips only)
+- No pink or violet gradients on buttons, badges or cards. Solid black or pale lavender instead.
+
+## Shape
+- card radius: 44px 44px 44px 14px (large cards), 28px (small cards)
+- buttons, inputs, chips: full pill
+- rail: floating, 14px from edges, radius 36px, closed width 78px, open width 262px
+- active nav item: white tab flush to the rail's right edge, left radius 26px, with concave 24px fillets above and below (SVG, not radial-gradient, so no seams)
+- page content gap between cards: 22px, card padding 26px 28px
+
+## Type
+- Plus Jakarta Sans 400, 500, 600, 700, 800
+- page title 36 to 44px, weight 700, letter-spacing -0.045em
+- exception, login heading only ("Welcome back", screens/20-login.png): 42px, weight 700, letter-spacing -0.015em (40px below 900px wide). Every other title keeps -0.045em.
+- card title 15 to 16px weight 700; body 13px; small 11 to 12px muted
+
+## Icons and imagery
+- Phosphor icons, duotone (bold for caret, plus, check, x, dots; fill for star)
+- Illustrations: unDraw SVGs in assets/illustrations, primary colour via currentColor, set to #8B80F2 (login #6B5CE7, measured in screens/20-login.png)
+- Product photos: assets/products (Unsplash, free licence). Placeholders only. Replace with client photos later.
+
+## Additions (v9 decisions)
+- mist #F6F6F8: small fills only (icon chips, table stripes, hovers). Large cards use the card gradient above.
+- inputs, selects, search fields: white with a 1px line border (#E6E6E1), 38px tall, full pill. Textareas use radius 22px.
+- graphite-2 #2A2A2E: solid dark secondary cards. #2E2C4A is used only as the end stop of the dark gradient card (#0B0B0B to #2E2C4A, 135deg).
+- Violet gradients (#7C6FF0 to #B9A8FF) are NOT used. Lavender solids only. The only gradients in the UI are the page glow, the card surface, the dark card, the selected metric card and the login panel and blob (below).
+- screens/01-design-system.png was regenerated to match this file.
+
+## Additions (steps 3 and 3b)
+- mist-strong #ECECF0: hover on mist fills (secondary button, icon button)
+- chip #EDEDE9: neutral chip background, inactive tab count pill
+- control-border #C9C9D2: unchecked checkbox border
+- line-soft #F1F1ED: table row separators (screens 07, 09)
+- toast #16211C: toast surface (screen 19)
+- toast-icon #3A3A3A: toast icon circle (screen 19)
+
+## Login (step 4, measured from screens/20-login.png)
+- login-night #2A2553: top-right stop of the login panel gradient. Panel: radial-gradient(1600px 800px at 100% 0%, #2A2553 0%, #1E1B3F 30%, #16142F 45%, #111022 66%, #0C0C0D 89%, #0B0B0B 100%)
+- pale-soft #F0EEFF: login decorative dots and blob highlight. Blob: linear-gradient(135deg, #F0EEFF, #E4E0FF); inner blob: linear-gradient(135deg, #E4E0FF, #D7D0FF)
+- status-red-light #FFB4B4: error text and invalid outline on the dark login panel (status-red is too dark there)
+- login card: 1300x760 max, radius 56px (32px stacked below 900px), 1px card border instead of the reference's drop shadow; inputs on the panel 54px, white at 10%; login button lavender 56px
+
+## Rail (dark sidebar)
+- rail-text #8E8E98: icons and labels in the closed rail
+- rail-text-open #9A9AA2: text and icons in the open rail (search pill, city, sign out)
+- rail-label #6C6C76: small labels in the open rail (group headings, CITY, user role)
+- rail-surface #1A1A1E: pills inside the rail (city switcher, search)
+- rail-surface-2 #1F1F23: small round buttons and key chips in the rail (expand/collapse caret, Ctrl K)
+- rail-sep #26262B: separators between rail groups
+
+## Token names in globals.css (for values listed above)
+- colours: violet-ink #4B3FB8, pale #ECE9FF, pale-strong #E4E0FF, card-border #F0EFF8, status-green #1E8A5C / status-green-bg #DDF3E7, status-red #C93B3B / status-red-bg #FADFDF, status-amber #B7791F / status-amber-bg #FBEFD2
+- radii: radius-card 44px 44px 44px 14px, radius-card-sm 28px
+- widths: spacing-rail 78px (closed rail), spacing-rail-open 262px
+- layout (@theme static): rail-inset 14px, rail-radius 36px, tab-radius 26px, fillet 24px, card-gap 22px, card-pad-y 26px, card-pad-x 28px
