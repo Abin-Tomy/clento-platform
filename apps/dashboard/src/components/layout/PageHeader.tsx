@@ -1,0 +1,46 @@
+import type { ReactNode } from 'react';
+
+interface PageHeaderProps {
+  breadcrumb: string;
+  title: string;
+  subtitle: string;
+  /** Right-aligned controls on the title row (buttons, filters). */
+  actions?: ReactNode;
+  /** Render only the breadcrumb row and the actions, for pages whose content carries its own heading. */
+  hideTitle?: boolean;
+}
+
+/*
+ * The breadcrumb row is 40px tall so it lines up with the topbar, which the shell
+ * places in the same row on the right.
+ */
+export function PageHeader({
+  breadcrumb,
+  title,
+  subtitle,
+  actions,
+  hideTitle = false,
+}: PageHeaderProps) {
+  const actionsSlot = actions && <div className="flex shrink-0 items-center gap-3">{actions}</div>;
+
+  return (
+    <header className="mb-[var(--card-gap)]">
+      <p className="flex h-10 items-center text-xs text-muted">{breadcrumb}</p>
+      {hideTitle ? (
+        <>
+          {/* Keeps one h1 per page for screen readers. */}
+          <h1 className="sr-only">{title}</h1>
+          {actionsSlot && <div className="mt-2 flex justify-end">{actionsSlot}</div>}
+        </>
+      ) : (
+        <div className="mt-2 flex items-end justify-between gap-6">
+          <div className="min-w-0">
+            <h1 className="title text-[40px]">{title}</h1>
+            <p className="mt-2 text-xs text-muted">{subtitle}</p>
+          </div>
+          {actionsSlot}
+        </div>
+      )}
+    </header>
+  );
+}

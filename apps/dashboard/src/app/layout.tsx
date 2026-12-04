@@ -9,7 +9,7 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: 'Clento Admin',
+  title: { default: 'Clento Admin', template: '%s · Clento Admin' },
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {

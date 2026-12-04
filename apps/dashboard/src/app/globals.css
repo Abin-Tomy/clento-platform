@@ -23,6 +23,14 @@
   --color-card-border: #f0eff8;
   --color-mist: #f6f6f8;
 
+  /* Rail (dark sidebar) */
+  --color-rail-text: #8e8e98;
+  --color-rail-text-open: #9a9aa2;
+  --color-rail-label: #6c6c76;
+  --color-rail-surface: #1a1a1e;
+  --color-rail-surface-2: #1f1f23;
+  --color-rail-sep: #26262b;
+
   --color-status-green: #1e8a5c;
   --color-status-green-bg: #ddf3e7;
   --color-status-red: #c93b3b;
@@ -103,9 +111,50 @@
     color: #5b4fe0;
   }
 
+  /*
+   * Active rail tab: concave fillets above and below, drawn with inline SVG
+   * (not radial-gradient or box-shadow, which leave seams and colour fringes).
+   * Both overlap the tab by 2px on purpose so there is no gap line.
+   */
+  .rail-item[aria-current='page']::before,
+  .rail-item[aria-current='page']::after {
+    content: '';
+    position: absolute;
+    right: -2px;
+    width: 26px;
+    height: 26px;
+    background-repeat: no-repeat;
+    pointer-events: none;
+  }
+
+  .rail-item[aria-current='page']::before {
+    top: -24px;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'><path d='M26 0V26H0V24A24 24 0 0 0 24 0Z' fill='white'/></svg>");
+  }
+
+  .rail-item[aria-current='page']::after {
+    top: calc(100% - 2px);
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'><path d='M26 26V0H0V2A24 24 0 0 1 24 26Z' fill='white'/></svg>");
+  }
+
+  /* Open rail content fades in while the rail widens, so labels never spill outside it. */
+  .rail-fade-in {
+    animation: rail-fade 240ms ease-out;
+  }
+
   .title {
     font-weight: 700;
     letter-spacing: -0.045em;
     line-height: 1.05;
+  }
+}
+
+@keyframes rail-fade {
+  0%,
+  55% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
   }
 }
