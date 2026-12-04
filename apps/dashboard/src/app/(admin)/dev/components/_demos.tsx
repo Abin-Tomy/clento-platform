@@ -1,0 +1,190 @@
+'use client';
+
+/* Stateful demos for the dev showcase. Inline sample values only (not mock data). */
+import { useState } from 'react';
+import { DownloadSimple, Trash, WarningCircle } from '@phosphor-icons/react/ssr';
+import { Button } from '@/components/ui/Button';
+import { Chip } from '@/components/ui/Chip';
+import { DataTable, type DataTableColumn } from '@/components/ui/DataTable';
+import { MetricCard, type MetricTone } from '@/components/ui/MetricCard';
+import { Modal } from '@/components/ui/Modal';
+import { TableCell } from '@/components/ui/TableCell';
+import { useToast } from '@/components/ui/Toast';
+
+const METRICS: { id: string; label: string; value: string; delta: string; tone: MetricTone }[] = [
+  {
+    id: 'revenue',
+    label: 'Total revenue',
+    value: '₹18.4L',
+    delta: '+12.6% vs previous 30 days',
+    tone: 'dark',
+  },
+  { id: 'orders', label: 'Total orders', value: '412', delta: '+8.1%', tone: 'pale' },
+  { id: 'bookings', label: 'Service bookings', value: '286', delta: '+4.3%', tone: 'graphite' },
+  { id: 'customers', label: 'New customers', value: '37', delta: '-2.0%', tone: 'dark' },
+];
+
+export function MetricCardDemo() {
+  const [selected, setSelected] = useState<string[]>(['revenue', 'orders', 'bookings']);
+  return (
+    <div className="grid grid-cols-4 gap-3">
+      {METRICS.map((m) => (
+        <MetricCard
+          key={m.id}
+          label={m.label}
+          value={m.value}
+          delta={m.delta}
+          tone={m.tone}
+          selected={selected.includes(m.id)}
+          onClick={() =>
+            setSelected((s) => (s.includes(m.id) ? s.filter((x) => x !== m.id) : [...s, m.id]))
+          }
+        />
+      ))}
+    </div>
+  );
+}
+
+interface SampleRow {
+  id: string;
+  name: string;
+  variant: string;
+  image: string;
+  status: 'Active' | 'Draft';
+  stock: number;
+  price: string;
+}
+
+const ROWS: SampleRow[] = [
+  {
+    id: 'p1',
+    name: 'Floor cleaner',
+    variant: '5 L can · 3 variants',
+    image: '/mock/products/floor-cleaner.jpg',
+    status: 'Active',
+    stock: 184,
+    price: '₹620',
+  },
+  {
+    id: 'p2',
+    name: 'Toilet cleaner',
+    variant: '1 L bottle · 2 variants',
+    image: '/mock/products/toilet-cleaner.jpg',
+    status: 'Active',
+    stock: 96,
+    price: '₹210',
+  },
+  {
+    id: 'p3',
+    name: 'Garbage bags large',
+    variant: 'Pack of 30 · 4 sizes',
+    image: '/mock/products/garbage-bags.jpg',
+    status: 'Draft',
+    stock: 12,
+    price: '₹265',
+  },
+];
+
+const COLUMNS: DataTableColumn<SampleRow>[] = [
+  {
+    key: 'name',
+    header: 'Product',
+    render: (r) => <TableCell.Product title={r.name} subtitle={r.variant} imageSrc={r.image} />,
+  },
+  {
+    key: 'status',
+    header: 'Status',
+    render: (r) => (
+      <Chip variant={r.status === 'Active' ? 'accent' : 'neutral'} dot>
+        {r.status}
+      </Chip>
+    ),
+  },
+  { key: 'stock', header: 'Inventory', numeric: true, render: (r) => `${r.stock} in stock` },
+  { key: 'price', header: 'Price', numeric: true },
+];
+
+export function DataTableDemo() {
+  const [selected, setSelected] = useState<string[]>(['p2']);
+  const [clicked, setClicked] = useState<string | null>(null);
+  return (
+    <>
+      <DataTable
+        caption="Sample products"
+        columns={COLUMNS}
+        rows={ROWS}
+        getRowId={(r) => r.id}
+        rowSize="media"
+        selectable
+        selectedIds={selected}
+        onSelectionChange={setSelected}
+        onRowClick={(r) => setClicked(r.name)}
+      />
+      <p className="mt-3 text-[11px] text-muted" aria-live="polite">
+        {selected.length} selected{clicked ? ` · last row clicked: ${clicked}` : ''}
+      </p>
+    </>
+  );
+}
+
+export function OverlayDemo() {
+  const [open, setOpen] = useState(false);
+  const { toast } = useToast();
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Button icon={Trash} variant="secondary" onClick={() => setOpen(true)}>
+        Open modal
+      </Button>
+      <Button
+        icon={DownloadSimple}
+        onClick={() =>
+          toast({
+            title: 'Product saved',
+            description: 'Floor cleaner 5 L is live',
+            actionLabel: 'Undo',
+            onAction: () => toast({ title: 'Change undone' }),
+          })
+        }
+      >
+        Show toast
+      </Button>
+      <Button
+        icon={WarningCircle}
+        variant="secondary"
+        onClick={() =>
+          toast({
+            variant: 'error',
+            title: 'Could not assign staff',
+            description: 'Imran is on leave on that date',
+            actionLabel: 'Undo',
+          })
+        }
+      >
+        Show error toast
+      </Button>
+      <Modal
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Archive 3 products?"
+        description="They disappear from the store but keep their order history."
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              onClick={() => {
+                setOpen(false);
+                toast({ title: '3 products archived', actionLabel: 'Undo' });
+              }}
+            >
+              Archive
+            </Button>
+          </>
+        }
+      >
+        You can restore archived products from the Archived tab at any time.
+      </Modal>
+    </div>
+  );
+}

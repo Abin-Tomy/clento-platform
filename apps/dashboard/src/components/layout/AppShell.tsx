@@ -25,7 +25,7 @@ export function AppShell({ children, topbar }: AppShellProps) {
   }
 
   return (
-    <div className="page-glow h-screen overflow-y-auto">
+    <div data-scroll-root className="page-glow h-screen overflow-y-auto">
       <Rail open={open} onToggle={toggle} animate={animate} />
       <div
         className={cn(

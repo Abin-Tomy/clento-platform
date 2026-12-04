@@ -22,6 +22,15 @@
   --color-line: #e6e6e1;
   --color-card-border: #f0eff8;
   --color-mist: #f6f6f8;
+  --color-mist-strong: #ececf0; /* hover on mist fills (secondary button, icon button) */
+  --color-chip: #edede9; /* neutral chip background */
+  --color-control-border: #c9c9d2; /* unchecked checkbox border */
+  --color-line-soft: #f1f1ed; /* table row separators (07, 09) */
+  --color-toast: #16211c; /* toast surface (19) */
+  --color-toast-icon: #3a3a3a; /* toast icon circle (19) */
+  --color-login-night: #2a2553; /* login panel: top-right stop of its gradient (20) */
+  --color-pale-soft: #f0eeff; /* login decorative dots and blob highlight (20) */
+  --color-status-red-light: #ffb4b4; /* error text and outline on the dark login panel */
 
   /* Rail (dark sidebar) */
   --color-rail-text: #8e8e98;
@@ -108,7 +117,7 @@
   }
 
   .illus-login {
-    color: #5b4fe0;
+    color: #6b5ce7; /* measured in screens/20-login.png */
   }
 
   /*
@@ -142,6 +151,58 @@
     animation: rail-fade 240ms ease-out;
   }
 
+  /* Selected "dark" MetricCard (Analytics). Opaque stops only. */
+  .metric-dark {
+    background: linear-gradient(135deg, var(--color-ink) 0%, var(--color-graphite-2) 100%);
+  }
+
+  /*
+   * Login (screen 20). From 900px the card is 1300x760 max with a 56px radius and the dark
+   * panel's left edge is the measured S-curve (clip-path in px, panel-relative). Below
+   * 900px the card stacks and the panel is a plain rounded block. Opaque stops only.
+   */
+  /* The reference has a drop shadow; cards take no shadow here, so a 1px card border keeps the edge. */
+  .login-card {
+    border-radius: 32px;
+    background: #ffffff;
+    border: 1px solid var(--color-card-border);
+  }
+
+  .login-panel {
+    background: radial-gradient(
+      1600px 800px at 100% 0%,
+      var(--color-login-night) 0%,
+      #1e1b3f 30%,
+      #16142f 45%,
+      #111022 66%,
+      #0c0c0d 89%,
+      var(--color-ink) 100%
+    );
+  }
+
+  @media (width >= 900px) {
+    .login-card {
+      border-radius: 56px;
+    }
+
+    .login-panel {
+      clip-path: path(
+        'M 51 0 C 49.2 3.3 42.7 13.3 40 20 C 37.3 26.7 36.2 33.3 35 40 C 33.8 46.7 32.8 53.3 33 60 C 33.2 66.7 34.7 73.3 36 80 C 37.3 86.7 39 93.3 41 100 C 43 106.7 45.3 113.3 48 120 C 50.7 126.7 53.8 133.3 57 140 C 60.2 146.7 63.7 153.3 67 160 C 70.3 166.7 73.7 173.3 77 180 C 80.3 186.7 83.7 193.3 87 200 C 90.3 206.7 93.8 213.3 97 220 C 100.2 226.7 103.2 233.3 106 240 C 108.8 246.7 111.5 253.3 114 260 C 116.5 266.7 119 273.3 121 280 C 123 286.7 124.7 293.3 126 300 C 127.3 306.7 128.5 313.3 129 320 C 129.5 326.7 129.3 333.3 129 340 C 128.7 346.7 128.2 353.3 127 360 C 125.8 366.7 124.2 373.3 122 380 C 119.8 386.7 116.8 393.3 114 400 C 111.2 406.7 108.2 413.3 105 420 C 101.8 426.7 98.5 433.3 95 440 C 91.5 446.7 87.8 453.3 84 460 C 80.2 466.7 75.8 473.3 72 480 C 68.2 486.7 64.8 493.3 61 500 C 57.2 506.7 52.7 513.3 49 520 C 45.3 526.7 42.3 533.3 39 540 C 35.7 546.7 32.2 553.3 29 560 C 25.8 566.7 22.8 573.3 20 580 C 17.2 586.7 14.2 593.3 12 600 C 9.8 606.7 8.5 613.3 7 620 C 5.5 626.7 4 633.3 3 640 C 2 646.7 1.5 653.3 1 660 C 0.5 666.7 -0.2 673.3 0 680 C 0.2 686.7 1 693.3 2 700 C 3 706.7 4.5 713.3 6 720 C 7.5 726.7 9 733.3 11 740 C 13 746.7 16.8 756.7 18 760 L 2000 760 L 2000 0 Z'
+      );
+    }
+  }
+
+  /* Organic blob behind the login illustration, with a deeper inner circle. */
+  .login-blob {
+    background: linear-gradient(135deg, var(--color-pale-soft) 0%, var(--color-pale-strong) 100%);
+    border-radius: 37% 63% 61% 39% / 43% 43% 57% 57%;
+  }
+
+  .login-blob-inner {
+    background: linear-gradient(135deg, var(--color-pale-strong) 0%, #d7d0ff 100%);
+    border-radius: 50%;
+  }
+
   .title {
     font-weight: 700;
     letter-spacing: -0.045em;
@@ -157,4 +218,34 @@
   100% {
     opacity: 1;
   }
+}
+
+/* Toast enter/exit (150ms). Disabled for reduced motion. */
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* Modal open (150ms). */
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+}
+
+/* Lock page scroll while a modal dialog is open (html, body and the shell's scroll root). */
+html:has(dialog[open]:modal),
+html:has(dialog[open]:modal) body,
+html:has(dialog[open]:modal) [data-scroll-root] {
+  overflow: hidden;
 }

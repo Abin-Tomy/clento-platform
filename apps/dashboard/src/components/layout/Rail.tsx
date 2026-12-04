@@ -11,6 +11,7 @@ import {
   NAV_SIGN_OUT,
   isActive,
 } from '@/config/nav';
+import { LogoMark, Wordmark } from '@/components/brand/Logo';
 import { cn } from '@/lib/cn';
 import { RAIL_TOOLTIP, RailItem } from './RailItem';
 
@@ -46,20 +47,6 @@ export function Rail({ open, onToggle, animate }: RailProps) {
   );
 }
 
-function Logo({ className }: { className?: string }) {
-  return (
-    <span
-      aria-hidden
-      className={cn(
-        'grid size-11 shrink-0 place-items-center rounded-full bg-white text-[20px] leading-none font-extrabold text-ink',
-        className,
-      )}
-    >
-      c
-    </span>
-  );
-}
-
 function ClosedRail({ pathname, onToggle }: { pathname: string; onToggle: () => void }) {
   const SearchIcon = NAV_SEARCH.icon;
   const SignOutIcon = NAV_SIGN_OUT.icon;
@@ -68,7 +55,7 @@ function ClosedRail({ pathname, onToggle }: { pathname: string; onToggle: () => 
 
   return (
     <>
-      <Logo className="mb-3.5 ml-2" />
+      <LogoMark className="mb-3.5 ml-2" />
 
       <button type="button" className={iconButton}>
         <SearchIcon size={NAV_ICON_SIZE} weight={NAV_ICON_WEIGHT} aria-hidden />
@@ -128,8 +115,8 @@ function OpenRail({
   return (
     <div className={cn('flex min-h-0 flex-1 flex-col', animate && 'rail-fade-in')}>
       <div className="mb-2.5 flex items-center gap-2.5 pr-3.5">
-        <Logo className="ml-2" />
-        <span className="text-[22px] font-bold tracking-[-0.02em] text-white">Clento</span>
+        <LogoMark className="ml-2" />
+        <Wordmark />
         <button
           type="button"
           onClick={onToggle}

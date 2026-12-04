@@ -1,10 +1,17 @@
 import { Bell, CaretDown, MagnifyingGlass, MapPin } from '@phosphor-icons/react/ssr';
+import { cn } from '@/lib/cn';
+import { FOCUS_RING, FOCUS_WITHIN_RING } from '@/lib/ui';
 
 /* Top-right controls. Nothing is wired up yet: search, city and notifications are placeholders. */
 export function Topbar() {
   return (
     <div className="flex items-center gap-3">
-      <label className="flex h-10 w-[360px] items-center gap-2.5 rounded-full bg-mist pr-1.5 pl-4 text-muted focus-within:ring-2 focus-within:ring-lavender">
+      <label
+        className={cn(
+          'flex h-10 w-[360px] items-center gap-2.5 rounded-full bg-mist pr-1.5 pl-4 text-muted',
+          FOCUS_WITHIN_RING,
+        )}
+      >
         <MagnifyingGlass size={18} weight="duotone" aria-hidden className="shrink-0" />
         <span className="sr-only">Search</span>
         <input
@@ -19,7 +26,10 @@ export function Topbar() {
 
       <button
         type="button"
-        className="flex h-10 items-center gap-2 rounded-full bg-mist px-4 text-[14px] font-semibold focus-visible:outline-2 focus-visible:outline-lavender"
+        className={cn(
+          'flex h-10 items-center gap-2 rounded-full bg-mist px-4 text-[14px] font-semibold',
+          FOCUS_RING,
+        )}
       >
         <MapPin size={18} weight="duotone" aria-hidden />
         Hyderabad
@@ -29,7 +39,7 @@ export function Topbar() {
       <button
         type="button"
         aria-label="Notifications, unread"
-        className="relative grid size-10 place-items-center rounded-full bg-mist focus-visible:outline-2 focus-visible:outline-lavender"
+        className={cn('relative grid size-10 place-items-center rounded-full bg-mist', FOCUS_RING)}
       >
         <Bell size={20} weight="duotone" aria-hidden />
         <span

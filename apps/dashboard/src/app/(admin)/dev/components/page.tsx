@@ -1,0 +1,428 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import type { ReactNode } from 'react';
+import {
+  CalendarCheck,
+  CaretDown,
+  DotsThree,
+  DownloadSimple,
+  Drop,
+  Plus,
+  Sparkle,
+  Tray,
+  CurrencyInr,
+} from '@phosphor-icons/react/ssr';
+import { PageHeader } from '@/components/layout/PageHeader';
+import { Avatar, type AvatarSize, type AvatarTone } from '@/components/ui/Avatar';
+import { AvatarGroup } from '@/components/ui/AvatarGroup';
+import { Button, IconButton } from '@/components/ui/Button';
+import { Card, CardDark, CardHeader, CardSm } from '@/components/ui/Card';
+import { Checkbox } from '@/components/ui/Checkbox';
+import { Chip, type ChipVariant } from '@/components/ui/Chip';
+import { DataTable } from '@/components/ui/DataTable';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { Field } from '@/components/ui/Field';
+import { ILLUSTRATIONS, Illustration } from '@/components/ui/Illustration';
+import { Input } from '@/components/ui/Input';
+import { ProgressBar } from '@/components/ui/ProgressBar';
+import { SearchInput } from '@/components/ui/SearchInput';
+import { Select } from '@/components/ui/Select';
+import { StatCard } from '@/components/ui/StatCard';
+import { Switch } from '@/components/ui/Switch';
+import { Tabs } from '@/components/ui/Tabs';
+import { Textarea } from '@/components/ui/Textarea';
+import { DataTableDemo, MetricCardDemo, OverlayDemo } from './_demos';
+
+export const metadata: Metadata = { title: 'Components', robots: { index: false } };
+
+const CHIP_VARIANTS: ChipVariant[] = ['neutral', 'accent', 'dark', 'success', 'danger', 'warning'];
+const AVATAR_SIZES: AvatarSize[] = [24, 32, 40];
+const AVATAR_TONES: AvatarTone[] = ['ink', 'lavender', 'mist'];
+
+function Section({
+  title,
+  children,
+  wide = false,
+}: {
+  title: string;
+  children: ReactNode;
+  wide?: boolean;
+}) {
+  return (
+    <Card as="section" className={wide ? 'col-span-2' : undefined}>
+      <CardHeader title={title} />
+      {children}
+    </Card>
+  );
+}
+
+function Row({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-center gap-3 not-last:mb-4">
+      <span className="w-24 shrink-0 text-[11px] text-muted">{label}</span>
+      {children}
+    </div>
+  );
+}
+
+/** Dev-only showcase of every shared UI component. Returns 404 in production builds. */
+export default function ComponentsShowcasePage() {
+  if (process.env.NODE_ENV === 'production') notFound();
+
+  return (
+    <>
+      <PageHeader
+        breadcrumb="Dev / Components"
+        title="Components"
+        subtitle="Every shared UI component in every variant and state. Development only, not in the nav."
+      />
+
+      <div className="grid grid-cols-2 gap-[var(--card-gap)]">
+        <Section title="Button" wide>
+          <Row label="primary">
+            <Button>Save product</Button>
+            <Button icon={Plus}>Add product</Button>
+            <Button size="sm">Small</Button>
+            <Button loading>Saving</Button>
+            <Button disabled>Disabled</Button>
+          </Row>
+          <Row label="secondary">
+            <Button variant="secondary" icon={DownloadSimple}>
+              Export
+            </Button>
+            <Button variant="secondary" size="sm">
+              Small
+            </Button>
+            <Button variant="secondary" loading>
+              Loading
+            </Button>
+            <Button variant="secondary" disabled>
+              Disabled
+            </Button>
+          </Row>
+          <Row label="ghost">
+            <Button variant="ghost">Previous</Button>
+            <Button variant="ghost" size="sm">
+              Next
+            </Button>
+            <Button variant="ghost" disabled>
+              Disabled
+            </Button>
+          </Row>
+          <Row label="accent">
+            <Button variant="accent" icon={Sparkle}>
+              Assign staff
+            </Button>
+            <Button variant="accent" size="sm">
+              Small
+            </Button>
+            <Button variant="accent" disabled>
+              Disabled
+            </Button>
+          </Row>
+          <Row label="as link">
+            <Button href="/overview">Go to overview</Button>
+            <Button href="/overview" variant="secondary" disabled>
+              Disabled link
+            </Button>
+          </Row>
+          <Row label="IconButton">
+            <IconButton icon={CalendarCheck} aria-label="Bookings" />
+            <IconButton icon={Tray} aria-label="Orders" variant="ink" />
+            <IconButton icon={DotsThree} weight="bold" aria-label="More" size="sm" />
+            <IconButton icon={Plus} weight="bold" aria-label="Add" size="sm" variant="ink" />
+            <IconButton icon={CaretDown} weight="bold" aria-label="Disabled" disabled />
+          </Row>
+        </Section>
+
+        <Section title="Chip">
+          <Row label="with dot">
+            {CHIP_VARIANTS.map((v) => (
+              <Chip key={v} variant={v} dot>
+                {v}
+              </Chip>
+            ))}
+          </Row>
+          <Row label="plain">
+            {CHIP_VARIANTS.map((v) => (
+              <Chip key={v} variant={v}>
+                {v}
+              </Chip>
+            ))}
+          </Row>
+        </Section>
+
+        <Section title="Avatar and AvatarGroup">
+          {AVATAR_TONES.map((tone) => (
+            <Row key={tone} label={tone}>
+              {AVATAR_SIZES.map((size) => (
+                <Avatar key={size} name="Ravi Kumar" tone={tone} size={size} />
+              ))}
+            </Row>
+          ))}
+          <Row label="mist on mist">
+            <span className="inline-flex items-center gap-3 rounded-full bg-mist p-2">
+              {AVATAR_SIZES.map((size) => (
+                <Avatar key={size} name="Ravi Kumar" tone="mist" size={size} />
+              ))}
+            </span>
+          </Row>
+          <Row label="group">
+            <AvatarGroup
+              people={[
+                { name: 'Ravi Kumar', tone: 'ink' },
+                { name: 'Nagma Rao', tone: 'lavender' },
+                { name: 'Lakshmi Prasad', tone: 'mist' },
+                { name: 'Imran Shaikh', tone: 'ink' },
+                { name: 'Anil Das' },
+                { name: 'Sunita Reddy' },
+              ]}
+              max={4}
+              size={40}
+            />
+            <AvatarGroup
+              people={[{ name: 'Ravi Kumar' }, { name: 'Nagma Rao', tone: 'lavender' }]}
+              size={24}
+            />
+          </Row>
+        </Section>
+
+        <Section title="Card, CardSm, CardDark" wide>
+          <div className="grid grid-cols-3 gap-[var(--card-gap)]">
+            <Card>
+              <CardHeader title="Staff on duty" action={{ label: 'View all', href: '/staff' }} />
+              <p className="text-xs text-muted">Card: large radius, token padding.</p>
+            </Card>
+            <CardSm>
+              <CardHeader title="Small card" />
+              <p className="text-xs text-muted">CardSm: 28px radius.</p>
+            </CardSm>
+            <CardDark>
+              <CardHeader title="Dark card" />
+              <p className="text-xs text-white/60">CardDark: ink to dark-end gradient.</p>
+            </CardDark>
+            <Card padded={false} className="col-span-3 overflow-hidden">
+              <p className="p-4 text-xs text-muted">Card padded=false (content sets its own).</p>
+            </Card>
+          </div>
+        </Section>
+
+        <Section title="StatCard" wide>
+          <div className="grid grid-cols-4 gap-3">
+            <StatCard
+              label="Daily housekeeping"
+              value="142"
+              icon={Sparkle}
+              footnote="bookings this month"
+            />
+            <StatCard label="Orders today" value="48" delta="+12%" />
+            <StatCard label="Orders to pack" value="12" delta="-3" trend="down" />
+            <StatCard
+              label="Deep cleaning"
+              value="48"
+              icon={Drop}
+              delta="+14%"
+              footnote="bookings"
+              variant="dark"
+            />
+          </div>
+        </Section>
+
+        <Section title="MetricCard (click to toggle, aria-pressed)" wide>
+          <MetricCardDemo />
+        </Section>
+
+        <Section title="Form controls">
+          <Field label="Title" hint="Shown to customers in the app.">
+            {(p) => <Input {...p} defaultValue="Floor cleaner 5 L" />}
+          </Field>
+          <Field label="Price">
+            {(p) => <Input {...p} prefixIcon={CurrencyInr} inputMode="decimal" placeholder="620" />}
+          </Field>
+          <Field label="SKU" error="This SKU is already used by Floor cleaner 1 L.">
+            {(p) => <Input {...p} defaultValue="FC-1L" />}
+          </Field>
+          <Field label="Barcode (disabled)">
+            {(p) => <Input {...p} defaultValue="8901234567890" disabled />}
+          </Field>
+          <Field label="Description">
+            {(p) => (
+              <Textarea
+                {...p}
+                defaultValue="Concentrated floor cleaner for tiles, marble and vitrified floors."
+              />
+            )}
+          </Field>
+          <Field label="Status">
+            {(p) => (
+              <Select {...p} defaultValue="active">
+                <option value="active">Active</option>
+                <option value="draft">Draft</option>
+                <option value="archived">Archived</option>
+              </Select>
+            )}
+          </Field>
+          <Field label="Search">
+            {(p) => <SearchInput {...p} placeholder="Search products, SKU or vendor" shortcut />}
+          </Field>
+        </Section>
+
+        <Section title="Checkbox and Switch">
+          <Row label="checkbox">
+            <Checkbox aria-label="Unchecked" />
+            <Checkbox aria-label="Checked" defaultChecked />
+            <Checkbox aria-label="Indeterminate" indeterminate />
+            <Checkbox aria-label="Disabled" disabled />
+            <Checkbox aria-label="Disabled checked" disabled defaultChecked />
+          </Row>
+          <Row label="with label">
+            <Checkbox label="Visible in the customer app" defaultChecked />
+          </Row>
+          <Row label="switch">
+            <Switch aria-label="Off" />
+            <Switch aria-label="On" defaultChecked />
+            <Switch aria-label="Disabled off" disabled />
+            <Switch aria-label="Disabled on" disabled defaultChecked />
+          </Row>
+          <Row label="with label">
+            <Switch label="Email me about low stock" defaultChecked />
+          </Row>
+
+          <div className="mt-8">
+            <CardHeader title="ProgressBar" as="h3" />
+            <div className="flex flex-col gap-3">
+              <ProgressBar value={62} aria-label="Daily housekeeping share" />
+              <ProgressBar value={19} aria-label="Deep cleaning share" />
+              <ProgressBar value={64} tone="violet" aria-label="Repeat customers" />
+              <ProgressBar value={0} aria-label="Empty" />
+            </div>
+          </div>
+        </Section>
+
+        <Section title="Tabs (arrow keys move between tabs)" wide>
+          <Tabs
+            aria-label="Order status"
+            items={[
+              {
+                id: 'all',
+                label: 'All',
+                count: 412,
+                panel: <p className="text-xs text-muted">All orders panel.</p>,
+              },
+              {
+                id: 'pack',
+                label: 'To pack',
+                count: 12,
+                panel: <p className="text-xs text-muted">To pack panel.</p>,
+              },
+              {
+                id: 'delivery',
+                label: 'Out for delivery',
+                count: 9,
+                panel: <p className="text-xs text-muted">Out for delivery panel.</p>,
+              },
+              { id: 'delivered', label: 'Delivered', count: 368, panel: null },
+              { id: 'unpaid', label: 'Unpaid', count: 17, panel: null },
+              { id: 'returns', label: 'Returns', count: 6, disabled: true, panel: null },
+            ]}
+          />
+          <div className="mt-5">
+            <Tabs
+              aria-label="Analytics breakdown"
+              items={[
+                { id: 'services', label: 'Services' },
+                { id: 'products', label: 'Products' },
+                { id: 'customers', label: 'Customers' },
+                { id: 'staff', label: 'Staff' },
+              ]}
+            />
+          </div>
+        </Section>
+
+        <Section title="DataTable (default rows 51px, media rows 76px)" wide>
+          <DataTable
+            caption="Sample orders"
+            columns={[
+              {
+                key: 'order',
+                header: 'Order',
+                render: (r) => <b className="font-bold">#{r.order}</b>,
+              },
+              { key: 'customer', header: 'Customer' },
+              {
+                key: 'payment',
+                header: 'Payment',
+                render: (r) => (
+                  <Chip variant={r.payment === 'Paid' ? 'accent' : 'neutral'} dot>
+                    {r.payment}
+                  </Chip>
+                ),
+              },
+              { key: 'total', header: 'Total', numeric: true },
+            ]}
+            rows={[
+              {
+                id: '1048',
+                order: '1048',
+                customer: 'Aurum Business Centre',
+                payment: 'Paid',
+                total: '₹18,420',
+              },
+              {
+                id: '1047',
+                order: '1047',
+                customer: 'Sri Sai Hospitals',
+                payment: 'Pending',
+                total: '₹24,150',
+              },
+            ]}
+            getRowId={(r) => r.id}
+          />
+          <div className="mt-6">
+            <DataTableDemo />
+          </div>
+          <div className="mt-6">
+            <DataTable
+              caption="Empty table"
+              columns={[
+                { key: 'name', header: 'Product' },
+                { key: 'price', header: 'Price', numeric: true },
+              ]}
+              rows={[] as { id: string; name: string; price: string }[]}
+              getRowId={(r) => r.id}
+              empty="No products match these filters."
+            />
+          </div>
+        </Section>
+
+        <Section title="Illustration">
+          <div className="flex flex-wrap items-end gap-6">
+            {ILLUSTRATIONS.map((name) => (
+              <figure key={name} className="flex flex-col items-center gap-2">
+                <Illustration name={name} height={72} />
+                <figcaption className="text-[11px] text-muted">{name}</figcaption>
+              </figure>
+            ))}
+            <figure className="flex flex-col items-center gap-2">
+              <Illustration name="secure-login" height={72} tone="login" />
+              <figcaption className="text-[11px] text-muted">secure-login, tone login</figcaption>
+            </figure>
+          </div>
+        </Section>
+
+        <Section title="EmptyState">
+          <EmptyState
+            title="No products yet"
+            description="Add your first product or import a CSV."
+            action={<Button href="/products">Add product</Button>}
+            as="h3"
+          />
+        </Section>
+
+        <Section title="Modal and Toast" wide>
+          <OverlayDemo />
+        </Section>
+      </div>
+    </>
+  );
+}
