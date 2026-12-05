@@ -49,7 +49,11 @@ const PAGES: Record<string, PageConfig> = {
     breadcrumb: 'Store / Orders',
     subtitle: 'Product orders from customers. Pack, dispatch and track in one list.',
   },
-  '/products': { breadcrumb: 'Store / Products', subtitle: 'Cleaning products sold in the store.' },
+  // The page puts the catalogue count in front: "32 products across 8 categories. Edit ...".
+  '/products': {
+    breadcrumb: 'Store / Products',
+    subtitle: 'Edit prices, stock and visibility from one list.',
+  },
   '/inventory': {
     breadcrumb: 'Store / Inventory',
     subtitle: 'Stock levels and items below reorder level.',

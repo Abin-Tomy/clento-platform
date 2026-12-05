@@ -17,6 +17,7 @@ import { ListFilterButton } from '@/components/list/ListFilterButton';
 import { ListSelect } from '@/components/list/ListSelect';
 import { ListToolbar } from '@/components/list/ListToolbar';
 import { Pagination } from '@/components/list/Pagination';
+import { SelectionBar } from '@/components/list/SelectionBar';
 import { paginate, pageSlice, parseEnum, parsePage, parseQuery } from '@/lib/list';
 
 const METRICS: { id: string; label: string; value: string; delta: string; tone: MetricTone }[] = [
@@ -130,6 +131,42 @@ export function DataTableDemo() {
       />
       <p className="mt-3 text-[11px] text-muted" aria-live="polite">
         {selected.length} selected{clicked ? ` · last row clicked: ${clicked}` : ''}
+      </p>
+    </>
+  );
+}
+
+/** SelectionBar above a DataTable with selectAll="outside" (09-products). */
+export function SelectionBarDemo() {
+  const [selected, setSelected] = useState<string[]>([]);
+  const [last, setLast] = useState<string | null>(null);
+  const all = selected.length === ROWS.length;
+  return (
+    <>
+      <SelectionBar
+        count={selected.length}
+        total={ROWS.length}
+        onToggleAll={() => setSelected(all ? [] : ROWS.map((r) => r.id))}
+        toggleLabel="Select all sample products"
+        actions={['Set as active', 'Archive'].map((label) => ({
+          label,
+          onClick: () => setLast(label),
+        }))}
+        aside={<span className="text-[11px] text-muted">Aside slot</span>}
+      />
+      <DataTable
+        caption="Sample products with a selection bar"
+        columns={COLUMNS}
+        rows={ROWS}
+        getRowId={(r) => r.id}
+        rowSize="media"
+        selectable
+        selectAll="outside"
+        selectedIds={selected}
+        onSelectionChange={setSelected}
+      />
+      <p className="mt-3 text-[11px] text-muted" aria-live="polite">
+        {last ? `Last action: ${last}` : 'Actions are disabled until a row is selected.'}
       </p>
     </>
   );

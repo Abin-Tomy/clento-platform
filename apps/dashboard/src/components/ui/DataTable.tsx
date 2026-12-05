@@ -24,6 +24,11 @@ export interface DataTableProps<Row> {
   caption: string;
   /** Adds a checkbox column and a header checkbox. Pass selectedIds + onSelectionChange to control it. */
   selectable?: boolean;
+  /**
+   * Where select-all lives: header (default) puts it in the header row; outside leaves that
+   * cell empty because the page renders its own, e.g. a SelectionBar above the table (09).
+   */
+  selectAll?: 'header' | 'outside';
   selectedIds?: string[];
   onSelectionChange?: (ids: string[]) => void;
   /** Makes rows clickable (and focusable, Enter activates). */
@@ -39,6 +44,8 @@ export interface DataTableProps<Row> {
 }
 
 const ROW_HEIGHT = { default: 'h-[51px]', media: 'h-[76px]' } as const;
+/** Header row including its 1px rule: 42px in 07-orders, 40px in 09-products. */
+const HEADER_HEIGHT = { default: 'h-[42px]', media: 'h-[40px]' } as const;
 
 const ALIGN = { left: 'text-left', right: 'text-right', center: 'text-center' } as const;
 
@@ -53,6 +60,7 @@ export function DataTable<Row>({
   getRowLabel,
   caption,
   selectable = false,
+  selectAll = 'header',
   selectedIds = [],
   onSelectionChange,
   onRowClick,
@@ -90,21 +98,24 @@ export function DataTable<Row>({
       <table className="w-full min-w-[640px] border-collapse text-[13px]">
         <caption className="sr-only">{caption}</caption>
         <thead>
-          {/* 07-orders: the header row is 42px including its 1px rule. */}
-          <tr className="h-[42px] border-b border-line">
+          <tr className={cn('border-b border-line', HEADER_HEIGHT[rowSize])}>
             {selectable && (
               <th scope="col" className="w-12 py-2.5 pr-3.5 pl-2.5 text-left">
-                <span className="flex">
-                  <Checkbox
-                    size="sm"
-                    aria-label="Select all rows"
-                    {...(controlled
-                      ? { checked: allSelected, onChange: toggleAll }
-                      : { defaultChecked: false })}
-                    indeterminate={someSelected}
-                    disabled={rows.length === 0}
-                  />
-                </span>
+                {selectAll === 'header' ? (
+                  <span className="flex">
+                    <Checkbox
+                      size="sm"
+                      aria-label="Select all rows"
+                      {...(controlled
+                        ? { checked: allSelected, onChange: toggleAll }
+                        : { defaultChecked: false })}
+                      indeterminate={someSelected}
+                      disabled={rows.length === 0}
+                    />
+                  </span>
+                ) : (
+                  <span className="sr-only">Select</span>
+                )}
               </th>
             )}
             {columns.map((col) => (

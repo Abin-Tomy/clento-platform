@@ -36,6 +36,7 @@ import { Tabs } from '@/components/ui/Tabs';
 import { Textarea } from '@/components/ui/Textarea';
 import {
   DataTableDemo,
+  SelectionBarDemo,
   ListPatternDemo,
   MetricCardDemo,
   OverlayDemo,
@@ -541,7 +542,10 @@ export default function ComponentsShowcasePage() {
           </div>
         </Section>
 
-        <Section title="DataTable (default rows 51px, media rows 76px)" wide>
+        <Section
+          title="DataTable (default rows 51px, media rows 76px; SelectionBar with selectAll outside)"
+          wide
+        >
           <DataTable
             caption="Sample orders"
             columns={[
@@ -582,6 +586,9 @@ export default function ComponentsShowcasePage() {
           />
           <div className="mt-6">
             <DataTableDemo />
+          </div>
+          <div className="mt-6">
+            <SelectionBarDemo />
           </div>
           <div className="mt-6">
             <DataTable
