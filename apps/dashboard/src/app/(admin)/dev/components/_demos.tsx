@@ -1,7 +1,8 @@
 'use client';
 
 /* Stateful demos for the dev showcase. Inline sample values only (not mock data). */
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { DownloadSimple, Trash, WarningCircle } from '@phosphor-icons/react/ssr';
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
@@ -10,6 +11,14 @@ import { MetricCard, type MetricTone } from '@/components/ui/MetricCard';
 import { Modal } from '@/components/ui/Modal';
 import { TableCell } from '@/components/ui/TableCell';
 import { useToast } from '@/components/ui/Toast';
+import { FilterTabs } from '@/components/list/FilterTabs';
+import { ListSearch } from '@/components/list/ListSearch';
+import { ListFilterButton } from '@/components/list/ListFilterButton';
+import { ListSelect } from '@/components/list/ListSelect';
+import { ListToolbar } from '@/components/list/ListToolbar';
+import { Pagination } from '@/components/list/Pagination';
+import { SelectionBar } from '@/components/list/SelectionBar';
+import { paginate, pageSlice, parseEnum, parsePage, parseQuery } from '@/lib/list';
 
 const METRICS: { id: string; label: string; value: string; delta: string; tone: MetricTone }[] = [
   {
@@ -127,6 +136,42 @@ export function DataTableDemo() {
   );
 }
 
+/** SelectionBar above a DataTable with selectAll="outside" (09-products). */
+export function SelectionBarDemo() {
+  const [selected, setSelected] = useState<string[]>([]);
+  const [last, setLast] = useState<string | null>(null);
+  const all = selected.length === ROWS.length;
+  return (
+    <>
+      <SelectionBar
+        count={selected.length}
+        total={ROWS.length}
+        onToggleAll={() => setSelected(all ? [] : ROWS.map((r) => r.id))}
+        toggleLabel="Select all sample products"
+        actions={['Set as active', 'Archive'].map((label) => ({
+          label,
+          onClick: () => setLast(label),
+        }))}
+        aside={<span className="text-[11px] text-muted">Aside slot</span>}
+      />
+      <DataTable
+        caption="Sample products with a selection bar"
+        columns={COLUMNS}
+        rows={ROWS}
+        getRowId={(r) => r.id}
+        rowSize="media"
+        selectable
+        selectAll="outside"
+        selectedIds={selected}
+        onSelectionChange={setSelected}
+      />
+      <p className="mt-3 text-[11px] text-muted" aria-live="polite">
+        {last ? `Last action: ${last}` : 'Actions are disabled until a row is selected.'}
+      </p>
+    </>
+  );
+}
+
 export function OverlayDemo() {
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
@@ -185,6 +230,120 @@ export function OverlayDemo() {
       >
         You can restore archived products from the Archived tab at any time.
       </Modal>
+    </div>
+  );
+}
+
+export interface DemoSite {
+  id: string;
+  name: string;
+  area: string;
+  status: 'active' | 'paused' | 'closed';
+}
+
+const SITE_STATUSES = ['active', 'paused', 'closed'] as const;
+const SITE_CHIP = { active: 'accent', paused: 'neutral', closed: 'dark' } as const;
+const SITE_COLUMNS: DataTableColumn<DemoSite>[] = [
+  { key: 'name', header: 'Site', render: (s) => <span className="font-semibold">{s.name}</span> },
+  { key: 'area', header: 'Area' },
+  {
+    key: 'status',
+    header: 'Status',
+    render: (s) => (
+      <Chip variant={SITE_CHIP[s.status]} dot>
+        {s.status}
+      </Chip>
+    ),
+  },
+];
+
+/**
+ * The list-page pattern on a static page: reads the URL in the browser and filters fixed rows.
+ * Real list pages read searchParams on the server and call src/lib/data instead.
+ */
+export function ListPatternDemo({ sites, empty }: { sites: DemoSite[]; empty: ReactNode }) {
+  const params = useSearchParams();
+  const get = (key: string) => params.get(key) ?? undefined;
+  const view = get('view') === 'list' ? 'list' : 'board';
+  const status = parseEnum(get('status'), SITE_STATUSES);
+  const q = parseQuery(get('q'));
+  const size = get('size') === '5' ? 5 : 3;
+
+  const matching = sites.filter((s) => !q || s.name.toLowerCase().includes(q.toLowerCase()));
+  const inStatus = status ? matching.filter((s) => s.status === status) : matching;
+  const info = paginate(inStatus.length, parsePage(get('page')), size);
+
+  return (
+    <div>
+      <ListToolbar
+        start={
+          <FilterTabs
+            param="view"
+            aria-label="Demo view"
+            variant="pill"
+            value={view}
+            defaultValue="board"
+            items={[
+              { value: 'board', label: 'Board' },
+              { value: 'list', label: 'List' },
+            ]}
+          />
+        }
+      >
+        <ListSearch value={q} placeholder="Search sites" className="w-[220px]" />
+        <ListSelect
+          param="size"
+          label="Rows per page"
+          value={String(size)}
+          defaultValue="3"
+          options={[
+            { value: '3', label: '3 per page' },
+            { value: '5', label: '5 per page' },
+          ]}
+        />
+        <ListFilterButton label="Filters" />
+      </ListToolbar>
+      <div className="mt-4 rounded-[var(--radius-card-sm)] bg-mist p-5">
+        <p className="mb-3 text-[11px] text-muted">
+          surface=&quot;card&quot; inside a card-like box
+        </p>
+        <ListToolbar
+          start={
+            <FilterTabs
+              param="status"
+              aria-label="Site status"
+              value={status ?? 'all'}
+              defaultValue="all"
+              items={[
+                { value: 'all', label: 'All', count: matching.length },
+                ...SITE_STATUSES.map((s) => ({
+                  value: s,
+                  label: s[0].toUpperCase() + s.slice(1),
+                  count: matching.filter((m) => m.status === s).length,
+                })),
+              ]}
+            />
+          }
+        >
+          <ListSearch value={q} placeholder="Search sites" surface="card" className="w-[220px]" />
+          <ListFilterButton label="More" surface="card" />
+        </ListToolbar>
+        <DataTable
+          className="mt-3"
+          columns={SITE_COLUMNS}
+          rows={pageSlice(inStatus, info)}
+          getRowId={(s) => s.id}
+          caption="Demo sites"
+          empty={empty}
+        />
+        <Pagination
+          className="mt-3"
+          info={info}
+          noun="sites"
+          pathname="/dev/components"
+          searchParams={Object.fromEntries(params.entries())}
+        />
+      </div>
     </div>
   );
 }

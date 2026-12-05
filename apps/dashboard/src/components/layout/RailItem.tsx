@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { NAV_ICON_SIZE, NAV_ICON_WEIGHT } from '@/config/nav';
+import { NAV_ICON_SIZE, NAV_ICON_SIZE_CLOSED, NAV_ICON_WEIGHT } from '@/config/nav';
 import { cn } from '@/lib/cn';
 import type { NavItem } from '@/types/nav';
 
@@ -13,14 +13,16 @@ interface RailItemProps {
   item: NavItem;
   active: boolean;
   variant: 'closed' | 'open';
+  /** Count that needs attention, already resolved from badgeKey or badge. 0 or none: no badge. */
+  badge?: number;
 }
 
 /*
  * One rail link. Active styling (white tab + SVG fillets) keys off aria-current,
  * see .rail-item in globals.css.
  */
-export function RailItem({ item, active, variant }: RailItemProps) {
-  const { label, href, icon: Icon, badge } = item;
+export function RailItem({ item, active, variant, badge }: RailItemProps) {
+  const { label, href, icon: Icon } = item;
   const hasBadge = badge !== undefined && badge > 0;
 
   if (variant === 'closed') {
@@ -29,18 +31,20 @@ export function RailItem({ item, active, variant }: RailItemProps) {
         href={href}
         aria-current={active ? 'page' : undefined}
         className={cn(
-          'rail-item group relative mb-0.5 flex h-[42px] w-[72px] items-center rounded-l-[var(--tab-radius)] pl-5',
+          // 09-products: items sit 46px apart and the active tab is 42px tall, so the link is 42px
+          // with 2px margins inside its 46px <li>.
+          'rail-item group relative my-[2px] flex h-[42px] w-[72px] items-center rounded-l-[var(--tab-radius)] pl-5',
           'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-lavender',
           active ? 'bg-white text-ink' : 'text-rail-text hover:text-white',
         )}
       >
-        <Icon size={NAV_ICON_SIZE} weight={NAV_ICON_WEIGHT} aria-hidden />
+        <Icon size={NAV_ICON_SIZE_CLOSED} weight={NAV_ICON_WEIGHT} aria-hidden />
         {hasBadge && (
           <>
             <span
               aria-hidden
               className={cn(
-                'absolute top-[10px] right-[22px] size-3 rounded-full border-2 bg-lavender',
+                'absolute top-[11px] right-[24px] size-[9px] rounded-full border-2 bg-lavender',
                 active ? 'border-white' : 'border-ink',
               )}
             />
@@ -60,7 +64,8 @@ export function RailItem({ item, active, variant }: RailItemProps) {
       className={cn(
         // -mr-[2px]: the tab overhangs the rail edge by 2px (like the closed 72px item and the
         // fillets) so the rail's anti-aliased edge never shows as a hairline beside the tab.
-        'rail-item relative -mr-[2px] mb-px flex h-[37px] items-center gap-3 rounded-l-[var(--tab-radius)] px-4 text-[14px] font-medium whitespace-nowrap',
+        // ml-1: the tab starts at x 26 like the pills; 37px tab, items 39px apart (03, 05, 07).
+        'rail-item relative -mr-[2px] mb-[2px] ml-1 flex h-[37px] items-center gap-3 rounded-l-[var(--tab-radius)] px-4 text-[14px] font-medium whitespace-nowrap',
         'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-lavender',
         active ? 'bg-white text-ink' : 'text-rail-text-open hover:text-white',
       )}
@@ -69,8 +74,8 @@ export function RailItem({ item, active, variant }: RailItemProps) {
       <span>{label}</span>
       {hasBadge && (
         // mr-4 on top of the item's 16px right padding puts the pill ~30px from the rail edge
-        // (the item overhangs the rail by 2px), as in 03-overview.png. Labels and icons don't move.
-        <span className="mr-4 ml-auto rounded-full bg-lavender px-2 text-[11px] leading-[18px] font-bold text-ink">
+        // (the item overhangs the rail by 2px), as in 03-overview.png. 15px tall: "24" is 27px wide.
+        <span className="mr-4 ml-auto rounded-full bg-lavender px-1.5 text-[11px] leading-[15px] font-semibold text-ink">
           {badge}
           <span className="sr-only"> need attention</span>
         </span>

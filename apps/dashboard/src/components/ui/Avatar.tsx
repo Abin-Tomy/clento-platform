@@ -1,13 +1,15 @@
 import type { HTMLAttributes } from 'react';
 import { cn } from '@/lib/cn';
 
-export type AvatarSize = 24 | 32 | 40;
-export type AvatarTone = 'ink' | 'lavender' | 'mist';
+export type AvatarSize = 24 | 32 | 40 | 52;
+export type AvatarTone = 'ink' | 'lavender' | 'mist' | 'violet' | 'graphite' | 'white';
 
 const SIZES: Record<AvatarSize, string> = {
   24: 'size-6 text-[11px]',
   32: 'size-8 text-xs',
   40: 'size-10 text-sm',
+  // 03-overview staff on duty.
+  52: 'size-[52px] text-[17px]',
 };
 
 const TONES: Record<AvatarTone, string> = {
@@ -15,6 +17,10 @@ const TONES: Record<AvatarTone, string> = {
   lavender: 'bg-lavender text-ink',
   // 1px line border so it stays visible on mist fills and card surfaces.
   mist: 'border border-line bg-mist text-ink',
+  violet: 'bg-violet text-white',
+  graphite: 'bg-graphite-2 text-white',
+  // For counts such as "+8" on card surfaces.
+  white: 'bg-white text-ink',
 };
 
 export interface AvatarProps extends HTMLAttributes<HTMLSpanElement> {

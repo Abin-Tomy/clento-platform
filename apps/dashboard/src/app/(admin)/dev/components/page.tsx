@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import type { ReactNode } from 'react';
+import { Suspense, type ReactNode } from 'react';
 import {
   CalendarCheck,
   CaretDown,
@@ -9,9 +9,12 @@ import {
   Drop,
   Plus,
   Sparkle,
+  UsersThree,
   Tray,
   CurrencyInr,
 } from '@phosphor-icons/react/ssr';
+import { LineChart, type LineChartPoint } from '@/components/charts/LineChart';
+import { niceTicks } from '@/components/charts/scale';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Avatar, type AvatarSize, type AvatarTone } from '@/components/ui/Avatar';
 import { AvatarGroup } from '@/components/ui/AvatarGroup';
@@ -31,13 +34,64 @@ import { StatCard } from '@/components/ui/StatCard';
 import { Switch } from '@/components/ui/Switch';
 import { Tabs } from '@/components/ui/Tabs';
 import { Textarea } from '@/components/ui/Textarea';
-import { DataTableDemo, MetricCardDemo, OverlayDemo } from './_demos';
+import {
+  DataTableDemo,
+  SelectionBarDemo,
+  ListPatternDemo,
+  MetricCardDemo,
+  OverlayDemo,
+  type DemoSite,
+} from './_demos';
 
 export const metadata: Metadata = { title: 'Components', robots: { index: false } };
 
 const CHIP_VARIANTS: ChipVariant[] = ['neutral', 'accent', 'dark', 'success', 'danger', 'warning'];
-const AVATAR_SIZES: AvatarSize[] = [24, 32, 40];
-const AVATAR_TONES: AvatarTone[] = ['ink', 'lavender', 'mist'];
+const AVATAR_SIZES: AvatarSize[] = [24, 32, 40, 52];
+const AVATAR_TONES: AvatarTone[] = ['ink', 'lavender', 'mist', 'violet', 'graphite', 'white'];
+
+/*
+ * Small fixed dataset for the LineChart demo, kept in this file on purpose: the showcase must
+ * not read src/mocks. Values in rupees; secondary is an order count.
+ */
+const DEMO_DAYS = [
+  ['1 Dec', 42000, 39000, 22],
+  ['2 Dec', 45500, 41000, 26],
+  ['3 Dec', 44000, 43500, 24],
+  ['4 Dec', 51000, 42000, 31],
+  ['5 Dec', 48500, 44000, 28],
+  ['6 Dec', 39500, 40500, 19],
+  ['7 Dec', 53000, 45000, 34],
+  ['8 Dec', 56500, 47500, 36],
+  ['9 Dec', 52000, 46000, 30],
+  ['10 Dec', 58000, 48000, 38],
+] as const;
+const DEMO_TICKS = niceTicks(Math.max(...DEMO_DAYS.map((d) => Math.max(d[1], d[2])))).map(
+  (value) => ({ value, label: value === 0 ? '0' : `₹${value / 1000}K` }),
+);
+const DEMO_POINTS: LineChartPoint[] = DEMO_DAYS.map(([day, revenue, previous, orders], i) => ({
+  key: day,
+  xLabel: i % 3 === 0 ? day : undefined,
+  primary: revenue,
+  comparison: previous,
+  secondary: orders,
+  tooltip: {
+    title: `${day} 2026`,
+    primary: `₹${revenue.toLocaleString('en-IN')} revenue`,
+    secondary: `${orders} orders`,
+  },
+}));
+
+/* Fixed sample rows for the list-pattern demo (not mock data, not from src/mocks). */
+const DEMO_SITES: DemoSite[] = [
+  { id: 'site-01', name: 'Banjara Heights', area: 'Banjara Hills', status: 'active' },
+  { id: 'site-02', name: 'Cyber Gateway', area: 'HITEC City', status: 'active' },
+  { id: 'site-03', name: 'Lakeview Towers', area: 'Kondapur', status: 'paused' },
+  { id: 'site-04', name: 'Mindspace Block C', area: 'Madhapur', status: 'active' },
+  { id: 'site-05', name: 'Necklace Road Offices', area: 'Khairatabad', status: 'closed' },
+  { id: 'site-06', name: 'Orion Mall', area: 'Gachibowli', status: 'active' },
+  { id: 'site-07', name: 'Pearl Residency', area: 'Begumpet', status: 'paused' },
+  { id: 'site-08', name: 'Skyline Clinic', area: 'Jubilee Hills', status: 'active' },
+];
 
 function Section({
   title,
@@ -150,6 +204,13 @@ export default function ComponentsShowcasePage() {
               </Chip>
             ))}
           </Row>
+          <Row label="size compact">
+            {CHIP_VARIANTS.map((v) => (
+              <Chip key={v} variant={v} size="compact">
+                {v}
+              </Chip>
+            ))}
+          </Row>
         </Section>
 
         <Section title="Avatar and AvatarGroup">
@@ -183,6 +244,20 @@ export default function ComponentsShowcasePage() {
             <AvatarGroup
               people={[{ name: 'Ravi Kumar' }, { name: 'Nagma Rao', tone: 'lavender' }]}
               size={24}
+            />
+          </Row>
+          <Row label="group 52">
+            <AvatarGroup
+              people={[
+                { name: 'Ravi Kumar', tone: 'ink' },
+                { name: 'Nagma Reddy', tone: 'violet' },
+                { name: 'Lakshmi Prasad', tone: 'lavender' },
+                { name: 'Imran Shaikh', tone: 'graphite' },
+                { name: 'Sunitha Rao' },
+                { name: 'Venkatesh Goud' },
+              ]}
+              max={4}
+              size={52}
             />
           </Row>
         </Section>
@@ -224,6 +299,40 @@ export default function ComponentsShowcasePage() {
               delta="+14%"
               footnote="bookings"
               variant="dark"
+            />
+          </div>
+          <p className="mt-5 mb-2 text-[11px] text-muted">
+            shape=&quot;compact&quot; (07-orders: 75px, delta centred on the value)
+          </p>
+          <div className="grid grid-cols-4 gap-[23px]">
+            <StatCard shape="compact" label="Orders today" value="48" delta="+6.7%" />
+            <StatCard shape="compact" label="Orders to pack" value="12" delta="-3" trend="down" />
+            <StatCard shape="compact" label="Avg order value" value="₹827" delta="+5.4%" />
+            <StatCard shape="compact" label="Delivered on time" value="94%" delta="+1.5%" />
+          </div>
+          <p className="mt-5 mb-2 text-[11px] text-muted">shape=&quot;tile&quot; (03-overview)</p>
+          <div className="grid grid-cols-3 gap-[14px]">
+            <StatCard
+              shape="tile"
+              label="Daily housekeeping"
+              value="142"
+              icon={Sparkle}
+              footnote="bookings this month"
+            />
+            <StatCard
+              shape="tile"
+              variant="dark"
+              label="Deep cleaning"
+              value="48"
+              icon={Drop}
+              footnote="bookings, +14%"
+            />
+            <StatCard
+              shape="tile"
+              label="Washroom care"
+              value="51"
+              icon={UsersThree}
+              footnote="bookings, +2.0%"
             />
           </div>
         </Section>
@@ -274,6 +383,11 @@ export default function ComponentsShowcasePage() {
             <Checkbox aria-label="Indeterminate" indeterminate />
             <Checkbox aria-label="Disabled" disabled />
             <Checkbox aria-label="Disabled checked" disabled defaultChecked />
+          </Row>
+          <Row label="size sm (16px, table rows)">
+            <Checkbox size="sm" aria-label="Small unchecked" />
+            <Checkbox size="sm" aria-label="Small checked" defaultChecked />
+            <Checkbox size="sm" aria-label="Small indeterminate" indeterminate />
           </Row>
           <Row label="with label">
             <Checkbox label="Visible in the customer app" defaultChecked />
@@ -337,9 +451,101 @@ export default function ComponentsShowcasePage() {
               ]}
             />
           </div>
+          <div className="mt-5">
+            <Tabs
+              aria-label="Demo view"
+              variant="pill"
+              items={[
+                { id: 'board', label: 'Board' },
+                { id: 'list', label: 'List' },
+                { id: 'calendar', label: 'Calendar' },
+                { id: 'map', label: 'Map', disabled: true },
+              ]}
+            />
+          </div>
+          <div className="mt-5 rounded-[var(--radius-card-sm)] bg-mist p-5">
+            <Tabs
+              aria-label="Demo range"
+              variant="segmented"
+              leading={
+                <h3 className="text-[16px] font-bold">
+                  variant=&quot;segmented&quot; with leading
+                </h3>
+              }
+              panelClassName="mt-3"
+              items={[
+                {
+                  id: 'weekly',
+                  label: 'Weekly',
+                  panel: <p className="text-xs text-muted">Weekly panel.</p>,
+                },
+                {
+                  id: 'monthly',
+                  label: 'Monthly',
+                  panel: <p className="text-xs text-muted">Monthly panel.</p>,
+                },
+              ]}
+            />
+          </div>
         </Section>
 
-        <Section title="DataTable (default rows 51px, media rows 76px)" wide>
+        <Section
+          title="LineChart with ChartHover (hover, or focus the plot and use arrow keys)"
+          wide
+        >
+          <div className="max-w-[690px]">
+            <LineChart
+              points={DEMO_POINTS}
+              yTicks={DEMO_TICKS}
+              secondaryMax={niceTicks(38, 1, 2)[1]}
+              summary="Demo revenue, 1 to 10 Dec 2026: ₹39.5K to ₹58K a day against ₹39K to ₹48K the week before. Orders 19 to 38 a day."
+              exploreLabel="Demo revenue and orders. Use the arrow keys to move between days."
+              table={{
+                caption: 'Demo revenue and orders, 1 to 10 Dec 2026',
+                head: ['Date', 'Revenue', 'Previous', 'Orders'],
+                rows: DEMO_DAYS.map(([day, revenue, previous, orders]) => [
+                  day,
+                  `₹${revenue.toLocaleString('en-IN')}`,
+                  `₹${previous.toLocaleString('en-IN')}`,
+                  String(orders),
+                ]),
+              }}
+            />
+          </div>
+        </Section>
+
+        <Section title="PageHeader spacing" wide>
+          <p className="mb-2 text-[11px] text-muted">
+            spacing=&quot;tight&quot; with hideTitle: 8px from the breadcrumb row to the content
+            (03-overview). The default leaves the 22px card gap.
+          </p>
+          <div className="grid grid-cols-2 gap-[var(--card-gap)]">
+            <div className="rounded-[var(--radius-card-sm)] border border-dashed border-control-border p-3">
+              <PageHeader
+                breadcrumb="Dev / Tight"
+                title="Tight example"
+                subtitle=""
+                hideTitle
+                spacing="tight"
+              />
+              <div className="h-10 rounded-xl bg-pale" />
+            </div>
+            <div className="rounded-[var(--radius-card-sm)] border border-dashed border-control-border p-3">
+              <PageHeader
+                breadcrumb="Dev / Default"
+                title="Default example"
+                subtitle=""
+                hideTitle
+              />
+              <div className="h-10 rounded-xl bg-pale" />
+            </div>
+          </div>
+        </Section>
+
+        <Section
+          title="DataTable (default rows 51px, media rows 76px; SelectionBar with selectAll outside)"
+          wide
+        >
           <DataTable
             caption="Sample orders"
             columns={[
@@ -382,6 +588,9 @@ export default function ComponentsShowcasePage() {
             <DataTableDemo />
           </div>
           <div className="mt-6">
+            <SelectionBarDemo />
+          </div>
+          <div className="mt-6">
             <DataTable
               caption="Empty table"
               columns={[
@@ -393,6 +602,29 @@ export default function ComponentsShowcasePage() {
               empty="No products match these filters."
             />
           </div>
+        </Section>
+
+        <Section
+          title="List pattern (URL-bound: FilterTabs, ListToolbar, ListSearch, ListSelect, Pagination; plus ListFilterButton)"
+          wide
+        >
+          <p className="mb-4 text-xs text-muted">
+            Every control writes to this page&apos;s URL (?view=, ?status=, ?q=, ?size=, ?page=), so
+            reload and back/forward restore it. Eight fixed sample rows, filtered in the browser
+            here; real pages filter on the server.
+          </p>
+          <Suspense fallback={<p className="text-xs text-muted">Loading the demo…</p>}>
+            <ListPatternDemo
+              sites={DEMO_SITES}
+              empty={
+                <EmptyState
+                  as="h3"
+                  title="No sites match"
+                  description="Clear the search or pick another status."
+                />
+              }
+            />
+          </Suspense>
         </Section>
 
         <Section title="Illustration">

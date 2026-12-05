@@ -4,9 +4,20 @@ export interface NavItem {
   label: string;
   href: string;
   icon: Icon;
-  /** Count of items that need attention. Shown as a dot (closed rail) or a pill (open rail). */
+  /** Which data-layer count to show as the badge (getNavBadges). */
+  badgeKey?: NavBadgeKey;
+  /**
+   * Fixed count, only for sections whose data does not exist yet. Shown as a dot (closed rail)
+   * or a pill (open rail), like a badgeKey count.
+   */
   badge?: number;
 }
+
+/** Rail badges fed from the data layer. */
+export type NavBadgeKey = 'bookings' | 'orders' | 'inventory';
+
+/** Counts that need attention, per badge key. */
+export type NavBadges = Record<NavBadgeKey, number>;
 
 export interface NavGroup {
   label: string;

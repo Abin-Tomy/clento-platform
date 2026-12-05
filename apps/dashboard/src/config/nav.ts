@@ -22,15 +22,23 @@ import {
 import type { NavAction, NavGroup, NavItem } from '@/types/nav';
 
 export const NAV_ICON_SIZE = 22;
+/** Closed rail icons are larger: ~20px glyphs in 09-products.png. */
+export const NAV_ICON_SIZE_CLOSED = 24;
 export const NAV_ICON_WEIGHT = 'duotone';
 
 /** Closed rail only, above the first group. Opens nothing yet. */
 export const NAV_SEARCH: NavAction = { label: 'Search', icon: MagnifyingGlass };
 
-/** Bottom of the rail. No action yet. */
+/** Open rail footer only. No action yet. TODO(auth): sign out once auth exists. */
 export const NAV_SIGN_OUT: NavAction = { label: 'Sign out', icon: SignOut };
 
-// Badge counts are hard-coded placeholders until the data layer exists.
+/**
+ * Bottom of the closed rail: opens the full menu (02-navigation). The reference draws it with
+ * the same arrow-out-of-a-box glyph as sign out.
+ */
+export const NAV_EXPAND: NavAction = { label: 'Expand menu', icon: SignOut };
+
+/// badgeKey: the count comes from getNavBadges() (src/lib/data/nav.ts), passed to the Rail.
 export const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Workspace',
@@ -42,16 +50,16 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Services',
     items: [
-      { label: 'Bookings', href: '/bookings', icon: CalendarCheck, badge: 24 },
+      { label: 'Bookings', href: '/bookings', icon: CalendarCheck, badgeKey: 'bookings' },
       { label: 'Contracts', href: '/contracts', icon: FileText },
     ],
   },
   {
     label: 'Store',
     items: [
-      { label: 'Orders', href: '/orders', icon: Tray, badge: 12 },
+      { label: 'Orders', href: '/orders', icon: Tray, badgeKey: 'orders' },
       { label: 'Products', href: '/products', icon: Package },
-      { label: 'Inventory', href: '/inventory', icon: Warehouse, badge: 5 },
+      { label: 'Inventory', href: '/inventory', icon: Warehouse, badgeKey: 'inventory' },
       { label: 'Purchase orders', href: '/purchase-orders', icon: Truck },
     ],
   },
@@ -60,6 +68,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { label: 'Customers', href: '/customers', icon: UserCircle },
       { label: 'Staff', href: '/staff', icon: UsersThree },
+      // TODO(data): Complaints data does not exist yet; this 3 is a fixed placeholder.
       { label: 'Complaints', href: '/complaints', icon: Headset, badge: 3 },
     ],
   },

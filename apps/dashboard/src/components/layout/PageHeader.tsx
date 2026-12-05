@@ -8,6 +8,8 @@ interface PageHeaderProps {
   actions?: ReactNode;
   /** Render only the breadcrumb row and the actions, for pages whose content carries its own heading. */
   hideTitle?: boolean;
+  /** tight: 8px to the content instead of the card gap (03-overview, where cards start just under the topbar). */
+  spacing?: 'default' | 'tight';
 }
 
 /*
@@ -20,11 +22,15 @@ export function PageHeader({
   subtitle,
   actions,
   hideTitle = false,
+  spacing = 'default',
 }: PageHeaderProps) {
-  const actionsSlot = actions && <div className="flex shrink-0 items-center gap-3">{actions}</div>;
+  // 9px between action buttons (05-bookings, 07-orders).
+  const actionsSlot = actions && (
+    <div className="flex shrink-0 items-center gap-[9px]">{actions}</div>
+  );
 
   return (
-    <header className="mb-[var(--card-gap)]">
+    <header className={spacing === 'tight' ? 'mb-2' : 'mb-[var(--card-gap)]'}>
       <p className="flex h-10 items-center text-xs text-muted">{breadcrumb}</p>
       {hideTitle ? (
         <>
@@ -33,10 +39,10 @@ export function PageHeader({
           {actionsSlot && <div className="mt-2 flex justify-end">{actionsSlot}</div>}
         </>
       ) : (
-        <div className="mt-2 flex items-end justify-between gap-6">
+        <div className="mt-1.5 flex items-end justify-between gap-6">
           <div className="min-w-0">
-            <h1 className="title text-[40px]">{title}</h1>
-            <p className="mt-2 text-xs text-muted">{subtitle}</p>
+            <h1 className="title text-[44px]">{title}</h1>
+            <p className="mt-[3px] text-[13px] leading-4 text-muted">{subtitle}</p>
           </div>
           {actionsSlot}
         </div>

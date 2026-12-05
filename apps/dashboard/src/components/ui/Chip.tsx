@@ -2,10 +2,18 @@ import type { HTMLAttributes } from 'react';
 import { cn } from '@/lib/cn';
 
 export type ChipVariant = 'neutral' | 'accent' | 'dark' | 'success' | 'danger' | 'warning';
+/** md: 24px, 11px label (07 tables). compact: 19px, 12px label (05 board cards). */
+export type ChipSize = 'md' | 'compact';
+
+const SIZES: Record<ChipSize, string> = {
+  md: 'h-6 px-[11px] text-[11px]',
+  compact: 'h-[19px] px-2.5 text-[12px]',
+};
 
 const VARIANTS: Record<ChipVariant, { chip: string; dot: string }> = {
-  neutral: { chip: 'bg-chip text-ink', dot: 'bg-ink' },
-  accent: { chip: 'bg-pale text-violet-ink', dot: 'bg-violet' },
+  // 07-orders: neutral and accent labels and dots share one colour each.
+  neutral: { chip: 'bg-chip text-chip-ink', dot: 'bg-chip-ink' },
+  accent: { chip: 'bg-pale text-violet-deep', dot: 'bg-violet-deep' },
   dark: { chip: 'bg-ink text-white', dot: 'bg-lavender' },
   // Status colours: use sparingly (tokens.md).
   success: { chip: 'bg-status-green-bg text-status-green', dot: 'bg-status-green' },
@@ -15,6 +23,7 @@ const VARIANTS: Record<ChipVariant, { chip: string; dot: string }> = {
 
 export interface ChipProps extends HTMLAttributes<HTMLSpanElement> {
   variant?: ChipVariant;
+  size?: ChipSize;
   /** 6px leading dot in the variant's accent colour. */
   dot?: boolean;
 }
@@ -22,6 +31,7 @@ export interface ChipProps extends HTMLAttributes<HTMLSpanElement> {
 /** Status / tag pill. Not interactive. */
 export function Chip({
   variant = 'neutral',
+  size = 'md',
   dot = false,
   className,
   children,
@@ -32,7 +42,8 @@ export function Chip({
     <span
       {...rest}
       className={cn(
-        'inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full px-[11px] text-[11px] font-semibold whitespace-nowrap',
+        'inline-flex shrink-0 items-center gap-1.5 rounded-full font-semibold whitespace-nowrap',
+        SIZES[size],
         v.chip,
         className,
       )}

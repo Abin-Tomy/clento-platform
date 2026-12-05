@@ -5,13 +5,18 @@ import { Check, Minus } from '@phosphor-icons/react/ssr';
 import { cn } from '@/lib/cn';
 import { FOCUS_RING } from '@/lib/ui';
 
-export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> {
+export interface CheckboxProps extends Omit<
+  InputHTMLAttributes<HTMLInputElement>,
+  'type' | 'size'
+> {
   /** Shows a dash. Sets the native indeterminate property (aria reads it as "mixed"). */
   indeterminate?: boolean;
   /** Optional visible label next to the box. Without it, pass aria-label. */
   label?: ReactNode;
   /** dark: for the dark login panel (white outline, lavender when checked). */
   tone?: 'light' | 'dark';
+  /** md: 18px. sm: 16px, for table rows (07-orders). */
+  size?: 'md' | 'sm';
 }
 
 /**
@@ -21,10 +26,12 @@ export function Checkbox({
   indeterminate = false,
   label,
   tone = 'light',
+  size = 'md',
   className,
   ...rest
 }: CheckboxProps) {
   const dark = tone === 'dark';
+  const box = size === 'sm' ? 'size-4 rounded-[5px]' : 'size-[18px] rounded-[6px]';
   const ref = useRef<HTMLInputElement>(null);
 
   // indeterminate is a DOM property only, not an attribute.
@@ -32,14 +39,15 @@ export function Checkbox({
     if (ref.current) ref.current.indeterminate = indeterminate;
   }, [indeterminate]);
 
-  const box = (
-    <span className="relative inline-grid size-[18px] shrink-0 place-items-center">
+  const control = (
+    <span className={cn('relative inline-grid shrink-0 place-items-center', box)}>
       <input
         ref={ref}
         type="checkbox"
         {...rest}
         className={cn(
-          'peer size-[18px] cursor-pointer appearance-none rounded-[6px] border transition-colors motion-reduce:transition-none',
+          'peer cursor-pointer appearance-none border transition-colors motion-reduce:transition-none',
+          box,
           dark
             ? 'border-white/40 bg-white/10 checked:border-lavender checked:bg-lavender indeterminate:border-lavender indeterminate:bg-lavender'
             : 'border-control-border bg-white checked:border-ink checked:bg-ink indeterminate:border-ink indeterminate:bg-ink',
@@ -69,7 +77,7 @@ export function Checkbox({
     </span>
   );
 
-  if (!label) return box;
+  if (!label) return control;
   return (
     <label
       className={cn(
@@ -78,7 +86,7 @@ export function Checkbox({
         className,
       )}
     >
-      {box}
+      {control}
       {label}
     </label>
   );

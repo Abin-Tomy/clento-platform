@@ -8,7 +8,7 @@ export function Topbar() {
     <div className="flex items-center gap-3">
       <label
         className={cn(
-          'flex h-10 w-[360px] items-center gap-2.5 rounded-full bg-mist pr-1.5 pl-4 text-muted',
+          'flex h-10 w-[360px] items-center gap-2.5 rounded-full bg-mist pr-3.5 pl-4 text-muted',
           FOCUS_WITHIN_RING,
         )}
       >
@@ -19,7 +19,8 @@ export function Topbar() {
           placeholder="Search orders, customers, products"
           className="min-w-0 flex-1 bg-transparent text-[13px] text-ink outline-none placeholder:text-muted"
         />
-        <kbd className="rounded-full bg-pale px-2 font-sans text-[11px] leading-[22px] font-semibold text-violet-ink">
+        {/* 09-products: cream chip, muted regular text, 17px tall, 14px from the pill's end. */}
+        <kbd className="rounded-full bg-cream px-[7px] font-sans text-[11px] leading-[17px] text-muted">
           Ctrl K
         </kbd>
       </label>
@@ -27,7 +28,7 @@ export function Topbar() {
       <button
         type="button"
         className={cn(
-          'flex h-10 items-center gap-2 rounded-full bg-mist px-4 text-[14px] font-semibold',
+          'flex h-10 items-center gap-[7px] rounded-full bg-mist pr-[13px] pl-3 text-[13px] font-semibold',
           FOCUS_RING,
         )}
       >
