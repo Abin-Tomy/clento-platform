@@ -1,15 +1,14 @@
 import 'server-only';
 import { currentAdmin } from '@/mocks/admin';
-import { dailyStats, monthlyStats } from '@/mocks/analytics';
 import { bookingCounts, bookings } from '@/mocks/bookings';
 import { customers } from '@/mocks/customers';
 import { orders } from '@/mocks/orders';
 import { products } from '@/mocks/products';
 import { staff } from '@/mocks/staff';
-import type { DailyStat, MonthlyStat, RevenueRange, RevenueSeries } from '@/types/analytics';
+import type { RevenueRange, RevenueSeries } from '@/types/analytics';
 import type { BookingCount, ServiceId } from '@/types/booking';
 import type { OverviewData, ServiceSummary } from '@/types/overview';
-import { orderTotal } from './orders';
+import { getDailyRevenue, getMonthlyRevenue } from './revenue';
 import { TODAY } from './today';
 
 /*
@@ -31,44 +30,16 @@ const SERVICES = Object.keys(SERVICE_LABELS) as ServiceId[];
 
 const todays = <T extends { date: string }>(rows: T[]) => rows.filter((r) => r.date === TODAY);
 
-/** Today's revenue and order count, summed from today's booking and order records. */
-function todayStat(): DailyStat {
-  const todayOrders = todays(orders);
-  const revenue =
-    todays(bookings).reduce((sum, b) => sum + b.amount, 0) +
-    todayOrders.reduce((sum, o) => sum + orderTotal(o), 0);
-  return { date: TODAY, revenue, orders: todayOrders.length };
-}
-
-/** Daily series up to and including today. Dates are consecutive. */
-function allDays(): DailyStat[] {
-  return [...dailyStats, todayStat()];
-}
-
-/** Monthly series: literal months, then complete months summed from the daily series. */
-function allMonths(): MonthlyStat[] {
-  const fromDaily = new Map<string, MonthlyStat>();
-  for (const d of dailyStats) {
-    const month = d.date.slice(0, 7);
-    const m = fromDaily.get(month) ?? { month, revenue: 0, orders: 0 };
-    m.revenue += d.revenue;
-    m.orders += d.orders;
-    fromDaily.set(month, m);
-  }
-  // The current month is incomplete, so the chart stops at the last full month.
-  fromDaily.delete(TODAY.slice(0, 7));
-  return [...monthlyStats, ...fromDaily.values()];
-}
-
 const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
 
 /**
  * weekly: the last 30 days, one point a day, plotting trailing 7-day revenue against the same
- * measure 30 days earlier. monthly: the last 12 full months against the year before.
+ * measure 30 days earlier. monthly: the last 12 full months against the year before. Revenue
+ * comes from src/lib/data/revenue.ts; this only arranges it for the chart.
  */
 export async function getRevenueSeries(range: RevenueRange): Promise<RevenueSeries> {
   if (range === 'weekly') {
-    const days = allDays();
+    const days = await getDailyRevenue();
     const trailing = (i: number) => sum(days.slice(i - 6, i + 1).map((d) => d.revenue));
     const start = days.length - 30;
     const points = days.slice(start).map((d, k) => {
@@ -83,7 +54,7 @@ export async function getRevenueSeries(range: RevenueRange): Promise<RevenueSeri
     });
     return { range, points };
   }
-  const months = allMonths();
+  const months = await getMonthlyRevenue();
   const start = months.length - 12;
   const points = months.slice(start).map((m, k) => ({
     key: m.month,
@@ -124,7 +95,7 @@ export async function getOverviewData(range: RevenueRange = 'weekly'): Promise<O
   }));
 
   // New customers: joined within the 30 days ending today (dates compare as text).
-  const days = allDays();
+  const days = await getDailyRevenue();
   const windowStart = days[days.length - 30].date;
   const newCustomers = customers.filter(
     (c) => c.joinedOn >= windowStart && c.joinedOn <= TODAY,

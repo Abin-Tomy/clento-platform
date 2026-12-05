@@ -38,7 +38,7 @@ export const NAV_SIGN_OUT: NavAction = { label: 'Sign out', icon: SignOut };
  */
 export const NAV_EXPAND: NavAction = { label: 'Expand menu', icon: SignOut };
 
-// Badge counts are hard-coded placeholders until the data layer exists.
+/// badgeKey: the count comes from getNavBadges() (src/lib/data/nav.ts), passed to the Rail.
 export const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Workspace',
@@ -50,19 +50,16 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Services',
     items: [
-      // Bookings 24 = today's open bookings, i.e. new + assigned + in progress (3 + 9 + 12);
-      // getBookingSummary().open in src/lib/data/bookings.ts gives the same number.
-      // TODO(data): feed this badge from getBookingSummary() instead of hard-coding it.
-      { label: 'Bookings', href: '/bookings', icon: CalendarCheck, badge: 24 },
+      { label: 'Bookings', href: '/bookings', icon: CalendarCheck, badgeKey: 'bookings' },
       { label: 'Contracts', href: '/contracts', icon: FileText },
     ],
   },
   {
     label: 'Store',
     items: [
-      { label: 'Orders', href: '/orders', icon: Tray, badge: 12 },
+      { label: 'Orders', href: '/orders', icon: Tray, badgeKey: 'orders' },
       { label: 'Products', href: '/products', icon: Package },
-      { label: 'Inventory', href: '/inventory', icon: Warehouse, badge: 5 },
+      { label: 'Inventory', href: '/inventory', icon: Warehouse, badgeKey: 'inventory' },
       { label: 'Purchase orders', href: '/purchase-orders', icon: Truck },
     ],
   },
@@ -71,6 +68,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { label: 'Customers', href: '/customers', icon: UserCircle },
       { label: 'Staff', href: '/staff', icon: UsersThree },
+      // TODO(data): Complaints data does not exist yet; this 3 is a fixed placeholder.
       { label: 'Complaints', href: '/complaints', icon: Headset, badge: 3 },
     ],
   },

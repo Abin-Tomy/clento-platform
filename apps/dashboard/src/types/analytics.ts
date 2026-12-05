@@ -1,14 +1,41 @@
+/** Mock input per day. Total revenue is built in src/lib/data/revenue.ts. */
 export interface DailyStat {
   /** ISO date (YYYY-MM-DD). */
   date: string;
-  /** Rupees: bookings plus store orders. */
-  revenue: number;
+  /** Rupees from service bookings, for days without booking records or booking counts. */
+  bookingsRevenue: number;
   orders: number;
 }
 
+/** Mock input per month (before the daily figures start). */
 export interface MonthlyStat {
   /** YYYY-MM. */
   month: string;
+  /** Rupees from service bookings. */
+  bookingsRevenue: number;
+  orders: number;
+}
+
+/** Where a figure came from: the records, per-service counts, or a literal / estimate. */
+export type RevenueSource = 'records' | 'counts' | 'literal' | 'estimate';
+
+/** One day's revenue: revenue = bookingsRevenue + ordersRevenue. */
+export interface DailyRevenue {
+  date: string;
+  bookingsRevenue: number;
+  ordersRevenue: number;
+  revenue: number;
+  orders: number;
+  bookingsSource: Exclude<RevenueSource, 'estimate'>;
+  ordersSource: Extract<RevenueSource, 'records' | 'estimate'>;
+}
+
+/** One month's revenue: revenue = bookingsRevenue + ordersRevenue. */
+export interface MonthlyRevenue {
+  /** YYYY-MM. */
+  month: string;
+  bookingsRevenue: number;
+  ordersRevenue: number;
   revenue: number;
   orders: number;
 }

@@ -14,9 +14,12 @@ import {
 } from '@/config/nav';
 import { LogoMark, Wordmark } from '@/components/brand/Logo';
 import { cn } from '@/lib/cn';
+import type { NavBadges, NavItem } from '@/types/nav';
 import { RAIL_TOOLTIP, RailItem } from './RailItem';
 
 interface RailProps {
+  /** Badge counts from getNavBadges(), fetched by the admin layout on the server. */
+  badges: NavBadges;
   open: boolean;
   onToggle: () => void;
   /** True only after the user toggles, so the first paint never animates. */
@@ -27,7 +30,11 @@ interface RailProps {
  * Floating black rail. Right padding is 0 so the active tab touches the rail's right edge.
  * No overflow clipping: the tab fillets and tooltips sit just outside the rail.
  */
-export function Rail({ open, onToggle, animate }: RailProps) {
+/** A data-fed badge, or the item's fixed placeholder count. */
+const badgeFor = (item: NavItem, badges: NavBadges) =>
+  item.badgeKey ? badges[item.badgeKey] : item.badge;
+
+export function Rail({ badges, open, onToggle, animate }: RailProps) {
   const pathname = usePathname();
 
   return (
@@ -42,9 +49,9 @@ export function Rail({ open, onToggle, animate }: RailProps) {
       )}
     >
       {open ? (
-        <OpenRail pathname={pathname} onToggle={onToggle} animate={animate} />
+        <OpenRail pathname={pathname} badges={badges} onToggle={onToggle} animate={animate} />
       ) : (
-        <ClosedRail pathname={pathname} onToggle={onToggle} />
+        <ClosedRail pathname={pathname} badges={badges} onToggle={onToggle} />
       )}
     </nav>
   );
@@ -55,7 +62,15 @@ export function Rail({ open, onToggle, animate }: RailProps) {
  * items 46px apart (overview centre 160), 10px from an item to the separator below it and 5px
  * from a separator to the next item, separators at 239, 347, 546, 700 and 808.
  */
-function ClosedRail({ pathname, onToggle }: { pathname: string; onToggle: () => void }) {
+function ClosedRail({
+  pathname,
+  badges,
+  onToggle,
+}: {
+  pathname: string;
+  badges: NavBadges;
+  onToggle: () => void;
+}) {
   const SearchIcon = NAV_SEARCH.icon;
   const ExpandIcon = NAV_EXPAND.icon;
   const iconButton =
@@ -76,7 +91,12 @@ function ClosedRail({ pathname, onToggle }: { pathname: string; onToggle: () => 
           <ul aria-label={group.label} className="flex flex-col">
             {group.items.map((item) => (
               <li key={item.href} className="h-[46px]">
-                <RailItem item={item} active={isActive(pathname, item.href)} variant="closed" />
+                <RailItem
+                  item={item}
+                  active={isActive(pathname, item.href)}
+                  variant="closed"
+                  badge={badgeFor(item, badges)}
+                />
               </li>
             ))}
           </ul>
@@ -118,10 +138,12 @@ function Separator({ className }: { className?: string }) {
  */
 function OpenRail({
   pathname,
+  badges,
   onToggle,
   animate,
 }: {
   pathname: string;
+  badges: NavBadges;
   onToggle: () => void;
   animate: boolean;
 }) {
@@ -188,7 +210,12 @@ function OpenRail({
             <ul aria-labelledby={labelId}>
               {group.items.map((item) => (
                 <li key={item.href}>
-                  <RailItem item={item} active={isActive(pathname, item.href)} variant="open" />
+                  <RailItem
+                    item={item}
+                    active={isActive(pathname, item.href)}
+                    variant="open"
+                    badge={badgeFor(item, badges)}
+                  />
                 </li>
               ))}
             </ul>

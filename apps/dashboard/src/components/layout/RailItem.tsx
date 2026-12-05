@@ -13,14 +13,16 @@ interface RailItemProps {
   item: NavItem;
   active: boolean;
   variant: 'closed' | 'open';
+  /** Count that needs attention, already resolved from badgeKey or badge. 0 or none: no badge. */
+  badge?: number;
 }
 
 /*
  * One rail link. Active styling (white tab + SVG fillets) keys off aria-current,
  * see .rail-item in globals.css.
  */
-export function RailItem({ item, active, variant }: RailItemProps) {
-  const { label, href, icon: Icon, badge } = item;
+export function RailItem({ item, active, variant, badge }: RailItemProps) {
+  const { label, href, icon: Icon } = item;
   const hasBadge = badge !== undefined && badge > 0;
 
   if (variant === 'closed') {

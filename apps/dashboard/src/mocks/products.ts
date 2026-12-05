@@ -2,6 +2,11 @@
 import type { Product } from '@/types/product';
 
 /*
+ * stock is AVAILABLE stock: units on hand minus units reserved by orders still to pack. So an
+ * order line can ask for more than the stock shown (the shelf still holds the reserved units),
+ * and available stock is never negative. Packed, dispatched and delivered orders have already
+ * left the shelf.
+ *
  * Prices in rupees. Images live in public/mock/products. The first eight are the products the
  * order records use; the rest were added for the Products page (09) and no order references
  * them. Every added product is above its reorder level (archived ones have none), so low stock
