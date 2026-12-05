@@ -15,7 +15,12 @@ export interface AvatarGroupProps {
   className?: string;
 }
 
-const OVERLAP: Record<AvatarSize, string> = { 24: '-ml-1', 32: '-ml-2', 40: '-ml-2.5' };
+const OVERLAP: Record<AvatarSize, string> = {
+  24: '-ml-1',
+  32: '-ml-2',
+  40: '-ml-2.5',
+  52: '-ml-3',
+};
 
 /** Overlapping avatars (4/8/10px by size) with a 2px white ring and a "+N" bubble. */
 export function AvatarGroup({ people, max = 4, size = 32, className }: AvatarGroupProps) {

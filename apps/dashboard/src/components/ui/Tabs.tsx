@@ -22,6 +22,15 @@ export interface TabsProps {
   onValueChange?: (id: string) => void;
   /** Accessible name for the tab list. */
   'aria-label': string;
+  /**
+   * default: 28px pills, inactive labels bare (07-orders).
+   * segmented: compact pills, inactive pill white (03-overview Weekly/Monthly).
+   */
+  variant?: 'default' | 'segmented';
+  /** Content placed left of the tab list on the same row, e.g. the card title. */
+  leading?: ReactNode;
+  /** Classes for the tab panel. Defaults to a 16px top margin. */
+  panelClassName?: string;
   className?: string;
 }
 
@@ -35,6 +44,9 @@ export function Tabs({
   defaultValue,
   onValueChange,
   'aria-label': ariaLabel,
+  variant = 'default',
+  leading,
+  panelClassName = 'mt-4',
   className,
 }: TabsProps) {
   const baseId = useId();
@@ -67,61 +79,83 @@ export function Tabs({
   const tabId = (id: string) => `${baseId}-tab-${id}`;
   const panelId = (id: string) => `${baseId}-panel-${id}`;
 
+  const segmented = variant === 'segmented';
+
+  const tablist = (
+    <div
+      role="tablist"
+      aria-label={ariaLabel}
+      onKeyDown={onKeyDown}
+      className={cn('flex flex-wrap items-center', segmented ? 'gap-[7px]' : 'gap-2')}
+    >
+      {items.map((item) => {
+        const isActive = item.id === selected;
+        return (
+          <button
+            key={item.id}
+            ref={(node) => {
+              if (node) tabRefs.current.set(item.id, node);
+              else tabRefs.current.delete(item.id);
+            }}
+            type="button"
+            role="tab"
+            id={tabId(item.id)}
+            aria-selected={isActive}
+            aria-controls={item.panel !== undefined ? panelId(item.id) : undefined}
+            tabIndex={isActive ? 0 : -1}
+            disabled={item.disabled}
+            onClick={() => select(item.id)}
+            className={cn(
+              'inline-flex items-center gap-1.5 rounded-full text-[13px] font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none',
+              segmented
+                ? // 03-overview: 27px pill, ~10px padding; the inactive pill is white.
+                  cn(
+                    'h-[27px] px-2.5',
+                    isActive ? 'bg-ink text-white' : 'bg-white text-ink/70 hover:text-ink',
+                  )
+                : // 07-orders: 28px pill, 16px padding, 13px label; inactive labels are muted.
+                  cn(
+                    'h-7 px-4',
+                    isActive ? 'bg-ink text-white' : 'text-muted hover:bg-mist hover:text-ink',
+                  ),
+              FOCUS_RING,
+            )}
+          >
+            {item.label}
+            {item.count !== undefined && (
+              <span
+                className={cn(
+                  // 13px-tall count pill: lavender when active, chip grey otherwise.
+                  'rounded-full px-1.5 text-[9px] leading-[13px] font-bold tabular-nums',
+                  isActive ? 'bg-lavender text-ink' : 'bg-chip text-ink',
+                )}
+              >
+                {item.count}
+              </span>
+            )}
+          </button>
+        );
+      })}
+    </div>
+  );
+
   return (
     <div className={className}>
-      <div
-        role="tablist"
-        aria-label={ariaLabel}
-        onKeyDown={onKeyDown}
-        className="flex flex-wrap items-center gap-2"
-      >
-        {items.map((item) => {
-          const isActive = item.id === selected;
-          return (
-            <button
-              key={item.id}
-              ref={(node) => {
-                if (node) tabRefs.current.set(item.id, node);
-                else tabRefs.current.delete(item.id);
-              }}
-              type="button"
-              role="tab"
-              id={tabId(item.id)}
-              aria-selected={isActive}
-              aria-controls={item.panel !== undefined ? panelId(item.id) : undefined}
-              tabIndex={isActive ? 0 : -1}
-              disabled={item.disabled}
-              onClick={() => select(item.id)}
-              className={cn(
-                // 07-orders: 28px pill, 16px padding, 13px label; inactive labels are muted.
-                'inline-flex h-7 items-center gap-1.5 rounded-full px-4 text-[13px] font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none',
-                isActive ? 'bg-ink text-white' : 'text-muted hover:bg-mist hover:text-ink',
-                FOCUS_RING,
-              )}
-            >
-              {item.label}
-              {item.count !== undefined && (
-                <span
-                  className={cn(
-                    // 13px-tall count pill: lavender when active, chip grey otherwise.
-                    'rounded-full px-1.5 text-[9px] leading-[13px] font-bold tabular-nums',
-                    isActive ? 'bg-lavender text-ink' : 'bg-chip text-ink',
-                  )}
-                >
-                  {item.count}
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
+      {leading ? (
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          {leading}
+          {tablist}
+        </div>
+      ) : (
+        tablist
+      )}
       {active?.panel !== undefined && (
         <div
           role="tabpanel"
           id={panelId(active.id)}
           aria-labelledby={tabId(active.id)}
           tabIndex={0}
-          className={cn('mt-4 rounded-2xl', FOCUS_RING)}
+          className={cn('rounded-2xl', panelClassName, FOCUS_RING)}
         >
           {active.panel}
         </div>

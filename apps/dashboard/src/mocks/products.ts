@@ -1,0 +1,78 @@
+// Mock data. Read it only through src/lib/data, never from a page or component.
+import type { Product } from '@/types/product';
+
+/** Prices in rupees. Images live in public/mock/products. */
+export const products: Product[] = [
+  {
+    id: 'floor-cleaner',
+    name: 'Floor cleaner 5 L',
+    unit: 'Can',
+    price: 420,
+    stock: 64,
+    reorderLevel: 30,
+    image: '/mock/products/floor-cleaner.jpg',
+  },
+  {
+    id: 'garbage-bags',
+    name: 'Garbage bags',
+    unit: 'Pack of 30',
+    price: 180,
+    stock: 12,
+    reorderLevel: 60,
+    image: '/mock/products/garbage-bags.jpg',
+  },
+  {
+    id: 'glass-cleaner',
+    name: 'Glass cleaner 500 ml',
+    unit: 'Bottle',
+    price: 145,
+    stock: 48,
+    reorderLevel: 25,
+    image: '/mock/products/glass-cleaner.jpg',
+  },
+  {
+    id: 'gloves',
+    name: 'Nitrile gloves',
+    unit: 'Box of 100',
+    price: 520,
+    stock: 14,
+    reorderLevel: 20,
+    image: '/mock/products/gloves.jpg',
+  },
+  {
+    id: 'hand-wash',
+    name: 'Hand wash 5 L',
+    unit: 'Can',
+    price: 610,
+    stock: 16,
+    reorderLevel: 20,
+    image: '/mock/products/hand-wash.jpg',
+  },
+  {
+    id: 'microfibre-cloth',
+    name: 'Microfibre cloths',
+    unit: 'Pack of 5',
+    price: 240,
+    stock: 90,
+    reorderLevel: 40,
+    image: '/mock/products/microfibre-cloth.jpg',
+  },
+  {
+    id: 'phenyl',
+    name: 'Phenyl 5 L',
+    unit: 'Can',
+    price: 310,
+    stock: 6,
+    reorderLevel: 40,
+    image: '/mock/products/phenyl.jpg',
+  },
+  {
+    id: 'toilet-cleaner',
+    name: 'Toilet cleaner 1 L',
+    unit: 'Bottle',
+    price: 165,
+    stock: 22,
+    reorderLevel: 30,
+    image: '/mock/products/toilet-cleaner.jpg',
+  },
+];

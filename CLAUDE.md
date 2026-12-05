@@ -17,6 +17,7 @@ B2B commercial housekeeping platform (Hyderabad client). npm workspaces monorepo
 - apps/dashboard/design/tokens.md is the visual source of truth for colours, shapes, type and icons.
 - Tokens live in apps/dashboard/src/app/globals.css (@theme). Don't hard-code values that exist as tokens.
 - Pages get data only through src/lib/data, which reads mock data from src/mocks. Never import src/mocks from a page or component.
+- Data layer: src/lib/data exports async functions (e.g. getOverviewData(), getRevenueSeries(range)) that server-component pages await; types live in apps/dashboard/src/types; mocks are plain typed literals with fixed dates (today is TODAY in src/lib/data/today.ts), so no Date.now(), new Date() or Math.random() at render.
 - No gradient may use rgba() or transparent. Gradients use opaque colours only.
 - Icons: @phosphor-icons/react, weight duotone by default; bold for caret, plus, check, x, dots; fill for star. In server components import from @phosphor-icons/react/ssr.
 - This Next.js version differs from older ones: read apps/dashboard/AGENTS.md and node_modules/next/dist/docs before writing Next code.

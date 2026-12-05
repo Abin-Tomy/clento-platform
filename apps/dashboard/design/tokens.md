@@ -22,10 +22,12 @@
 - rail: floating, 14px from edges, radius 36px, closed width 78px, open width 262px
 - active nav item: white tab flush to the rail's right edge, left radius 26px, with concave 24px fillets above and below (SVG, not radial-gradient, so no seams)
 - page content gap between cards: 22px, card padding 26px 28px
+- content frame at 1440x900 (measured on 03, 07, 09): topbar and breadcrumb row 18px from the top (40px tall, bottom at 58), content 28px from the right edge, 18px right of the open rail (content x 294, width 1118) and 20px right of the closed rail (content x 112, width 1300)
 
 ## Type
 - Plus Jakarta Sans 400, 500, 600, 700, 800
 - page title 36 to 44px, weight 700, letter-spacing -0.045em
+- PageHeader title 44px (measured on 07 and 09: cap top y 72), subtitle 13px muted 3px under it
 - exception, login heading only ("Welcome back", screens/20-login.png): 42px, weight 700, letter-spacing -0.015em (40px below 900px wide). Every other title keeps -0.045em.
 - card title 15 to 16px weight 700; body 13px; small 11 to 12px muted
 
@@ -63,8 +65,15 @@
 - rail-surface-2 #1F1F23: small round buttons and key chips in the rail (expand/collapse caret, Ctrl K)
 - rail-sep #26262B: separators between rail groups
 
+## Overview (step 5, measured from screens/03-overview.png)
+- chart-grid #ECE6D6: chart grid lines and baseline, 1px, spanning only the plotted x range
+- chart-stripe #E6E4EF: 1px vertical stripes every ~5px under the revenue line (the area fill; opaque, no gradient)
+- radius-tile 34px 34px 34px 10px: the three flat stat tiles (mist, or solid ink when highlighted), padding 18px 20px
+- radius-hero 56px 56px 56px 14px: the hero card (flat mist), illustration overflowing top and bottom
+- chart lines: revenue ink 2px, orders violet 2px, previous period muted 1.5px dashed; hover crosshair muted 1px dashed 2/4; tooltip on toast with white text
+
 ## Token names in globals.css (for values listed above)
 - colours: violet-ink #4B3FB8, pale #ECE9FF, pale-strong #E4E0FF, card-border #F0EFF8, status-green #1E8A5C / status-green-bg #DDF3E7, status-red #C93B3B / status-red-bg #FADFDF, status-amber #B7791F / status-amber-bg #FBEFD2
-- radii: radius-card 44px 44px 44px 14px, radius-card-sm 28px
+- radii: radius-card 44px 44px 44px 14px, radius-card-sm 28px, radius-tile 34px 34px 34px 10px, radius-hero 56px 56px 56px 14px
 - widths: spacing-rail 78px (closed rail), spacing-rail-open 262px
-- layout (@theme static): rail-inset 14px, rail-radius 36px, tab-radius 26px, fillet 24px, card-gap 22px, card-pad-y 26px, card-pad-x 28px
+- layout (@theme static): rail-inset 14px, rail-radius 36px, tab-radius 26px, fillet 24px, card-gap 22px, card-pad-y 26px, card-pad-x 28px, content-top 18px, content-right 28px, content-gap-open 18px, content-gap-closed 20px

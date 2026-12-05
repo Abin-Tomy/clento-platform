@@ -30,6 +30,8 @@
   --color-toast-icon: #3a3a3a; /* toast icon circle (19) */
   --color-login-night: #2a2553; /* login panel: top-right stop of its gradient (20) */
   --color-pale-soft: #f0eeff; /* login decorative dots and blob highlight (20) */
+  --color-chart-grid: #ece6d6; /* chart grid lines (03) */
+  --color-chart-stripe: #e6e4ef; /* chart: vertical stripes under the revenue line (03) */
   --color-status-red-light: #ffb4b4; /* error text and outline on the dark login panel */
 
   /* Rail (dark sidebar) */
@@ -50,6 +52,8 @@
   /* Radii: rounded-card, rounded-card-sm */
   --radius-card: 44px 44px 44px 14px;
   --radius-card-sm: 28px;
+  --radius-tile: 34px 34px 34px 10px; /* flat overview stat tiles (03) */
+  --radius-hero: 56px 56px 56px 14px; /* overview hero card (03) */
 
   /* Sidebar rail widths: w-rail (closed), w-rail-open (open) */
   --spacing-rail: 78px;
@@ -65,6 +69,11 @@
   --card-gap: 22px;
   --card-pad-y: 26px;
   --card-pad-x: 28px;
+  /* Content frame, measured at 1440x900 from 03, 07 (open rail) and 09 (closed rail). */
+  --content-top: 18px; /* topbar and breadcrumb row start 18px from the top */
+  --content-right: 28px; /* content and topbar end 28px from the right edge */
+  --content-gap-open: 18px; /* open rail right edge (275) to content (294) */
+  --content-gap-closed: 20px; /* closed rail right edge (91) to content (112) */
 }
 
 @layer base {

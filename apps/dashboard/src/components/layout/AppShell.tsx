@@ -13,7 +13,8 @@ interface AppShellProps {
 
 /*
  * Page frame: fixed rail on the left, scrolling content on the right.
- * Content margin = rail width + inset (14px) + 20px gap, and follows the rail state.
+ * Content margin = rail width + inset (14px) + measured gap (18px open, 20px closed), and
+ * follows the rail state. Top and right offsets come from --content-top and --content-right.
  */
 export function AppShell({ children, topbar }: AppShellProps) {
   const open = useRailOpen();
@@ -29,10 +30,10 @@ export function AppShell({ children, topbar }: AppShellProps) {
       <Rail open={open} onToggle={toggle} animate={animate} />
       <div
         className={cn(
-          'pt-6 pr-8 pb-8',
+          'pt-[var(--content-top)] pr-[var(--content-right)] pb-8',
           open
-            ? 'ml-[calc(var(--spacing-rail-open)_+_var(--rail-inset)_+_20px)]'
-            : 'ml-[calc(var(--spacing-rail)_+_var(--rail-inset)_+_20px)]',
+            ? 'ml-[calc(var(--spacing-rail-open)_+_var(--rail-inset)_+_var(--content-gap-open))]'
+            : 'ml-[calc(var(--spacing-rail)_+_var(--rail-inset)_+_var(--content-gap-closed))]',
           animate && 'transition-[margin-left] duration-200 ease-out motion-reduce:transition-none',
         )}
       >
