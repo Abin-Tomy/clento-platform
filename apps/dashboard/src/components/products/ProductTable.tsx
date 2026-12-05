@@ -27,7 +27,12 @@ const COLUMNS: DataTableColumn<ProductRow>[] = [
     width: '28.6%',
     render: (row) => (
       <span className="block pl-[13px]">
-        <TableCell.Product title={row.name} subtitle={row.detail} imageSrc={row.image} />
+        <TableCell.Product
+          title={row.name}
+          subtitle={row.detail}
+          imageSrc={row.image}
+          href={`/products/${row.id}`}
+        />
       </span>
     ),
   },
@@ -127,8 +132,6 @@ export function ProductTable({ rows, caption, empty }: ProductTableProps) {
         selectAll="outside"
         selectedIds={selected}
         onSelectionChange={setSelected}
-        // TODO(step 9): open the product edit screen (10-product-edit). No route yet.
-        onRowClick={() => {}}
         empty={empty}
       />
     </>

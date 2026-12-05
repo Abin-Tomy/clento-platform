@@ -4,6 +4,8 @@ import { products } from '@/mocks/products';
 import { paginate, pageSlice } from '@/lib/list';
 import type {
   Product,
+  ProductDetail,
+  ProductFormOptions,
   ProductList,
   ProductListQuery,
   ProductRow,
@@ -133,5 +135,72 @@ export async function getProductSummary(): Promise<ProductSummary> {
     categories: distinct(products.map((p) => p.category)),
     vendors: distinct(products.map((p) => p.vendor)),
     lowStock: products.filter(isLow).length,
+  };
+}
+
+/** Where stock sits when a product names no locations. */
+const MAIN_WAREHOUSE = 'Hyderabad main warehouse';
+const PRODUCT_STATUSES = ['active', 'draft', 'archived'] as const;
+
+/** Units held for orders still to pack, per product (see the comment in src/mocks/products.ts). */
+const reservedUnits = new Map<string, number>();
+for (const order of orders) {
+  if (order.status !== 'to-pack') continue;
+  for (const item of order.items)
+    reservedUnits.set(item.productId, (reservedUnits.get(item.productId) ?? 0) + item.quantity);
+}
+
+/** Every product id, for prerendering the edit pages. */
+export async function getProductIds(): Promise<string[]> {
+  return products.map((p) => p.id);
+}
+
+/**
+ * One product for the edit form, defaults filled in, or null if the id is unknown. Reserved
+ * units sit in the first location (the main warehouse), so on hand = available + reserved there.
+ */
+export async function getProduct(id: string): Promise<ProductDetail | null> {
+  const p = products.find((product) => product.id === id);
+  if (!p) return null;
+  const reserved = reservedUnits.get(p.id) ?? 0;
+  const locations = (p.locations ?? [{ name: MAIN_WAREHOUSE, available: p.stock }]).map(
+    (loc, i) => {
+      const held = i === 0 ? reserved : 0;
+      return { ...loc, reserved: held, onHand: loc.available + held };
+    },
+  );
+  return {
+    id: p.id,
+    name: p.name,
+    description: p.description ?? '',
+    status: p.status,
+    price: p.price,
+    compareAtPrice: p.compareAtPrice ?? null,
+    cost: p.cost ?? null,
+    gstRate: p.gstRate ?? null,
+    hsnCode: p.hsnCode ?? '',
+    sku: p.sku,
+    barcode: p.barcode ?? '',
+    reorderLevel: p.reorderLevel,
+    category: p.category,
+    vendor: p.vendor,
+    tags: p.tags ?? [],
+    images: [p.image, ...(p.gallery ?? [])],
+    channels: p.channels ?? ['retail', 'contract'],
+    variantOption: p.variantOption ?? '',
+    variants: p.variants ?? [],
+    locations,
+    updatedAt: p.updatedAt ?? null,
+  };
+}
+
+/** Suggestions for the form, from the products that exist. */
+export async function getProductFormOptions(): Promise<ProductFormOptions> {
+  const named = products.flatMap((p) => (p.locations ?? []).map((l) => l.name));
+  return {
+    categories: distinct(products.map((p) => p.category)),
+    vendors: distinct(products.map((p) => p.vendor)),
+    statuses: [...PRODUCT_STATUSES],
+    locations: [...new Set([MAIN_WAREHOUSE, ...named])],
   };
 }

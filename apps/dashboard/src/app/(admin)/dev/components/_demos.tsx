@@ -4,7 +4,12 @@
 import { useState, type ReactNode } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { DownloadSimple, Trash, WarningCircle } from '@phosphor-icons/react/ssr';
+import { ActionBar } from '@/components/form/ActionBar';
+import { FormSection } from '@/components/form/FormSection';
+import { MediaUploader, type MediaItem } from '@/components/form/MediaUploader';
 import { Button } from '@/components/ui/Button';
+import { Field } from '@/components/ui/Field';
+import { Input } from '@/components/ui/Input';
 import { Chip } from '@/components/ui/Chip';
 import { DataTable, type DataTableColumn } from '@/components/ui/DataTable';
 import { MetricCard, type MetricTone } from '@/components/ui/MetricCard';
@@ -344,6 +349,89 @@ export function ListPatternDemo({ sites, empty }: { sites: DemoSite[]; empty: Re
           searchParams={Object.fromEntries(params.entries())}
         />
       </div>
+    </div>
+  );
+}
+
+/** FormSection, ActionBar and MediaUploader together: type in a field to open the bar. */
+export function FormPatternDemo({ illustration }: { illustration: ReactNode }) {
+  const { toast } = useToast();
+  const [name, setName] = useState('Sample product');
+  const [price, setPrice] = useState('250');
+  const [rate, setRate] = useState('18');
+  const [images, setImages] = useState<MediaItem[]>([
+    { id: 'a', src: '/mock/products/gloves.jpg', name: 'gloves.jpg' },
+    { id: 'b', src: '/mock/products/phenyl.jpg', name: 'phenyl.jpg' },
+  ]);
+  const [saved, setSaved] = useState('Sample product|250|18');
+  const dirty = `${name}|${price}|${rate}` !== saved;
+  return (
+    <div className="flex flex-col gap-4 rounded-[28px] bg-pale-soft p-4">
+      <FormSection
+        title="FormSection"
+        description="Card with a title, an optional description and an action slot."
+        action={<Chip>Action slot</Chip>}
+      >
+        <div className="grid grid-cols-3 gap-3">
+          <Field spacing="none" label="Name (tone card)">
+            {(p) => (
+              <Input {...p} tone="card" value={name} onChange={(e) => setName(e.target.value)} />
+            )}
+          </Field>
+          <Field spacing="none" label="Price (text prefix)">
+            {(p) => (
+              <Input
+                {...p}
+                tone="card"
+                prefix="₹"
+                inputMode="decimal"
+                value={price}
+                onChange={(e) => setPrice(e.target.value)}
+              />
+            )}
+          </Field>
+          <Field spacing="none" label="Rate (fit + suffix)">
+            {(p) => (
+              <Input
+                {...p}
+                tone="card"
+                fit
+                suffix="%"
+                inputMode="decimal"
+                value={rate}
+                onChange={(e) => setRate(e.target.value)}
+              />
+            )}
+          </Field>
+        </div>
+      </FormSection>
+      <FormSection title="MediaUploader">
+        <MediaUploader
+          label="Images"
+          items={images}
+          onChange={setImages}
+          illustration={illustration}
+          maxFiles={4}
+          hint="Up to 4 here. JPEG, PNG or WebP up to 5 MB. Nothing is uploaded."
+        />
+      </FormSection>
+      <ActionBar open={dirty} message="Unsaved changes">
+        <Button variant="secondary" onClick={() => setName(saved.split('|')[0])}>
+          Reset name
+        </Button>
+        <Button
+          variant="accent"
+          onClick={() => {
+            setSaved(`${name}|${price}|${rate}`);
+            toast({ title: 'Saved (demo)' });
+          }}
+        >
+          Save
+        </Button>
+      </ActionBar>
+      {!dirty && (
+        <p className="text-[11px] text-muted">Edit a field to show the sticky ActionBar.</p>
+      )}
     </div>
   );
 }

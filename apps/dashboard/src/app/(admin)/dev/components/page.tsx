@@ -36,6 +36,7 @@ import { Tabs } from '@/components/ui/Tabs';
 import { Textarea } from '@/components/ui/Textarea';
 import {
   DataTableDemo,
+  FormPatternDemo,
   SelectionBarDemo,
   ListPatternDemo,
   MetricCardDemo,
@@ -649,6 +650,10 @@ export default function ComponentsShowcasePage() {
             action={<Button href="/products">Add product</Button>}
             as="h3"
           />
+        </Section>
+
+        <Section title="Form pattern: FormSection, ActionBar, MediaUploader" wide>
+          <FormPatternDemo illustration={<Illustration name="image-upload" height={52} />} />
         </Section>
 
         <Section title="Modal and Toast" wide>

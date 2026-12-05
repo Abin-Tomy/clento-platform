@@ -107,8 +107,7 @@ export default async function ProductsPage({ searchParams }: PageProps<'/product
             <Button variant="secondary" icon={TrayArrowDown}>
               Export
             </Button>
-            {/* TODO(step 9): open the new-product form (10-product-edit). No route yet. */}
-            <Button>
+            <Button href="/products/new">
               <Plus size={16} weight="bold" aria-hidden />
               Add product
             </Button>

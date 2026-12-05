@@ -1,17 +1,19 @@
 import type { SelectHTMLAttributes } from 'react';
 import { CaretDown } from '@phosphor-icons/react/ssr';
 import { cn } from '@/lib/cn';
-import { CONTROL_INNER, CONTROL_SHELL } from './Input';
+import { CONTROL_INNER, controlShell, type ControlTone } from './Input';
 
 export interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
   /** Classes for the pill wrapper. */
   className?: string;
+  /** light (default, bordered) or card (borderless, inside a card). */
+  tone?: Exclude<ControlTone, 'dark'>;
 }
 
 /** Native <select>, styled like Input, with a CaretDown. */
-export function Select({ className, children, ...rest }: SelectProps) {
+export function Select({ className, children, tone = 'light', ...rest }: SelectProps) {
   return (
-    <span className={cn(CONTROL_SHELL, 'relative pr-0', className)}>
+    <span className={cn(controlShell(tone), 'relative pr-0', className)}>
       <select {...rest} className={cn(CONTROL_INNER, 'cursor-pointer appearance-none pr-9')}>
         {children}
       </select>

@@ -26,6 +26,35 @@ export const products: Product[] = [
     category: 'Floor care',
     vendor: 'Shine Chem Pvt Ltd',
     options: '3 variants',
+    // Edit form fields (10-product-edit). Only this product has them; the others get defaults.
+    description:
+      'Concentrated floor cleaner for tiles, marble and vitrified floors. Neutral pH, safe for daily use. Dilute 1:40 for routine mopping. Fragrance: lemon.',
+    compareAtPrice: 480,
+    cost: 300,
+    gstRate: 18,
+    hsnCode: '3402',
+    barcode: '8901234567890',
+    tags: ['bulk', 'daily-use', 'lemon'],
+    // Extra photos for the edit form's media list (stand-ins until real product shots exist).
+    gallery: [
+      '/mock/products/phenyl.jpg',
+      '/mock/products/microfibre-cloth.jpg',
+      '/mock/products/glass-cleaner.jpg',
+    ],
+    channels: ['retail', 'contract'],
+    variantOption: 'Size',
+    // The 5 L variant is this product: same price, SKU and stock.
+    variants: [
+      { id: 'floor-cleaner-1l', value: '1 L', price: 120, sku: 'CLN-FLR-1L', stock: 140 },
+      { id: 'floor-cleaner-5l', value: '5 L', price: 420, sku: 'CLN-FLR-5L', stock: 64 },
+      { id: 'floor-cleaner-20l', value: '20 L', price: 1560, sku: 'CLN-FLR-20L', stock: 12 },
+    ],
+    // Adds up to stock (64).
+    locations: [
+      { name: 'Hyderabad main warehouse', available: 54 },
+      { name: 'Hitec City hub', available: 10 },
+    ],
+    updatedAt: '2026-12-04T09:42',
   },
   {
     id: 'garbage-bags',

@@ -54,6 +54,17 @@ const PAGES: Record<string, PageConfig> = {
     breadcrumb: 'Store / Products',
     subtitle: 'Edit prices, stock and visibility from one list.',
   },
+  // Dynamic routes: {name} is filled in by getPageMeta(href, { name }).
+  '/products/new': {
+    breadcrumb: 'Store / Products / Add product',
+    title: 'Add product',
+    subtitle: 'New product · not saved yet',
+  },
+  '/products/[id]': {
+    breadcrumb: 'Store / Products / {name}',
+    title: '{name}',
+    subtitle: 'Edit product',
+  },
   '/inventory': {
     breadcrumb: 'Store / Inventory',
     subtitle: 'Stock levels and items below reorder level.',
@@ -83,10 +94,16 @@ const PAGES: Record<string, PageConfig> = {
   },
 };
 
-export function getPageMeta(href: string): PageMeta {
+/**
+ * href is the route as written in the app folder, e.g. "/orders" or "/products/[id]".
+ * values fills {placeholders} in a dynamic route's breadcrumb, title and subtitle.
+ */
+export function getPageMeta(href: string, values: Record<string, string> = {}): PageMeta {
   const page = PAGES[href];
   if (!page) throw new Error(`No page config for ${href}`);
   const title = page.title ?? findNavItem(href)?.item.label;
   if (!title) throw new Error(`No title for ${href}: add it to the nav config or to PAGES`);
-  return { breadcrumb: page.breadcrumb, title, subtitle: page.subtitle };
+  const fill = (text: string) =>
+    text.replace(/\{(\w+)\}/g, (match, key: string) => values[key] ?? match);
+  return { breadcrumb: fill(page.breadcrumb), title: fill(title), subtitle: fill(page.subtitle) };
 }
