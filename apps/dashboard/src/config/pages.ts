@@ -14,7 +14,10 @@ interface PageConfig {
   breadcrumb: string;
   /** Placeholder one-liner until each page is built. */
   subtitle: string;
-  /** Only for pages that are not rail items; rail items take their title from the nav config. */
+  /**
+   * Pages that are not rail items, or whose title differs from the rail label (05-bookings:
+   * "Service bookings"). Otherwise the title is the rail label.
+   */
   title?: string;
 }
 
@@ -28,6 +31,8 @@ const PAGES: Record<string, PageConfig> = {
   // Services
   '/bookings': {
     breadcrumb: 'Services / Bookings',
+    title: 'Service bookings',
+    // The page shows today's live counts instead (getBookingSummary).
     subtitle: 'Housekeeping bookings and their schedules.',
   },
   '/assign-staff': {

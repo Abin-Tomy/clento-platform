@@ -64,6 +64,7 @@
 - rail-surface #1A1A1E: pills inside the rail (city switcher, search)
 - rail-surface-2 #1F1F23: small round buttons and key chips in the rail (expand/collapse caret, Ctrl K)
 - rail-sep #26262B: separators between rail groups
+- closed rail (09-products): icons 24px, items 46px apart, active tab 42px; search icon centre y 108, 10px from an item to the separator below and 5px from a separator to the next item; badge dot 9px (5px lavender, 2px ring)
 
 ## Overview (step 5, measured from screens/03-overview.png)
 - chart-grid #ECE6D6: chart grid lines and baseline, 1px, spanning only the plotted x range
@@ -72,8 +73,17 @@
 - radius-hero 56px 56px 56px 14px: the hero card (flat mist), illustration overflowing top and bottom
 - chart lines: revenue ink 2px, orders violet 2px, previous period muted 1.5px dashed; hover crosshair muted 1px dashed 2/4; tooltip on toast with white text
 
+## Bookings board (step 6, measured from screens/05-bookings.png)
+- cream #F1ECDF: key chips (Ctrl K in the topbar search, Esc) with muted regular 11px text, 17px tall; also the loading skeletons in 19
+- cream-strong #E4DDCD: the count pill in a board column header (10px muted text)
+- board #F1F1EE: board columns, radius-board 18px, 12px side padding, 23px between columns
+- radius-board-card 26px 26px 26px 8px: booking cards on the board (card surface gradient), 12px inset, 9px apart
+- view tabs (Board / List / Calendar / Map): 32px pills, ink when active, mist with a muted label otherwise
+- list controls: 36px borderless pills, mist on the page (05), white on a card (07, 09); muted label and placeholder
+- board chips: 19px tall, 12px semibold (Urgent and Unassigned dark, On site neutral, Rated accent); status colours are not used on the board
+
 ## Token names in globals.css (for values listed above)
-- colours: violet-ink #4B3FB8, pale #ECE9FF, pale-strong #E4E0FF, card-border #F0EFF8, status-green #1E8A5C / status-green-bg #DDF3E7, status-red #C93B3B / status-red-bg #FADFDF, status-amber #B7791F / status-amber-bg #FBEFD2
-- radii: radius-card 44px 44px 44px 14px, radius-card-sm 28px, radius-tile 34px 34px 34px 10px, radius-hero 56px 56px 56px 14px
+- colours: cream #F1ECDF, cream-strong #E4DDCD, board #F1F1EE, violet-ink #4B3FB8, pale #ECE9FF, pale-strong #E4E0FF, card-border #F0EFF8, status-green #1E8A5C / status-green-bg #DDF3E7, status-red #C93B3B / status-red-bg #FADFDF, status-amber #B7791F / status-amber-bg #FBEFD2
+- radii: radius-card 44px 44px 44px 14px, radius-card-sm 28px, radius-tile 34px 34px 34px 10px, radius-hero 56px 56px 56px 14px, radius-board 18px, radius-board-card 26px 26px 26px 8px
 - widths: spacing-rail 78px (closed rail), spacing-rail-open 262px
 - layout (@theme static): rail-inset 14px, rail-radius 36px, tab-radius 26px, fillet 24px, card-gap 22px, card-pad-y 26px, card-pad-x 28px, content-top 18px, content-right 28px, content-gap-open 18px, content-gap-closed 20px

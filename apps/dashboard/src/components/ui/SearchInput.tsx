@@ -13,7 +13,7 @@ export function SearchInput({ shortcut = false, className, ...rest }: SearchInpu
       prefixIcon={MagnifyingGlass}
       suffix={
         shortcut ? (
-          <kbd className="-mr-1.5 shrink-0 rounded-full bg-pale px-2 font-sans text-[11px] leading-[22px] font-semibold text-violet-ink">
+          <kbd className="shrink-0 rounded-full bg-cream px-[7px] font-sans text-[11px] leading-[17px] text-muted">
             Ctrl K
           </kbd>
         ) : undefined

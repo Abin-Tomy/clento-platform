@@ -24,7 +24,10 @@ export function PageHeader({
   hideTitle = false,
   spacing = 'default',
 }: PageHeaderProps) {
-  const actionsSlot = actions && <div className="flex shrink-0 items-center gap-3">{actions}</div>;
+  // 9px between action buttons (05-bookings, 07-orders).
+  const actionsSlot = actions && (
+    <div className="flex shrink-0 items-center gap-[9px]">{actions}</div>
+  );
 
   return (
     <header className={spacing === 'tight' ? 'mb-2' : 'mb-[var(--card-gap)]'}>

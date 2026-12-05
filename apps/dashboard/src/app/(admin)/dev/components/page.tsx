@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import type { ReactNode } from 'react';
+import { Suspense, type ReactNode } from 'react';
 import {
   CalendarCheck,
   CaretDown,
@@ -34,7 +34,13 @@ import { StatCard } from '@/components/ui/StatCard';
 import { Switch } from '@/components/ui/Switch';
 import { Tabs } from '@/components/ui/Tabs';
 import { Textarea } from '@/components/ui/Textarea';
-import { DataTableDemo, MetricCardDemo, OverlayDemo } from './_demos';
+import {
+  DataTableDemo,
+  ListPatternDemo,
+  MetricCardDemo,
+  OverlayDemo,
+  type DemoSite,
+} from './_demos';
 
 export const metadata: Metadata = { title: 'Components', robots: { index: false } };
 
@@ -73,6 +79,18 @@ const DEMO_POINTS: LineChartPoint[] = DEMO_DAYS.map(([day, revenue, previous, or
     secondary: `${orders} orders`,
   },
 }));
+
+/* Fixed sample rows for the list-pattern demo (not mock data, not from src/mocks). */
+const DEMO_SITES: DemoSite[] = [
+  { id: 'site-01', name: 'Banjara Heights', area: 'Banjara Hills', status: 'active' },
+  { id: 'site-02', name: 'Cyber Gateway', area: 'HITEC City', status: 'active' },
+  { id: 'site-03', name: 'Lakeview Towers', area: 'Kondapur', status: 'paused' },
+  { id: 'site-04', name: 'Mindspace Block C', area: 'Madhapur', status: 'active' },
+  { id: 'site-05', name: 'Necklace Road Offices', area: 'Khairatabad', status: 'closed' },
+  { id: 'site-06', name: 'Orion Mall', area: 'Gachibowli', status: 'active' },
+  { id: 'site-07', name: 'Pearl Residency', area: 'Begumpet', status: 'paused' },
+  { id: 'site-08', name: 'Skyline Clinic', area: 'Jubilee Hills', status: 'active' },
+];
 
 function Section({
   title,
@@ -181,6 +199,13 @@ export default function ComponentsShowcasePage() {
           <Row label="plain">
             {CHIP_VARIANTS.map((v) => (
               <Chip key={v} variant={v}>
+                {v}
+              </Chip>
+            ))}
+          </Row>
+          <Row label="size compact">
+            {CHIP_VARIANTS.map((v) => (
+              <Chip key={v} variant={v} size="compact">
                 {v}
               </Chip>
             ))}
@@ -411,6 +436,18 @@ export default function ComponentsShowcasePage() {
               ]}
             />
           </div>
+          <div className="mt-5">
+            <Tabs
+              aria-label="Demo view"
+              variant="pill"
+              items={[
+                { id: 'board', label: 'Board' },
+                { id: 'list', label: 'List' },
+                { id: 'calendar', label: 'Calendar' },
+                { id: 'map', label: 'Map', disabled: true },
+              ]}
+            />
+          </div>
           <div className="mt-5 rounded-[var(--radius-card-sm)] bg-mist p-5">
             <Tabs
               aria-label="Demo range"
@@ -544,6 +581,29 @@ export default function ComponentsShowcasePage() {
               empty="No products match these filters."
             />
           </div>
+        </Section>
+
+        <Section
+          title="List pattern (URL-bound: FilterTabs, ListToolbar, ListSearch, ListSelect, Pagination)"
+          wide
+        >
+          <p className="mb-4 text-xs text-muted">
+            Every control writes to this page&apos;s URL (?view=, ?status=, ?q=, ?size=, ?page=), so
+            reload and back/forward restore it. Eight fixed sample rows, filtered in the browser
+            here; real pages filter on the server.
+          </p>
+          <Suspense fallback={<p className="text-xs text-muted">Loading the demo…</p>}>
+            <ListPatternDemo
+              sites={DEMO_SITES}
+              empty={
+                <EmptyState
+                  as="h3"
+                  title="No sites match"
+                  description="Clear the search or pick another status."
+                />
+              }
+            />
+          </Suspense>
         </Section>
 
         <Section title="Illustration">

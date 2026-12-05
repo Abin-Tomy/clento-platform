@@ -22,6 +22,8 @@ import {
 import type { NavAction, NavGroup, NavItem } from '@/types/nav';
 
 export const NAV_ICON_SIZE = 22;
+/** Closed rail icons are larger: ~20px glyphs in 09-products.png. */
+export const NAV_ICON_SIZE_CLOSED = 24;
 export const NAV_ICON_WEIGHT = 'duotone';
 
 /** Closed rail only, above the first group. Opens nothing yet. */
@@ -42,6 +44,9 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Services',
     items: [
+      // Bookings 24 = today's open bookings, i.e. new + assigned + in progress (3 + 9 + 12);
+      // getBookingSummary().open in src/lib/data/bookings.ts gives the same number.
+      // TODO(data): feed this badge from getBookingSummary() instead of hard-coding it.
       { label: 'Bookings', href: '/bookings', icon: CalendarCheck, badge: 24 },
       { label: 'Contracts', href: '/contracts', icon: FileText },
     ],

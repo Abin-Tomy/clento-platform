@@ -25,8 +25,9 @@ export interface TabsProps {
   /**
    * default: 28px pills, inactive labels bare (07-orders).
    * segmented: compact pills, inactive pill white (03-overview Weekly/Monthly).
+   * pill: 32px pills, inactive pill mist with a muted label (05-bookings Board/List/Calendar/Map).
    */
-  variant?: 'default' | 'segmented';
+  variant?: 'default' | 'segmented' | 'pill';
   /** Content placed left of the tab list on the same row, e.g. the card title. */
   leading?: ReactNode;
   /** Classes for the tab panel. Defaults to a 16px top margin. */
@@ -80,13 +81,14 @@ export function Tabs({
   const panelId = (id: string) => `${baseId}-panel-${id}`;
 
   const segmented = variant === 'segmented';
+  const pill = variant === 'pill';
 
   const tablist = (
     <div
       role="tablist"
       aria-label={ariaLabel}
       onKeyDown={onKeyDown}
-      className={cn('flex flex-wrap items-center', segmented ? 'gap-[7px]' : 'gap-2')}
+      className={cn('flex flex-wrap items-center', segmented || pill ? 'gap-[7px]' : 'gap-2')}
     >
       {items.map((item) => {
         const isActive = item.id === selected;
@@ -113,11 +115,17 @@ export function Tabs({
                     'h-[27px] px-2.5',
                     isActive ? 'bg-ink text-white' : 'bg-white text-ink/70 hover:text-ink',
                   )
-                : // 07-orders: 28px pill, 16px padding, 13px label; inactive labels are muted.
-                  cn(
-                    'h-7 px-4',
-                    isActive ? 'bg-ink text-white' : 'text-muted hover:bg-mist hover:text-ink',
-                  ),
+                : pill
+                  ? // 05-bookings: 32px pill, 16px padding; the inactive pill is mist, label muted.
+                    cn(
+                      'h-8 px-4',
+                      isActive ? 'bg-ink text-white' : 'bg-mist text-muted hover:text-ink',
+                    )
+                  : // 07-orders: 28px pill, 16px padding, 13px label; inactive labels are muted.
+                    cn(
+                      'h-7 px-4',
+                      isActive ? 'bg-ink text-white' : 'text-muted hover:bg-mist hover:text-ink',
+                    ),
               FOCUS_RING,
             )}
           >

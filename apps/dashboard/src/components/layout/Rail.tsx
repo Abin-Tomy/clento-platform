@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { CaretDown, CaretLeft, CaretRight, MapPin } from '@phosphor-icons/react/ssr';
 import {
   NAV_GROUPS,
-  NAV_ICON_SIZE,
+  NAV_ICON_SIZE_CLOSED,
   NAV_ICON_WEIGHT,
   NAV_SEARCH,
   NAV_SIGN_OUT,
@@ -33,8 +33,9 @@ export function Rail({ open, onToggle, animate }: RailProps) {
     <nav
       aria-label="Main"
       className={cn(
-        'fixed top-[var(--rail-inset)] bottom-[var(--rail-inset)] left-[var(--rail-inset)] z-20 flex flex-col rounded-[var(--rail-radius)] bg-ink py-[18px] pl-2',
-        open ? 'w-rail-open' : 'w-rail',
+        'fixed top-[var(--rail-inset)] bottom-[var(--rail-inset)] left-[var(--rail-inset)] z-20 flex flex-col rounded-[var(--rail-radius)] bg-ink pl-2',
+        // Closed: logo top 16px below the rail top, last control 6px above its bottom (09-products).
+        open ? 'w-rail-open py-[18px]' : 'w-rail pt-4 pb-1.5',
         animate && 'transition-[width] duration-200 ease-out motion-reduce:transition-none',
       )}
     >
@@ -47,27 +48,32 @@ export function Rail({ open, onToggle, animate }: RailProps) {
   );
 }
 
+/*
+ * Closed rail, measured in 09-products.png at 1440x900: logo top 30, search icon centre 108,
+ * items 46px apart (overview centre 160), 10px from an item to the separator below it and 5px
+ * from a separator to the next item, separators at 239, 347, 546, 700 and 808.
+ */
 function ClosedRail({ pathname, onToggle }: { pathname: string; onToggle: () => void }) {
   const SearchIcon = NAV_SEARCH.icon;
   const SignOutIcon = NAV_SIGN_OUT.icon;
   const iconButton =
-    'text-rail-text group relative mb-0.5 flex h-[42px] w-[72px] items-center rounded-l-[var(--tab-radius)] pl-5 hover:text-white focus-visible:outline-lavender focus-visible:outline-2 focus-visible:-outline-offset-2';
+    'text-rail-text group relative flex w-[72px] items-center rounded-l-[var(--tab-radius)] pl-5 hover:text-white focus-visible:outline-lavender focus-visible:outline-2 focus-visible:-outline-offset-2';
 
   return (
     <>
-      <LogoMark className="mb-3.5 ml-2" />
+      <LogoMark className="mb-3 ml-2" />
 
-      <button type="button" className={iconButton}>
-        <SearchIcon size={NAV_ICON_SIZE} weight={NAV_ICON_WEIGHT} aria-hidden />
+      <button type="button" className={cn(iconButton, 'mb-[5px] h-[46px]')}>
+        <SearchIcon size={NAV_ICON_SIZE_CLOSED} weight={NAV_ICON_WEIGHT} aria-hidden />
         <span className={RAIL_TOOLTIP}>{NAV_SEARCH.label}</span>
       </button>
 
       {NAV_GROUPS.map((group, index) => (
         <Fragment key={group.label}>
-          {index > 0 && <Separator />}
-          <ul aria-label={group.label}>
+          {index > 0 && <Separator className="mt-[10px] mb-[5px]" />}
+          <ul aria-label={group.label} className="flex flex-col">
             {group.items.map((item) => (
-              <li key={item.href}>
+              <li key={item.href} className="h-[46px]">
                 <RailItem item={item} active={isActive(pathname, item.href)} variant="closed" />
               </li>
             ))}
@@ -75,28 +81,31 @@ function ClosedRail({ pathname, onToggle }: { pathname: string; onToggle: () => 
         </Fragment>
       ))}
 
-      <div className="mt-auto">
-        <Separator />
-        <button type="button" className={iconButton}>
-          <SignOutIcon size={NAV_ICON_SIZE} weight={NAV_ICON_WEIGHT} aria-hidden />
+      <div className="mt-auto flex flex-col">
+        <Separator className="mb-[18px]" />
+        <button type="button" className={cn(iconButton, 'h-[30px]')}>
+          <SignOutIcon size={NAV_ICON_SIZE_CLOSED} weight={NAV_ICON_WEIGHT} aria-hidden />
           <span className={RAIL_TOOLTIP}>{NAV_SIGN_OUT.label}</span>
         </button>
+        {/* Kept from step 3. 02-navigation says the bottom arrow opens the menu; see the report. */}
         <button
           type="button"
           onClick={onToggle}
           aria-label="Open full menu"
           aria-expanded={false}
-          className="mt-1 ml-[17px] grid size-7 place-items-center rounded-full bg-rail-surface-2 text-white hover:bg-white hover:text-ink focus-visible:outline-2 focus-visible:outline-lavender"
+          className="ml-5 grid size-[22px] place-items-center rounded-full bg-rail-surface-2 text-white hover:bg-white hover:text-ink focus-visible:outline-2 focus-visible:outline-lavender"
         >
-          <CaretRight size={14} weight="bold" aria-hidden />
+          <CaretRight size={12} weight="bold" aria-hidden />
         </button>
       </div>
     </>
   );
 }
 
-function Separator() {
-  return <div aria-hidden className="my-1.5 ml-[18px] h-px w-[30px] bg-rail-sep" />;
+function Separator({ className }: { className?: string }) {
+  return (
+    <div aria-hidden className={cn('ml-[18px] h-px w-[30px] shrink-0 bg-rail-sep', className)} />
+  );
 }
 
 function OpenRail({

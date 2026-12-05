@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { NAV_ICON_SIZE, NAV_ICON_WEIGHT } from '@/config/nav';
+import { NAV_ICON_SIZE, NAV_ICON_SIZE_CLOSED, NAV_ICON_WEIGHT } from '@/config/nav';
 import { cn } from '@/lib/cn';
 import type { NavItem } from '@/types/nav';
 
@@ -29,18 +29,20 @@ export function RailItem({ item, active, variant }: RailItemProps) {
         href={href}
         aria-current={active ? 'page' : undefined}
         className={cn(
-          'rail-item group relative mb-0.5 flex h-[42px] w-[72px] items-center rounded-l-[var(--tab-radius)] pl-5',
+          // 09-products: items sit 46px apart and the active tab is 42px tall, so the link is 42px
+          // with 2px margins inside its 46px <li>.
+          'rail-item group relative my-[2px] flex h-[42px] w-[72px] items-center rounded-l-[var(--tab-radius)] pl-5',
           'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-lavender',
           active ? 'bg-white text-ink' : 'text-rail-text hover:text-white',
         )}
       >
-        <Icon size={NAV_ICON_SIZE} weight={NAV_ICON_WEIGHT} aria-hidden />
+        <Icon size={NAV_ICON_SIZE_CLOSED} weight={NAV_ICON_WEIGHT} aria-hidden />
         {hasBadge && (
           <>
             <span
               aria-hidden
               className={cn(
-                'absolute top-[10px] right-[22px] size-3 rounded-full border-2 bg-lavender',
+                'absolute top-[11px] right-[24px] size-[9px] rounded-full border-2 bg-lavender',
                 active ? 'border-white' : 'border-ink',
               )}
             />
