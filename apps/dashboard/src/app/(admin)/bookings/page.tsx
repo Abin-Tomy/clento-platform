@@ -1,15 +1,15 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import { Funnel, Plus, TrayArrowDown } from '@phosphor-icons/react/ssr';
+import { Plus, TrayArrowDown } from '@phosphor-icons/react/ssr';
 import { BookingBoard } from '@/components/bookings/BookingBoard';
 import { BookingTable } from '@/components/bookings/BookingTable';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { FilterTabs } from '@/components/list/FilterTabs';
+import { ListFilterButton } from '@/components/list/ListFilterButton';
 import { ListSearch } from '@/components/list/ListSearch';
 import { ListSelect } from '@/components/list/ListSelect';
 import { ListToolbar } from '@/components/list/ListToolbar';
 import { Pagination } from '@/components/list/Pagination';
-import { listControlShell } from '@/components/list/controls';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -23,9 +23,7 @@ import {
   getBookingList,
   getBookingSummary,
 } from '@/lib/data/bookings';
-import { cn } from '@/lib/cn';
 import { hrefWith, parseEnum, parsePage, parseQuery } from '@/lib/list';
-import { FOCUS_RING } from '@/lib/ui';
 import type { BookingFilter, BookingView, ServiceId } from '@/types/booking';
 
 const meta = getPageMeta('/bookings');
@@ -143,13 +141,7 @@ export default async function BookingsPage({ searchParams }: PageProps<'/booking
           options={SERVICE_OPTIONS}
         />
         {/* TODO(overlays): open the filters panel (staff, area, status). Not built yet. */}
-        <button
-          type="button"
-          className={cn(listControlShell('page'), 'gap-2 px-3.5 hover:text-ink', FOCUS_RING)}
-        >
-          <Funnel size={14} weight="duotone" aria-hidden />
-          Filters
-        </button>
+        <ListFilterButton label="Filters" />
       </ListToolbar>
 
       <div className="mt-2.5">

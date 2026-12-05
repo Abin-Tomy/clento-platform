@@ -24,6 +24,8 @@
   --color-mist: #f6f6f8;
   --color-mist-strong: #ececf0; /* hover on mist fills (secondary button, icon button) */
   --color-chip: #edede9; /* neutral chip background */
+  --color-chip-ink: #3a3a36; /* neutral chip label and dot (07) */
+  --color-violet-deep: #3b2f8f; /* accent chip label and dot (07) */
   --color-control-border: #c9c9d2; /* unchecked checkbox border */
   --color-line-soft: #f1f1ed; /* table row separators (07, 09) */
   --color-toast: #16211c; /* toast surface (19) */
@@ -44,6 +46,7 @@
   --color-rail-surface: #1a1a1e;
   --color-rail-surface-2: #1f1f23;
   --color-rail-sep: #26262b;
+  --color-rail-kbd: #393939; /* Ctrl K chip in the open rail's search pill (03, 05, 07) */
 
   --color-status-green: #1e8a5c;
   --color-status-green-bg: #ddf3e7;

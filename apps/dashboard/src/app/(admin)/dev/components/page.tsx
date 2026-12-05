@@ -300,6 +300,15 @@ export default function ComponentsShowcasePage() {
               variant="dark"
             />
           </div>
+          <p className="mt-5 mb-2 text-[11px] text-muted">
+            shape=&quot;compact&quot; (07-orders: 75px, delta centred on the value)
+          </p>
+          <div className="grid grid-cols-4 gap-[23px]">
+            <StatCard shape="compact" label="Orders today" value="48" delta="+6.7%" />
+            <StatCard shape="compact" label="Orders to pack" value="12" delta="-3" trend="down" />
+            <StatCard shape="compact" label="Avg order value" value="₹827" delta="+5.4%" />
+            <StatCard shape="compact" label="Delivered on time" value="94%" delta="+1.5%" />
+          </div>
           <p className="mt-5 mb-2 text-[11px] text-muted">shape=&quot;tile&quot; (03-overview)</p>
           <div className="grid grid-cols-3 gap-[14px]">
             <StatCard
@@ -373,6 +382,11 @@ export default function ComponentsShowcasePage() {
             <Checkbox aria-label="Indeterminate" indeterminate />
             <Checkbox aria-label="Disabled" disabled />
             <Checkbox aria-label="Disabled checked" disabled defaultChecked />
+          </Row>
+          <Row label="size sm (16px, table rows)">
+            <Checkbox size="sm" aria-label="Small unchecked" />
+            <Checkbox size="sm" aria-label="Small checked" defaultChecked />
+            <Checkbox size="sm" aria-label="Small indeterminate" indeterminate />
           </Row>
           <Row label="with label">
             <Checkbox label="Visible in the customer app" defaultChecked />
@@ -584,7 +598,7 @@ export default function ComponentsShowcasePage() {
         </Section>
 
         <Section
-          title="List pattern (URL-bound: FilterTabs, ListToolbar, ListSearch, ListSelect, Pagination)"
+          title="List pattern (URL-bound: FilterTabs, ListToolbar, ListSearch, ListSelect, Pagination; plus ListFilterButton)"
           wide
         >
           <p className="mb-4 text-xs text-muted">

@@ -8,8 +8,8 @@ import { products } from '@/mocks/products';
 import { staff } from '@/mocks/staff';
 import type { DailyStat, MonthlyStat, RevenueRange, RevenueSeries } from '@/types/analytics';
 import type { BookingCount, ServiceId } from '@/types/booking';
-import type { Order } from '@/types/order';
 import type { OverviewData, ServiceSummary } from '@/types/overview';
+import { orderTotal } from './orders';
 import { TODAY } from './today';
 
 /*
@@ -28,15 +28,6 @@ const COUNT_KEYS: Record<ServiceId, keyof Omit<BookingCount, 'date'>> = {
   'washroom-care': 'washroomCare',
 };
 const SERVICES = Object.keys(SERVICE_LABELS) as ServiceId[];
-
-const priceOf = new Map(products.map((p) => [p.id, p.price]));
-
-export function orderTotal(order: Order): number {
-  return order.items.reduce(
-    (sum, item) => sum + (priceOf.get(item.productId) ?? 0) * item.quantity,
-    0,
-  );
-}
 
 const todays = <T extends { date: string }>(rows: T[]) => rows.filter((r) => r.date === TODAY);
 

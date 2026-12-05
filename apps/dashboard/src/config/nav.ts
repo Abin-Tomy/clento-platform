@@ -29,8 +29,14 @@ export const NAV_ICON_WEIGHT = 'duotone';
 /** Closed rail only, above the first group. Opens nothing yet. */
 export const NAV_SEARCH: NavAction = { label: 'Search', icon: MagnifyingGlass };
 
-/** Bottom of the rail. No action yet. */
+/** Open rail footer only. No action yet. TODO(auth): sign out once auth exists. */
 export const NAV_SIGN_OUT: NavAction = { label: 'Sign out', icon: SignOut };
+
+/**
+ * Bottom of the closed rail: opens the full menu (02-navigation). The reference draws it with
+ * the same arrow-out-of-a-box glyph as sign out.
+ */
+export const NAV_EXPAND: NavAction = { label: 'Expand menu', icon: SignOut };
 
 // Badge counts are hard-coded placeholders until the data layer exists.
 export const NAV_GROUPS: NavGroup[] = [

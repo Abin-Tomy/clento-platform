@@ -14,7 +14,8 @@ export interface PaginationProps {
   className?: string;
 }
 
-const LINK = 'rounded-full px-3 py-1.5 text-[13px] font-semibold';
+/* 07-orders: 26px mist pills, "Previous" 69px and "Next" 47px wide, 6px apart. */
+const LINK = 'rounded-full bg-mist px-2 py-[3px] text-[13px] leading-5 font-semibold';
 
 /**
  * "Showing 1 to 10 of 34" with Previous and Next (07-orders, 09-products). Real links, so they
@@ -43,7 +44,7 @@ export function Pagination({
         rel={rel}
         scroll={false}
         aria-label={`${label} page, ${target} of ${pageCount}`}
-        className={cn(LINK, 'text-ink hover:bg-mist', FOCUS_RING)}
+        className={cn(LINK, 'text-ink hover:bg-mist-strong', FOCUS_RING)}
       >
         {label}
       </Link>
@@ -59,7 +60,7 @@ export function Pagination({
         {total === 0 ? `No ${noun}` : `Showing ${from} to ${to} of ${total}`}
         <span className="sr-only">{`, page ${page} of ${pageCount}`}</span>
       </p>
-      <div className="flex items-center gap-1">
+      <div className="flex items-center gap-1.5">
         {control('Previous', page > 1 ? page - 1 : null, 'prev')}
         {control('Next', page < pageCount ? page + 1 : null, 'next')}
       </div>

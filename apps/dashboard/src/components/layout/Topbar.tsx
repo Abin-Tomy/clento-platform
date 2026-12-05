@@ -28,7 +28,7 @@ export function Topbar() {
       <button
         type="button"
         className={cn(
-          'flex h-10 items-center gap-[7px] rounded-full bg-mist px-[14px] text-[13px] font-semibold',
+          'flex h-10 items-center gap-[7px] rounded-full bg-mist pr-[13px] pl-3 text-[13px] font-semibold',
           FOCUS_RING,
         )}
       >

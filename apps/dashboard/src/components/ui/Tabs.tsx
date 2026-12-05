@@ -13,17 +13,23 @@ export interface TabItem {
   disabled?: boolean;
 }
 
+/**
+ * How a tab was chosen. arrow: ArrowLeft/Right, Home or End (selection follows focus).
+ * activate: click, or Enter/Space on a focused tab.
+ */
+export type TabChangeSource = 'arrow' | 'activate';
+
 export interface TabsProps {
   items: TabItem[];
   /** Controlled selected id. */
   value?: string;
   /** Uncontrolled initial id. Defaults to the first enabled tab. */
   defaultValue?: string;
-  onValueChange?: (id: string) => void;
+  onValueChange?: (id: string, source: TabChangeSource) => void;
   /** Accessible name for the tab list. */
   'aria-label': string;
   /**
-   * default: 28px pills, inactive labels bare (07-orders).
+   * default: 32px pills, inactive pill white with a muted label, for tabs on a card (07-orders).
    * segmented: compact pills, inactive pill white (03-overview Weekly/Monthly).
    * pill: 32px pills, inactive pill mist with a muted label (05-bookings Board/List/Calendar/Map).
    */
@@ -56,9 +62,9 @@ export function Tabs({
   const selected = value ?? internal;
   const tabRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
 
-  function select(id: string) {
+  function select(id: string, source: TabChangeSource) {
     if (value === undefined) setInternal(id);
-    onValueChange?.(id);
+    onValueChange?.(id, source);
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -72,7 +78,7 @@ export function Tabs({
     else if (event.key === 'End') next = enabled[enabled.length - 1];
     if (!next) return;
     event.preventDefault();
-    select(next.id);
+    select(next.id, 'arrow');
     tabRefs.current.get(next.id)?.focus();
   }
 
@@ -88,7 +94,7 @@ export function Tabs({
       role="tablist"
       aria-label={ariaLabel}
       onKeyDown={onKeyDown}
-      className={cn('flex flex-wrap items-center', segmented || pill ? 'gap-[7px]' : 'gap-2')}
+      className="flex flex-wrap items-center gap-[7px]"
     >
       {items.map((item) => {
         const isActive = item.id === selected;
@@ -106,7 +112,7 @@ export function Tabs({
             aria-controls={item.panel !== undefined ? panelId(item.id) : undefined}
             tabIndex={isActive ? 0 : -1}
             disabled={item.disabled}
-            onClick={() => select(item.id)}
+            onClick={() => select(item.id, 'activate')}
             className={cn(
               'inline-flex items-center gap-1.5 rounded-full text-[13px] font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none',
               segmented
@@ -121,10 +127,10 @@ export function Tabs({
                       'h-8 px-4',
                       isActive ? 'bg-ink text-white' : 'bg-mist text-muted hover:text-ink',
                     )
-                  : // 07-orders: 28px pill, 16px padding, 13px label; inactive labels are muted.
+                  : // 07-orders: 32px pill, 14px padding; the inactive pill is white on the card.
                     cn(
-                      'h-7 px-4',
-                      isActive ? 'bg-ink text-white' : 'text-muted hover:bg-mist hover:text-ink',
+                      'h-8 px-3.5',
+                      isActive ? 'bg-ink text-white' : 'bg-white text-muted hover:text-ink',
                     ),
               FOCUS_RING,
             )}

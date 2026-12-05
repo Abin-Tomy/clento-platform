@@ -11,8 +11,9 @@ const SIZES: Record<ChipSize, string> = {
 };
 
 const VARIANTS: Record<ChipVariant, { chip: string; dot: string }> = {
-  neutral: { chip: 'bg-chip text-ink', dot: 'bg-ink' },
-  accent: { chip: 'bg-pale text-violet-ink', dot: 'bg-violet' },
+  // 07-orders: neutral and accent labels and dots share one colour each.
+  neutral: { chip: 'bg-chip text-chip-ink', dot: 'bg-chip-ink' },
+  accent: { chip: 'bg-pale text-violet-deep', dot: 'bg-violet-deep' },
   dark: { chip: 'bg-ink text-white', dot: 'bg-lavender' },
   // Status colours: use sparingly (tokens.md).
   success: { chip: 'bg-status-green-bg text-status-green', dot: 'bg-status-green' },

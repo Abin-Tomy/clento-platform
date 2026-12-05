@@ -5,6 +5,7 @@ import type { Product } from '@/types/product';
 export const products: Product[] = [
   {
     id: 'floor-cleaner',
+    sku: 'CLN-FLR-5L',
     name: 'Floor cleaner 5 L',
     unit: 'Can',
     price: 420,
@@ -14,6 +15,7 @@ export const products: Product[] = [
   },
   {
     id: 'garbage-bags',
+    sku: 'BAG-GRB-30',
     name: 'Garbage bags',
     unit: 'Pack of 30',
     price: 180,
@@ -23,6 +25,7 @@ export const products: Product[] = [
   },
   {
     id: 'glass-cleaner',
+    sku: 'CLN-GLS-500',
     name: 'Glass cleaner 500 ml',
     unit: 'Bottle',
     price: 145,
@@ -32,6 +35,7 @@ export const products: Product[] = [
   },
   {
     id: 'gloves',
+    sku: 'GLV-NTR-100',
     name: 'Nitrile gloves',
     unit: 'Box of 100',
     price: 520,
@@ -41,6 +45,7 @@ export const products: Product[] = [
   },
   {
     id: 'hand-wash',
+    sku: 'HWS-5L',
     name: 'Hand wash 5 L',
     unit: 'Can',
     price: 610,
@@ -50,6 +55,7 @@ export const products: Product[] = [
   },
   {
     id: 'microfibre-cloth',
+    sku: 'CLT-MFB-5',
     name: 'Microfibre cloths',
     unit: 'Pack of 5',
     price: 240,
@@ -59,6 +65,7 @@ export const products: Product[] = [
   },
   {
     id: 'phenyl',
+    sku: 'PHN-5L',
     name: 'Phenyl 5 L',
     unit: 'Can',
     price: 310,
@@ -68,6 +75,7 @@ export const products: Product[] = [
   },
   {
     id: 'toilet-cleaner',
+    sku: 'CLN-TLT-1L',
     name: 'Toilet cleaner 1 L',
     unit: 'Bottle',
     price: 165,

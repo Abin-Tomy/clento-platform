@@ -45,7 +45,10 @@ const PAGES: Record<string, PageConfig> = {
     subtitle: 'Recurring service contracts with business clients.',
   },
   // Store
-  '/orders': { breadcrumb: 'Store / Orders', subtitle: 'Store orders, from payment to delivery.' },
+  '/orders': {
+    breadcrumb: 'Store / Orders',
+    subtitle: 'Product orders from customers. Pack, dispatch and track in one list.',
+  },
   '/products': { breadcrumb: 'Store / Products', subtitle: 'Cleaning products sold in the store.' },
   '/inventory': {
     breadcrumb: 'Store / Inventory',

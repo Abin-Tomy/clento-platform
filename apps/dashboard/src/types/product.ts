@@ -1,5 +1,7 @@
 export interface Product {
   id: string;
+  /** Stock-keeping unit, e.g. CLN-FLR-5L. Searchable on the Orders page. */
+  sku: string;
   name: string;
   /** Selling unit, e.g. "Pack of 30". */
   unit: string;

@@ -2,8 +2,9 @@
 
 import { Fragment } from 'react';
 import { usePathname } from 'next/navigation';
-import { CaretDown, CaretLeft, CaretRight, MapPin } from '@phosphor-icons/react/ssr';
+import { CaretDown, CaretLeft, MapPin } from '@phosphor-icons/react/ssr';
 import {
+  NAV_EXPAND,
   NAV_GROUPS,
   NAV_ICON_SIZE_CLOSED,
   NAV_ICON_WEIGHT,
@@ -34,8 +35,9 @@ export function Rail({ open, onToggle, animate }: RailProps) {
       aria-label="Main"
       className={cn(
         'fixed top-[var(--rail-inset)] bottom-[var(--rail-inset)] left-[var(--rail-inset)] z-20 flex flex-col rounded-[var(--rail-radius)] bg-ink pl-2',
-        // Closed: logo top 16px below the rail top, last control 6px above its bottom (09-products).
-        open ? 'w-rail-open py-[18px]' : 'w-rail pt-4 pb-1.5',
+        // Closed: logo top 16px below the rail top; the expand arrow's 30px row ends 28px above
+        // the rail bottom (09-products, arrow centre 842).
+        open ? 'w-rail-open py-[18px]' : 'w-rail pt-4 pb-7',
         animate && 'transition-[width] duration-200 ease-out motion-reduce:transition-none',
       )}
     >
@@ -55,7 +57,7 @@ export function Rail({ open, onToggle, animate }: RailProps) {
  */
 function ClosedRail({ pathname, onToggle }: { pathname: string; onToggle: () => void }) {
   const SearchIcon = NAV_SEARCH.icon;
-  const SignOutIcon = NAV_SIGN_OUT.icon;
+  const ExpandIcon = NAV_EXPAND.icon;
   const iconButton =
     'text-rail-text group relative flex w-[72px] items-center rounded-l-[var(--tab-radius)] pl-5 hover:text-white focus-visible:outline-lavender focus-visible:outline-2 focus-visible:-outline-offset-2';
 
@@ -81,21 +83,21 @@ function ClosedRail({ pathname, onToggle }: { pathname: string; onToggle: () => 
         </Fragment>
       ))}
 
+      {/* 02-navigation: the arrow at the bottom of the closed rail opens the full menu. Sign out
+          is only in the open rail's footer (no reference shows it in the closed rail). */}
       <div className="mt-auto flex flex-col">
         <Separator className="mb-[18px]" />
-        <button type="button" className={cn(iconButton, 'h-[30px]')}>
-          <SignOutIcon size={NAV_ICON_SIZE_CLOSED} weight={NAV_ICON_WEIGHT} aria-hidden />
-          <span className={RAIL_TOOLTIP}>{NAV_SIGN_OUT.label}</span>
-        </button>
-        {/* Kept from step 3. 02-navigation says the bottom arrow opens the menu; see the report. */}
         <button
           type="button"
           onClick={onToggle}
-          aria-label="Open full menu"
+          aria-label={NAV_EXPAND.label}
           aria-expanded={false}
-          className="ml-5 grid size-[22px] place-items-center rounded-full bg-rail-surface-2 text-white hover:bg-white hover:text-ink focus-visible:outline-2 focus-visible:outline-lavender"
+          className={cn(iconButton, 'h-[30px]')}
         >
-          <CaretRight size={12} weight="bold" aria-hidden />
+          <ExpandIcon size={NAV_ICON_SIZE_CLOSED} weight={NAV_ICON_WEIGHT} aria-hidden />
+          <span aria-hidden className={RAIL_TOOLTIP}>
+            {NAV_EXPAND.label}
+          </span>
         </button>
       </div>
     </>
@@ -108,6 +110,12 @@ function Separator({ className }: { className?: string }) {
   );
 }
 
+/*
+ * Open rail, measured in 03-overview, 05-bookings and 07-orders at 1440x900 (all three agree):
+ * logo 44px at x 34 y 32, caret 28px at x 234, city pill 86-131, search pill 140-175, group
+ * labels at x 40 every 39px item plus 20px per label, items' tab from x 26 (icon centre 52,
+ * label 76), active tab 37px, footer pill 814-867.
+ */
 function OpenRail({
   pathname,
   onToggle,
@@ -124,12 +132,12 @@ function OpenRail({
   return (
     <div className={cn('flex min-h-0 flex-1 flex-col', animate && 'rail-fade-in')}>
       <div className="mb-2.5 flex items-center gap-2.5 pr-3.5">
-        <LogoMark className="ml-2" />
+        <LogoMark className="ml-3" />
         <Wordmark />
         <button
           type="button"
           onClick={onToggle}
-          aria-label="Close full menu"
+          aria-label="Collapse menu"
           aria-expanded
           className="ml-auto grid size-7 place-items-center rounded-full bg-rail-surface-2 text-white hover:bg-white hover:text-ink focus-visible:outline-2 focus-visible:outline-lavender"
         >
@@ -137,7 +145,7 @@ function OpenRail({
         </button>
       </div>
 
-      <button type="button" className={cn(pill, 'h-[46px] gap-2.5 px-3.5 text-left')}>
+      <button type="button" className={cn(pill, 'h-[46px] gap-2.5 pr-3.5 pl-[11px] text-left')}>
         <MapPin
           size={20}
           weight={NAV_ICON_WEIGHT}
@@ -155,11 +163,14 @@ function OpenRail({
 
       <button
         type="button"
-        className={cn(pill, 'mt-2 mb-1 h-9 gap-2.5 px-3.5 text-[13px] text-rail-text-open')}
+        className={cn(
+          pill,
+          'mt-2 mb-2 h-9 gap-[7px] pr-[10px] pl-[11px] text-[13px] text-rail-text-open',
+        )}
       >
         <SearchIcon size={18} weight={NAV_ICON_WEIGHT} aria-hidden />
         <span>{NAV_SEARCH.label}</span>
-        <kbd className="ml-auto rounded-full bg-rail-surface-2 px-2 font-sans text-[10px] leading-[18px] text-rail-text-open">
+        <kbd className="ml-auto rounded-full bg-rail-kbd pr-2 pl-[7px] font-sans text-[10px] leading-[17px] text-white/70">
           Ctrl K
         </kbd>
       </button>
@@ -170,7 +181,7 @@ function OpenRail({
           <div key={group.label}>
             <p
               id={labelId}
-              className="mt-2.5 mb-1 ml-4 text-[10px] leading-3 tracking-[0.12em] text-rail-label uppercase"
+              className="mt-[6px] mb-[2px] ml-[18px] text-[10px] leading-3 tracking-[0.12em] text-rail-label uppercase"
             >
               {group.label}
             </p>
@@ -185,7 +196,7 @@ function OpenRail({
         );
       })}
 
-      <div className={cn(pill, 'mt-auto h-[54px] shrink-0 gap-2.5 pr-3 pl-2')}>
+      <div className={cn(pill, 'mt-auto h-[54px] shrink-0 gap-2.5 pr-1 pl-2')}>
         <span
           aria-hidden
           className="grid size-9 shrink-0 place-items-center rounded-full bg-white text-[13px] font-bold text-ink"

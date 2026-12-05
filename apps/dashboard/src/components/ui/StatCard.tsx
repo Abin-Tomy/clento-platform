@@ -16,8 +16,9 @@ export interface StatCardProps {
   /**
    * card: small card surface (gradient, 28px radius). tile: flat mist or ink fill with the
    * 34/10 tile radius, 34px icon chip and 30px value (03-overview service tiles).
+   * compact: small card surface, 75px tall, delta centred on the value (07-orders figures).
    */
-  shape?: 'card' | 'tile';
+  shape?: 'card' | 'tile' | 'compact';
   className?: string;
 }
 
@@ -34,6 +35,7 @@ export function StatCard({
 }: StatCardProps) {
   const dark = variant === 'dark';
   const tile = shape === 'tile';
+  const compact = shape === 'compact';
   const Shell = tile ? 'div' : dark ? CardDark : CardSm;
 
   return (
@@ -42,7 +44,11 @@ export function StatCard({
         'flex flex-col',
         tile
           ? cn('rounded-tile px-5 pt-[18px] pb-4', dark ? 'bg-ink text-white' : 'bg-mist text-ink')
-          : dark && 'rounded-[var(--radius-card-sm)]',
+          : cn(
+              dark && 'rounded-[var(--radius-card-sm)]',
+              // 07: label glyphs 15px below the card top, value 1px under the label line.
+              compact && 'px-[17px] pt-[10px] pb-[17px]',
+            ),
         className,
       )}
     >
@@ -65,7 +71,13 @@ export function StatCard({
           </span>
         )}
       </div>
-      <div className={cn('flex items-baseline justify-between gap-3', tile ? 'mt-3' : 'mt-1')}>
+      <div
+        className={cn(
+          'flex justify-between gap-3',
+          compact ? 'mt-px items-center' : 'items-baseline',
+          tile ? 'mt-3' : !compact && 'mt-1',
+        )}
+      >
         <p className={cn('leading-none font-bold tracking-[-0.04em] tabular-nums', 'text-[28px]')}>
           {value}
         </p>

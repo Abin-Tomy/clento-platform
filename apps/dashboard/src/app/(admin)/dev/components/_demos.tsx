@@ -13,6 +13,7 @@ import { TableCell } from '@/components/ui/TableCell';
 import { useToast } from '@/components/ui/Toast';
 import { FilterTabs } from '@/components/list/FilterTabs';
 import { ListSearch } from '@/components/list/ListSearch';
+import { ListFilterButton } from '@/components/list/ListFilterButton';
 import { ListSelect } from '@/components/list/ListSelect';
 import { ListToolbar } from '@/components/list/ListToolbar';
 import { Pagination } from '@/components/list/Pagination';
@@ -263,6 +264,7 @@ export function ListPatternDemo({ sites, empty }: { sites: DemoSite[]; empty: Re
             { value: '5', label: '5 per page' },
           ]}
         />
+        <ListFilterButton label="Filters" />
       </ListToolbar>
       <div className="mt-4 rounded-[var(--radius-card-sm)] bg-mist p-5">
         <p className="mb-3 text-[11px] text-muted">
@@ -287,6 +289,7 @@ export function ListPatternDemo({ sites, empty }: { sites: DemoSite[]; empty: Re
           }
         >
           <ListSearch value={q} placeholder="Search sites" surface="card" className="w-[220px]" />
+          <ListFilterButton label="More" surface="card" />
         </ListToolbar>
         <DataTable
           className="mt-3"

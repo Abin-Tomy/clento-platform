@@ -18,6 +18,8 @@ export interface DataTableProps<Row> {
   columns: DataTableColumn<Row>[];
   rows: Row[];
   getRowId: (row: Row) => string;
+  /** Names a row for its checkbox ("Select order" plus the order reference). Defaults to "row <id>". */
+  getRowLabel?: (row: Row) => string;
   /** Accessible table name (visually hidden caption). */
   caption: string;
   /** Adds a checkbox column and a header checkbox. Pass selectedIds + onSelectionChange to control it. */
@@ -48,6 +50,7 @@ export function DataTable<Row>({
   columns,
   rows,
   getRowId,
+  getRowLabel,
   caption,
   selectable = false,
   selectedIds = [],
@@ -87,17 +90,21 @@ export function DataTable<Row>({
       <table className="w-full min-w-[640px] border-collapse text-[13px]">
         <caption className="sr-only">{caption}</caption>
         <thead>
-          <tr className="border-b border-line">
+          {/* 07-orders: the header row is 42px including its 1px rule. */}
+          <tr className="h-[42px] border-b border-line">
             {selectable && (
-              <th scope="col" className="w-12 px-3 py-2.5 text-left">
-                <Checkbox
-                  aria-label="Select all rows"
-                  {...(controlled
-                    ? { checked: allSelected, onChange: toggleAll }
-                    : { defaultChecked: false })}
-                  indeterminate={someSelected}
-                  disabled={rows.length === 0}
-                />
+              <th scope="col" className="w-12 py-2.5 pr-3.5 pl-2.5 text-left">
+                <span className="flex">
+                  <Checkbox
+                    size="sm"
+                    aria-label="Select all rows"
+                    {...(controlled
+                      ? { checked: allSelected, onChange: toggleAll }
+                      : { defaultChecked: false })}
+                    indeterminate={someSelected}
+                    disabled={rows.length === 0}
+                  />
+                </span>
               </th>
             )}
             {columns.map((col) => (
@@ -106,7 +113,8 @@ export function DataTable<Row>({
                 scope="col"
                 style={col.width ? { width: col.width } : undefined}
                 className={cn(
-                  'px-3 py-2.5 text-[11px] font-semibold tracking-[0.08em] whitespace-nowrap text-muted uppercase',
+                  // 07-orders: the table's outer cells keep 10px to its edges, inner cells 12px.
+                  'px-3 py-2.5 text-[11px] font-semibold tracking-[0.08em] whitespace-nowrap text-muted uppercase first:pl-2.5 last:pr-2.5',
                   ALIGN[col.numeric ? 'right' : (col.align ?? 'left')],
                 )}
               >
@@ -142,23 +150,27 @@ export function DataTable<Row>({
                 >
                   {selectable && (
                     <td
-                      className="px-3 py-0"
+                      className="py-0 pr-3.5 pl-2.5"
                       // Only with a row handler: functions cannot cross from a server render.
                       onClick={onRowClick ? (e) => e.stopPropagation() : undefined}
                     >
-                      <Checkbox
-                        aria-label={`Select row ${id}`}
-                        {...(controlled
-                          ? { checked: isSelected, onChange: () => toggleRow(id) }
-                          : { defaultChecked: false })}
-                      />
+                      {/* flex: centres the box in the row instead of on the text baseline. */}
+                      <span className="flex">
+                        <Checkbox
+                          size="sm"
+                          aria-label={`Select ${getRowLabel ? getRowLabel(row) : `row ${id}`}`}
+                          {...(controlled
+                            ? { checked: isSelected, onChange: () => toggleRow(id) }
+                            : { defaultChecked: false })}
+                        />
+                      </span>
                     </td>
                   )}
                   {columns.map((col) => (
                     <td
                       key={col.key}
                       className={cn(
-                        'px-3 py-0 text-ink',
+                        'px-3 py-0 text-ink first:pl-2.5 last:pr-2.5',
                         ALIGN[col.numeric ? 'right' : (col.align ?? 'left')],
                         col.numeric && 'tabular-nums',
                       )}

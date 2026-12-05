@@ -24,8 +24,9 @@ export interface FilterTabsProps {
 }
 
 /**
- * Tabs bound to one URL param. Selecting a tab pushes a history entry and resets ?page=;
- * the selection shows at once (optimistic) while the server renders the new view.
+ * Tabs bound to one URL param. A click, Enter or Space pushes a history entry; arrow keys
+ * (and Home/End) replace it, so Back skips the tabs passed on the way. Any change resets
+ * ?page=; the selection shows at once (optimistic) while the server renders the new view.
  */
 export function FilterTabs({
   param,
@@ -45,11 +46,11 @@ export function FilterTabs({
       variant={variant}
       className={className}
       value={selected}
-      onValueChange={(next) => {
+      onValueChange={(next, source) => {
         if (next === selected) return;
         navigate(
           { [param]: next === defaultValue ? null : next },
-          { before: () => setSelected(next) },
+          { replace: source === 'arrow', before: () => setSelected(next) },
         );
       }}
       items={items.map((item) => ({ id: item.value, label: item.label, count: item.count }))}

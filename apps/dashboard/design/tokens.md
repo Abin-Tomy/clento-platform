@@ -62,9 +62,11 @@
 - rail-text-open #9A9AA2: text and icons in the open rail (search pill, city, sign out)
 - rail-label #6C6C76: small labels in the open rail (group headings, CITY, user role)
 - rail-surface #1A1A1E: pills inside the rail (city switcher, search)
-- rail-surface-2 #1F1F23: small round buttons and key chips in the rail (expand/collapse caret, Ctrl K)
+- rail-surface-2 #1F1F23: small round buttons in the rail (collapse caret)
+- rail-kbd #393939: the Ctrl K chip in the open rail's search pill (03, 05, 07), 17px tall, 10px text at white 70%
 - rail-sep #26262B: separators between rail groups
-- closed rail (09-products): icons 24px, items 46px apart, active tab 42px; search icon centre y 108, 10px from an item to the separator below and 5px from a separator to the next item; badge dot 9px (5px lavender, 2px ring)
+- closed rail (09-products): icons 24px, items 46px apart, active tab 42px; search icon centre y 108, 10px from an item to the separator below and 5px from a separator to the next item; badge dot 9px (5px lavender, 2px ring); the bottom arrow (02-navigation) expands the menu, and sign out lives only in the open rail's footer
+- open rail (03, 05 and 07 agree): logo 44px at x 34 y 32; caret 28px at x 234; city pill y 86-131 and search pill y 140-175 (icons at x 40 and 38); group labels at x 40, 6px above and 2px below; items 37px tabs from x 26, 39px apart, icon centre x 52, label x 76; count badges 15px tall, 11px semibold, right edge x 245; footer pill y 814-867
 
 ## Overview (step 5, measured from screens/03-overview.png)
 - chart-grid #ECE6D6: chart grid lines and baseline, 1px, spanning only the plotted x range
@@ -82,8 +84,15 @@
 - list controls: 36px borderless pills, mist on the page (05), white on a card (07, 09); muted label and placeholder
 - board chips: 19px tall, 12px semibold (Urgent and Unassigned dark, On site neutral, Rated accent); status colours are not used on the board
 
+## Orders (step 7, measured from screens/07-orders.png)
+- figures: four compact stat cards (StatCard shape compact), 75px tall, 23px apart, label glyphs 15px below the top, delta centred on the value; list card 10px below
+- status tabs on a card: 32px pills, ink when active, white with a muted label otherwise, 7px apart
+- table: header row 42px, rows 51px, 16px checkboxes, outer cells 10px from the table edge, inner cells 12px
+- chip-ink #3A3A36: neutral chip label and dot; violet-deep #3B2F8F: accent chip label and dot (Paid, Delivered); Overdue is the dark chip; status colours are not used
+- pagination: Previous / Next as 26px mist pills, 6px apart
+
 ## Token names in globals.css (for values listed above)
-- colours: cream #F1ECDF, cream-strong #E4DDCD, board #F1F1EE, violet-ink #4B3FB8, pale #ECE9FF, pale-strong #E4E0FF, card-border #F0EFF8, status-green #1E8A5C / status-green-bg #DDF3E7, status-red #C93B3B / status-red-bg #FADFDF, status-amber #B7791F / status-amber-bg #FBEFD2
+- colours: cream #F1ECDF, cream-strong #E4DDCD, board #F1F1EE, rail-kbd #393939, chip-ink #3A3A36, violet-deep #3B2F8F, violet-ink #4B3FB8, pale #ECE9FF, pale-strong #E4E0FF, card-border #F0EFF8, status-green #1E8A5C / status-green-bg #DDF3E7, status-red #C93B3B / status-red-bg #FADFDF, status-amber #B7791F / status-amber-bg #FBEFD2
 - radii: radius-card 44px 44px 44px 14px, radius-card-sm 28px, radius-tile 34px 34px 34px 10px, radius-hero 56px 56px 56px 14px, radius-board 18px, radius-board-card 26px 26px 26px 8px
 - widths: spacing-rail 78px (closed rail), spacing-rail-open 262px
 - layout (@theme static): rail-inset 14px, rail-radius 36px, tab-radius 26px, fillet 24px, card-gap 22px, card-pad-y 26px, card-pad-x 28px, content-top 18px, content-right 28px, content-gap-open 18px, content-gap-closed 20px
