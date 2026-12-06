@@ -28,10 +28,13 @@ import { TODAY, shiftDays } from './today';
 
 const WINDOW_DAYS = 30;
 /*
- * The reference labels its month "Nov". Our window is the 30 days ending today (5 Nov to
- * 4 Dec 2026), all but four days of it in November, so the screen uses the same word.
+ * Every window figure (Revenue, Expenses, P&L, payment methods, the last bar) covers the 30 days
+ * ending today, 5 Nov to 4 Dec 2026: the revenue builder's 30-day total. It is not a calendar
+ * month, so the screen calls it "last 30 days". Bars before it are calendar months.
  */
-const WINDOW_LABEL = 'Nov';
+const WINDOW_LABEL = 'last 30 days';
+/** Axis label of the window bar; its tooltip names the end date. */
+const WINDOW_BAR_LABEL = '30 days';
 const CHART_MONTHS = 10;
 
 export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
@@ -130,8 +133,8 @@ export async function getFinanceData(): Promise<FinanceData> {
     })),
     {
       key: 'window',
-      label: WINDOW_LABEL,
-      title: `${formatDate(start, 'day')} to ${formatDate(end)}`,
+      label: WINDOW_BAR_LABEL,
+      title: `Last 30 days, to ${formatDate(end, 'day')}`,
       revenue,
     },
   ];

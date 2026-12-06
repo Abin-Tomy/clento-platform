@@ -11,6 +11,7 @@ import type {
   ContractStatus,
   ContractSummary,
 } from '@/types/contract';
+import type { CustomerKind } from '@/types/customer';
 import { paginate, pageSlice } from '@/lib/list';
 import { BOOKING_SERVICE_LABELS } from './bookings';
 import { TODAY, shiftDays } from './today';
@@ -107,6 +108,20 @@ function countBy(list: ContractRow[]): Record<ContractStatus, number> {
   return Object.fromEntries(
     CONTRACT_STATUSES.map((s) => [s, list.filter((r) => r.status === s).length]),
   ) as Record<ContractStatus, number>;
+}
+
+/*
+ * Customer kind (step 13): a customer is Contract while at least one of their contracts is in
+ * force (Active or Renewing), otherwise Retail. Draft and Expired contracts do not count, so
+ * every Contract customer has a row in the Active or Renewing soon tab of /contracts.
+ */
+const IN_FORCE: readonly ContractStatus[] = ['active', 'renewing'];
+const contractCustomers = new Set(
+  rows.filter((r) => IN_FORCE.includes(r.status)).map((r) => r.customerId),
+);
+
+export function customerKind(customerId: string): CustomerKind {
+  return contractCustomers.has(customerId) ? 'contract' : 'retail';
 }
 
 /** Every contract with its worked-out status. Overview and the Contracts page both read this. */

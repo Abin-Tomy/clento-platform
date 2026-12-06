@@ -12,10 +12,12 @@ import {
   UsersThree,
   Tray,
   CurrencyInr,
+  MagnifyingGlass,
 } from '@phosphor-icons/react/ssr';
 import { LineChart, type LineChartPoint } from '@/components/charts/LineChart';
 import { niceTicks } from '@/components/charts/scale';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { ListEmptyState } from '@/components/list/ListEmptyState';
 import { Avatar, type AvatarSize, type AvatarTone } from '@/components/ui/Avatar';
 import { AvatarGroup } from '@/components/ui/AvatarGroup';
 import { Button, IconButton } from '@/components/ui/Button';
@@ -43,6 +45,7 @@ import {
   OverlayDemo,
   type DemoSite,
 } from './_demos';
+import { OverlayTriggersDemo, SkeletonDemo, ToastVariantsDemo } from './_overlayDemos';
 
 export const metadata: Metadata = { title: 'Components', robots: { index: false } };
 
@@ -620,6 +623,7 @@ export default function ComponentsShowcasePage() {
               empty={
                 <EmptyState
                   as="h3"
+                  icon={MagnifyingGlass}
                   title="No sites match"
                   description="Clear the search or pick another status."
                 />
@@ -643,13 +647,38 @@ export default function ComponentsShowcasePage() {
           </div>
         </Section>
 
-        <Section title="EmptyState">
-          <EmptyState
-            title="No products yet"
-            description="Add your first product or import a CSV."
-            action={<Button href="/products">Add product</Button>}
-            as="h3"
-          />
+        <Section title="EmptyState and ListEmptyState" wide>
+          <div className="grid gap-4 md:grid-cols-3">
+            <Card>
+              <EmptyState
+                title="No products yet"
+                description="Add your first product or import a CSV."
+                illustration={<Illustration name="empty" height={96} />}
+                action={<Button href="/products/new">Add product</Button>}
+                as="h3"
+              />
+            </Card>
+            <Card>
+              <ListEmptyState
+                noun="products"
+                query="zzz"
+                clearSearch={{ href: '/dev/components' }}
+                filtered={false}
+                hasData
+                noData={{ description: '' }}
+              />
+            </Card>
+            <Card>
+              <ListEmptyState
+                noun="products"
+                query=""
+                filtered
+                clearFilters={{ href: '/dev/components' }}
+                hasData
+                noData={{ description: '' }}
+              />
+            </Card>
+          </div>
         </Section>
 
         <Section title="Form pattern: FormSection, ActionBar, MediaUploader" wide>
@@ -658,6 +687,18 @@ export default function ComponentsShowcasePage() {
 
         <Section title="Modal and Toast" wide>
           <OverlayDemo />
+        </Section>
+
+        <Section title="Overlays: Menu, city switcher, notifications, quick search" wide>
+          <OverlayTriggersDemo />
+        </Section>
+
+        <Section title="Toast variants" wide>
+          <ToastVariantsDemo />
+        </Section>
+
+        <Section title="Skeleton (loading state)" wide>
+          <SkeletonDemo />
         </Section>
       </div>
     </>

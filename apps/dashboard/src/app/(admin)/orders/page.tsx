@@ -11,7 +11,8 @@ import { OrderTabs } from '@/components/orders/OrderTabs';
 import { LiveToPack } from '@/components/session/LiveToPack';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { EmptyState } from '@/components/ui/EmptyState';
+import { ListEmptyState } from '@/components/list/ListEmptyState';
+import { Illustration } from '@/components/ui/Illustration';
 import { StatCard } from '@/components/ui/StatCard';
 import { getPageMeta } from '@/config/pages';
 import {
@@ -89,21 +90,17 @@ export default async function OrdersPage({ searchParams }: PageProps<'/orders'>)
     page: null,
   });
   const empty = (
-    <EmptyState
-      as="h3"
-      title={query.q ? 'No orders match your search' : 'No orders here'}
-      description={
-        query.q
-          ? `Nothing matches "${query.q}" with these filters. Check the spelling or clear the search.`
-          : 'No orders in this tab for the dates and filters chosen.'
-      }
-      action={
-        filtered || query.tab !== 'all' ? (
-          <Button href={clearHref} variant="secondary" size="sm">
-            Clear filters
-          </Button>
-        ) : undefined
-      }
+    <ListEmptyState
+      noun="orders"
+      query={query.q}
+      clearSearch={{ href: hrefWith(PATH, params, { q: null, page: null }) }}
+      filtered={filtered || query.tab !== 'all'}
+      clearFilters={{ href: clearHref }}
+      hasData={summary.total > 0}
+      noData={{
+        description: 'Orders from the store show up here as they come in.',
+        illustration: <Illustration name="add-to-cart" height={96} />,
+      }}
     />
   );
 

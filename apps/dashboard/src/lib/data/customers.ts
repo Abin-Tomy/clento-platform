@@ -16,6 +16,7 @@ import type { Order } from '@/types/order';
 import { formatDate, formatINR } from '@/lib/format';
 import { paginate, pageSlice } from '@/lib/list';
 import { BOOKING_SERVICE_LABELS } from './bookings';
+import { customerKind } from './contracts';
 import { NOW_TIME, addMinutes, formatWhen, invoiceNumber, orderTotal } from './orders';
 import { recordRevenue } from './recordRevenue';
 import { TODAY } from './today';
@@ -28,7 +29,8 @@ import { TODAY } from './today';
  *                 Spent summed over all customers equals the builder's record-based revenue)
  *   outstanding = totals of their orders with payment pending or overdue
  *   overdue     = at least one order with payment overdue
- * kind is the stored customer kind (contract when the customer has 16 or more orders, step 10).
+ * kind        = customerKind(): Contract while the customer has a contract in force (Active or
+ *               Renewing), otherwise Retail (see contracts.ts).
  */
 
 export const CUSTOMER_TABS: readonly CustomerTab[] = ['all', 'contract', 'retail', 'overdue'];
@@ -54,7 +56,7 @@ const rows: CustomerRow[] = customers.map((c) => {
     id: c.id,
     name: c.name,
     area: c.area,
-    kind: c.kind ?? 'retail',
+    kind: customerKind(c.id),
     orders: own.length,
     spent: recordRevenue({ orders: own, bookings: bookingsByCustomer.get(c.id) }).total,
     outstanding: own
@@ -158,7 +160,13 @@ export async function getCustomers(query: CustomerListQuery): Promise<CustomerLi
   const info = paginate(inTab.length, page, query.pageSize);
   const pageRows = pageSlice(inTab, info);
   const chosen = pageRows.find((r) => r.id === query.selected) ?? pageRows[0];
-  return { rows: pageRows, info, counts, selected: chosen ? detail(chosen) : null };
+  return {
+    rows: pageRows,
+    info,
+    counts,
+    total: rows.length,
+    selected: chosen ? detail(chosen) : null,
+  };
 }
 
 /** One customer with sites and recent activity, or null. */

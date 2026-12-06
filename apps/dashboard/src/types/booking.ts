@@ -25,6 +25,8 @@ export interface Booking {
   method?: PaymentMethod;
   /** Unassigned bookings: how many people the job needs (by service type). */
   staffNeeded?: number;
+  /** Unassigned bookings: when the booking came in, local ISO "YYYY-MM-DDTHH:mm" (notifications). */
+  createdAt?: string;
   status: BookingStatus;
   /** Flagged by the customer or ops as urgent (new bookings only). */
   urgent?: boolean;

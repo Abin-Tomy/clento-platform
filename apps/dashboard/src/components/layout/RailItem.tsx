@@ -31,9 +31,10 @@ export function RailItem({ item, active, variant, badge }: RailItemProps) {
         href={href}
         aria-current={active ? 'page' : undefined}
         className={cn(
-          // 09-products: items sit 46px apart and the active tab is 42px tall, so the link is 42px
-          // with 2px margins inside its 46px <li>.
-          'rail-item group relative my-[2px] flex h-[42px] w-[72px] items-center rounded-l-[var(--tab-radius)] pl-5',
+          // 09-products: the active tab is 42px tall. Items sit 44px apart (46px in 09, which has
+          // no Assign staff item; step 13 tightened them so all 18 fit at 900px), so the link is
+          // 42px with 1px margins inside its 44px <li>.
+          'rail-item group relative my-px flex h-[42px] w-[72px] shrink-0 items-center rounded-l-[var(--tab-radius)] pl-5',
           'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-lavender',
           active ? 'bg-white text-ink' : 'text-rail-text hover:text-white',
         )}
@@ -64,8 +65,9 @@ export function RailItem({ item, active, variant, badge }: RailItemProps) {
       className={cn(
         // -mr-[2px]: the tab overhangs the rail edge by 2px (like the closed 72px item and the
         // fillets) so the rail's anti-aliased edge never shows as a hairline beside the tab.
-        // ml-1: the tab starts at x 26 like the pills; 37px tab, items 39px apart (03, 05, 07).
-        'rail-item relative -mr-[2px] mb-[2px] ml-1 flex h-[37px] items-center gap-3 rounded-l-[var(--tab-radius)] px-4 text-[14px] font-medium whitespace-nowrap',
+        // ml-1: the tab starts at x 26 like the pills; 37px tab, items 38px apart (39px in 03, 05
+        // and 07, which have no Assign staff item; step 13 tightened them so all 18 fit at 900px).
+        'rail-item relative -mr-[2px] mb-px ml-1 flex h-[37px] items-center gap-3 rounded-l-[var(--tab-radius)] px-4 text-[14px] font-medium whitespace-nowrap',
         'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-lavender',
         active ? 'bg-white text-ink' : 'text-rail-text-open hover:text-white',
       )}

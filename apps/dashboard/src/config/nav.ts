@@ -15,6 +15,7 @@ import {
   Tray,
   Truck,
   UserCircle,
+  UserPlus,
   UsersThree,
   Wallet,
   Warehouse,
@@ -26,7 +27,7 @@ export const NAV_ICON_SIZE = 22;
 export const NAV_ICON_SIZE_CLOSED = 24;
 export const NAV_ICON_WEIGHT = 'duotone';
 
-/** Closed rail only, above the first group. Opens nothing yet. */
+/** Closed rail above the first group, and the open rail's search pill: opens quick search. */
 export const NAV_SEARCH: NavAction = { label: 'Search', icon: MagnifyingGlass };
 
 /** Open rail footer only. No action yet. TODO(auth): sign out once auth exists. */
@@ -51,6 +52,8 @@ export const NAV_GROUPS: NavGroup[] = [
     label: 'Services',
     items: [
       { label: 'Bookings', href: '/bookings', icon: CalendarCheck, badgeKey: 'bookings' },
+      // 02-navigation's menu structure lists it here, although its drawn rails leave it out.
+      { label: 'Assign staff', href: '/assign-staff', icon: UserPlus },
       { label: 'Contracts', href: '/contracts', icon: FileText },
     ],
   },

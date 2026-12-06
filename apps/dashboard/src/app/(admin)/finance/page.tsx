@@ -151,7 +151,7 @@ export default async function FinancePage() {
               <DonutChart
                 className="mt-[17px]"
                 value={compact(f.revenue.total)}
-                caption={label}
+                caption={label.charAt(0).toUpperCase() + label.slice(1)}
                 summary={`Revenue ${formatINR(f.revenue.total)}, ${windowText}, by payment method: ${f.methods
                   .map((m) => `${m.label} ${m.percent}%`)
                   .join(', ')}.`}

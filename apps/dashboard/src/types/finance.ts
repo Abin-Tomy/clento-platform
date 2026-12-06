@@ -24,7 +24,7 @@ export interface Invoice {
 
 export interface FinanceMonth {
   key: string;
-  /** "Feb", or the window label for the last bar. */
+  /** "Feb", or "30 days" for the last bar (the 30-day window). */
   label: string;
   /** Tooltip title, e.g. "Oct 2026" or "5 Nov to 4 Dec 2026". */
   title: string;

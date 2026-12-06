@@ -13,6 +13,7 @@ import { Pagination } from '@/components/list/Pagination';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { Illustration } from '@/components/ui/Illustration';
 import { getPageMeta } from '@/config/pages';
 import {
   BOOKING_DAYS,
@@ -151,7 +152,7 @@ export default async function BookingsPage({ searchParams }: PageProps<'/booking
           <Card>
             <EmptyState
               as="h2"
-              illustration="empty"
+              illustration={<Illustration name="empty" height={96} />}
               title={`${VIEW_LABELS[view]} view is not ready yet`}
               description="Use Board or List to see these bookings for now."
               action={

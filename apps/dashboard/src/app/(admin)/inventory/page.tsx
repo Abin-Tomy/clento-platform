@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { InventoryView } from '@/components/inventory/InventoryView';
-import { EmptyState } from '@/components/ui/EmptyState';
+import { Illustration } from '@/components/ui/Illustration';
 import { getPageMeta } from '@/config/pages';
 import { getLocations } from '@/lib/data/inventory';
 
@@ -18,13 +18,7 @@ export default async function InventoryPage() {
     <InventoryView
       meta={meta}
       locations={locations}
-      empty={
-        <EmptyState
-          as="h3"
-          title="No products match"
-          description="Check the spelling, clear the search or choose another tab."
-        />
-      }
+      noDataIllustration={<Illustration name="empty" height={96} />}
     />
   );
 }

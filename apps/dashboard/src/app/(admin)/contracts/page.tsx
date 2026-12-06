@@ -5,10 +5,11 @@ import { PageHeader } from '@/components/layout/PageHeader';
 import { FilterTabs } from '@/components/list/FilterTabs';
 import { ListSearch } from '@/components/list/ListSearch';
 import { ListToolbar } from '@/components/list/ListToolbar';
+import { ListEmptyState } from '@/components/list/ListEmptyState';
 import { Pagination } from '@/components/list/Pagination';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { EmptyState } from '@/components/ui/EmptyState';
+import { Illustration } from '@/components/ui/Illustration';
 import { StatCard } from '@/components/ui/StatCard';
 import { getPageMeta } from '@/config/pages';
 import {
@@ -43,25 +44,16 @@ export default async function ContractsPage({ searchParams }: PageProps<'/contra
   const { info } = list;
 
   const empty = (
-    <EmptyState
-      as="h3"
-      title={q ? 'No contracts match your search' : 'No contracts here'}
-      description={
-        q
-          ? `Nothing matches "${q}" in this tab. Check the spelling or clear the search.`
-          : 'No contracts in this tab.'
-      }
-      action={
-        q ? (
-          <Button
-            href={hrefWith(PATH, params, { q: null, page: null })}
-            variant="secondary"
-            size="sm"
-          >
-            Clear search
-          </Button>
-        ) : undefined
-      }
+    <ListEmptyState
+      noun="contracts"
+      query={q}
+      clearSearch={{ href: hrefWith(PATH, params, { q: null, page: null }) }}
+      filtered={false}
+      hasData={summary.total > 0}
+      noData={{
+        description: 'Contracts you create for recurring service show here.',
+        illustration: <Illustration name="empty" height={96} />,
+      }}
     />
   );
 

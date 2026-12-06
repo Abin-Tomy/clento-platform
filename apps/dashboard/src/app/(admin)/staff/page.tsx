@@ -5,12 +5,13 @@ import { FilterTabs } from '@/components/list/FilterTabs';
 import { ListSearch } from '@/components/list/ListSearch';
 import { ListSelect } from '@/components/list/ListSelect';
 import { ListToolbar } from '@/components/list/ListToolbar';
+import { ListEmptyState } from '@/components/list/ListEmptyState';
 import { Pagination } from '@/components/list/Pagination';
 import { StaffPanel } from '@/components/staff/StaffPanel';
 import { StaffTable } from '@/components/staff/StaffTable';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { EmptyState } from '@/components/ui/EmptyState';
+import { Illustration } from '@/components/ui/Illustration';
 import { getPageMeta } from '@/config/pages';
 import { STAFF_TABS, STAFF_TAB_LABELS, getStaffList, getStaffSummary } from '@/lib/data/staff';
 import { formatNumber } from '@/lib/format';
@@ -52,21 +53,17 @@ export default async function StaffPage({ searchParams }: PageProps<'/staff'>) {
   const subtitle = `${formatNumber(summary.total)} people across ${formatNumber(summary.sites)} sites. ${meta.subtitle}`;
   const filtered = q !== '' || role !== null || site !== null;
   const empty = (
-    <EmptyState
-      as="h3"
-      title={q ? 'No staff match your search' : 'No staff here'}
-      description={
-        q
-          ? `Nothing matches "${q}" with these filters. Check the spelling or clear the search.`
-          : 'No one in this tab for the filters chosen.'
-      }
-      action={
-        filtered || tab !== 'all' ? (
-          <Button href={hrefWith(PATH, {}, {})} variant="secondary" size="sm">
-            Clear filters
-          </Button>
-        ) : undefined
-      }
+    <ListEmptyState
+      noun="staff"
+      query={q}
+      clearSearch={{ href: hrefWith(PATH, params, { q: null, page: null, s: null }) }}
+      filtered={filtered || tab !== 'all'}
+      clearFilters={{ href: hrefWith(PATH, {}, {}) }}
+      hasData={summary.total > 0}
+      noData={{
+        description: 'Add your housekeeping team to assign them to bookings.',
+        illustration: <Illustration name="empty" height={96} />,
+      }}
     />
   );
 

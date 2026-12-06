@@ -1,12 +1,14 @@
 import type { HTMLAttributes } from 'react';
 import { cn } from '@/lib/cn';
 
-export type AvatarSize = 24 | 32 | 40 | 52;
+export type AvatarSize = 24 | 32 | 34 | 40 | 52;
 export type AvatarTone = 'ink' | 'lavender' | 'mist' | 'violet' | 'graphite' | 'white';
 
 const SIZES: Record<AvatarSize, string> = {
   24: 'size-6 text-[11px]',
   32: 'size-8 text-xs',
+  // 18-settings team members.
+  34: 'size-[34px] text-xs',
   40: 'size-10 text-sm',
   // 03-overview staff on duty.
   52: 'size-[52px] text-[17px]',

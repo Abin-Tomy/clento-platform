@@ -100,7 +100,7 @@ const PAGES: Record<string, PageConfig> = {
   },
   '/settings': {
     breadcrumb: 'Business / Settings',
-    subtitle: 'Company, cities, roles and notifications.',
+    subtitle: 'Team access, cities, invoicing and notifications.',
   },
 };
 

@@ -2,6 +2,7 @@
 
 import { useSearchParams } from 'next/navigation';
 import { FilterTabs } from '@/components/list/FilterTabs';
+import { ListEmptyState } from '@/components/list/ListEmptyState';
 import { ListSearch } from '@/components/list/ListSearch';
 import { ListToolbar } from '@/components/list/ListToolbar';
 import { Pagination } from '@/components/list/Pagination';
@@ -11,7 +12,7 @@ import { ProgressBar } from '@/components/ui/ProgressBar';
 import { cn } from '@/lib/cn';
 import { isLow, stockAt, type StockTotals } from '@/lib/data/rules';
 import { formatNumber } from '@/lib/format';
-import { paginate, pageSlice, parseEnum, parsePage, parseQuery } from '@/lib/list';
+import { hrefWith, paginate, pageSlice, parseEnum, parsePage, parseQuery } from '@/lib/list';
 import { FOCUS_RING } from '@/lib/ui';
 import type { InventoryTab, LocationId, StockLine, StockLocation } from '@/types/inventory';
 import type { ReactNode } from 'react';
@@ -43,8 +44,8 @@ export interface InventoryListProps {
   locations: StockLocation[];
   selected: AdjustTarget | null;
   onSelect: (target: AdjustTarget, focus?: boolean) => void;
-  /** Shown when no product matches (an EmptyState from the server page). */
-  empty: ReactNode;
+  /** The no stock lines at all illustration, rendered by the server page. */
+  noDataIllustration: ReactNode;
 }
 
 /*
@@ -52,7 +53,13 @@ export interface InventoryListProps {
  * of the URL. Filtering happens here, in the browser, over the 32 stock lines, so the page can
  * stay static and the rows follow this session's changes.
  */
-export function InventoryList({ lines, locations, selected, onSelect, empty }: InventoryListProps) {
+export function InventoryList({
+  lines,
+  locations,
+  selected,
+  onSelect,
+  noDataIllustration,
+}: InventoryListProps) {
   const params = useSearchParams();
   const tab = parseEnum(params.get('location') ?? undefined, TABS) ?? 'all';
   const q = parseQuery(params.get('q') ?? undefined);
@@ -201,7 +208,20 @@ export function InventoryList({ lines, locations, selected, onSelect, empty }: I
         getRowId={({ line }) => line.productId}
         caption={`Stock by product, ${tab === 'low-stock' ? 'low stock' : where === 'all' ? 'all locations' : locationName(where)}, page ${info.page} of ${info.pageCount}. Select a row to adjust it.`}
         onRowClick={({ line }) => onSelect({ productId: line.productId, location: adjustAt })}
-        empty={empty}
+        empty={
+          <ListEmptyState
+            noun="products"
+            query={q}
+            clearSearch={{ href: hrefWith(PATH, searchParams, { q: null, page: null }) }}
+            filtered={tab !== 'all'}
+            clearFilters={{ href: PATH }}
+            hasData={lines.length > 0}
+            noData={{
+              description: 'Stock lines show here once products are added.',
+              illustration: noDataIllustration,
+            }}
+          />
+        }
       />
       {selected && (
         <p className="sr-only" aria-live="polite">

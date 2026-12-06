@@ -14,6 +14,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Chip, type ChipVariant } from '@/components/ui/Chip';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { Tabs } from '@/components/ui/Tabs';
 import { Textarea } from '@/components/ui/Textarea';
 import { useToast } from '@/components/ui/Toast';
@@ -195,6 +196,7 @@ export function ComplaintsBoard({
         <Card as="section" aria-label="Tickets" className="min-w-0 pb-[36px]">
           <Tabs
             aria-label="Tickets by status"
+            overflow="scroll"
             value={status}
             onValueChange={(next, source) => chooseTab(next, source !== 'arrow')}
             items={COMPLAINT_STATUSES.map((s) => ({
@@ -204,9 +206,22 @@ export function ComplaintsBoard({
             }))}
           />
           {inTab.length === 0 ? (
-            <p className="mt-6 text-[13px] text-muted">
-              No {COMPLAINT_STATUS_LABELS[status].toLowerCase()} tickets.
-            </p>
+            // No search on this board (17 has none), so only the empty tab and no data cases.
+            <EmptyState
+              as="h3"
+              icon={Tray}
+              className="mt-2"
+              title={
+                tickets.length === 0
+                  ? 'No complaints yet'
+                  : `No ${COMPLAINT_STATUS_LABELS[status].toLowerCase()} tickets`
+              }
+              description={
+                tickets.length === 0
+                  ? 'Complaints customers raise from the app show here.'
+                  : 'Nothing in this tab right now. Pick another tab above.'
+              }
+            />
           ) : (
             <ul
               className="mt-[15px] grid gap-[11px]"

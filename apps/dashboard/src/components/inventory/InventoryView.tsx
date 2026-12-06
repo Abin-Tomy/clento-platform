@@ -17,8 +17,8 @@ import { InventoryList, sortByUrgency } from './InventoryList';
 export interface InventoryViewProps {
   meta: PageMeta;
   locations: StockLocation[];
-  /** EmptyState for a search or tab with no products, rendered on the server. */
-  empty: ReactNode;
+  /** Illustration for the no stock lines state, rendered on the server. */
+  noDataIllustration: ReactNode;
 }
 
 export interface AdjustTarget {
@@ -32,7 +32,7 @@ export interface AdjustTarget {
  * The list reads its filters from the URL, so it renders below a Suspense boundary and the
  * page stays static.
  */
-export function InventoryView({ meta, locations, empty }: InventoryViewProps) {
+export function InventoryView({ meta, locations, noDataIllustration }: InventoryViewProps) {
   const lines = useLiveStock();
   const { baseline } = useSession();
   const toPackOrders = useToPack('all');
@@ -126,7 +126,7 @@ export function InventoryView({ meta, locations, empty }: InventoryViewProps) {
               locations={locations}
               selected={target}
               onSelect={select}
-              empty={empty}
+              noDataIllustration={noDataIllustration}
             />
           </Suspense>
           <AdjustPanel

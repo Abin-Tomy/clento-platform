@@ -974,6 +974,7 @@ export const bookings: Booking[] = [
     amount: 650,
     method: 'razorpay',
     staffNeeded: 2,
+    createdAt: '2026-12-03T16:20',
     status: 'new',
   },
   {
@@ -1050,6 +1051,7 @@ export const bookings: Booking[] = [
     amount: 2500,
     method: 'razorpay',
     staffNeeded: 3,
+    createdAt: '2026-12-04T07:40',
     status: 'new',
   },
   {
@@ -1101,6 +1103,7 @@ export const bookings: Booking[] = [
     amount: 800,
     method: 'razorpay',
     staffNeeded: 2,
+    createdAt: '2026-12-04T08:05',
     status: 'new',
     urgent: true,
   },
@@ -1349,6 +1352,7 @@ export const bookings: Booking[] = [
     amount: 650,
     method: 'razorpay',
     staffNeeded: 2,
+    createdAt: '2026-12-03T18:10',
     status: 'new',
   },
   {
@@ -1394,6 +1398,7 @@ export const bookings: Booking[] = [
     amount: 700,
     method: 'razorpay',
     staffNeeded: 2,
+    createdAt: '2026-12-04T11:25',
     status: 'new',
   },
   {
@@ -1604,6 +1609,7 @@ export const bookings: Booking[] = [
     amount: 650,
     method: 'razorpay',
     staffNeeded: 2,
+    createdAt: '2026-12-04T12:50',
     status: 'new',
   },
   {
@@ -1704,6 +1710,7 @@ export const bookings: Booking[] = [
     amount: 2950,
     method: 'razorpay',
     staffNeeded: 3,
+    createdAt: '2026-12-04T13:40',
     status: 'new',
   },
 ];

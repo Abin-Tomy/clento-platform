@@ -3,7 +3,7 @@ import type { HTMLAttributes, ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 import { FOCUS_RING } from '@/lib/ui';
 
-export type CardElement = 'div' | 'section' | 'article' | 'aside' | 'li';
+export type CardElement = 'div' | 'section' | 'article' | 'aside' | 'li' | 'nav';
 
 export interface CardProps extends HTMLAttributes<HTMLElement> {
   /** Default true: the token padding (26px 28px). Set false for edge-to-edge content. */

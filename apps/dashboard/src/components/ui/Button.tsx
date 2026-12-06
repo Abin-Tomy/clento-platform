@@ -123,11 +123,13 @@ export function Button({
   );
 }
 
-export type IconButtonVariant = 'mist' | 'ink' | 'ghost-dark';
+export type IconButtonVariant = 'mist' | 'ink' | 'ghost' | 'ghost-dark';
 
 const ICON_VARIANTS: Record<IconButtonVariant, string> = {
   mist: 'bg-mist text-ink hover:bg-mist-strong',
   ink: 'bg-ink text-white hover:bg-graphite-2',
+  // No fill on light surfaces (18-settings row menus).
+  ghost: 'text-ink hover:bg-mist',
   // No fill, for use on dark surfaces (e.g. the password toggle on the login panel).
   'ghost-dark': 'text-white/60 hover:bg-white/10 hover:text-white',
 };

@@ -1,11 +1,37 @@
+import { Suspense } from 'react';
 import type { Metadata } from 'next';
+import { FileText } from '@phosphor-icons/react/ssr';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { SettingsBoard } from '@/components/settings/SettingsBoard';
+import { SettingsFromUrl } from '@/components/settings/SettingsFromUrl';
+import { Button } from '@/components/ui/Button';
 import { getPageMeta } from '@/config/pages';
+import { getSettingsData } from '@/lib/data/team';
 
 const meta = getPageMeta('/settings');
 
 export const metadata: Metadata = { title: meta.title };
 
-export default function SettingsPage() {
-  return <PageHeader breadcrumb={meta.breadcrumb} title={meta.title} subtitle={meta.subtitle} />;
+/** Static page: ?tab= is read in the browser (SettingsFromUrl), so no request data is used. */
+export default async function SettingsPage() {
+  const data = await getSettingsData();
+  return (
+    <>
+      <PageHeader
+        breadcrumb={meta.breadcrumb}
+        title={meta.title}
+        subtitle={meta.subtitle}
+        spacing="tight"
+        actions={
+          // TODO(audit): the audit log of sign-ins and changes.
+          <Button variant="secondary" icon={FileText}>
+            Audit log
+          </Button>
+        }
+      />
+      <Suspense fallback={<SettingsBoard data={data} tab="team" />}>
+        <SettingsFromUrl data={data} />
+      </Suspense>
+    </>
+  );
 }

@@ -10,7 +10,8 @@ import { ListToolbar } from '@/components/list/ListToolbar';
 import { Pagination } from '@/components/list/Pagination';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { EmptyState } from '@/components/ui/EmptyState';
+import { ListEmptyState } from '@/components/list/ListEmptyState';
+import { Illustration } from '@/components/ui/Illustration';
 import { getPageMeta } from '@/config/pages';
 import { CUSTOMER_TABS, CUSTOMER_TAB_LABELS, getCustomers } from '@/lib/data/customers';
 import { firstParam, hrefWith, parseEnum, parsePage, parseQuery } from '@/lib/list';
@@ -43,21 +44,17 @@ export default async function CustomersPage({ searchParams }: PageProps<'/custom
   const q = parseQuery(params.q);
 
   const empty = (
-    <EmptyState
-      as="h3"
-      title={q ? 'No customers match your search' : 'No customers here'}
-      description={
-        q
-          ? `Nothing matches "${q}" in this tab. Check the spelling or clear the search.`
-          : 'No customers in this tab yet.'
-      }
-      action={
-        q || tab !== 'all' ? (
-          <Button href={hrefWith(PATH, {}, {})} variant="secondary" size="sm">
-            Clear filters
-          </Button>
-        ) : undefined
-      }
+    <ListEmptyState
+      noun="customers"
+      query={q}
+      clearSearch={{ href: hrefWith(PATH, params, { q: null, page: null, c: null }) }}
+      filtered={tab !== 'all'}
+      clearFilters={{ href: hrefWith(PATH, {}, {}) }}
+      hasData={list.total > 0}
+      noData={{
+        description: 'Customers appear here after their first order or booking.',
+        illustration: <Illustration name="empty" height={96} />,
+      }}
     />
   );
 

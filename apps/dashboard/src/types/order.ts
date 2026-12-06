@@ -104,6 +104,8 @@ export interface OrderList {
 
 /** The four figures above the list (07-orders). Deltas are against the comparison period. */
 export interface OrderSummary {
+  /** Every order in the data, before any range, tab or filter (empty state: no orders yet). */
+  total: number;
   ordersToday: number;
   /** Percent change against yesterday's order count. */
   ordersTodayChange: number;

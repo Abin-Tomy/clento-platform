@@ -14,6 +14,10 @@ export interface Customer {
   joinedOn: string;
 
   // Order detail (08). Optional: a customer without them shows dashes.
+  /**
+   * Kind as first stored (step 10, from order counts). Screens no longer read it: they use
+   * customerKind() in lib/data/contracts.ts, which follows the contracts in force.
+   */
   kind?: CustomerKind;
   /** Billing contact. */
   email?: string;
@@ -88,6 +92,8 @@ export interface CustomerList {
   rows: CustomerRow[];
   info: PageInfo;
   counts: Record<CustomerTab, number>;
+  /** Every customer, before search and tab (empty state: no customers yet). */
+  total: number;
   /** The panel's customer: the selected one if valid, else the first row on the page. */
   selected: CustomerDetail | null;
 }

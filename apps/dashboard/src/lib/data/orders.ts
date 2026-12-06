@@ -21,6 +21,7 @@ import type {
   OrderTabCounts,
   PaymentStatus,
 } from '@/types/order';
+import { customerKind } from './contracts';
 import { getDrivers } from './staff';
 import { TODAY } from './today';
 
@@ -180,6 +181,7 @@ export async function getOrderSummary(): Promise<OrderSummary> {
     orderBaselines;
 
   return {
+    total: indexed.length,
     ordersToday: today.length,
     ordersTodayChange: (today.length - yesterdayCount()) / Math.max(1, yesterdayCount()),
     toPack,
@@ -325,7 +327,7 @@ export async function getOrder(id: number): Promise<OrderDetail | null> {
     customer: {
       id: o.customerId,
       name: row.customerName,
-      kind: c?.kind ?? null,
+      kind: c ? customerKind(c.id) : null,
       email: c?.email ?? null,
       phone: c?.phone ?? null,
       address: c?.address ?? null,
