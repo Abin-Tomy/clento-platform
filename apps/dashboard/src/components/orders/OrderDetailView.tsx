@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useRef, useState } from 'react';
 import { Check, Copy, EnvelopeSimple, FileText, MapPin, Phone } from '@phosphor-icons/react/ssr';
 import { FormSection } from '@/components/form/FormSection';
@@ -14,6 +15,7 @@ import { Select } from '@/components/ui/Select';
 import { useToast } from '@/components/ui/Toast';
 import { cn } from '@/lib/cn';
 import { formatINR, formatNumber } from '@/lib/format';
+import { FOCUS_RING } from '@/lib/ui';
 import type { PageMeta } from '@/config/pages';
 import type { OrderDetail, OrderEvent, OrderLine, OrderStep } from '@/types/order';
 import { PAYMENT_CHIP, STATUS_CHIP } from './labels';
@@ -269,14 +271,16 @@ export function OrderDetailView({ order, meta }: OrderDetailViewProps) {
             <FormSection
               title="Customer"
               action={
-                // TODO(customers): link to the customer once the Customers screen exists.
-                <span
-                  aria-disabled="true"
-                  title="Customer pages are not built yet"
-                  className="cursor-not-allowed text-[13px] font-semibold text-violet-ink underline underline-offset-[3px] opacity-60"
+                <Link
+                  href={`/customers?c=${c.id}`}
+                  aria-label={`View ${c.name}`}
+                  className={cn(
+                    'rounded-sm text-[13px] font-semibold text-violet-ink underline underline-offset-[3px] hover:text-ink',
+                    FOCUS_RING,
+                  )}
                 >
                   View
-                </span>
+                </Link>
               }
             >
               <div className="flex items-center gap-3">

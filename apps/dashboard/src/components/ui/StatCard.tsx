@@ -20,8 +20,9 @@ export interface StatCardProps {
    * 34/10 tile radius, 34px icon chip and 30px value (03-overview service tiles).
    * compact: small card surface, 75px tall, delta centred on the value (07-orders figures).
    * kpi: compact padding with a footnote under the value, 87px tall (11-inventory figures).
+   * pill: flat white pill with a 20px value, 60px tall (14-customers and 15-staff side panels).
    */
-  shape?: 'card' | 'tile' | 'compact' | 'kpi';
+  shape?: 'card' | 'tile' | 'compact' | 'kpi' | 'pill';
   className?: string;
 }
 
@@ -40,7 +41,8 @@ export function StatCard({
   const tile = shape === 'tile';
   const kpi = shape === 'kpi';
   const compact = shape === 'compact' || kpi;
-  const Shell = tile ? 'div' : dark ? CardDark : CardSm;
+  const pill = shape === 'pill';
+  const Shell = tile || pill ? 'div' : dark ? CardDark : CardSm;
 
   return (
     <Shell
@@ -48,11 +50,13 @@ export function StatCard({
         'flex flex-col',
         tile
           ? cn('rounded-tile px-5 pt-[18px] pb-4', dark ? 'bg-ink text-white' : 'bg-mist text-ink')
-          : cn(
-              dark && 'rounded-[var(--radius-card-sm)]',
-              // 07: label glyphs 15px below the card top, value 1px under the label line.
-              compact && (kpi ? 'px-[17px] pt-[8px] pb-[10px]' : 'px-[17px] pt-[10px] pb-[17px]'),
-            ),
+          : pill
+            ? 'min-w-0 rounded-[22px] bg-white px-3 pt-[9px] pb-[9px] text-ink'
+            : cn(
+                dark && 'rounded-[var(--radius-card-sm)]',
+                // 07: label glyphs 15px below the card top, value 1px under the label line.
+                compact && (kpi ? 'px-[17px] pt-[8px] pb-[10px]' : 'px-[17px] pt-[10px] pb-[17px]'),
+              ),
         className,
       )}
     >
@@ -79,10 +83,15 @@ export function StatCard({
         className={cn(
           'flex justify-between gap-3',
           compact ? 'mt-px items-center' : 'items-baseline',
-          tile ? 'mt-3' : !compact && 'mt-1',
+          tile ? 'mt-3' : pill ? 'mt-[5px]' : !compact && 'mt-1',
         )}
       >
-        <p className={cn('leading-none font-bold tracking-[-0.04em] tabular-nums', 'text-[28px]')}>
+        <p
+          className={cn(
+            'leading-none font-bold tracking-[-0.04em] tabular-nums',
+            pill ? 'text-[20px]' : 'text-[28px]',
+          )}
+        >
           {value}
         </p>
         {delta && (

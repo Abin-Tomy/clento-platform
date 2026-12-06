@@ -33,14 +33,20 @@ export interface DataTableProps<Row> {
   onSelectionChange?: (ids: string[]) => void;
   /** Makes rows clickable (and focusable, Enter activates). */
   onRowClick?: (row: Row) => void;
+  /**
+   * The row shown in a side panel (14-customers, 15-staff): highlighted and marked
+   * aria-current, separate from checkbox selection.
+   */
+  activeId?: string | null;
   /** Shown in place of the body when rows is empty. */
   empty?: ReactNode;
   /**
    * Row pitch: default 51px (07-orders), media 76px for rows with a TableCell.Product
    * thumbnail (09-products), roomy 65px (08-order-detail items), comfortable 57px
-   * (11-inventory). All include the 1px separator.
+   * (11-inventory), airy 61px (14-customers, 15-staff), tight 51px with a 34px header
+   * (13-contracts). All include the 1px separator.
    */
-  rowSize?: 'default' | 'media' | 'roomy' | 'comfortable';
+  rowSize?: 'default' | 'media' | 'roomy' | 'comfortable' | 'airy' | 'tight';
   className?: string;
 }
 
@@ -49,6 +55,8 @@ const ROW_HEIGHT = {
   media: 'h-[76px]',
   roomy: 'h-[65px]',
   comfortable: 'h-[57px]',
+  airy: 'h-[61px]',
+  tight: 'h-[51px]',
 } as const;
 /** Header row including its 1px rule: 42px in 07-orders, 40px in 09-products. */
 const HEADER_HEIGHT = {
@@ -56,6 +64,8 @@ const HEADER_HEIGHT = {
   media: 'h-[40px]',
   roomy: 'h-[34px]',
   comfortable: 'h-[31px]',
+  airy: 'h-[34px]',
+  tight: 'h-[34px]',
 } as const;
 
 const ALIGN = { left: 'text-left', right: 'text-right', center: 'text-center' } as const;
@@ -75,6 +85,7 @@ export function DataTable<Row>({
   selectedIds = [],
   onSelectionChange,
   onRowClick,
+  activeId = null,
   empty,
   rowSize = 'default',
   className,
@@ -156,16 +167,18 @@ export function DataTable<Row>({
             rows.map((row) => {
               const id = getRowId(row);
               const isSelected = selected.has(id);
+              const isActive = activeId !== null && id === activeId;
               return (
                 <tr
                   key={id}
+                  aria-current={isActive ? 'true' : undefined}
                   tabIndex={onRowClick ? 0 : undefined}
                   onClick={onRowClick ? () => onRowClick(row) : undefined}
                   onKeyDown={onRowClick ? (e) => onRowKeyDown(e, row) : undefined}
                   className={cn(
-                    'border-b border-line-soft transition-colors hover:bg-mist/70 motion-reduce:transition-none',
+                    'border-b border-line-soft transition-colors motion-reduce:transition-none',
                     ROW_HEIGHT[rowSize],
-                    isSelected && 'bg-mist',
+                    isActive ? 'bg-pale' : cn('hover:bg-mist/70', isSelected && 'bg-mist'),
                     onRowClick &&
                       'cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-violet',
                   )}

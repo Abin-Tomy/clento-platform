@@ -21,6 +21,7 @@ import type {
   OrderTabCounts,
   PaymentStatus,
 } from '@/types/order';
+import { getDrivers } from './staff';
 import { TODAY } from './today';
 
 /*
@@ -202,7 +203,11 @@ export const NOW_TIME = '14:10';
 const pad = (n: number) => String(n).padStart(2, '0');
 
 /** Date and time text shifted by whole minutes (text arithmetic, no clock, no time zone). */
-function addMinutes(date: string, time: string, minutes: number): { date: string; time: string } {
+export function addMinutes(
+  date: string,
+  time: string,
+  minutes: number,
+): { date: string; time: string } {
   const [y, m, d] = date.split('-').map(Number);
   const [h, min] = time.split(':').map(Number);
   const total = Date.UTC(y, m - 1, d) / 60_000 + h * 60 + min + minutes;
@@ -242,7 +247,7 @@ export function formatWhen(date: string, time: string): string {
 }
 
 /** Invoice numbers run alongside order numbers (08: order #1046, INV-20481). */
-const invoiceNumber = (id: number) => `INV-${19435 + id}`;
+export const invoiceNumber = (id: number) => `INV-${19435 + id}`;
 
 /**
  * Steps that have happened. Placed and invoiced (a minute later) come from the record; later
@@ -339,17 +344,6 @@ export async function getOrder(id: number): Promise<OrderDetail | null> {
   };
 }
 
-/**
- * Delivery executives for dispatch.
- * TODO(staff): replace with delivery staff from the Staff data once that screen exists.
- */
-const DRIVERS: Driver[] = [
-  { id: 'drv-ravi', name: 'Ravi Kumar' },
-  { id: 'drv-salma', name: 'Salma Begum' },
-  { id: 'drv-praveen', name: 'Praveen Reddy' },
-  { id: 'drv-imran', name: 'Imran Khan' },
-];
-
 /** Slots still open at the mock clock (2:10 pm). The first is the default. */
 const SLOTS: DeliverySlot[] = [
   { id: 'today-14', label: 'Today, 2:00 pm to 4:00 pm' },
@@ -358,8 +352,9 @@ const SLOTS: DeliverySlot[] = [
   { id: 'tomorrow-09', label: 'Tomorrow, 9:00 am to 11:00 am' },
 ];
 
+/** Delivery executives are the staff with the Driver role (Staff screen, 15). */
 export async function getDispatchOptions(): Promise<{ drivers: Driver[]; slots: DeliverySlot[] }> {
-  return { drivers: DRIVERS, slots: SLOTS };
+  return { drivers: await getDrivers(), slots: SLOTS };
 }
 
 /** Ids of the orders still to pack, and which of them were placed today. */

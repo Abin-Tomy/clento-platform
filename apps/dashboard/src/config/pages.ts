@@ -42,7 +42,7 @@ const PAGES: Record<string, PageConfig> = {
   },
   '/contracts': {
     breadcrumb: 'Services / Contracts',
-    subtitle: 'Recurring service contracts with business clients.',
+    subtitle: 'Recurring service agreements with customers. Track value, renewals and scope.',
   },
   // Store
   '/orders': {
@@ -81,11 +81,12 @@ const PAGES: Record<string, PageConfig> = {
   // People
   '/customers': {
     breadcrumb: 'People / Customers',
-    subtitle: 'Business customers, their sites and contacts.',
+    subtitle: 'Business customers. See orders, sites, balances and history.',
   },
   '/staff': {
     breadcrumb: 'People / Staff',
-    subtitle: 'Housekeeping staff, shifts and availability.',
+    // The page puts "N people across M sites." in front, from the data.
+    subtitle: 'Attendance, performance and documents.',
   },
   '/complaints': {
     breadcrumb: 'People / Complaints',

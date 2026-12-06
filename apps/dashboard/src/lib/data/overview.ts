@@ -4,11 +4,11 @@ import { bookingCounts, bookings } from '@/mocks/bookings';
 import { customers } from '@/mocks/customers';
 import { orders } from '@/mocks/orders';
 import { products } from '@/mocks/products';
-import { staff } from '@/mocks/staff';
 import type { RevenueRange, RevenueSeries } from '@/types/analytics';
 import type { BookingCount, ServiceId } from '@/types/booking';
 import type { OverviewData, ServiceSummary } from '@/types/overview';
 import { getDailyRevenue, getMonthlyRevenue } from './revenue';
+import { getStaff } from './staff';
 import { TODAY } from './today';
 
 /*
@@ -122,8 +122,9 @@ export async function getOverviewData(range: RevenueRange = 'weekly'): Promise<O
     },
     newCustomers,
     services,
-    staffOnDuty: staff
-      .filter((s) => s.onDutyToday)
+    // The Staff page's On duty tab: same list, same rule.
+    staffOnDuty: (await getStaff())
+      .filter((s) => s.status === 'on-duty')
       .map(({ id, name, shortName }) => ({ id, name, shortName })),
     lowStock,
     revenue: await getRevenueSeries(range),
