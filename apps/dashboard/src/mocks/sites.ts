@@ -67,7 +67,7 @@ export const sites: CustomerSite[] = [
     label: 'Main building',
     address: 'Main building, Plot 24, Banjara Hills',
     service: 'daily-housekeeping',
-    staff: 5,
+    staff: 2,
     status: 'active',
   },
   {
@@ -130,7 +130,7 @@ export const sites: CustomerSite[] = [
     label: 'Tower A',
     address: 'Tower A, Plot 52, Jubilee Hills',
     service: 'washroom-care',
-    staff: 2,
+    staff: 1,
     status: 'active',
   },
   {
@@ -139,7 +139,7 @@ export const sites: CustomerSite[] = [
     label: 'Tower B',
     address: 'Tower B, Plot 52, Jubilee Hills',
     service: 'daily-housekeeping',
-    staff: 3,
+    staff: 2,
     status: 'active',
   },
   {
@@ -229,7 +229,7 @@ export const sites: CustomerSite[] = [
     label: 'Main building',
     address: 'Main building, Plot 87, Gachibowli',
     service: 'deep-cleaning',
-    staff: 2,
+    staff: 1,
     status: 'active',
   },
   {
@@ -283,7 +283,7 @@ export const sites: CustomerSite[] = [
     label: 'Main building',
     address: 'Main building, Plot 18, Kondapur',
     service: 'washroom-care',
-    staff: 2,
+    staff: 1,
     status: 'active',
   },
   {
@@ -328,7 +328,7 @@ export const sites: CustomerSite[] = [
     label: 'Block C',
     address: 'Block C, Plot 32, Miyapur',
     service: 'deep-cleaning',
-    staff: 3,
+    staff: 2,
     status: 'active',
   },
   {
@@ -400,7 +400,7 @@ export const sites: CustomerSite[] = [
     label: 'Tower A',
     address: 'Tower A, Plot 67, Banjara Hills',
     service: 'daily-housekeeping',
-    staff: 3,
+    staff: 1,
     status: 'active',
   },
   {
@@ -409,7 +409,7 @@ export const sites: CustomerSite[] = [
     label: 'Tower B',
     address: 'Tower B, Plot 67, Banjara Hills',
     service: 'washroom-care',
-    staff: 2,
+    staff: 1,
     status: 'active',
   },
   {

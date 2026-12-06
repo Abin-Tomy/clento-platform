@@ -14,6 +14,8 @@ export interface StatCardProps {
   icon?: Icon;
   /** Small line under the value, e.g. "bookings this month". */
   footnote?: string;
+  /** Neutral text on the right of the value, e.g. "29 overdue" (no up/down meaning). */
+  note?: string;
   variant?: 'light' | 'dark';
   /**
    * card: small card surface (gradient, 28px radius). tile: flat mist or ink fill with the
@@ -33,6 +35,7 @@ export function StatCard({
   trend = 'up',
   icon: IconComponent,
   footnote,
+  note,
   variant = 'light',
   shape = 'card',
   className,
@@ -94,6 +97,11 @@ export function StatCard({
         >
           {value}
         </p>
+        {note && !delta && (
+          <p className={cn('text-[11px] tabular-nums', dark ? 'text-white/60' : 'text-muted')}>
+            {note}
+          </p>
+        )}
         {delta && (
           <p
             className={cn(

@@ -8,17 +8,19 @@ export interface HoverPoint {
   key: string;
   /** 0..1 across the plot. */
   x: number;
-  /** 0..1 down the plot: where the marker sits on the secondary (violet) line. */
-  y: number;
+  /** 0..1 down the plot: where the marker sits on the secondary (violet) line. No marker without it. */
+  y?: number;
   title: string;
   primary: string;
-  secondary: string;
+  /** Second tooltip line (violet dot); omit for single-series charts. */
+  secondary?: string;
 }
 
 const TOOLTIP_W = 167;
 
 /**
- * Crosshair, marker and tooltip for LineChart. Pointer: nearest point follows the cursor.
+ * Crosshair, marker and tooltip for LineChart and BarChart. Pointer: nearest point follows the
+ * cursor.
  * Keyboard: focus the plot, then arrow keys, Home and End move between points; Escape hides.
  * The only client state is the active index.
  */
@@ -30,8 +32,12 @@ export function ChartHover({ points, label }: { points: HoverPoint[]; label: str
     // The layer is 8px wider than the plot on each side (room for the focus ring).
     const box = event.currentTarget.getBoundingClientRect();
     const ratio = (event.clientX - box.left - 8) / (box.width - 16);
-    const index = Math.round(ratio * (points.length - 1));
-    setActive(Math.min(points.length - 1, Math.max(0, index)));
+    // The point whose x is closest: evenly spaced line points or bar centres alike.
+    let index = 0;
+    points.forEach((p, i) => {
+      if (Math.abs(p.x - ratio) < Math.abs(points[index].x - ratio)) index = i;
+    });
+    setActive(index);
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -62,7 +68,9 @@ export function ChartHover({ points, label }: { points: HoverPoint[]; label: str
     >
       {/* Announces the point the keyboard moved to. */}
       <span className="sr-only" aria-live="polite">
-        {point ? `${point.title}: ${point.primary}, ${point.secondary}` : ''}
+        {point
+          ? `${point.title}: ${point.primary}${point.secondary ? `, ${point.secondary}` : ''}`
+          : ''}
       </span>
       {point && (
         <div aria-hidden className="absolute inset-y-0 right-2 left-2">
@@ -80,10 +88,12 @@ export function ChartHover({ points, label }: { points: HoverPoint[]; label: str
               strokeDasharray="2 4"
             />
           </svg>
-          <span
-            className="absolute size-[13px] -translate-1/2 rounded-full border-[3px] border-violet bg-white"
-            style={{ left: `${point.x * 100}%`, top: `${point.y * 100}%` }}
-          />
+          {point.y !== undefined && (
+            <span
+              className="absolute size-[13px] -translate-1/2 rounded-full border-[3px] border-violet bg-white"
+              style={{ left: `${point.x * 100}%`, top: `${point.y * 100}%` }}
+            />
+          )}
           <div
             className="absolute top-[7px] rounded-xl bg-toast px-[13px] pt-3.5 pb-3.5 text-[11px] leading-[14px] text-white"
             style={{
@@ -96,10 +106,12 @@ export function ChartHover({ points, label }: { points: HoverPoint[]; label: str
               <span className="size-[7px] rounded-full bg-ink ring-1 ring-white/20" />
               {point.primary}
             </p>
-            <p className="mt-[6px] flex items-center gap-1.5 font-semibold">
-              <span className="size-[7px] rounded-full bg-violet" />
-              {point.secondary}
-            </p>
+            {point.secondary && (
+              <p className="mt-[6px] flex items-center gap-1.5 font-semibold">
+                <span className="size-[7px] rounded-full bg-violet" />
+                {point.secondary}
+              </p>
+            )}
           </div>
         </div>
       )}

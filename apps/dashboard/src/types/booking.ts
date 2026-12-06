@@ -1,4 +1,5 @@
 import type { PageInfo } from './list';
+import type { PaymentMethod } from './order';
 
 export type ServiceId = 'daily-housekeeping' | 'deep-cleaning' | 'washroom-care';
 
@@ -20,6 +21,10 @@ export interface Booking {
   staffIds: string[];
   /** Price in rupees. */
   amount: number;
+  /** Payment method (Finance, Payment methods card). */
+  method?: PaymentMethod;
+  /** Unassigned bookings: how many people the job needs (by service type). */
+  staffNeeded?: number;
   status: BookingStatus;
   /** Flagged by the customer or ops as urgent (new bookings only). */
   urgent?: boolean;

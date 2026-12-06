@@ -14,7 +14,7 @@ export interface NavItem {
 }
 
 /** Rail badges fed from the data layer. */
-export type NavBadgeKey = 'bookings' | 'orders' | 'inventory';
+export type NavBadgeKey = 'bookings' | 'orders' | 'inventory' | 'complaints';
 
 /** Counts that need attention, per badge key. */
 export type NavBadges = Record<NavBadgeKey, number>;

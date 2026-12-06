@@ -68,8 +68,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { label: 'Customers', href: '/customers', icon: UserCircle },
       { label: 'Staff', href: '/staff', icon: UsersThree },
-      // TODO(data): Complaints data does not exist yet; this 3 is a fixed placeholder.
-      { label: 'Complaints', href: '/complaints', icon: Headset, badge: 3 },
+      { label: 'Complaints', href: '/complaints', icon: Headset, badgeKey: 'complaints' },
     ],
   },
   {

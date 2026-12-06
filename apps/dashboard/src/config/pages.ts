@@ -38,7 +38,7 @@ const PAGES: Record<string, PageConfig> = {
   '/assign-staff': {
     breadcrumb: 'Services / Assign staff',
     title: 'Assign staff',
-    subtitle: 'Match available staff to unassigned bookings.',
+    subtitle: 'Pick a booking, choose people, notify them in one step',
   },
   '/contracts': {
     breadcrumb: 'Services / Contracts',
@@ -90,10 +90,14 @@ const PAGES: Record<string, PageConfig> = {
   },
   '/complaints': {
     breadcrumb: 'People / Complaints',
-    subtitle: 'Customer complaints and how they were resolved.',
+    title: 'Complaints and support',
+    subtitle: 'Resolve issues quickly. Every ticket links to the booking and staff.',
   },
   // Business
-  '/finance': { breadcrumb: 'Business / Finance', subtitle: 'Payments, invoices and payouts.' },
+  '/finance': {
+    breadcrumb: 'Business / Finance',
+    subtitle: 'Revenue, expenses, invoices and GST in one view.',
+  },
   '/settings': {
     breadcrumb: 'Business / Settings',
     subtitle: 'Company, cities, roles and notifications.',

@@ -17,13 +17,15 @@ import { formatDate, formatINR } from '@/lib/format';
 import { paginate, pageSlice } from '@/lib/list';
 import { BOOKING_SERVICE_LABELS } from './bookings';
 import { NOW_TIME, addMinutes, formatWhen, invoiceNumber, orderTotal } from './orders';
+import { recordRevenue } from './recordRevenue';
 import { TODAY } from './today';
 
 /*
  * Customers (14). Every figure comes from the orders and bookings records:
  *   orders      = the customer's orders in the orders data (the Orders list counts the same)
- *   spent       = their orders' totals + their completed bookings' amounts (the revenue builder
- *                 adds order totals and booking amounts the same way)
+ *   spent       = recordRevenue over their orders and bookings: order totals plus booking
+ *                 amounts of every status, dated up to today (the revenue builder's rule, so
+ *                 Spent summed over all customers equals the builder's record-based revenue)
  *   outstanding = totals of their orders with payment pending or overdue
  *   overdue     = at least one order with payment overdue
  * kind is the stored customer kind (contract when the customer has 16 or more orders, step 10).
@@ -48,15 +50,13 @@ const sitesByCustomer = groupBy(sites, (s) => s.customerId);
 
 const rows: CustomerRow[] = customers.map((c) => {
   const own = ordersByCustomer.get(c.id) ?? [];
-  const done = (bookingsByCustomer.get(c.id) ?? []).filter((b) => b.status === 'completed');
   return {
     id: c.id,
     name: c.name,
     area: c.area,
     kind: c.kind ?? 'retail',
     orders: own.length,
-    spent:
-      own.reduce((sum, o) => sum + orderTotal(o), 0) + done.reduce((sum, b) => sum + b.amount, 0),
+    spent: recordRevenue({ orders: own, bookings: bookingsByCustomer.get(c.id) }).total,
     outstanding: own
       .filter((o) => o.payment === 'pending' || o.payment === 'overdue')
       .reduce((sum, o) => sum + orderTotal(o), 0),

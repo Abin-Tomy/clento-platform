@@ -31,6 +31,8 @@ export interface DataTableProps<Row> {
   selectAll?: 'header' | 'outside';
   selectedIds?: string[];
   onSelectionChange?: (ids: string[]) => void;
+  /** Rows whose checkbox cannot be ticked (shown dimmed), e.g. staff on leave. */
+  isRowDisabled?: (row: Row) => boolean;
   /** Makes rows clickable (and focusable, Enter activates). */
   onRowClick?: (row: Row) => void;
   /**
@@ -40,6 +42,8 @@ export interface DataTableProps<Row> {
   activeId?: string | null;
   /** Shown in place of the body when rows is empty. */
   empty?: ReactNode;
+  /** Narrowest the table gets before it scrolls in its card. Default 640px; 520px (06 staff, 17 invoices). */
+  minWidth?: 'min-w-[640px]' | 'min-w-[520px]';
   /**
    * Row pitch: default 51px (07-orders), media 76px for rows with a TableCell.Product
    * thumbnail (09-products), roomy 65px (08-order-detail items), comfortable 57px
@@ -84,10 +88,12 @@ export function DataTable<Row>({
   selectAll = 'header',
   selectedIds = [],
   onSelectionChange,
+  isRowDisabled,
   onRowClick,
   activeId = null,
   empty,
   rowSize = 'default',
+  minWidth = 'min-w-[640px]',
   className,
 }: DataTableProps<Row>) {
   const selected = new Set(selectedIds);
@@ -117,7 +123,7 @@ export function DataTable<Row>({
 
   return (
     <div className={cn('w-full overflow-x-auto', className)}>
-      <table className="w-full min-w-[640px] border-collapse text-[13px]">
+      <table className={cn('w-full border-collapse text-[13px]', minWidth)}>
         <caption className="sr-only">{caption}</caption>
         <thead>
           <tr className={cn('border-b border-line', HEADER_HEIGHT[rowSize])}>
@@ -168,6 +174,7 @@ export function DataTable<Row>({
               const id = getRowId(row);
               const isSelected = selected.has(id);
               const isActive = activeId !== null && id === activeId;
+              const isDisabled = isRowDisabled?.(row) ?? false;
               return (
                 <tr
                   key={id}
@@ -178,7 +185,11 @@ export function DataTable<Row>({
                   className={cn(
                     'border-b border-line-soft transition-colors motion-reduce:transition-none',
                     ROW_HEIGHT[rowSize],
-                    isActive ? 'bg-pale' : cn('hover:bg-mist/70', isSelected && 'bg-mist'),
+                    isActive
+                      ? 'bg-pale'
+                      : isDisabled
+                        ? 'text-muted'
+                        : cn('hover:bg-mist/70', isSelected && 'bg-mist'),
                     onRowClick &&
                       'cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-violet',
                   )}
@@ -194,6 +205,7 @@ export function DataTable<Row>({
                         <Checkbox
                           size="sm"
                           aria-label={`Select ${getRowLabel ? getRowLabel(row) : `row ${id}`}`}
+                          disabled={isDisabled}
                           {...(controlled
                             ? { checked: isSelected, onChange: () => toggleRow(id) }
                             : { defaultChecked: false })}

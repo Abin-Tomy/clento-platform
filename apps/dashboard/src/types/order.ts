@@ -9,6 +9,9 @@ export type OrderStatus = 'to-pack' | 'packed' | 'dispatched' | 'delivered' | 'r
 /** paid. pending: invoice open, not yet due. overdue: unpaid after 14 days. */
 export type PaymentStatus = 'paid' | 'pending' | 'overdue';
 
+/** How the customer pays: bank transfer, Razorpay (cards, netbanking), or cash and UPI. */
+export type PaymentMethod = 'bank-transfer' | 'razorpay' | 'cash-upi';
+
 export interface OrderItem {
   productId: string;
   quantity: number;
@@ -23,6 +26,8 @@ export interface Order {
   time: string;
   status: OrderStatus;
   payment: PaymentStatus;
+  /** Payment method (Finance, Payment methods card). */
+  method?: PaymentMethod;
   items: OrderItem[];
   /** Delivered or returned: whether it arrived by the promised time. */
   onTime?: boolean;
