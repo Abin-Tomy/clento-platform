@@ -4,7 +4,7 @@ import { cn } from '@/lib/cn';
 
 export interface FormSectionProps {
   /** Card heading. Without it the section is named by its first field's label instead. */
-  title?: string;
+  title?: ReactNode;
   description?: string;
   /** Right of the heading: a link-style button or a chip. */
   action?: ReactNode;

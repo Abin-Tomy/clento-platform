@@ -1,0 +1,28 @@
+import 'server-only';
+import type { SessionBaseline } from '@/types/session';
+import { getStockLines } from './inventory';
+import { NOW_TIME, formatWhen, getDispatchOptions, getOrderSummary, getToPackIds } from './orders';
+import { TODAY } from './today';
+
+/**
+ * What the in-memory session needs: the stock lines, the to-pack orders and the dispatch choices.
+ * The admin layout passes it to the session provider; client components apply
+ * src/lib/data/rules.ts to it.
+ */
+export async function getSessionBaseline(): Promise<SessionBaseline> {
+  const [stock, summary, ids, dispatch] = await Promise.all([
+    getStockLines(),
+    getOrderSummary(),
+    getToPackIds(),
+    getDispatchOptions(),
+  ]);
+  return {
+    stock,
+    toPack: summary.toPack,
+    toPackIds: ids.all,
+    toPackTodayIds: ids.today,
+    drivers: dispatch.drivers,
+    slots: dispatch.slots,
+    packedAt: formatWhen(TODAY, NOW_TIME),
+  };
+}

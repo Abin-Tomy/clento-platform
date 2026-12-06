@@ -115,8 +115,12 @@ export function ProductForm({ product, options, meta, illustration }: ProductFor
 
   function onSubmit(event: React.FormEvent) {
     event.preventDefault();
-    // Enter in a field submits too; an unchanged saved product has nothing to save.
-    if (saving || (!isNew && !dirty)) return;
+    if (saving) return;
+    // Enter in a field submits too. An unchanged saved product has nothing to save: say so.
+    if (!isNew && !dirty) {
+      toast({ title: 'No changes to save' });
+      return;
+    }
     setSubmitted(true);
     if (Object.keys(validate(values)).length > 0) {
       setFocusRequest((n) => n + 1);
@@ -144,7 +148,8 @@ export function ProductForm({ product, options, meta, illustration }: ProductFor
   const nextVariant = useRef(0);
 
   const saveButton = (
-    <Button type="submit" form={formId} loading={saving} disabled={!isNew && !dirty}>
+    // Always enabled: pressed with no changes, it says "No changes to save" (onSubmit).
+    <Button type="submit" form={formId} loading={saving}>
       {!saving && <Check size={16} weight="bold" aria-hidden />}
       {SAVE_LABEL}
     </Button>

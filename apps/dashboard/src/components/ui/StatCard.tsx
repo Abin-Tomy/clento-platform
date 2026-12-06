@@ -1,10 +1,12 @@
+import type { ReactNode } from 'react';
 import type { Icon } from '@phosphor-icons/react';
 import { cn } from '@/lib/cn';
 import { CardDark, CardSm } from './Card';
 
 export interface StatCardProps {
   label: string;
-  value: string;
+  /** Usually text; a live count (client component) also works. */
+  value: ReactNode;
   /** e.g. "+12%". Positive deltas are violet-ink, negative are muted. */
   delta?: string;
   trend?: 'up' | 'down';
@@ -17,8 +19,9 @@ export interface StatCardProps {
    * card: small card surface (gradient, 28px radius). tile: flat mist or ink fill with the
    * 34/10 tile radius, 34px icon chip and 30px value (03-overview service tiles).
    * compact: small card surface, 75px tall, delta centred on the value (07-orders figures).
+   * kpi: compact padding with a footnote under the value, 87px tall (11-inventory figures).
    */
-  shape?: 'card' | 'tile' | 'compact';
+  shape?: 'card' | 'tile' | 'compact' | 'kpi';
   className?: string;
 }
 
@@ -35,7 +38,8 @@ export function StatCard({
 }: StatCardProps) {
   const dark = variant === 'dark';
   const tile = shape === 'tile';
-  const compact = shape === 'compact';
+  const kpi = shape === 'kpi';
+  const compact = shape === 'compact' || kpi;
   const Shell = tile ? 'div' : dark ? CardDark : CardSm;
 
   return (
@@ -47,7 +51,7 @@ export function StatCard({
           : cn(
               dark && 'rounded-[var(--radius-card-sm)]',
               // 07: label glyphs 15px below the card top, value 1px under the label line.
-              compact && 'px-[17px] pt-[10px] pb-[17px]',
+              compact && (kpi ? 'px-[17px] pt-[8px] pb-[10px]' : 'px-[17px] pt-[10px] pb-[17px]'),
             ),
         className,
       )}
@@ -103,7 +107,7 @@ export function StatCard({
         <p
           className={cn(
             'text-[11px]',
-            tile ? 'mt-1.5' : 'mt-2',
+            tile ? 'mt-1.5' : kpi ? 'mt-[5px]' : 'mt-2',
             dark ? 'text-white/60' : 'text-muted',
           )}
         >

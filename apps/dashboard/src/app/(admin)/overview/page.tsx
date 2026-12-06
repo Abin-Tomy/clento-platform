@@ -105,7 +105,7 @@ export default async function OverviewPage() {
               />
             </nav>
             <StaffOnDutyCard staff={data.staffOnDuty} />
-            <LowStockCard items={data.lowStock} />
+            <LowStockCard />
           </div>
         </div>
       </div>

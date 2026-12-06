@@ -1,13 +1,14 @@
 import type { Metadata } from 'next';
 import { Plus, TrayArrowDown } from '@phosphor-icons/react/ssr';
 import { PageHeader } from '@/components/layout/PageHeader';
-import { FilterTabs } from '@/components/list/FilterTabs';
 import { ListFilterButton } from '@/components/list/ListFilterButton';
 import { ListSearch } from '@/components/list/ListSearch';
 import { ListSelect } from '@/components/list/ListSelect';
 import { ListToolbar } from '@/components/list/ListToolbar';
 import { Pagination } from '@/components/list/Pagination';
 import { OrderTable } from '@/components/orders/OrderTable';
+import { OrderTabs } from '@/components/orders/OrderTabs';
+import { LiveToPack } from '@/components/session/LiveToPack';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -143,7 +144,7 @@ export default async function OrdersPage({ searchParams }: PageProps<'/orders'>)
         <StatCard
           shape="compact"
           label="Orders to pack"
-          value={formatNumber(summary.toPack)}
+          value={<LiveToPack scope="all" base={summary.toPack} />}
           delta={signed(summary.toPackChange)}
           trend={summary.toPackChange >= 0 ? 'up' : 'down'}
         />
@@ -164,7 +165,8 @@ export default async function OrdersPage({ searchParams }: PageProps<'/orders'>)
       </section>
 
       <Card as="section" aria-label="Orders" className="mt-[10px] px-[28px] pt-[26px] pb-[28px]">
-        <FilterTabs
+        <OrderTabs
+          toPackIds={list.toPackIds}
           param="status"
           aria-label="Orders by status"
           value={query.tab}

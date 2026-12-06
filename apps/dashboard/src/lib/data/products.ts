@@ -14,6 +14,7 @@ import type {
   ProductTab,
   ProductTabCounts,
 } from '@/types/product';
+import { getLocations, locationName, stockLineFor } from './inventory';
 import { TODAY } from './today';
 
 /*
@@ -138,17 +139,7 @@ export async function getProductSummary(): Promise<ProductSummary> {
   };
 }
 
-/** Where stock sits when a product names no locations. */
-const MAIN_WAREHOUSE = 'Hyderabad main warehouse';
 const PRODUCT_STATUSES = ['active', 'draft', 'archived'] as const;
-
-/** Units held for orders still to pack, per product (see the comment in src/mocks/products.ts). */
-const reservedUnits = new Map<string, number>();
-for (const order of orders) {
-  if (order.status !== 'to-pack') continue;
-  for (const item of order.items)
-    reservedUnits.set(item.productId, (reservedUnits.get(item.productId) ?? 0) + item.quantity);
-}
 
 /** Every product id, for prerendering the edit pages. */
 export async function getProductIds(): Promise<string[]> {
@@ -156,19 +147,18 @@ export async function getProductIds(): Promise<string[]> {
 }
 
 /**
- * One product for the edit form, defaults filled in, or null if the id is unknown. Reserved
- * units sit in the first location (the main warehouse), so on hand = available + reserved there.
+ * One product for the edit form, defaults filled in, or null if the id is unknown. Its
+ * locations come from the inventory stock lines (src/mocks/stock.ts), the same figures as the
+ * Inventory page: reserved units sit in the main warehouse, so on hand = available + reserved.
  */
 export async function getProduct(id: string): Promise<ProductDetail | null> {
   const p = products.find((product) => product.id === id);
-  if (!p) return null;
-  const reserved = reservedUnits.get(p.id) ?? 0;
-  const locations = (p.locations ?? [{ name: MAIN_WAREHOUSE, available: p.stock }]).map(
-    (loc, i) => {
-      const held = i === 0 ? reserved : 0;
-      return { ...loc, reserved: held, onHand: loc.available + held };
-    },
-  );
+  const line = stockLineFor(id);
+  if (!p || !line) return null;
+  const locations = line.stockedAt.map((loc) => {
+    const { onHand, committed } = line.stock[loc];
+    return { name: locationName(loc), available: onHand - committed, reserved: committed, onHand };
+  });
   return {
     id: p.id,
     name: p.name,
@@ -196,11 +186,10 @@ export async function getProduct(id: string): Promise<ProductDetail | null> {
 
 /** Suggestions for the form, from the products that exist. */
 export async function getProductFormOptions(): Promise<ProductFormOptions> {
-  const named = products.flatMap((p) => (p.locations ?? []).map((l) => l.name));
   return {
     categories: distinct(products.map((p) => p.category)),
     vendors: distinct(products.map((p) => p.vendor)),
     statuses: [...PRODUCT_STATUSES],
-    locations: [...new Set([MAIN_WAREHOUSE, ...named])],
+    locations: (await getLocations()).map((l) => l.name),
   };
 }

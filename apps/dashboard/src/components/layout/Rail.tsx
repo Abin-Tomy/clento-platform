@@ -13,6 +13,7 @@ import {
   isActive,
 } from '@/config/nav';
 import { LogoMark, Wordmark } from '@/components/brand/Logo';
+import { useLiveBadges } from '@/components/session/SessionProvider';
 import { cn } from '@/lib/cn';
 import type { NavBadges, NavItem } from '@/types/nav';
 import { RAIL_TOOLTIP, RailItem } from './RailItem';
@@ -34,7 +35,9 @@ interface RailProps {
 const badgeFor = (item: NavItem, badges: NavBadges) =>
   item.badgeKey ? badges[item.badgeKey] : item.badge;
 
-export function Rail({ badges, open, onToggle, animate }: RailProps) {
+export function Rail({ badges: serverBadges, open, onToggle, animate }: RailProps) {
+  // Server counts, updated by this session's packing and stock adjustments.
+  const badges = useLiveBadges(serverBadges);
   const pathname = usePathname();
 
   return (

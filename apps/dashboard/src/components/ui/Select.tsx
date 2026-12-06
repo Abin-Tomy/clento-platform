@@ -1,4 +1,4 @@
-import type { SelectHTMLAttributes } from 'react';
+import type { Ref, SelectHTMLAttributes } from 'react';
 import { CaretDown } from '@phosphor-icons/react/ssr';
 import { cn } from '@/lib/cn';
 import { CONTROL_INNER, controlShell, type ControlTone } from './Input';
@@ -8,6 +8,8 @@ export interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
   className?: string;
   /** light (default, bordered) or card (borderless, inside a card). */
   tone?: Exclude<ControlTone, 'dark'>;
+  /** The native select, e.g. to focus it after a failed submit. */
+  ref?: Ref<HTMLSelectElement>;
 }
 
 /** Native <select>, styled like Input, with a CaretDown. */

@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes, ReactNode } from 'react';
+import type { InputHTMLAttributes, ReactNode, Ref } from 'react';
 import type { Icon } from '@phosphor-icons/react';
 import { cn } from '@/lib/cn';
 import { FOCUS_WITHIN_RING } from '@/lib/ui';
@@ -65,6 +65,8 @@ export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
   fit?: boolean;
   /** Classes for the pill wrapper (width, margins). */
   className?: string;
+  /** The native input, e.g. to focus it after a failed submit. */
+  ref?: Ref<HTMLInputElement>;
 }
 
 export function Input({

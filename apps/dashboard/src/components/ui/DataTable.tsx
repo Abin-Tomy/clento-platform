@@ -37,15 +37,26 @@ export interface DataTableProps<Row> {
   empty?: ReactNode;
   /**
    * Row pitch: default 51px (07-orders), media 76px for rows with a TableCell.Product
-   * thumbnail (09-products). Both include the 1px separator.
+   * thumbnail (09-products), roomy 65px (08-order-detail items), comfortable 57px
+   * (11-inventory). All include the 1px separator.
    */
-  rowSize?: 'default' | 'media';
+  rowSize?: 'default' | 'media' | 'roomy' | 'comfortable';
   className?: string;
 }
 
-const ROW_HEIGHT = { default: 'h-[51px]', media: 'h-[76px]' } as const;
+const ROW_HEIGHT = {
+  default: 'h-[51px]',
+  media: 'h-[76px]',
+  roomy: 'h-[65px]',
+  comfortable: 'h-[57px]',
+} as const;
 /** Header row including its 1px rule: 42px in 07-orders, 40px in 09-products. */
-const HEADER_HEIGHT = { default: 'h-[42px]', media: 'h-[40px]' } as const;
+const HEADER_HEIGHT = {
+  default: 'h-[42px]',
+  media: 'h-[40px]',
+  roomy: 'h-[34px]',
+  comfortable: 'h-[31px]',
+} as const;
 
 const ALIGN = { left: 'text-left', right: 'text-right', center: 'text-center' } as const;
 
@@ -100,7 +111,7 @@ export function DataTable<Row>({
         <thead>
           <tr className={cn('border-b border-line', HEADER_HEIGHT[rowSize])}>
             {selectable && (
-              <th scope="col" className="w-12 py-2.5 pr-3.5 pl-2.5 text-left">
+              <th scope="col" className="w-12 py-0 pr-3.5 pl-2.5 text-left">
                 {selectAll === 'header' ? (
                   <span className="flex">
                     <Checkbox
@@ -125,7 +136,7 @@ export function DataTable<Row>({
                 style={col.width ? { width: col.width } : undefined}
                 className={cn(
                   // 07-orders: the table's outer cells keep 10px to its edges, inner cells 12px.
-                  'px-3 py-2.5 text-[11px] font-semibold tracking-[0.08em] whitespace-nowrap text-muted uppercase first:pl-2.5 last:pr-2.5',
+                  'px-3 py-0 text-[11px] font-semibold tracking-[0.08em] whitespace-nowrap text-muted uppercase first:pl-2.5 last:pr-2.5',
                   ALIGN[col.numeric ? 'right' : (col.align ?? 'left')],
                 )}
               >

@@ -1,7 +1,8 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { SelectionBar } from '@/components/list/SelectionBar';
+import { useLiveAvailability } from '@/components/session/SessionProvider';
 import { Chip, type ChipVariant } from '@/components/ui/Chip';
 import { DataTable, type DataTableColumn } from '@/components/ui/DataTable';
 import { TableCell } from '@/components/ui/TableCell';
@@ -97,9 +98,19 @@ export interface ProductTableProps {
 /**
  * The products list with its bulk bar. Selection is local and starts empty; the page remounts
  * this (key) when the rows change, so a new page or filter never keeps a hidden selection.
+ * Stock follows adjustments made in this session (Inventory page).
  */
 export function ProductTable({ rows, caption, empty }: ProductTableProps) {
   const [selected, setSelected] = useState<string[]>([]);
+  const availability = useLiveAvailability();
+  const live = useMemo(
+    () =>
+      rows.map((row) => {
+        const now = availability.get(row.id);
+        return now ? { ...row, stock: now.available, low: now.low } : row;
+      }),
+    [rows, availability],
+  );
   const allSelected = rows.length > 0 && selected.length === rows.length;
 
   return (
@@ -123,7 +134,7 @@ export function ProductTable({ rows, caption, empty }: ProductTableProps) {
       />
       <DataTable
         columns={COLUMNS}
-        rows={rows}
+        rows={live}
         rowSize="media"
         getRowId={(row) => row.id}
         getRowLabel={(row) => row.name}

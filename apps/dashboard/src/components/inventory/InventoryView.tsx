@@ -1,0 +1,143 @@
+'use client';
+
+import { Suspense, useRef, useState, type ReactNode } from 'react';
+import { Plus, Truck } from '@phosphor-icons/react/ssr';
+import { PageHeader } from '@/components/layout/PageHeader';
+import { useLiveStock, useSession, useToPack } from '@/components/session/SessionProvider';
+import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
+import { StatCard } from '@/components/ui/StatCard';
+import { isOut, lowStockLines, stockAt, stockValue } from '@/lib/data/rules';
+import { formatINR, formatNumber } from '@/lib/format';
+import type { PageMeta } from '@/config/pages';
+import type { AdjustReason, LocationId, StockLocation } from '@/types/inventory';
+import { AdjustPanel, type AdjustPanelHandle } from './AdjustPanel';
+import { InventoryList, sortByUrgency } from './InventoryList';
+
+export interface InventoryViewProps {
+  meta: PageMeta;
+  locations: StockLocation[];
+  /** EmptyState for a search or tab with no products, rendered on the server. */
+  empty: ReactNode;
+}
+
+export interface AdjustTarget {
+  productId: string;
+  location: LocationId;
+}
+
+/**
+ * Inventory (11-inventory). Figures come from the stock lines with this session's changes
+ * (SessionProvider), so packing an order or saving an adjustment updates them at once.
+ * The list reads its filters from the URL, so it renders below a Suspense boundary and the
+ * page stays static.
+ */
+export function InventoryView({ meta, locations, empty }: InventoryViewProps) {
+  const lines = useLiveStock();
+  const { baseline } = useSession();
+  const toPackOrders = useToPack('all');
+  const panel = useRef<AdjustPanelHandle>(null);
+  const [target, setTarget] = useState<AdjustTarget | null>(() => {
+    const first = sortByUrgency(baseline.stock)[0];
+    return first ? { productId: first.productId, location: 'main' } : null;
+  });
+  const [presetReason, setPresetReason] = useState<{ reason: AdjustReason; n: number } | null>(
+    null,
+  );
+
+  const low = lowStockLines(lines).length;
+  const out = lines.filter(isOut).length;
+  const reserved = lines.reduce((sum, l) => sum + stockAt(l, 'all').committed, 0);
+
+  function select(next: AdjustTarget, focus = false) {
+    setTarget(next);
+    if (focus) panel.current?.focusChange();
+  }
+
+  return (
+    <>
+      <PageHeader
+        breadcrumb={meta.breadcrumb}
+        title={meta.title}
+        subtitle={meta.subtitle}
+        spacing="tight"
+        actions={
+          <>
+            {/* TODO(overlays): move stock between the warehouse and the hub. */}
+            <Button variant="secondary" icon={Truck}>
+              Transfer stock
+            </Button>
+            <Button
+              onClick={() => {
+                setPresetReason((p) => ({ reason: 'received', n: (p?.n ?? 0) + 1 }));
+                panel.current?.focusChange();
+              }}
+            >
+              <Plus size={16} weight="bold" aria-hidden />
+              Receive stock
+            </Button>
+          </>
+        }
+      />
+
+      {/* 11: four 87px figure cards 23px apart at y 140, the list 12px below. */}
+      <section
+        aria-label="Inventory figures"
+        className="mt-[11px] grid grid-cols-2 gap-[23px] lg:grid-cols-4"
+      >
+        <StatCard
+          shape="kpi"
+          label="Stock value"
+          value={formatINR(stockValue(lines), { compact: true })}
+          footnote={`At cost, ${locations.length} locations`}
+        />
+        <StatCard
+          shape="kpi"
+          label="Low stock"
+          value={formatNumber(low)}
+          footnote="Below reorder level"
+        />
+        <StatCard
+          shape="kpi"
+          label="Out of stock"
+          value={formatNumber(out)}
+          footnote="Hidden from customers"
+        />
+        <StatCard
+          shape="kpi"
+          label="Reserved for orders"
+          value={`${formatNumber(reserved)} ${reserved === 1 ? 'unit' : 'units'}`}
+          footnote={`From ${formatNumber(toPackOrders)} to-pack ${toPackOrders === 1 ? 'order' : 'orders'}`}
+        />
+      </section>
+
+      {/* 977px list and 299px panel, 23px apart, at 1440 with the rail closed. */}
+      <div className="@container mt-3">
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-[23px] @min-[960px]:grid-cols-[minmax(0,977fr)_minmax(0,299fr)]">
+          <Suspense
+            fallback={
+              <Card as="section" aria-label="Stock by product" className="min-h-[472px]">
+                <p className="text-[13px] text-muted">Loading stock…</p>
+              </Card>
+            }
+          >
+            <InventoryList
+              lines={lines}
+              locations={locations}
+              selected={target}
+              onSelect={select}
+              empty={empty}
+            />
+          </Suspense>
+          <AdjustPanel
+            ref={panel}
+            lines={lines}
+            locations={locations}
+            target={target}
+            presetReason={presetReason}
+          />
+        </div>
+      </div>
+    </>
+  );
+}

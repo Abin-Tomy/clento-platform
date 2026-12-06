@@ -32,9 +32,10 @@ export interface AvatarProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 export function initialsOf(name: string): string {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
+  const parts = name.split(/\s+/).filter(Boolean);
+  // Words that start with a letter: "Phenyl 5 L" gives PL, not P5.
+  const words = parts.filter((part) => /^\p{L}/u.test(part));
+  return (words.length ? words : parts)
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase())
     .join('');
