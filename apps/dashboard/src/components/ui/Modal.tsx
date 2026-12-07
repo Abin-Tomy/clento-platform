@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { X } from '@phosphor-icons/react/ssr';
 import { cn } from '@/lib/cn';
+import { FOCUSABLE } from '@/lib/ui';
 import { IconButton } from './Button';
 
 export interface ModalProps {
@@ -34,9 +35,6 @@ export interface ModalProps {
   padding?: 'default' | 'none';
   className?: string;
 }
-
-const FOCUSABLE =
-  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 const PLACEMENT = {
   center: 'm-auto',

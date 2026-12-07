@@ -103,6 +103,7 @@ export function OrderTable({ rows, caption, empty }: OrderTableProps) {
   );
   return (
     <DataTable
+      fill
       columns={COLUMNS}
       rows={live}
       getRowId={(row) => String(row.id)}

@@ -87,6 +87,7 @@ export function StaffTable({ rows, selectedId, caption, empty }: StaffTableProps
   const { active, select } = useSelectedRow('s', selectedId);
   return (
     <DataTable
+      fill
       className="mt-[7px]"
       columns={COLUMNS}
       rows={rows}

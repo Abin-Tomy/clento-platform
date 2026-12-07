@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { ArrowUpRight, Plus, TrayArrowDown } from '@phosphor-icons/react/ssr';
+import { PageFrame } from '@/components/layout/PageFrame';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { FilterTabs } from '@/components/list/FilterTabs';
 import { ListFilterButton } from '@/components/list/ListFilterButton';
@@ -89,32 +90,39 @@ export default async function ProductsPage({ searchParams }: PageProps<'/product
   );
 
   return (
-    <>
-      <PageHeader
-        breadcrumb={meta.breadcrumb}
-        title={meta.title}
-        subtitle={subtitle}
-        spacing="tight"
-        actions={
-          <>
-            {/* TODO(overlays): import products from a spreadsheet. */}
-            <Button variant="secondary" icon={ArrowUpRight}>
-              Import
-            </Button>
-            {/* TODO(export): download the current list as CSV. */}
-            <Button variant="secondary" icon={TrayArrowDown}>
-              Export
-            </Button>
-            <Button href="/products/new">
-              <Plus size={16} weight="bold" aria-hidden />
-              Add product
-            </Button>
-          </>
-        }
-      />
-
+    <PageFrame
+      header={
+        <PageHeader
+          breadcrumb={meta.breadcrumb}
+          title={meta.title}
+          subtitle={subtitle}
+          spacing="tight"
+          actions={
+            <>
+              {/* TODO(overlays): import products from a spreadsheet. */}
+              <Button variant="secondary" icon={ArrowUpRight}>
+                Import
+              </Button>
+              {/* TODO(export): download the current list as CSV. */}
+              <Button variant="secondary" icon={TrayArrowDown}>
+                Export
+              </Button>
+              <Button href="/products/new">
+                <Plus size={16} weight="bold" aria-hidden />
+                Add product
+              </Button>
+            </>
+          }
+        />
+      }
+    >
       {/* 09-products: the list card starts at y 140, like the stat row on Orders. */}
-      <Card as="section" aria-label="Products" className="mt-[11px] px-[28px] pt-[26px] pb-[28px]">
+      <Card
+        fill
+        as="section"
+        aria-label="Products"
+        className="mt-[3px] px-[28px] pt-[26px] pb-[28px]"
+      >
         <FilterTabs
           param="status"
           aria-label="Products by status"
@@ -193,6 +201,6 @@ export default async function ProductsPage({ searchParams }: PageProps<'/product
           info={info}
         />
       </Card>
-    </>
+    </PageFrame>
   );
 }

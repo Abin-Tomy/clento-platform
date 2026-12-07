@@ -1,6 +1,7 @@
 import type { KeyboardEvent, ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 import { Checkbox } from './Checkbox';
+import { ScrollArea } from './ScrollArea';
 
 export interface DataTableColumn<Row> {
   key: string;
@@ -51,6 +52,12 @@ export interface DataTableProps<Row> {
    * (13-contracts). All include the 1px separator.
    */
   rowSize?: 'default' | 'media' | 'roomy' | 'comfortable' | 'airy' | 'tight';
+  /**
+   * Inside a Card fill (step 14): the table body scrolls in a slim ScrollArea that takes the
+   * card's remaining height, the header row stays put (sticky, white like the card's top) and
+   * a focused row is never hidden under it.
+   */
+  fill?: boolean;
   className?: string;
 }
 
@@ -62,6 +69,15 @@ const ROW_HEIGHT = {
   airy: 'h-[61px]',
   tight: 'h-[51px]',
 } as const;
+/** Header row heights in px, for the sticky header's scroll padding. */
+const HEADER_PX = {
+  default: 42,
+  media: 40,
+  roomy: 34,
+  comfortable: 31,
+  airy: 34,
+  tight: 34,
+} as const;
 /** Header row including its 1px rule: 42px in 07-orders, 40px in 09-products. */
 const HEADER_HEIGHT = {
   default: 'h-[42px]',
@@ -71,6 +87,9 @@ const HEADER_HEIGHT = {
   airy: 'h-[34px]',
   tight: 'h-[34px]',
 } as const;
+
+/** Sticky header cell: white (the card's top colour) with its 1px rule drawn inside. */
+const STICKY_TH = 'sticky top-0 z-[1] bg-white shadow-[inset_0_-1px_0_var(--color-line)]';
 
 const ALIGN = { left: 'text-left', right: 'text-right', center: 'text-center' } as const;
 
@@ -94,6 +113,7 @@ export function DataTable<Row>({
   empty,
   rowSize = 'default',
   minWidth = 'min-w-[640px]',
+  fill = false,
   className,
 }: DataTableProps<Row>) {
   const selected = new Set(selectedIds);
@@ -121,118 +141,133 @@ export function DataTable<Row>({
 
   const controlled = onSelectionChange !== undefined;
 
-  return (
-    <div className={cn('w-full overflow-x-auto', className)}>
-      <table className={cn('w-full border-collapse text-[13px]', minWidth)}>
-        <caption className="sr-only">{caption}</caption>
-        <thead>
-          <tr className={cn('border-b border-line', HEADER_HEIGHT[rowSize])}>
-            {selectable && (
-              <th scope="col" className="w-12 py-0 pr-3.5 pl-2.5 text-left">
-                {selectAll === 'header' ? (
-                  <span className="flex">
-                    <Checkbox
-                      size="sm"
-                      aria-label="Select all rows"
-                      {...(controlled
-                        ? { checked: allSelected, onChange: toggleAll }
-                        : { defaultChecked: false })}
-                      indeterminate={someSelected}
-                      disabled={rows.length === 0}
-                    />
-                  </span>
-                ) : (
-                  <span className="sr-only">Select</span>
-                )}
-              </th>
-            )}
-            {columns.map((col) => (
-              <th
-                key={col.key}
-                scope="col"
-                style={col.width ? { width: col.width } : undefined}
+  const table = (
+    <table className={cn('w-full border-collapse text-[13px]', minWidth)}>
+      <caption className="sr-only">{caption}</caption>
+      <thead>
+        <tr className={cn(fill ? '' : 'border-b border-line', HEADER_HEIGHT[rowSize])}>
+          {selectable && (
+            <th scope="col" className={cn('w-12 py-0 pr-3.5 pl-2.5 text-left', fill && STICKY_TH)}>
+              {selectAll === 'header' ? (
+                <span className="flex">
+                  <Checkbox
+                    size="sm"
+                    aria-label="Select all rows"
+                    {...(controlled
+                      ? { checked: allSelected, onChange: toggleAll }
+                      : { defaultChecked: false })}
+                    indeterminate={someSelected}
+                    disabled={rows.length === 0}
+                  />
+                </span>
+              ) : (
+                <span className="sr-only">Select</span>
+              )}
+            </th>
+          )}
+          {columns.map((col) => (
+            <th
+              key={col.key}
+              scope="col"
+              style={col.width ? { width: col.width } : undefined}
+              className={cn(
+                // 07-orders: the table's outer cells keep 10px to its edges, inner cells 12px.
+                'px-3 py-0 text-[11px] font-semibold tracking-[0.08em] whitespace-nowrap text-muted uppercase first:pl-2.5 last:pr-2.5',
+                fill && STICKY_TH,
+                ALIGN[col.numeric ? 'right' : (col.align ?? 'left')],
+              )}
+            >
+              {col.header}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.length === 0 ? (
+          <tr>
+            <td colSpan={colCount} className="px-3 py-10 text-center text-muted">
+              {empty ?? 'Nothing to show yet.'}
+            </td>
+          </tr>
+        ) : (
+          rows.map((row) => {
+            const id = getRowId(row);
+            const isSelected = selected.has(id);
+            const isActive = activeId !== null && id === activeId;
+            const isDisabled = isRowDisabled?.(row) ?? false;
+            return (
+              <tr
+                key={id}
+                aria-current={isActive ? 'true' : undefined}
+                tabIndex={onRowClick ? 0 : undefined}
+                onClick={onRowClick ? () => onRowClick(row) : undefined}
+                onKeyDown={onRowClick ? (e) => onRowKeyDown(e, row) : undefined}
                 className={cn(
-                  // 07-orders: the table's outer cells keep 10px to its edges, inner cells 12px.
-                  'px-3 py-0 text-[11px] font-semibold tracking-[0.08em] whitespace-nowrap text-muted uppercase first:pl-2.5 last:pr-2.5',
-                  ALIGN[col.numeric ? 'right' : (col.align ?? 'left')],
+                  'border-b border-line-soft transition-colors motion-reduce:transition-none',
+                  ROW_HEIGHT[rowSize],
+                  isActive
+                    ? 'bg-pale'
+                    : isDisabled
+                      ? 'text-muted'
+                      : cn('hover:bg-mist/70', isSelected && 'bg-mist'),
+                  onRowClick &&
+                    'cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-violet',
                 )}
               >
-                {col.header}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.length === 0 ? (
-            <tr>
-              <td colSpan={colCount} className="px-3 py-10 text-center text-muted">
-                {empty ?? 'Nothing to show yet.'}
-              </td>
-            </tr>
-          ) : (
-            rows.map((row) => {
-              const id = getRowId(row);
-              const isSelected = selected.has(id);
-              const isActive = activeId !== null && id === activeId;
-              const isDisabled = isRowDisabled?.(row) ?? false;
-              return (
-                <tr
-                  key={id}
-                  aria-current={isActive ? 'true' : undefined}
-                  tabIndex={onRowClick ? 0 : undefined}
-                  onClick={onRowClick ? () => onRowClick(row) : undefined}
-                  onKeyDown={onRowClick ? (e) => onRowKeyDown(e, row) : undefined}
-                  className={cn(
-                    'border-b border-line-soft transition-colors motion-reduce:transition-none',
-                    ROW_HEIGHT[rowSize],
-                    isActive
-                      ? 'bg-pale'
-                      : isDisabled
-                        ? 'text-muted'
-                        : cn('hover:bg-mist/70', isSelected && 'bg-mist'),
-                    onRowClick &&
-                      'cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-violet',
-                  )}
-                >
-                  {selectable && (
-                    <td
-                      className="py-0 pr-3.5 pl-2.5"
-                      // Only with a row handler: functions cannot cross from a server render.
-                      onClick={onRowClick ? (e) => e.stopPropagation() : undefined}
-                    >
-                      {/* flex: centres the box in the row instead of on the text baseline. */}
-                      <span className="flex">
-                        <Checkbox
-                          size="sm"
-                          aria-label={`Select ${getRowLabel ? getRowLabel(row) : `row ${id}`}`}
-                          disabled={isDisabled}
-                          {...(controlled
-                            ? { checked: isSelected, onChange: () => toggleRow(id) }
-                            : { defaultChecked: false })}
-                        />
-                      </span>
-                    </td>
-                  )}
-                  {columns.map((col) => (
-                    <td
-                      key={col.key}
-                      className={cn(
-                        'px-3 py-0 text-ink first:pl-2.5 last:pr-2.5',
-                        ALIGN[col.numeric ? 'right' : (col.align ?? 'left')],
-                        col.numeric && 'tabular-nums',
-                      )}
-                    >
-                      {col.render
-                        ? col.render(row)
-                        : String((row as Record<string, unknown>)[col.key] ?? '')}
-                    </td>
-                  ))}
-                </tr>
-              );
-            })
-          )}
-        </tbody>
-      </table>
-    </div>
+                {selectable && (
+                  <td
+                    className="py-0 pr-3.5 pl-2.5"
+                    // Only with a row handler: functions cannot cross from a server render.
+                    onClick={onRowClick ? (e) => e.stopPropagation() : undefined}
+                  >
+                    {/* flex: centres the box in the row instead of on the text baseline. */}
+                    <span className="flex">
+                      <Checkbox
+                        size="sm"
+                        aria-label={`Select ${getRowLabel ? getRowLabel(row) : `row ${id}`}`}
+                        disabled={isDisabled}
+                        {...(controlled
+                          ? { checked: isSelected, onChange: () => toggleRow(id) }
+                          : { defaultChecked: false })}
+                      />
+                    </span>
+                  </td>
+                )}
+                {columns.map((col) => (
+                  <td
+                    key={col.key}
+                    className={cn(
+                      'px-3 py-0 text-ink first:pl-2.5 last:pr-2.5',
+                      ALIGN[col.numeric ? 'right' : (col.align ?? 'left')],
+                      col.numeric && 'tabular-nums',
+                    )}
+                  >
+                    {col.render
+                      ? col.render(row)
+                      : String((row as Record<string, unknown>)[col.key] ?? '')}
+                  </td>
+                ))}
+              </tr>
+            );
+          })
+        )}
+      </tbody>
+    </table>
+  );
+
+  if (!fill) return <div className={cn('w-full overflow-x-auto', className)}>{table}</div>;
+  // -mr-[6px]: the scrollbar gutter sits in the card padding, so columns keep their widths.
+  return (
+    <ScrollArea
+      axis="both"
+      fade="bottom"
+      // The header plus room for the rest of the row above a focused control (rows are up to
+      // 57px, controls about 16px), so the sticky header never covers the focused row.
+      scrollPaddingTop={HEADER_PX[rowSize] + 24}
+      // scroll-pb: a focused row's control scrolls clear of the bottom fade, row and all.
+      className={cn('-mr-[6px] min-h-0 w-[calc(100%+6px)] flex-1 scroll-pb-8', className)}
+    >
+      {table}
+    </ScrollArea>
   );
 }

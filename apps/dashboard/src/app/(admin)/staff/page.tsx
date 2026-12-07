@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { FileText, Plus } from '@phosphor-icons/react/ssr';
+import { PageFrame } from '@/components/layout/PageFrame';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { FilterTabs } from '@/components/list/FilterTabs';
 import { ListSearch } from '@/components/list/ListSearch';
@@ -68,31 +69,33 @@ export default async function StaffPage({ searchParams }: PageProps<'/staff'>) {
   );
 
   return (
-    <>
-      <PageHeader
-        breadcrumb={meta.breadcrumb}
-        title={meta.title}
-        subtitle={subtitle}
-        spacing="tight"
-        actions={
-          <>
-            {/* TODO(reports): download the attendance report. */}
-            <Button variant="secondary" icon={FileText}>
-              Attendance report
-            </Button>
-            {/* TODO(staff): the add staff form. */}
-            <Button>
-              <Plus size={16} weight="bold" aria-hidden />
-              Add staff
-            </Button>
-          </>
-        }
-      />
-
+    <PageFrame
+      header={
+        <PageHeader
+          breadcrumb={meta.breadcrumb}
+          title={meta.title}
+          subtitle={subtitle}
+          spacing="tight"
+          actions={
+            <>
+              {/* TODO(reports): download the attendance report. */}
+              <Button variant="secondary" icon={FileText}>
+                Attendance report
+              </Button>
+              {/* TODO(staff): the add staff form. */}
+              <Button>
+                <Plus size={16} weight="bold" aria-hidden />
+                Add staff
+              </Button>
+            </>
+          }
+        />
+      }
+    >
       {/* 15 at 1440, rail closed: 846px list and 428px panel, 24px apart, from y 140. */}
-      <div className="@container mt-[11px]">
-        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-[24px] @min-[960px]:grid-cols-[minmax(0,846fr)_minmax(0,428fr)]">
-          <Card as="section" aria-label="Staff" className="min-w-0 pb-[28px]">
+      <div className="@container mt-[3px] flex min-h-0 flex-1 flex-col">
+        <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] gap-[24px] @min-[960px]:grid-cols-[minmax(0,846fr)_minmax(0,428fr)] @min-[960px]:grid-rows-[minmax(0,1fr)]">
+          <Card fill as="section" aria-label="Staff" className="min-w-0 pb-[28px]">
             <FilterTabs
               param="tab"
               aria-label="Staff by status and role"
@@ -155,6 +158,6 @@ export default async function StaffPage({ searchParams }: PageProps<'/staff'>) {
           {list.selected && <StaffPanel person={list.selected} />}
         </div>
       </div>
-    </>
+    </PageFrame>
   );
 }

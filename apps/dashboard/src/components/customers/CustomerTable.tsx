@@ -74,6 +74,7 @@ export function CustomerTable({ rows, selectedId, caption, empty }: CustomerTabl
   const { active, select } = useSelectedRow('c', selectedId);
   return (
     <DataTable
+      fill
       className="mt-[7px]"
       columns={COLUMNS}
       rows={rows}

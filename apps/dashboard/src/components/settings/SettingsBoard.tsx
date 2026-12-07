@@ -91,7 +91,7 @@ export function SettingsBoard({ data, tab }: { data: SettingsData; tab: Settings
   return (
     <>
       {/* 1440, rail closed: cards at y 141; 229px menu, 704px content, 320px cities, 23px apart. */}
-      <div className="@container mt-3">
+      <div className="@container mt-1">
         <div
           className={cn(
             'grid grid-cols-[minmax(0,1fr)] items-start gap-[23px]',

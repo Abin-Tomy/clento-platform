@@ -175,7 +175,7 @@ export function InventoryList({
   ];
 
   return (
-    <Card as="section" aria-label="Stock by product" className="min-w-0 pb-[28px]">
+    <Card fill as="section" aria-label="Stock by product" className="min-w-0 pb-[28px]">
       <ListToolbar
         className="-mt-[3px]"
         start={
@@ -201,6 +201,7 @@ export function InventoryList({
         />
       </ListToolbar>
       <DataTable
+        fill
         className="mt-[13px]"
         columns={columns}
         rows={rows}

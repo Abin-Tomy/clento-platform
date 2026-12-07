@@ -1,13 +1,15 @@
 'use client';
 
-import { Fragment } from 'react';
+import { Fragment, useEffect, useRef, type RefObject } from 'react';
 import { usePathname } from 'next/navigation';
-import { CaretDown, CaretLeft, MapPin } from '@phosphor-icons/react/ssr';
+import { CaretDown, CaretLeft, CaretRight, MapPin } from '@phosphor-icons/react/ssr';
 import {
-  NAV_EXPAND,
-  NAV_GROUPS,
+  NAV_COLLAPSE_LABEL,
+  NAV_EXPAND_LABEL,
+  NAV_FOOTER,
   NAV_ICON_SIZE_CLOSED,
   NAV_ICON_WEIGHT,
+  NAV_MIDDLE_GROUPS,
   NAV_SEARCH,
   NAV_SIGN_OUT,
   isActive,
@@ -15,9 +17,11 @@ import {
 import { LogoMark, Wordmark } from '@/components/brand/Logo';
 import { useQuickSearch } from '@/components/overlays/QuickSearch';
 import { useLiveBadges } from '@/components/session/SessionProvider';
+import { ScrollArea } from '@/components/ui/ScrollArea';
+import { useTooltip } from '@/components/ui/Tooltip';
 import { cn } from '@/lib/cn';
 import type { NavBadges, NavItem } from '@/types/nav';
-import { RAIL_TOOLTIP, RailItem } from './RailItem';
+import { RailItem } from './RailItem';
 
 interface RailProps {
   /** Badge counts from getNavBadges(), fetched by the admin layout on the server. */
@@ -28,113 +32,225 @@ interface RailProps {
   animate: boolean;
 }
 
-/*
- * Floating black rail. Right padding is 0 so the active tab touches the rail's right edge.
- * No overflow clipping: the tab fillets and tooltips sit just outside the rail.
- */
 /** A data-fed badge, or the item's fixed placeholder count. */
 const badgeFor = (item: NavItem, badges: NavBadges) =>
   item.badgeKey ? badges[item.badgeKey] : item.badge;
 
+const RAIL_ID = 'app-rail';
+const NAV_REGION_ID = 'app-rail-nav';
+
+/*
+ * Floating black rail (step 14 structure): a fixed top block, a middle nav region that scrolls
+ * (hidden scrollbar, soft edge fades) only when its rows no longer fit after stepping down
+ * (.app-rail in globals.css), and a pinned bottom block with Settings and sign out, so those are
+ * always visible. Right padding is 0 so the active tab touches the rail's right edge; the nav
+ * region reaches 8px past that edge so the tab's 2px overhang and its fillets are not clipped,
+ * and has 24px of inner padding where a fillet could meet its top or bottom edge. Tooltips
+ * render through a portal (useTooltip), so the region never cuts them off.
+ */
 export function Rail({ badges: serverBadges, open, onToggle, animate }: RailProps) {
   // Server counts, updated by this session's packing and stock adjustments.
   const badges = useLiveBadges(serverBadges);
   const pathname = usePathname();
+  // The closed and open toggles are different buttons, so after a toggle the new one takes focus.
+  const refocusToggleRef = useRef(false);
+  const toggle = () => {
+    refocusToggleRef.current = true;
+    onToggle();
+  };
 
   return (
     <nav
+      id={RAIL_ID}
       aria-label="Main"
       className={cn(
-        'fixed top-[var(--rail-inset)] bottom-[var(--rail-inset)] left-[var(--rail-inset)] z-20 flex flex-col rounded-[var(--rail-radius)] bg-ink pl-2',
-        // Closed: logo top 16px below the rail top; the expand arrow's 30px row ends 28px above
-        // the rail bottom (09-products, arrow centre 842).
-        // pb-5: 28px in 09; step 13 trimmed it with the other gaps so 14 items fit at 900px.
-        open ? 'w-rail-open py-[18px]' : 'w-rail pt-4 pb-5',
+        'app-rail fixed top-[var(--rail-inset)] bottom-[var(--rail-inset)] left-[var(--rail-inset)] z-20 flex flex-col rounded-[var(--rail-radius)] bg-ink pl-2',
+        open ? 'w-rail-open py-4' : 'w-rail py-[14px]',
         animate && 'transition-[width] duration-200 ease-out motion-reduce:transition-none',
       )}
     >
       {open ? (
-        <OpenRail pathname={pathname} badges={badges} onToggle={onToggle} animate={animate} />
+        <OpenRail
+          pathname={pathname}
+          badges={badges}
+          onToggle={toggle}
+          refocusRef={refocusToggleRef}
+          animate={animate}
+        />
       ) : (
-        <ClosedRail pathname={pathname} badges={badges} onToggle={onToggle} />
+        <ClosedRail
+          pathname={pathname}
+          badges={badges}
+          onToggle={toggle}
+          refocusRef={refocusToggleRef}
+        />
       )}
     </nav>
   );
 }
 
+/** Collapse and expand buttons: tooltip, aria-expanded and aria-controls on both. */
+function RailToggle({
+  open,
+  onToggle,
+  refocusRef,
+}: {
+  open: boolean;
+  onToggle: () => void;
+  refocusRef: RefObject<boolean>;
+}) {
+  const label = open ? NAV_COLLAPSE_LABEL : NAV_EXPAND_LABEL;
+  const { triggerProps, tooltip } = useTooltip(label);
+  const ref = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!refocusRef.current) return;
+    refocusRef.current = false;
+    ref.current?.focus();
+  }, [refocusRef]);
+  return (
+    <>
+      <button
+        ref={ref}
+        type="button"
+        onClick={onToggle}
+        aria-label={label}
+        aria-expanded={open}
+        aria-controls={RAIL_ID}
+        {...triggerProps}
+        className={cn(
+          'grid place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lavender',
+          open
+            ? 'ml-auto size-7 shrink-0 bg-rail-surface-2 text-white hover:bg-white hover:text-ink'
+            : // Closed: a 26px round button on the rail's right edge at the logo's height, half
+              // outside the rail, with a white ring so it reads against the page.
+              'absolute top-[23px] -right-[13px] z-10 size-[26px] border-2 border-white bg-ink text-white hover:bg-graphite-2',
+        )}
+      >
+        {open ? (
+          <CaretLeft size={14} weight="bold" aria-hidden />
+        ) : (
+          <CaretRight size={12} weight="bold" aria-hidden />
+        )}
+      </button>
+      {tooltip}
+    </>
+  );
+}
+
+/** Closed-rail icon button (search, sign out) with a portal tooltip. */
+function ClosedIconButton({
+  label,
+  icon: Icon,
+  onClick,
+  className,
+  ...rest
+}: {
+  label: string;
+  icon: NavItem['icon'];
+  onClick?: () => void;
+  className?: string;
+  'aria-haspopup'?: 'dialog';
+  'aria-keyshortcuts'?: string;
+}) {
+  const { triggerProps, tooltip } = useTooltip(label);
+  return (
+    <>
+      <button
+        type="button"
+        onClick={onClick}
+        aria-label={label}
+        {...rest}
+        {...triggerProps}
+        className={cn(
+          'flex h-[calc(var(--rail-pitch)-2px)] w-[72px] shrink-0 items-center rounded-l-[var(--tab-radius)] pl-5 text-rail-text hover:text-white focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-lavender',
+          className,
+        )}
+      >
+        <Icon size={NAV_ICON_SIZE_CLOSED} weight={NAV_ICON_WEIGHT} aria-hidden />
+      </button>
+      {tooltip}
+    </>
+  );
+}
+
 /*
- * Closed rail, measured in 09-products.png at 1440x900: logo top 30, search icon centre 108,
- * items 46px apart (overview centre 160), 10px from an item to the separator below it and 5px
- * from a separator to the next item, separators at 239, 347, 546, 700 and 808.
- * Step 13 added Assign staff (02-navigation's menu structure): items and the search button are
- * now 44px apart, separators 9px below an item, the logo 8px above the search button and the
- * bottom padding 20px, so the 14 items and the expand arrow still fit at 900px. Nothing here
- * may shrink: at shorter heights the rail overflows rather than squashing its controls.
+ * Closed rail, 1440x900: logo 44px at the top (14px in), the search row under it, then the
+ * groups split by separators, then Settings and sign out pinned at the bottom. Rows are 42px
+ * apart at 900px and taller (09-products drew 46px; steps 13 and 14 tightened them to fit
+ * Assign staff and the pinned footer), 40px up to 890px tall and 38px up to 858px tall.
  */
 function ClosedRail({
   pathname,
   badges,
   onToggle,
+  refocusRef,
 }: {
   pathname: string;
   badges: NavBadges;
   onToggle: () => void;
+  refocusRef: RefObject<boolean>;
 }) {
-  const SearchIcon = NAV_SEARCH.icon;
-  const ExpandIcon = NAV_EXPAND.icon;
   const openSearch = useQuickSearch();
-  const iconButton =
-    'text-rail-text group relative flex w-[72px] items-center rounded-l-[var(--tab-radius)] pl-5 hover:text-white focus-visible:outline-lavender focus-visible:outline-2 focus-visible:-outline-offset-2';
 
   return (
     <>
-      <LogoMark className="mb-2 ml-2 shrink-0" />
+      <RailToggle open={false} onToggle={onToggle} refocusRef={refocusRef} />
+      <div className="flex shrink-0 flex-col">
+        <LogoMark className="ml-2 shrink-0" />
+        <div className="mt-1.5 flex h-[var(--rail-pitch)] items-center">
+          <ClosedIconButton
+            label={NAV_SEARCH.label}
+            icon={NAV_SEARCH.icon}
+            onClick={openSearch}
+            aria-haspopup="dialog"
+            aria-keyshortcuts="Control+K Meta+K"
+          />
+        </div>
+      </div>
 
-      <button
-        type="button"
-        onClick={openSearch}
-        aria-haspopup="dialog"
-        aria-keyshortcuts="Control+K Meta+K"
-        className={cn(iconButton, 'mb-[5px] h-[44px] shrink-0')}
+      <ScrollArea
+        id={NAV_REGION_ID}
+        scrollbar="hidden"
+        fade="both"
+        className="-mr-2 min-h-0 flex-1 py-6 pr-2"
       >
-        <SearchIcon size={NAV_ICON_SIZE_CLOSED} weight={NAV_ICON_WEIGHT} aria-hidden />
-        <span className={RAIL_TOOLTIP}>{NAV_SEARCH.label}</span>
-      </button>
+        {NAV_MIDDLE_GROUPS.map((group, index) => (
+          <Fragment key={group.label}>
+            {index > 0 && <Separator className="my-[var(--rail-sep)]" />}
+            <ul aria-label={group.label} className="flex flex-col">
+              {group.items.map((item) => (
+                <li key={item.href} className="h-[var(--rail-pitch)]">
+                  <RailItem
+                    item={item}
+                    active={isActive(pathname, item.href)}
+                    variant="closed"
+                    badge={badgeFor(item, badges)}
+                  />
+                </li>
+              ))}
+            </ul>
+          </Fragment>
+        ))}
+      </ScrollArea>
 
-      {NAV_GROUPS.map((group, index) => (
-        <Fragment key={group.label}>
-          {index > 0 && <Separator className="mt-[9px] mb-[5px]" />}
-          <ul aria-label={group.label} className="flex shrink-0 flex-col">
-            {group.items.map((item) => (
-              <li key={item.href} className="h-[44px]">
-                <RailItem
-                  item={item}
-                  active={isActive(pathname, item.href)}
-                  variant="closed"
-                  badge={badgeFor(item, badges)}
-                />
-              </li>
-            ))}
-          </ul>
-        </Fragment>
-      ))}
-
-      {/* 02-navigation: the arrow at the bottom of the closed rail opens the full menu. Sign out
-          is only in the open rail's footer (no reference shows it in the closed rail). */}
-      <div className="mt-auto flex shrink-0 flex-col pt-[9px]">
-        <Separator className="mb-[18px]" />
-        <button
-          type="button"
-          onClick={onToggle}
-          aria-label={NAV_EXPAND.label}
-          aria-expanded={false}
-          className={cn(iconButton, 'h-[30px]')}
-        >
-          <ExpandIcon size={NAV_ICON_SIZE_CLOSED} weight={NAV_ICON_WEIGHT} aria-hidden />
-          <span aria-hidden className={RAIL_TOOLTIP}>
-            {NAV_EXPAND.label}
-          </span>
-        </button>
+      <div className="flex shrink-0 flex-col">
+        <Separator className="mb-[var(--rail-sep)]" />
+        <ul aria-label="Account" className="flex flex-col">
+          {NAV_FOOTER.map((item) => (
+            <li key={item.href} className="h-[var(--rail-pitch)]">
+              <RailItem
+                item={item}
+                active={isActive(pathname, item.href)}
+                variant="closed"
+                badge={badgeFor(item, badges)}
+              />
+            </li>
+          ))}
+          <li className="flex h-[var(--rail-pitch)] items-center">
+            {/* TODO(auth): sign out once auth exists. */}
+            <ClosedIconButton label={NAV_SIGN_OUT.label} icon={NAV_SIGN_OUT.icon} />
+          </li>
+        </ul>
       </div>
     </>
   );
@@ -147,22 +263,22 @@ function Separator({ className }: { className?: string }) {
 }
 
 /*
- * Open rail, measured in 03-overview, 05-bookings and 07-orders at 1440x900 (all three agree):
- * logo 44px at x 34 y 32, caret 28px at x 234, city pill 86-131, search pill 140-175, group
- * labels at x 40 every 39px item plus 20px per label, items' tab from x 26 (icon centre 52,
- * label 76), active tab 37px, footer pill 814-867.
- * Step 13 added Assign staff: items 38px apart, group labels 18px, and the header and search
- * pill 2px tighter, so the footer still clears Settings at 900px.
+ * Open rail, 1440x900 (03-overview, 05-bookings, 07-orders): logo 44px with the collapse button
+ * beside it, the city and search pills, then the five groups, each with its label and the same
+ * gap before it, then Settings and the profile pill pinned at the bottom. Rows are 37px apart
+ * at 900px and taller, 36px below (the floor: a 36px tab); labels 18px, then 16px.
  */
 function OpenRail({
   pathname,
   badges,
   onToggle,
+  refocusRef,
   animate,
 }: {
   pathname: string;
   badges: NavBadges;
   onToggle: () => void;
+  refocusRef: RefObject<boolean>;
   animate: boolean;
 }) {
   const SearchIcon = NAV_SEARCH.icon;
@@ -172,100 +288,119 @@ function OpenRail({
 
   return (
     <div className={cn('flex min-h-0 flex-1 flex-col', animate && 'rail-fade-in')}>
-      <div className="mb-2 flex shrink-0 items-center gap-2.5 pr-3.5">
-        <LogoMark className="ml-3" />
-        <Wordmark />
+      <div className="flex shrink-0 flex-col">
+        <div className="flex items-center gap-2.5 pr-3.5">
+          <LogoMark className="ml-3" />
+          <Wordmark />
+          <RailToggle open onToggle={onToggle} refocusRef={refocusRef} />
+        </div>
+
         <button
           type="button"
-          onClick={onToggle}
-          aria-label="Collapse menu"
-          aria-expanded
-          className="ml-auto grid size-7 place-items-center rounded-full bg-rail-surface-2 text-white hover:bg-white hover:text-ink focus-visible:outline-2 focus-visible:outline-lavender"
+          className={cn(pill, 'mt-2 h-[44px] shrink-0 gap-2.5 pr-3.5 pl-[11px] text-left')}
         >
-          <CaretLeft size={14} weight="bold" aria-hidden />
+          <MapPin
+            size={20}
+            weight={NAV_ICON_WEIGHT}
+            aria-hidden
+            className="shrink-0 text-rail-text-open"
+          />
+          <span className="flex flex-col">
+            <span className="text-[10px] leading-3 tracking-[0.06em] text-rail-label uppercase">
+              City
+            </span>
+            <span className="text-[14px] leading-5 font-semibold text-white">Hyderabad</span>
+          </span>
+          <CaretDown size={16} weight="bold" aria-hidden className="ml-auto text-white" />
+        </button>
+
+        <button
+          type="button"
+          onClick={openSearch}
+          aria-haspopup="dialog"
+          aria-keyshortcuts="Control+K Meta+K"
+          className={cn(
+            pill,
+            'mt-2 h-9 shrink-0 gap-[7px] pr-[10px] pl-[11px] text-[13px] text-rail-text-open',
+          )}
+        >
+          <SearchIcon size={18} weight={NAV_ICON_WEIGHT} aria-hidden />
+          <span>{NAV_SEARCH.label}</span>
+          <kbd className="ml-auto rounded-full bg-rail-kbd pr-2 pl-[7px] font-sans text-[10px] leading-[17px] text-white/70">
+            Ctrl K
+          </kbd>
         </button>
       </div>
 
-      <button
-        type="button"
-        className={cn(pill, 'h-[46px] shrink-0 gap-2.5 pr-3.5 pl-[11px] text-left')}
+      {/* pt-1.5: the first group label already leaves room for a fillet above Overview. */}
+      <ScrollArea
+        id={NAV_REGION_ID}
+        scrollbar="hidden"
+        fade="both"
+        className="-mr-2 min-h-0 flex-1 pt-1.5 pr-2 pb-6"
       >
-        <MapPin
-          size={20}
-          weight={NAV_ICON_WEIGHT}
-          aria-hidden
-          className="shrink-0 text-rail-text-open"
-        />
-        <span className="flex flex-col">
-          <span className="text-[10px] leading-3 tracking-[0.06em] text-rail-label uppercase">
-            City
+        {NAV_MIDDLE_GROUPS.map((group) => {
+          const labelId = `rail-group-${group.label.toLowerCase()}`;
+          return (
+            <div key={group.label}>
+              <p
+                id={labelId}
+                className="ml-[18px] flex h-[var(--rail-open-label)] items-center text-[10px] leading-3 tracking-[0.12em] text-rail-label uppercase"
+              >
+                {group.label}
+              </p>
+              <ul aria-labelledby={labelId}>
+                {group.items.map((item) => (
+                  <li key={item.href}>
+                    <RailItem
+                      item={item}
+                      active={isActive(pathname, item.href)}
+                      variant="open"
+                      badge={badgeFor(item, badges)}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          );
+        })}
+      </ScrollArea>
+
+      <div className="flex shrink-0 flex-col">
+        <ul aria-label="Account">
+          {NAV_FOOTER.map((item) => (
+            <li key={item.href}>
+              <RailItem
+                item={item}
+                active={isActive(pathname, item.href)}
+                variant="open"
+                badge={badgeFor(item, badges)}
+              />
+            </li>
+          ))}
+        </ul>
+        <div className={cn(pill, 'mt-2 h-[54px] shrink-0 gap-2.5 pr-1 pl-2')}>
+          <span
+            aria-hidden
+            className="grid size-9 shrink-0 place-items-center rounded-full bg-white text-[13px] font-bold text-ink"
+          >
+            AT
           </span>
-          <span className="text-[14px] leading-5 font-semibold text-white">Hyderabad</span>
-        </span>
-        <CaretDown size={16} weight="bold" aria-hidden className="ml-auto text-white" />
-      </button>
-
-      <button
-        type="button"
-        onClick={openSearch}
-        aria-haspopup="dialog"
-        aria-keyshortcuts="Control+K Meta+K"
-        className={cn(
-          pill,
-          'mt-2 mb-1.5 h-9 shrink-0 gap-[7px] pr-[10px] pl-[11px] text-[13px] text-rail-text-open',
-        )}
-      >
-        <SearchIcon size={18} weight={NAV_ICON_WEIGHT} aria-hidden />
-        <span>{NAV_SEARCH.label}</span>
-        <kbd className="ml-auto rounded-full bg-rail-kbd pr-2 pl-[7px] font-sans text-[10px] leading-[17px] text-white/70">
-          Ctrl K
-        </kbd>
-      </button>
-
-      {NAV_GROUPS.map((group) => {
-        const labelId = `rail-group-${group.label.toLowerCase()}`;
-        return (
-          <div key={group.label} className="shrink-0">
-            <p
-              id={labelId}
-              className="mt-1 mb-[2px] ml-[18px] text-[10px] leading-3 tracking-[0.12em] text-rail-label uppercase"
-            >
-              {group.label}
-            </p>
-            <ul aria-labelledby={labelId}>
-              {group.items.map((item) => (
-                <li key={item.href}>
-                  <RailItem
-                    item={item}
-                    active={isActive(pathname, item.href)}
-                    variant="open"
-                    badge={badgeFor(item, badges)}
-                  />
-                </li>
-              ))}
-            </ul>
-          </div>
-        );
-      })}
-
-      <div className={cn(pill, 'mt-auto h-[54px] shrink-0 gap-2.5 pr-1 pl-2')}>
-        <span
-          aria-hidden
-          className="grid size-9 shrink-0 place-items-center rounded-full bg-white text-[13px] font-bold text-ink"
-        >
-          AT
-        </span>
-        <span className="flex min-w-0 flex-col">
-          <span className="truncate text-[13px] leading-4 font-semibold text-white">Abin Tomy</span>
-          <span className="text-[11px] leading-4 text-rail-label">Super admin</span>
-        </span>
-        <button
-          type="button"
-          aria-label={NAV_SIGN_OUT.label}
-          className="ml-auto grid size-8 place-items-center rounded-full text-rail-text-open hover:text-white focus-visible:outline-2 focus-visible:outline-lavender"
-        >
-          <SignOutIcon size={20} weight={NAV_ICON_WEIGHT} aria-hidden />
-        </button>
+          <span className="flex min-w-0 flex-col">
+            <span className="truncate text-[13px] leading-4 font-semibold text-white">
+              Abin Tomy
+            </span>
+            <span className="text-[11px] leading-4 text-rail-label">Super admin</span>
+          </span>
+          {/* TODO(auth): sign out once auth exists. */}
+          <button
+            type="button"
+            aria-label={NAV_SIGN_OUT.label}
+            className="ml-auto grid size-8 place-items-center rounded-full text-rail-text-open hover:text-white focus-visible:outline-2 focus-visible:outline-lavender"
+          >
+            <SignOutIcon size={20} weight={NAV_ICON_WEIGHT} aria-hidden />
+          </button>
+        </div>
       </div>
     </div>
   );

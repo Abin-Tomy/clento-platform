@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { Clock, Lightning, Star } from '@phosphor-icons/react/ssr';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
-import { Card, CardDark } from '@/components/ui/Card';
+import { Card, CardBody, CardDark } from '@/components/ui/Card';
+import { ScrollArea } from '@/components/ui/ScrollArea';
 import { Chip } from '@/components/ui/Chip';
 import { DataTable, type DataTableColumn } from '@/components/ui/DataTable';
 import { SearchInput } from '@/components/ui/SearchInput';
@@ -88,7 +89,7 @@ export function AssignStaffBoard({
 
   if (!booking) {
     return (
-      <Card className="mt-[11px]">
+      <Card className="mt-[3px]">
         <p className="text-[13px] text-muted">Every booking today has staff.</p>
       </Card>
     );
@@ -193,10 +194,10 @@ export function AssignStaffBoard({
   ];
 
   return (
-    <div className="@container mt-[11px]">
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 @min-[1100px]:grid-cols-[minmax(0,288fr)_minmax(0,674fr)_minmax(0,288fr)]">
+    <div className="@container mt-[3px] flex min-h-0 flex-1 flex-col">
+      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] gap-6 @min-[1100px]:grid-cols-[minmax(0,288fr)_minmax(0,674fr)_minmax(0,288fr)] @min-[1100px]:grid-rows-[minmax(0,1fr)]">
         {/* Needs staff */}
-        <Card as="section" aria-labelledby="needs-staff-title" className="min-w-0 pb-[36px]">
+        <Card fill as="section" aria-labelledby="needs-staff-title" className="min-w-0 pb-[36px]">
           <div className="flex items-center justify-between gap-3">
             <h2 id="needs-staff-title" className="text-[15px] leading-tight font-bold">
               Needs staff
@@ -205,24 +206,27 @@ export function AssignStaffBoard({
               {formatNumber(remaining)} {remaining === 1 ? 'booking' : 'bookings'}
             </Chip>
           </div>
-          <ul className="mt-[15px] grid gap-[11px]" aria-label="Bookings that need staff">
-            {data.bookings.map((b) => (
-              <li key={b.id}>
-                <BookingCard
-                  booking={b}
-                  selected={b.id === booking.id}
-                  assignedNames={(assigned[b.id] ?? []).map(
-                    (id) => data.candidates[b.id]?.find((c) => c.id === id)?.name ?? id,
-                  )}
-                  onSelect={() => select(b.id)}
-                />
-              </li>
-            ))}
-          </ul>
+          {/* pt and pl keep the cards' focus rings inside the scroll area. */}
+          <CardBody className="mt-[11px] -ml-1 pt-1 pl-1">
+            <ul className="grid gap-[11px] pb-1" aria-label="Bookings that need staff">
+              {data.bookings.map((b) => (
+                <li key={b.id}>
+                  <BookingCard
+                    booking={b}
+                    selected={b.id === booking.id}
+                    assignedNames={(assigned[b.id] ?? []).map(
+                      (id) => data.candidates[b.id]?.find((c) => c.id === id)?.name ?? id,
+                    )}
+                    onSelect={() => select(b.id)}
+                  />
+                </li>
+              ))}
+            </ul>
+          </CardBody>
         </Card>
 
         {/* Available staff */}
-        <Card as="section" aria-labelledby="available-title" className="min-w-0 pb-[30px]">
+        <Card fill as="section" aria-labelledby="available-title" className="min-w-0 pb-[30px]">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
               <h2 id="available-title" className="text-[15px] leading-tight font-bold">
@@ -249,6 +253,7 @@ export function AssignStaffBoard({
             </div>
           </div>
           <DataTable
+            fill
             className="mt-[14px]"
             columns={columns}
             rows={shown}
@@ -274,69 +279,75 @@ export function AssignStaffBoard({
         </Card>
 
         {/* Location and selection */}
-        <div className="grid min-w-0 gap-6">
-          <Card as="section" aria-labelledby="location-title" className="min-w-0 pr-[6px]">
-            <div className="flex items-center justify-between gap-3 pr-[22px]">
-              <h2 id="location-title" className="text-[15px] leading-tight font-bold">
-                Location
-              </h2>
-              {/* TODO(maps): open the job in Google Maps. */}
-              <span
-                aria-disabled="true"
-                className="text-xs font-semibold text-violet-ink underline underline-offset-[3px] opacity-60"
-              >
-                Open map
-              </span>
-            </div>
-            <StaffMap
-              className="mt-[17px]"
-              job={booking}
-              people={shown.filter((c) => c.status !== 'on-leave')}
-              selectedIds={picked}
-              label={`Map: ${booking.customerName} in ${booking.area}${
-                pickedPeople.length
-                  ? `, with ${joinNames(pickedPeople.map((p) => `${p.name} (${p.distanceKm.toFixed(1)} km)`))}`
-                  : ''
-              }`}
-            />
-            <p className="mt-[15px] text-[13px] font-bold">{booking.customerName}</p>
-            <p className="mt-px pr-[22px] text-[11px] leading-[13px] text-muted">
-              {booking.address}
-            </p>
-          </Card>
+        <ScrollArea
+          fade="both"
+          aria-label="Location and selection"
+          className="-mr-2 min-w-0 pr-0.5 @min-[1100px]:max-h-full @min-[1100px]:self-start"
+        >
+          <div className="grid min-w-0 gap-6">
+            <Card as="section" aria-labelledby="location-title" className="min-w-0 pr-[6px]">
+              <div className="flex items-center justify-between gap-3 pr-[22px]">
+                <h2 id="location-title" className="text-[15px] leading-tight font-bold">
+                  Location
+                </h2>
+                {/* TODO(maps): open the job in Google Maps. */}
+                <span
+                  aria-disabled="true"
+                  className="text-xs font-semibold text-violet-ink underline underline-offset-[3px] opacity-60"
+                >
+                  Open map
+                </span>
+              </div>
+              <StaffMap
+                className="mt-[17px]"
+                job={booking}
+                people={shown.filter((c) => c.status !== 'on-leave')}
+                selectedIds={picked}
+                label={`Map: ${booking.customerName} in ${booking.area}${
+                  pickedPeople.length
+                    ? `, with ${joinNames(pickedPeople.map((p) => `${p.name} (${p.distanceKm.toFixed(1)} km)`))}`
+                    : ''
+                }`}
+              />
+              <p className="mt-[15px] text-[13px] font-bold">{booking.customerName}</p>
+              <p className="mt-px pr-[22px] text-[11px] leading-[13px] text-muted">
+                {booking.address}
+              </p>
+            </Card>
 
-          <CardDark as="section" aria-labelledby="selected-title" className="min-w-0">
-            <p className="text-[11px] text-white/60">{done ? 'Assigned' : 'Selected'}</p>
-            <h2
-              id="selected-title"
-              className="mt-[5px] text-[28px] leading-none font-bold tracking-[-0.04em]"
-            >
-              {formatNumber(picked.length)} of {formatNumber(need)} staff
-            </h2>
-            <p className="mt-[15px] text-[11px] leading-[17px] text-white/80">
-              {pickedPeople.length > 0
-                ? `${joinNames(pickedPeople.map((p) => `${p.name} (${p.role.toLowerCase()})`))}. `
-                : 'Nobody selected yet. '}
-              {done
-                ? 'Notified. The job is in their app.'
-                : 'Staff get a push notification and the job in their app.'}
-            </p>
-            <p className="mt-2 min-h-[17px] text-[11px] text-lavender" aria-live="polite">
-              {!done && picked.length > 0 && picked.length < need
-                ? `Needs ${need}, ${picked.length} selected`
-                : ''}
-            </p>
-            <Button
-              variant="ghost"
-              className="mt-2 w-full bg-white"
-              disabled={picked.length === 0 || Boolean(done)}
-              loading={sending}
-              onClick={assignAndNotify}
-            >
-              {done ? 'Assigned' : 'Assign and notify'}
-            </Button>
-          </CardDark>
-        </div>
+            <CardDark as="section" aria-labelledby="selected-title" className="min-w-0">
+              <p className="text-[11px] text-white/60">{done ? 'Assigned' : 'Selected'}</p>
+              <h2
+                id="selected-title"
+                className="mt-[5px] text-[28px] leading-none font-bold tracking-[-0.04em]"
+              >
+                {formatNumber(picked.length)} of {formatNumber(need)} staff
+              </h2>
+              <p className="mt-[15px] text-[11px] leading-[17px] text-white/80">
+                {pickedPeople.length > 0
+                  ? `${joinNames(pickedPeople.map((p) => `${p.name} (${p.role.toLowerCase()})`))}. `
+                  : 'Nobody selected yet. '}
+                {done
+                  ? 'Notified. The job is in their app.'
+                  : 'Staff get a push notification and the job in their app.'}
+              </p>
+              <p className="mt-2 min-h-[17px] text-[11px] text-lavender" aria-live="polite">
+                {!done && picked.length > 0 && picked.length < need
+                  ? `Needs ${need}, ${picked.length} selected`
+                  : ''}
+              </p>
+              <Button
+                variant="ghost"
+                className="mt-2 w-full bg-white"
+                disabled={picked.length === 0 || Boolean(done)}
+                loading={sending}
+                onClick={assignAndNotify}
+              >
+                {done ? 'Assigned' : 'Assign and notify'}
+              </Button>
+            </CardDark>
+          </div>
+        </ScrollArea>
       </div>
     </div>
   );

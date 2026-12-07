@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { Plus, TrayArrowDown } from '@phosphor-icons/react/ssr';
 import { ComplaintsBoard } from '@/components/complaints/ComplaintsBoard';
 import { ComplaintsFromUrl } from '@/components/complaints/ComplaintsFromUrl';
+import { PageFrame } from '@/components/layout/PageFrame';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { getPageMeta } from '@/config/pages';
@@ -19,29 +20,32 @@ export const metadata: Metadata = { title: meta.title };
 export default async function ComplaintsPage() {
   const data = await getComplaints();
   return (
-    <>
-      <PageHeader
-        breadcrumb={meta.breadcrumb}
-        title={meta.title}
-        subtitle={meta.subtitle}
-        spacing="tight"
-        actions={
-          <>
-            {/* TODO(export): download tickets as CSV. */}
-            <Button variant="secondary" icon={TrayArrowDown}>
-              Export
-            </Button>
-            {/* TODO(complaints): the new ticket form. */}
-            <Button>
-              <Plus size={16} weight="bold" aria-hidden />
-              New ticket
-            </Button>
-          </>
-        }
-      />
+    <PageFrame
+      header={
+        <PageHeader
+          breadcrumb={meta.breadcrumb}
+          title={meta.title}
+          subtitle={meta.subtitle}
+          spacing="tight"
+          actions={
+            <>
+              {/* TODO(export): download tickets as CSV. */}
+              <Button variant="secondary" icon={TrayArrowDown}>
+                Export
+              </Button>
+              {/* TODO(complaints): the new ticket form. */}
+              <Button>
+                <Plus size={16} weight="bold" aria-hidden />
+                New ticket
+              </Button>
+            </>
+          }
+        />
+      }
+    >
       <Suspense fallback={<ComplaintsBoard data={data} params={{ status: null, c: null }} />}>
         <ComplaintsFromUrl data={data} />
       </Suspense>
-    </>
+    </PageFrame>
   );
 }

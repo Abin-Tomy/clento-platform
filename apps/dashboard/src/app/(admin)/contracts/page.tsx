@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Plus, TrayArrowDown } from '@phosphor-icons/react/ssr';
 import { ContractTable } from '@/components/contracts/ContractTable';
+import { PageFrame } from '@/components/layout/PageFrame';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { FilterTabs } from '@/components/list/FilterTabs';
 import { ListSearch } from '@/components/list/ListSearch';
@@ -59,59 +60,64 @@ export default async function ContractsPage({ searchParams }: PageProps<'/contra
 
   const renewing = summary.counts.renewing;
   return (
-    <>
-      <PageHeader
-        breadcrumb={meta.breadcrumb}
-        title={meta.title}
-        subtitle={meta.subtitle}
-        spacing="tight"
-        actions={
-          <>
-            {/* TODO(export): download the contracts as CSV. */}
-            <Button variant="secondary" icon={TrayArrowDown}>
-              Export
-            </Button>
-            {/* TODO(contracts): the new contract form. */}
-            <Button>
-              <Plus size={16} weight="bold" aria-hidden />
-              New contract
-            </Button>
-          </>
-        }
-      />
-
-      {/* 13: four 87px figure cards 23px apart at y 140, the list 12px below. */}
-      <section
-        aria-label="Contract figures"
-        className="mt-[11px] grid grid-cols-2 gap-[23px] lg:grid-cols-4"
-      >
-        <StatCard
-          shape="kpi"
-          label="Active contracts"
-          value={formatNumber(summary.counts.active)}
-          footnote={`${formatNumber(summary.activeDailySites)} ${summary.activeDailySites === 1 ? 'site' : 'sites'} on daily service`}
+    <PageFrame
+      header={
+        <PageHeader
+          breadcrumb={meta.breadcrumb}
+          title={meta.title}
+          subtitle={meta.subtitle}
+          spacing="tight"
+          actions={
+            <>
+              {/* TODO(export): download the contracts as CSV. */}
+              <Button variant="secondary" icon={TrayArrowDown}>
+                Export
+              </Button>
+              {/* TODO(contracts): the new contract form. */}
+              <Button>
+                <Plus size={16} weight="bold" aria-hidden />
+                New contract
+              </Button>
+            </>
+          }
         />
-        <StatCard
-          shape="kpi"
-          label="Monthly recurring"
-          value={formatINR(summary.monthlyRecurring, { compact: true })}
-          footnote="Billed on the 1st"
-        />
-        <StatCard
-          shape="kpi"
-          label="Renewing in 30 days"
-          value={formatNumber(renewing)}
-          footnote={`${formatINR(summary.renewingValue, { compact: true })} at stake`}
-        />
-        <StatCard
-          shape="kpi"
-          label="Expired, not renewed"
-          value={formatNumber(summary.counts.expired)}
-          footnote="Follow up"
-        />
-      </section>
-
-      <Card as="section" aria-label="Contracts" className="mt-3 pb-[28px]">
+      }
+      summary={
+        <>
+          {/* 13: four 87px figure cards 23px apart at y 140, the list 12px below. */}
+          <section
+            aria-label="Contract figures"
+            className="mt-[11px] grid grid-cols-2 gap-[23px] lg:grid-cols-4"
+          >
+            <StatCard
+              shape="kpi"
+              label="Active contracts"
+              value={formatNumber(summary.counts.active)}
+              footnote={`${formatNumber(summary.activeDailySites)} ${summary.activeDailySites === 1 ? 'site' : 'sites'} on daily service`}
+            />
+            <StatCard
+              shape="kpi"
+              label="Monthly recurring"
+              value={formatINR(summary.monthlyRecurring, { compact: true })}
+              footnote="Billed on the 1st"
+            />
+            <StatCard
+              shape="kpi"
+              label="Renewing in 30 days"
+              value={formatNumber(renewing)}
+              footnote={`${formatINR(summary.renewingValue, { compact: true })} at stake`}
+            />
+            <StatCard
+              shape="kpi"
+              label="Expired, not renewed"
+              value={formatNumber(summary.counts.expired)}
+              footnote="Follow up"
+            />
+          </section>
+        </>
+      }
+    >
+      <Card fill as="section" aria-label="Contracts" className="mt-3 pb-[28px]">
         <ListToolbar
           className="-mt-[3px]"
           start={
@@ -149,6 +155,6 @@ export default async function ContractsPage({ searchParams }: PageProps<'/contra
           info={info}
         />
       </Card>
-    </>
+    </PageFrame>
   );
 }

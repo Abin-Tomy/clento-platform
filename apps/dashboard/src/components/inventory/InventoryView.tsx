@@ -2,10 +2,12 @@
 
 import { Suspense, useRef, useState, type ReactNode } from 'react';
 import { Plus, Truck } from '@phosphor-icons/react/ssr';
+import { PageFrame } from '@/components/layout/PageFrame';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { useLiveStock, useSession, useToPack } from '@/components/session/SessionProvider';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { ScrollArea } from '@/components/ui/ScrollArea';
 import { StatCard } from '@/components/ui/StatCard';
 import { isOut, lowStockLines, stockAt, stockValue } from '@/lib/data/rules';
 import { formatINR, formatNumber } from '@/lib/format';
@@ -55,68 +57,73 @@ export function InventoryView({ meta, locations, noDataIllustration }: Inventory
   }
 
   return (
-    <>
-      <PageHeader
-        breadcrumb={meta.breadcrumb}
-        title={meta.title}
-        subtitle={meta.subtitle}
-        spacing="tight"
-        actions={
-          <>
-            {/* TODO(overlays): move stock between the warehouse and the hub. */}
-            <Button variant="secondary" icon={Truck}>
-              Transfer stock
-            </Button>
-            <Button
-              onClick={() => {
-                setPresetReason((p) => ({ reason: 'received', n: (p?.n ?? 0) + 1 }));
-                panel.current?.focusChange();
-              }}
-            >
-              <Plus size={16} weight="bold" aria-hidden />
-              Receive stock
-            </Button>
-          </>
-        }
-      />
-
-      {/* 11: four 87px figure cards 23px apart at y 140, the list 12px below. */}
-      <section
-        aria-label="Inventory figures"
-        className="mt-[11px] grid grid-cols-2 gap-[23px] lg:grid-cols-4"
-      >
-        <StatCard
-          shape="kpi"
-          label="Stock value"
-          value={formatINR(stockValue(lines), { compact: true })}
-          footnote={`At cost, ${locations.length} locations`}
+    <PageFrame
+      header={
+        <PageHeader
+          breadcrumb={meta.breadcrumb}
+          title={meta.title}
+          subtitle={meta.subtitle}
+          spacing="tight"
+          actions={
+            <>
+              {/* TODO(overlays): move stock between the warehouse and the hub. */}
+              <Button variant="secondary" icon={Truck}>
+                Transfer stock
+              </Button>
+              <Button
+                onClick={() => {
+                  setPresetReason((p) => ({ reason: 'received', n: (p?.n ?? 0) + 1 }));
+                  panel.current?.focusChange();
+                }}
+              >
+                <Plus size={16} weight="bold" aria-hidden />
+                Receive stock
+              </Button>
+            </>
+          }
         />
-        <StatCard
-          shape="kpi"
-          label="Low stock"
-          value={formatNumber(low)}
-          footnote="Below reorder level"
-        />
-        <StatCard
-          shape="kpi"
-          label="Out of stock"
-          value={formatNumber(out)}
-          footnote="Hidden from customers"
-        />
-        <StatCard
-          shape="kpi"
-          label="Reserved for orders"
-          value={`${formatNumber(reserved)} ${reserved === 1 ? 'unit' : 'units'}`}
-          footnote={`From ${formatNumber(toPackOrders)} to-pack ${toPackOrders === 1 ? 'order' : 'orders'}`}
-        />
-      </section>
-
+      }
+      summary={
+        <>
+          {/* 11: four 87px figure cards 23px apart at y 140, the list 12px below. */}
+          <section
+            aria-label="Inventory figures"
+            className="mt-[11px] grid grid-cols-2 gap-[23px] lg:grid-cols-4"
+          >
+            <StatCard
+              shape="kpi"
+              label="Stock value"
+              value={formatINR(stockValue(lines), { compact: true })}
+              footnote={`At cost, ${locations.length} locations`}
+            />
+            <StatCard
+              shape="kpi"
+              label="Low stock"
+              value={formatNumber(low)}
+              footnote="Below reorder level"
+            />
+            <StatCard
+              shape="kpi"
+              label="Out of stock"
+              value={formatNumber(out)}
+              footnote="Hidden from customers"
+            />
+            <StatCard
+              shape="kpi"
+              label="Reserved for orders"
+              value={`${formatNumber(reserved)} ${reserved === 1 ? 'unit' : 'units'}`}
+              footnote={`From ${formatNumber(toPackOrders)} to-pack ${toPackOrders === 1 ? 'order' : 'orders'}`}
+            />
+          </section>
+        </>
+      }
+    >
       {/* 977px list and 299px panel, 23px apart, at 1440 with the rail closed. */}
-      <div className="@container mt-3">
-        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-[23px] @min-[960px]:grid-cols-[minmax(0,977fr)_minmax(0,299fr)]">
+      <div className="@container mt-3 flex min-h-0 flex-1 flex-col">
+        <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] gap-[23px] @min-[960px]:grid-cols-[minmax(0,977fr)_minmax(0,299fr)] @min-[960px]:grid-rows-[minmax(0,1fr)]">
           <Suspense
             fallback={
-              <Card as="section" aria-label="Stock by product" className="min-h-[472px]">
+              <Card fill as="section" aria-label="Stock by product">
                 <p className="text-[13px] text-muted">Loading stock…</p>
               </Card>
             }
@@ -129,15 +136,22 @@ export function InventoryView({ meta, locations, noDataIllustration }: Inventory
               noDataIllustration={noDataIllustration}
             />
           </Suspense>
-          <AdjustPanel
-            ref={panel}
-            lines={lines}
-            locations={locations}
-            target={target}
-            presetReason={presetReason}
-          />
+          {/* Scrolls on its own when the form is taller than the list's row. */}
+          <ScrollArea
+            fade="both"
+            aria-label="Adjust stock panel"
+            className="-mr-2 min-w-0 pr-0.5 @min-[960px]:max-h-full @min-[960px]:self-start"
+          >
+            <AdjustPanel
+              ref={panel}
+              lines={lines}
+              locations={locations}
+              target={target}
+              presetReason={presetReason}
+            />
+          </ScrollArea>
         </div>
       </div>
-    </>
+    </PageFrame>
   );
 }

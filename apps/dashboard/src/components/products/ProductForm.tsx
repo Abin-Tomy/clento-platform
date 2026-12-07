@@ -7,6 +7,7 @@ import { ActionBar } from '@/components/form/ActionBar';
 import { FormSection } from '@/components/form/FormSection';
 import { MediaUploader } from '@/components/form/MediaUploader';
 import { useBeforeUnload } from '@/components/form/useBeforeUnload';
+import { PageFrame } from '@/components/layout/PageFrame';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { Chip, type ChipVariant } from '@/components/ui/Chip';
@@ -156,31 +157,34 @@ export function ProductForm({ product, options, meta, illustration }: ProductFor
   );
 
   return (
-    <>
-      <PageHeader
-        breadcrumb={meta.breadcrumb}
-        title={meta.title}
-        subtitle={meta.subtitle}
-        spacing="tight"
-        actions={
-          isNew ? (
-            saveButton
-          ) : (
-            <>
-              {/* TODO(products): copy this product into a new draft. */}
-              <Button variant="secondary" icon={Copy}>
-                Duplicate
-              </Button>
-              {/* TODO(products): open the product as customers see it. */}
-              <Button variant="secondary" icon={Eye}>
-                Preview
-              </Button>
-              {saveButton}
-            </>
-          )
-        }
-      />
-
+    <PageFrame
+      scroll="page"
+      header={
+        <PageHeader
+          breadcrumb={meta.breadcrumb}
+          title={meta.title}
+          subtitle={meta.subtitle}
+          spacing="tight"
+          actions={
+            isNew ? (
+              saveButton
+            ) : (
+              <>
+                {/* TODO(products): copy this product into a new draft. */}
+                <Button variant="secondary" icon={Copy}>
+                  Duplicate
+                </Button>
+                {/* TODO(products): open the product as customers see it. */}
+                <Button variant="secondary" icon={Eye}>
+                  Preview
+                </Button>
+                {saveButton}
+              </>
+            )
+          }
+        />
+      }
+    >
       <form
         id={formId}
         ref={formRef}
@@ -188,7 +192,7 @@ export function ProductForm({ product, options, meta, illustration }: ProductFor
         onSubmit={onSubmit}
         aria-label={isNew ? 'New product' : `Edit ${meta.title}`}
         // 10-product-edit: cards start at y 140, like the list card on Products.
-        className="@container mt-[11px]"
+        className="@container mt-[3px]"
       >
         {/* 527 / 439 / 290px columns, 23px apart, at 1440 with the rail closed. They stack when
             the form is under 960px wide: a 1100px window with the rail closed, about 1280px open. */}
@@ -495,7 +499,7 @@ export function ProductForm({ product, options, meta, illustration }: ProductFor
           </>
         }
       />
-    </>
+    </PageFrame>
   );
 }
 

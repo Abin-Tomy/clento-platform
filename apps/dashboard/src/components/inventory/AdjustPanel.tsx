@@ -54,7 +54,7 @@ export function AdjustPanel({
   const [submitted, setSubmitted] = useState(false);
   const [saving, setSaving] = useState(false);
   const changeRef = useRef<HTMLInputElement>(null);
-  const reasonRef = useRef<HTMLSelectElement>(null);
+  const reasonRef = useRef<HTMLButtonElement>(null);
 
   useImperativeHandle(ref, () => ({
     focusChange: () =>

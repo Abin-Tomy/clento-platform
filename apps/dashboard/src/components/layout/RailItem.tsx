@@ -2,12 +2,9 @@
 
 import Link from 'next/link';
 import { NAV_ICON_SIZE, NAV_ICON_SIZE_CLOSED, NAV_ICON_WEIGHT } from '@/config/nav';
+import { useTooltip } from '@/components/ui/Tooltip';
 import { cn } from '@/lib/cn';
 import type { NavItem } from '@/types/nav';
-
-/** Closed-rail hover label. Needs a `group` parent; also shows on keyboard focus. */
-export const RAIL_TOOLTIP =
-  'pointer-events-none absolute top-1/2 left-[78px] z-30 -translate-y-1/2 rounded-full bg-white px-3 py-1.5 text-[13px] font-semibold whitespace-nowrap text-ink opacity-0 shadow-md shadow-ink/10 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100';
 
 interface RailItemProps {
   item: NavItem;
@@ -18,43 +15,44 @@ interface RailItemProps {
 }
 
 /*
- * One rail link. Active styling (white tab + SVG fillets) keys off aria-current,
- * see .rail-item in globals.css.
+ * One rail link. Active styling (white tab + SVG fillets) keys off aria-current, see
+ * .rail-item in globals.css. Row heights come from the rail's CSS variables (.app-rail), which
+ * step down on short viewports.
  */
 export function RailItem({ item, active, variant, badge }: RailItemProps) {
   const { label, href, icon: Icon } = item;
   const hasBadge = badge !== undefined && badge > 0;
+  const { triggerProps, tooltip } = useTooltip(label);
 
   if (variant === 'closed') {
     return (
-      <Link
-        href={href}
-        aria-current={active ? 'page' : undefined}
-        className={cn(
-          // 09-products: the active tab is 42px tall. Items sit 44px apart (46px in 09, which has
-          // no Assign staff item; step 13 tightened them so all 18 fit at 900px), so the link is
-          // 42px with 1px margins inside its 44px <li>.
-          'rail-item group relative my-px flex h-[42px] w-[72px] shrink-0 items-center rounded-l-[var(--tab-radius)] pl-5',
-          'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-lavender',
-          active ? 'bg-white text-ink' : 'text-rail-text hover:text-white',
-        )}
-      >
-        <Icon size={NAV_ICON_SIZE_CLOSED} weight={NAV_ICON_WEIGHT} aria-hidden />
-        {hasBadge && (
-          <>
+      <>
+        <Link
+          href={href}
+          aria-current={active ? 'page' : undefined}
+          aria-label={hasBadge ? `${label}, ${badge} need attention` : label}
+          {...triggerProps}
+          className={cn(
+            // The tab is 2px shorter than its row (1px margins), 72px wide so it overhangs the
+            // rail edge by 2px like the fillets. 42px tall at 900px (09-products).
+            'rail-item group relative my-px flex h-[calc(var(--rail-pitch)-2px)] w-[72px] shrink-0 items-center rounded-l-[var(--tab-radius)] pl-5',
+            'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-lavender',
+            active ? 'bg-white text-ink' : 'text-rail-text hover:text-white',
+          )}
+        >
+          <Icon size={NAV_ICON_SIZE_CLOSED} weight={NAV_ICON_WEIGHT} aria-hidden />
+          {hasBadge && (
             <span
               aria-hidden
               className={cn(
-                'absolute top-[11px] right-[24px] size-[9px] rounded-full border-2 bg-lavender',
+                'absolute top-[calc(50%-10px)] right-[24px] size-[9px] rounded-full border-2 bg-lavender',
                 active ? 'border-white' : 'border-ink',
               )}
             />
-            <span className="sr-only">{`, ${badge} need attention`}</span>
-          </>
-        )}
-        {/* Tooltip doubles as the link's accessible name. */}
-        <span className={RAIL_TOOLTIP}>{label}</span>
-      </Link>
+          )}
+        </Link>
+        {tooltip}
+      </>
     );
   }
 
@@ -65,9 +63,8 @@ export function RailItem({ item, active, variant, badge }: RailItemProps) {
       className={cn(
         // -mr-[2px]: the tab overhangs the rail edge by 2px (like the closed 72px item and the
         // fillets) so the rail's anti-aliased edge never shows as a hairline beside the tab.
-        // ml-1: the tab starts at x 26 like the pills; 37px tab, items 38px apart (39px in 03, 05
-        // and 07, which have no Assign staff item; step 13 tightened them so all 18 fit at 900px).
-        'rail-item relative -mr-[2px] mb-px ml-1 flex h-[37px] items-center gap-3 rounded-l-[var(--tab-radius)] px-4 text-[14px] font-medium whitespace-nowrap',
+        // ml-1: the tab starts at x 26 like the pills. The tab is 1px shorter than its row.
+        'rail-item relative -mr-[2px] mb-px ml-1 flex h-[calc(var(--rail-open-pitch)-1px)] items-center gap-3 rounded-l-[var(--tab-radius)] px-4 text-[14px] font-medium whitespace-nowrap',
         'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-lavender',
         active ? 'bg-white text-ink' : 'text-rail-text-open hover:text-white',
       )}

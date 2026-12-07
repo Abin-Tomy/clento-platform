@@ -31,7 +31,13 @@ export function PageHeader({
 
   return (
     <header className={spacing === 'tight' ? 'mb-2' : 'mb-[var(--card-gap)]'}>
-      <p className="flex h-10 items-center text-xs text-muted">{breadcrumb}</p>
+      {/*
+       * The topbar sits at the right of this row: stop 16px short of it (--topbar-w, measured
+       * by AppShell; the fallback is its 1440 width) and truncate a long trail.
+       */}
+      <p className="flex h-10 items-center pr-[calc(var(--topbar-w,_680px)_+_16px)] text-xs text-muted">
+        <span className="min-w-0 truncate">{breadcrumb}</span>
+      </p>
       {hideTitle ? (
         <>
           {/* Keeps one h1 per page for screen readers. */}

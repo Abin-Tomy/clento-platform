@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRef, useState } from 'react';
 import { Check, Copy, EnvelopeSimple, FileText, MapPin, Phone } from '@phosphor-icons/react/ssr';
 import { FormSection } from '@/components/form/FormSection';
+import { PageFrame } from '@/components/layout/PageFrame';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { useSession } from '@/components/session/SessionProvider';
 import { Avatar, initialsOf } from '@/components/ui/Avatar';
@@ -92,8 +93,8 @@ export function OrderDetailView({ order, meta }: OrderDetailViewProps) {
   const [driverId, setDriverId] = useState('');
   const [slotId, setSlotId] = useState(baseline.slots[0]?.id ?? '');
   const [errors, setErrors] = useState<{ driver?: string; slot?: string }>({});
-  const driverRef = useRef<HTMLSelectElement>(null);
-  const slotRef = useRef<HTMLSelectElement>(null);
+  const driverRef = useRef<HTMLButtonElement>(null);
+  const slotRef = useRef<HTMLButtonElement>(null);
 
   const events: Partial<Record<OrderStep, OrderEvent>> = { ...order.events };
   if (packedHere) {
@@ -142,34 +143,37 @@ export function OrderDetailView({ order, meta }: OrderDetailViewProps) {
   const c = order.customer;
 
   return (
-    <>
-      <PageHeader
-        breadcrumb={meta.breadcrumb}
-        title={meta.title}
-        subtitle={meta.subtitle}
-        spacing="tight"
-        actions={
-          <>
-            {/* TODO(print): open the invoice as a printable page. */}
-            <Button variant="secondary" icon={FileText}>
-              Print invoice
-            </Button>
-            {/* TODO(print): open the packing slip as a printable page. */}
-            <Button variant="secondary" icon={Copy}>
-              Print packing slip
-            </Button>
-            {canPack && (
-              <Button onClick={headerPack}>
-                <Check size={16} weight="bold" aria-hidden />
-                Mark as packed
+    <PageFrame
+      scroll="page"
+      header={
+        <PageHeader
+          breadcrumb={meta.breadcrumb}
+          title={meta.title}
+          subtitle={meta.subtitle}
+          spacing="tight"
+          actions={
+            <>
+              {/* TODO(print): open the invoice as a printable page. */}
+              <Button variant="secondary" icon={FileText}>
+                Print invoice
               </Button>
-            )}
-          </>
-        }
-      />
-
+              {/* TODO(print): open the packing slip as a printable page. */}
+              <Button variant="secondary" icon={Copy}>
+                Print packing slip
+              </Button>
+              {canPack && (
+                <Button onClick={headerPack}>
+                  <Check size={16} weight="bold" aria-hidden />
+                  Mark as packed
+                </Button>
+              )}
+            </>
+          }
+        />
+      }
+    >
       {/* 08 at 1440, rail open: 755px and 339px columns, 23px apart, cards from y 140. */}
-      <div className="@container mt-[11px]">
+      <div className="@container mt-[3px]">
         <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-[23px] @min-[900px]:grid-cols-[minmax(0,755fr)_minmax(0,339fr)]">
           <div className="flex min-w-0 flex-col gap-[23px]">
             <FormSection
@@ -373,6 +377,6 @@ export function OrderDetailView({ order, meta }: OrderDetailViewProps) {
           </div>
         </div>
       </div>
-    </>
+    </PageFrame>
   );
 }

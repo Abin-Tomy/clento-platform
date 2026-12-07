@@ -1,0 +1,238 @@
+import {
+  BoardSkeleton,
+  ColumnsSkeleton,
+  DetailSkeleton,
+  FormSkeleton,
+  KpiRowSkeleton,
+  ListCardSkeleton,
+  OverviewSkeleton,
+  PageHeaderSkeleton,
+  PanelSkeleton,
+  SkeletonPage,
+  SplitSkeleton,
+  ToolbarRowSkeleton,
+} from './blocks';
+
+/*
+ * One skeleton per route (each route's loading.tsx, and /dev/skeletons?view=<name>). Each sits
+ * in the same PageFrame as its page (same scroll mode, same summary slot), with the page's own
+ * spacing, so header, KPI row and the first card land where the real page draws them.
+ */
+
+export function OverviewLoading() {
+  return (
+    <SkeletonPage label="the overview" header={<PageHeaderSkeleton breadcrumbOnly />}>
+      <OverviewSkeleton />
+    </SkeletonPage>
+  );
+}
+
+export function BookingsLoading() {
+  return (
+    <SkeletonPage
+      label="bookings"
+      header={<PageHeaderSkeleton titleWidth="w-[300px]" actions={2} />}
+      summary={<ToolbarRowSkeleton />}
+    >
+      <BoardSkeleton />
+    </SkeletonPage>
+  );
+}
+
+export function OrdersLoading() {
+  return (
+    <SkeletonPage
+      label="orders"
+      header={<PageHeaderSkeleton titleWidth="w-[360px]" actions={2} />}
+      summary={<KpiRowSkeleton shape="compact" className="pt-[3px]" />}
+    >
+      <ListCardSkeleton className="mt-2.5" controls={4} columns={7} />
+    </SkeletonPage>
+  );
+}
+
+export function OrderDetailLoading() {
+  return (
+    <SkeletonPage
+      label="the order"
+      scroll="page"
+      header={<PageHeaderSkeleton titleWidth="w-[300px]" actions={2} />}
+    >
+      <DetailSkeleton />
+    </SkeletonPage>
+  );
+}
+
+export function ProductsLoading() {
+  return (
+    <SkeletonPage
+      label="products"
+      header={<PageHeaderSkeleton titleWidth="w-[400px]" actions={2} />}
+    >
+      <ListCardSkeleton className="mt-[3px]" columns={7} />
+    </SkeletonPage>
+  );
+}
+
+export function ProductFormLoading() {
+  return (
+    <SkeletonPage
+      label="the product"
+      scroll="page"
+      header={<PageHeaderSkeleton titleWidth="w-[260px]" actions={2} />}
+    >
+      <FormSkeleton />
+    </SkeletonPage>
+  );
+}
+
+export function InventoryLoading() {
+  return (
+    <SkeletonPage
+      label="inventory"
+      header={<PageHeaderSkeleton titleWidth="w-[360px]" actions={2} />}
+      summary={<KpiRowSkeleton className="mt-[11px]" />}
+    >
+      <SplitSkeleton
+        className="mt-3"
+        template="@min-[960px]:grid-cols-[minmax(0,977fr)_minmax(0,299fr)] @min-[960px]:grid-rows-[minmax(0,1fr)]"
+      >
+        <ListCardSkeleton tabs={false} controls={2} columns={6} />
+        <PanelSkeleton rows={5} />
+      </SplitSkeleton>
+    </SkeletonPage>
+  );
+}
+
+export function CustomersLoading() {
+  return (
+    <SkeletonPage
+      label="customers"
+      header={<PageHeaderSkeleton titleWidth="w-[340px]" actions={2} />}
+    >
+      <SplitSkeleton template="@min-[960px]:grid-cols-[minmax(0,826fr)_minmax(0,449fr)] @min-[960px]:grid-rows-[minmax(0,1fr)]">
+        <ListCardSkeleton columns={5} controls={2} />
+        <PanelSkeleton rows={6} />
+      </SplitSkeleton>
+    </SkeletonPage>
+  );
+}
+
+export function ContractsLoading() {
+  return (
+    <SkeletonPage
+      label="contracts"
+      header={<PageHeaderSkeleton titleWidth="w-[420px]" actions={2} />}
+      summary={<KpiRowSkeleton className="mt-[11px]" />}
+    >
+      <ListCardSkeleton className="mt-3" columns={6} />
+    </SkeletonPage>
+  );
+}
+
+export function StaffLoading() {
+  return (
+    <SkeletonPage label="staff" header={<PageHeaderSkeleton titleWidth="w-[380px]" actions={2} />}>
+      <SplitSkeleton
+        gap="gap-[24px]"
+        template="@min-[960px]:grid-cols-[minmax(0,846fr)_minmax(0,428fr)] @min-[960px]:grid-rows-[minmax(0,1fr)]"
+      >
+        <ListCardSkeleton columns={5} controls={2} />
+        <PanelSkeleton rows={6} />
+      </SplitSkeleton>
+    </SkeletonPage>
+  );
+}
+
+export function AssignStaffLoading() {
+  return (
+    <SkeletonPage
+      label="assign staff"
+      header={<PageHeaderSkeleton titleWidth="w-[300px]" actions={1} />}
+    >
+      <SplitSkeleton
+        gap="gap-6"
+        template="@min-[1100px]:grid-cols-[minmax(0,288fr)_minmax(0,674fr)_minmax(0,288fr)] @min-[1100px]:grid-rows-[minmax(0,1fr)]"
+      >
+        <PanelSkeleton fill rows={9} />
+        <ListCardSkeleton tabs={false} controls={2} columns={5} />
+        <PanelSkeleton rows={4} />
+      </SplitSkeleton>
+    </SkeletonPage>
+  );
+}
+
+export function ComplaintsLoading() {
+  return (
+    <SkeletonPage
+      label="complaints"
+      header={<PageHeaderSkeleton titleWidth="w-[420px]" actions={1} />}
+    >
+      <SplitSkeleton
+        gap="gap-6"
+        template="@min-[1100px]:grid-cols-[minmax(0,328fr)_minmax(0,634fr)_minmax(0,288fr)] @min-[1100px]:grid-rows-[minmax(0,1fr)]"
+      >
+        <PanelSkeleton fill rows={9} />
+        <PanelSkeleton fill rows={6} />
+        <PanelSkeleton rows={5} />
+      </SplitSkeleton>
+    </SkeletonPage>
+  );
+}
+
+export function FinanceLoading() {
+  return (
+    <SkeletonPage
+      label="finance"
+      scroll="page"
+      header={<PageHeaderSkeleton titleWidth="w-[270px]" actions={2} />}
+    >
+      <KpiRowSkeleton className="mt-[3px]" />
+      <ColumnsSkeleton
+        className="mt-3"
+        gap="gap-6"
+        template="@min-[960px]:grid-cols-2"
+        columns={[
+          [316, 357],
+          [290, 290],
+        ]}
+      />
+    </SkeletonPage>
+  );
+}
+
+export function SettingsLoading() {
+  return (
+    <SkeletonPage
+      label="settings"
+      scroll="page"
+      header={<PageHeaderSkeleton titleWidth="w-[260px]" actions={1} />}
+    >
+      <ColumnsSkeleton
+        className="mt-1"
+        template="@min-[760px]:grid-cols-[229px_minmax(0,1fr)] @min-[1180px]:grid-cols-[minmax(0,229fr)_minmax(0,704fr)_minmax(0,320fr)]"
+        columns={[[255], [445, 619], [155]]}
+      />
+    </SkeletonPage>
+  );
+}
+
+/** /dev/skeletons?view=<name>: every composition by route name. */
+export const SKELETON_VIEWS = {
+  overview: OverviewLoading,
+  bookings: BookingsLoading,
+  orders: OrdersLoading,
+  'order-detail': OrderDetailLoading,
+  products: ProductsLoading,
+  'product-form': ProductFormLoading,
+  inventory: InventoryLoading,
+  customers: CustomersLoading,
+  contracts: ContractsLoading,
+  staff: StaffLoading,
+  'assign-staff': AssignStaffLoading,
+  complaints: ComplaintsLoading,
+  finance: FinanceLoading,
+  settings: SettingsLoading,
+} as const;
+
+export type SkeletonView = keyof typeof SKELETON_VIEWS;

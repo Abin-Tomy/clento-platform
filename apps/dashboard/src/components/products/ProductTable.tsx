@@ -133,6 +133,7 @@ export function ProductTable({ rows, caption, empty }: ProductTableProps) {
         }
       />
       <DataTable
+        fill
         columns={COLUMNS}
         rows={live}
         rowSize="media"

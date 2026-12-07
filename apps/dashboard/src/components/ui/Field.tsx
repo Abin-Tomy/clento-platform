@@ -59,6 +59,7 @@ export function Field({
       )}
     >
       <label
+        id={`${id}-label`}
         htmlFor={id}
         className={cn(
           hideLabel && 'sr-only',

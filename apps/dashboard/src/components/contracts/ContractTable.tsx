@@ -69,6 +69,7 @@ export function ContractTable({
 }) {
   return (
     <DataTable
+      fill
       className="mt-[9px]"
       columns={COLUMNS}
       rows={rows}

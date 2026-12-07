@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Plus, TrayArrowDown } from '@phosphor-icons/react/ssr';
+import { PageFrame } from '@/components/layout/PageFrame';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { ListFilterButton } from '@/components/list/ListFilterButton';
 import { ListSearch } from '@/components/list/ListSearch';
@@ -105,63 +106,73 @@ export default async function OrdersPage({ searchParams }: PageProps<'/orders'>)
   );
 
   return (
-    <>
-      <PageHeader
-        breadcrumb={meta.breadcrumb}
-        title={meta.title}
-        subtitle={meta.subtitle}
-        spacing="tight"
-        actions={
-          <>
-            {/* TODO(export): download the current list as CSV. */}
-            <Button variant="secondary" icon={TrayArrowDown}>
-              Export
-            </Button>
-            {/* TODO(overlays): open the Create order overlay. */}
-            <Button>
-              <Plus size={16} weight="bold" aria-hidden />
-              Create order
-            </Button>
-          </>
-        }
-      />
-
-      {/* 07-orders: four 75px cards 23px apart at y 140, the list card 10px below. */}
-      <section
-        aria-label="Order figures"
-        className="grid grid-cols-2 gap-[23px] pt-[3px] lg:grid-cols-4"
+    <PageFrame
+      header={
+        <PageHeader
+          breadcrumb={meta.breadcrumb}
+          title={meta.title}
+          subtitle={meta.subtitle}
+          spacing="tight"
+          actions={
+            <>
+              {/* TODO(export): download the current list as CSV. */}
+              <Button variant="secondary" icon={TrayArrowDown}>
+                Export
+              </Button>
+              {/* TODO(overlays): open the Create order overlay. */}
+              <Button>
+                <Plus size={16} weight="bold" aria-hidden />
+                Create order
+              </Button>
+            </>
+          }
+        />
+      }
+      summary={
+        <>
+          {/* 07-orders: four 75px cards 23px apart at y 140, the list card 10px below. */}
+          <section
+            aria-label="Order figures"
+            className="grid grid-cols-2 gap-[23px] pt-[3px] lg:grid-cols-4"
+          >
+            <StatCard
+              shape="compact"
+              label="Orders today"
+              value={formatNumber(summary.ordersToday)}
+              delta={formatPercent(summary.ordersTodayChange, { signed: true })}
+              trend={summary.ordersTodayChange >= 0 ? 'up' : 'down'}
+            />
+            <StatCard
+              shape="compact"
+              label="Orders to pack"
+              value={<LiveToPack scope="all" base={summary.toPack} />}
+              delta={signed(summary.toPackChange)}
+              trend={summary.toPackChange >= 0 ? 'up' : 'down'}
+            />
+            <StatCard
+              shape="compact"
+              label="Avg order value"
+              value={formatINR(summary.avgOrderValue)}
+              delta={formatPercent(summary.avgOrderValueChange, { signed: true })}
+              trend={summary.avgOrderValueChange >= 0 ? 'up' : 'down'}
+            />
+            <StatCard
+              shape="compact"
+              label="Delivered on time"
+              value={formatPercent(summary.onTimeRate)}
+              delta={formatPercent(summary.onTimeRateChange, { signed: true })}
+              trend={summary.onTimeRateChange >= 0 ? 'up' : 'down'}
+            />
+          </section>
+        </>
+      }
+    >
+      <Card
+        fill
+        as="section"
+        aria-label="Orders"
+        className="mt-[10px] px-[28px] pt-[26px] pb-[28px]"
       >
-        <StatCard
-          shape="compact"
-          label="Orders today"
-          value={formatNumber(summary.ordersToday)}
-          delta={formatPercent(summary.ordersTodayChange, { signed: true })}
-          trend={summary.ordersTodayChange >= 0 ? 'up' : 'down'}
-        />
-        <StatCard
-          shape="compact"
-          label="Orders to pack"
-          value={<LiveToPack scope="all" base={summary.toPack} />}
-          delta={signed(summary.toPackChange)}
-          trend={summary.toPackChange >= 0 ? 'up' : 'down'}
-        />
-        <StatCard
-          shape="compact"
-          label="Avg order value"
-          value={formatINR(summary.avgOrderValue)}
-          delta={formatPercent(summary.avgOrderValueChange, { signed: true })}
-          trend={summary.avgOrderValueChange >= 0 ? 'up' : 'down'}
-        />
-        <StatCard
-          shape="compact"
-          label="Delivered on time"
-          value={formatPercent(summary.onTimeRate)}
-          delta={formatPercent(summary.onTimeRateChange, { signed: true })}
-          trend={summary.onTimeRateChange >= 0 ? 'up' : 'down'}
-        />
-      </section>
-
-      <Card as="section" aria-label="Orders" className="mt-[10px] px-[28px] pt-[26px] pb-[28px]">
         <OrderTabs
           toPackIds={list.toPackIds}
           param="status"
@@ -238,6 +249,6 @@ export default async function OrdersPage({ searchParams }: PageProps<'/orders'>)
           info={info}
         />
       </Card>
-    </>
+    </PageFrame>
   );
 }

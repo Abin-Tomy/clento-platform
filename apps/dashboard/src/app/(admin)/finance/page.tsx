@@ -4,6 +4,7 @@ import { BarChart } from '@/components/charts/BarChart';
 import { DonutChart } from '@/components/charts/DonutChart';
 import { InvoiceTable } from '@/components/finance/InvoiceTable';
 import { ProfitLoss } from '@/components/finance/ProfitLoss';
+import { PageFrame } from '@/components/layout/PageFrame';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -33,30 +34,33 @@ export default async function FinancePage() {
   const compact = (v: number) => formatINR(v, { compact: true });
 
   return (
-    <>
-      <PageHeader
-        breadcrumb={meta.breadcrumb}
-        title={meta.title}
-        subtitle={meta.subtitle}
-        spacing="tight"
-        actions={
-          <>
-            {/* TODO(gst): download the GST report. */}
-            <Button variant="secondary" icon={FileText}>
-              GST report
-            </Button>
-            {/* TODO(invoices): the create invoice form. */}
-            <Button>
-              <Plus size={16} weight="bold" aria-hidden />
-              Create invoice
-            </Button>
-          </>
-        }
-      />
-
+    <PageFrame
+      scroll="page"
+      header={
+        <PageHeader
+          breadcrumb={meta.breadcrumb}
+          title={meta.title}
+          subtitle={meta.subtitle}
+          spacing="tight"
+          actions={
+            <>
+              {/* TODO(gst): download the GST report. */}
+              <Button variant="secondary" icon={FileText}>
+                GST report
+              </Button>
+              {/* TODO(invoices): the create invoice form. */}
+              <Button>
+                <Plus size={16} weight="bold" aria-hidden />
+                Create invoice
+              </Button>
+            </>
+          }
+        />
+      }
+    >
       <section
         aria-label={`Finance figures, ${windowText}`}
-        className="mt-[11px] grid grid-cols-2 gap-[23px] lg:grid-cols-4"
+        className="mt-[3px] grid grid-cols-2 gap-[23px] lg:grid-cols-4"
       >
         <StatCard
           shape="kpi"
@@ -166,6 +170,6 @@ export default async function FinancePage() {
           </div>
         </div>
       </div>
-    </>
+    </PageFrame>
   );
 }

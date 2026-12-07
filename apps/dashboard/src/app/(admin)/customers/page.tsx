@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { ArrowUpRight, Plus } from '@phosphor-icons/react/ssr';
 import { CustomerPanel } from '@/components/customers/CustomerPanel';
 import { CustomerTable } from '@/components/customers/CustomerTable';
+import { PageFrame } from '@/components/layout/PageFrame';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { FilterTabs } from '@/components/list/FilterTabs';
 import { ListFilterButton } from '@/components/list/ListFilterButton';
@@ -59,31 +60,33 @@ export default async function CustomersPage({ searchParams }: PageProps<'/custom
   );
 
   return (
-    <>
-      <PageHeader
-        breadcrumb={meta.breadcrumb}
-        title={meta.title}
-        subtitle={meta.subtitle}
-        spacing="tight"
-        actions={
-          <>
-            {/* TODO(overlays): import customers from a spreadsheet. */}
-            <Button variant="secondary" icon={ArrowUpRight}>
-              Import
-            </Button>
-            {/* TODO(customers): the add customer form. */}
-            <Button>
-              <Plus size={16} weight="bold" aria-hidden />
-              Add customer
-            </Button>
-          </>
-        }
-      />
-
+    <PageFrame
+      header={
+        <PageHeader
+          breadcrumb={meta.breadcrumb}
+          title={meta.title}
+          subtitle={meta.subtitle}
+          spacing="tight"
+          actions={
+            <>
+              {/* TODO(overlays): import customers from a spreadsheet. */}
+              <Button variant="secondary" icon={ArrowUpRight}>
+                Import
+              </Button>
+              {/* TODO(customers): the add customer form. */}
+              <Button>
+                <Plus size={16} weight="bold" aria-hidden />
+                Add customer
+              </Button>
+            </>
+          }
+        />
+      }
+    >
       {/* 14 at 1440, rail closed: 826px list and 449px panel, 23px apart, from y 140. */}
-      <div className="@container mt-[11px]">
-        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-[23px] @min-[960px]:grid-cols-[minmax(0,826fr)_minmax(0,449fr)]">
-          <Card as="section" aria-label="Customers" className="min-w-0 pb-[28px]">
+      <div className="@container mt-[3px] flex min-h-0 flex-1 flex-col">
+        <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] gap-[23px] @min-[960px]:grid-cols-[minmax(0,826fr)_minmax(0,449fr)] @min-[960px]:grid-rows-[minmax(0,1fr)]">
+          <Card fill as="section" aria-label="Customers" className="min-w-0 pb-[28px]">
             <FilterTabs
               param="type"
               aria-label="Customers by type"
@@ -125,6 +128,6 @@ export default async function CustomersPage({ searchParams }: PageProps<'/custom
           {list.selected && <CustomerPanel customer={list.selected} />}
         </div>
       </div>
-    </>
+    </PageFrame>
   );
 }

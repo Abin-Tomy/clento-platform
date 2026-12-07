@@ -7,6 +7,7 @@ import {
   UserCircle,
   UsersThree,
 } from '@phosphor-icons/react/ssr';
+import { PageFrame } from '@/components/layout/PageFrame';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { AnalyticsCard } from '@/components/overview/AnalyticsCard';
 import { HeroCard } from '@/components/overview/HeroCard';
@@ -46,17 +47,25 @@ export default async function OverviewPage() {
   ]);
 
   return (
-    <>
-      <PageHeader
-        breadcrumb={meta.breadcrumb}
-        title={meta.title}
-        subtitle={meta.subtitle}
-        hideTitle
-        spacing="tight"
-      />
-      <div className="@container">
-        <div className="grid items-start gap-[var(--card-gap)] @min-[1000px]:grid-cols-[minmax(0,690fr)_minmax(0,406fr)]">
-          <div className="flex min-w-0 flex-col gap-[var(--card-gap)]">
+    <PageFrame
+      header={
+        <PageHeader
+          breadcrumb={meta.breadcrumb}
+          title={meta.title}
+          subtitle={meta.subtitle}
+          hideTitle
+          spacing="tight"
+        />
+      }
+    >
+      {/*
+        Step 14: one screen, no scrolling. The chart's plot height (--plot-h, 158px in 03) follows
+        the viewport height, clamped to 140 to 500px; on short screens (up to 800px tall) the
+        gaps tighten to 14px and the plot may go down to 128px, so 1280x720 still fits.
+      */}
+      <div className="@container [--ov-gap:var(--card-gap)] [--plot-h:clamp(140px,calc(100dvh-587px),500px)] [@media(max-height:800px)]:[--ov-gap:14px] [@media(max-height:800px)]:[--plot-h:clamp(128px,calc(100dvh-567px),500px)]">
+        <div className="grid items-start gap-[var(--ov-gap)] @min-[1000px]:grid-cols-[minmax(0,690fr)_minmax(0,406fr)]">
+          <div className="flex min-w-0 flex-col gap-[var(--ov-gap)]">
             <HeroCard
               firstName={data.adminFirstName}
               bookingsToday={data.bookingsToday}
@@ -83,8 +92,8 @@ export default async function OverviewPage() {
             <AnalyticsCard weekly={data.revenue} monthly={monthly} />
           </div>
 
-          <div className="flex min-w-0 flex-col gap-[var(--card-gap)]">
-            <nav aria-label="Today at a glance" className="flex flex-col gap-[var(--card-gap)]">
+          <div className="flex min-w-0 flex-col gap-[var(--ov-gap)]">
+            <nav aria-label="Today at a glance" className="flex flex-col gap-[var(--ov-gap)]">
               <QuickStatLink
                 href="/orders"
                 icon={Tray}
@@ -109,6 +118,6 @@ export default async function OverviewPage() {
           </div>
         </div>
       </div>
-    </>
+    </PageFrame>
   );
 }

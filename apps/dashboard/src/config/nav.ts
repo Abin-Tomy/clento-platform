@@ -33,11 +33,9 @@ export const NAV_SEARCH: NavAction = { label: 'Search', icon: MagnifyingGlass };
 /** Open rail footer only. No action yet. TODO(auth): sign out once auth exists. */
 export const NAV_SIGN_OUT: NavAction = { label: 'Sign out', icon: SignOut };
 
-/**
- * Bottom of the closed rail: opens the full menu (02-navigation). The reference draws it with
- * the same arrow-out-of-a-box glyph as sign out.
- */
-export const NAV_EXPAND: NavAction = { label: 'Expand menu', icon: SignOut };
+/** Rail toggles (step 14): the open rail's header button and the closed rail's edge button. */
+export const NAV_COLLAPSE_LABEL = 'Collapse menu';
+export const NAV_EXPAND_LABEL = 'Expand menu';
 
 /// badgeKey: the count comes from getNavBadges() (src/lib/data/nav.ts), passed to the Rail.
 export const NAV_GROUPS: NavGroup[] = [
@@ -82,6 +80,23 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
 ];
+
+/**
+ * Pinned to the rail's bottom block with sign out (step 14), so they stay visible at every
+ * height while the groups above scroll. They stay in NAV_GROUPS for page titles.
+ */
+export const NAV_FOOTER_HREFS: readonly string[] = ['/settings'];
+
+/** NAV_GROUPS without the footer items: what the rail's scrolling middle region lists. */
+export const NAV_MIDDLE_GROUPS: NavGroup[] = NAV_GROUPS.map((g) => ({
+  ...g,
+  items: g.items.filter((i) => !NAV_FOOTER_HREFS.includes(i.href)),
+})).filter((g) => g.items.length > 0);
+
+/** The footer items, in NAV_FOOTER_HREFS order. */
+export const NAV_FOOTER: NavItem[] = NAV_FOOTER_HREFS.flatMap((href) =>
+  NAV_GROUPS.flatMap((g) => g.items.filter((i) => i.href === href)),
+);
 
 export function isActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);

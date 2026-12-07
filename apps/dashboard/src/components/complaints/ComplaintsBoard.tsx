@@ -12,9 +12,10 @@ import {
 } from '@phosphor-icons/react/ssr';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
+import { Card, CardBody } from '@/components/ui/Card';
 import { Chip, type ChipVariant } from '@/components/ui/Chip';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { ScrollArea } from '@/components/ui/ScrollArea';
 import { Tabs } from '@/components/ui/Tabs';
 import { Textarea } from '@/components/ui/Textarea';
 import { useToast } from '@/components/ui/Toast';
@@ -190,10 +191,10 @@ export function ComplaintsBoard({
   const target = ticket ? responseTarget(ticket, ticket.messages, data.now) : null;
 
   return (
-    <div className="@container mt-[11px]">
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 @min-[1100px]:grid-cols-[minmax(0,328fr)_minmax(0,634fr)_minmax(0,288fr)]">
+    <div className="@container mt-[3px] flex min-h-0 flex-1 flex-col">
+      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] gap-6 @min-[1100px]:grid-cols-[minmax(0,328fr)_minmax(0,634fr)_minmax(0,288fr)] @min-[1100px]:grid-rows-[minmax(0,1fr)]">
         {/* Ticket list */}
-        <Card as="section" aria-label="Tickets" className="min-w-0 pb-[36px]">
+        <Card fill as="section" aria-label="Tickets" className="min-w-0 pb-[36px]">
           <Tabs
             aria-label="Tickets by status"
             overflow="scroll"
@@ -223,41 +224,44 @@ export function ComplaintsBoard({
               }
             />
           ) : (
-            <ul
-              className="mt-[15px] grid gap-[11px]"
-              aria-label={`${COMPLAINT_STATUS_LABELS[status]} tickets`}
-            >
-              {inTab.map((t) => (
-                <li key={t.id}>
-                  <button
-                    type="button"
-                    aria-pressed={t.id === ticket?.id}
-                    onClick={() => chooseTicket(t.id)}
-                    className={cn(
-                      'block w-full rounded-[22px] border-2 bg-white px-3 pt-[10px] pb-[11px] text-left transition-colors motion-reduce:transition-none',
-                      t.id === ticket?.id ? 'border-ink' : 'border-transparent hover:border-line',
-                      FOCUS_RING,
-                    )}
-                  >
-                    <span className="flex items-center justify-between gap-2">
-                      <span className="text-[13px] font-bold">{t.ref}</span>
-                      <Chip dot variant={PRIORITY_CHIP[t.priority]}>
-                        {PRIORITY_LABELS[t.priority]}
-                      </Chip>
-                    </span>
-                    <span className="mt-[5px] block text-[13px] leading-4">{t.title}</span>
-                    <span className="mt-[3px] block text-[11px] text-muted">
-                      {t.customerName} · {t.createdWhen}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
+            // pt and pl keep the buttons' focus rings inside the scroll area.
+            <CardBody className="mt-[11px] -ml-1 pt-1 pl-1">
+              <ul
+                className="grid gap-[11px] pb-1"
+                aria-label={`${COMPLAINT_STATUS_LABELS[status]} tickets`}
+              >
+                {inTab.map((t) => (
+                  <li key={t.id}>
+                    <button
+                      type="button"
+                      aria-pressed={t.id === ticket?.id}
+                      onClick={() => chooseTicket(t.id)}
+                      className={cn(
+                        'block w-full rounded-[22px] border-2 bg-white px-3 pt-[10px] pb-[11px] text-left transition-colors motion-reduce:transition-none',
+                        t.id === ticket?.id ? 'border-ink' : 'border-transparent hover:border-line',
+                        FOCUS_RING,
+                      )}
+                    >
+                      <span className="flex items-center justify-between gap-2">
+                        <span className="text-[13px] font-bold">{t.ref}</span>
+                        <Chip dot variant={PRIORITY_CHIP[t.priority]}>
+                          {PRIORITY_LABELS[t.priority]}
+                        </Chip>
+                      </span>
+                      <span className="mt-[5px] block text-[13px] leading-4">{t.title}</span>
+                      <span className="mt-[3px] block text-[11px] text-muted">
+                        {t.customerName} · {t.createdWhen}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </CardBody>
           )}
         </Card>
 
         {/* Conversation */}
-        <Card as="section" aria-labelledby="ticket-title" className="min-w-0 pb-[26px]">
+        <Card fill as="section" aria-labelledby="ticket-title" className="min-w-0 pb-[26px]">
           {ticket ? (
             <>
               <div className="flex items-start justify-between gap-3">
@@ -283,11 +287,14 @@ export function ComplaintsBoard({
                   .join(' · ')}
               </p>
 
-              <ol className="mt-[11px] grid gap-[11px]" aria-label="Conversation">
-                {ticket.messages.map((m) => (
-                  <MessageBubble key={m.id} message={m} me={data.me} />
-                ))}
-              </ol>
+              {/* The thread scrolls; the reply box below stays pinned to the card's bottom. */}
+              <CardBody className="mt-[11px]">
+                <ol className="grid gap-[11px]" aria-label="Conversation">
+                  {ticket.messages.map((m) => (
+                    <MessageBubble key={m.id} message={m} me={data.me} />
+                  ))}
+                </ol>
+              </CardBody>
 
               <label htmlFor={composerId} className="mt-[11px] block text-[11px] font-semibold">
                 {mode === 'note' ? 'Internal note (only your team sees it)' : 'Reply to customer'}
@@ -344,104 +351,110 @@ export function ComplaintsBoard({
 
         {/* Details and related */}
         {ticket && target && (
-          <div className="grid min-w-0 gap-6">
-            <Card as="section" aria-labelledby="details-title" className="min-w-0">
-              <h2 id="details-title" className="text-[15px] leading-tight font-bold">
-                Details
-              </h2>
-              <dl className="mt-[11px] text-[13px]">
-                {[
-                  ['Assigned to', ticket.assignee ?? 'Unassigned'],
-                  [
-                    'Priority',
-                    <Chip key="p" dot variant={PRIORITY_CHIP[ticket.priority]}>
-                      {PRIORITY_LABELS[ticket.priority]}
-                    </Chip>,
-                  ],
-                  ['Category', CATEGORY_LABELS[ticket.category]],
-                  [
-                    'Response target',
-                    <span
-                      key="t"
+          <ScrollArea
+            fade="both"
+            aria-label="Ticket details"
+            className="-mr-2 min-w-0 pr-0.5 @min-[1100px]:max-h-full @min-[1100px]:self-start"
+          >
+            <div className="grid min-w-0 gap-6">
+              <Card as="section" aria-labelledby="details-title" className="min-w-0">
+                <h2 id="details-title" className="text-[15px] leading-tight font-bold">
+                  Details
+                </h2>
+                <dl className="mt-[11px] text-[13px]">
+                  {[
+                    ['Assigned to', ticket.assignee ?? 'Unassigned'],
+                    [
+                      'Priority',
+                      <Chip key="p" dot variant={PRIORITY_CHIP[ticket.priority]}>
+                        {PRIORITY_LABELS[ticket.priority]}
+                      </Chip>,
+                    ],
+                    ['Category', CATEGORY_LABELS[ticket.category]],
+                    [
+                      'Response target',
+                      <span
+                        key="t"
+                        className={cn(
+                          'font-semibold',
+                          target.state === 'overdue' || target.state === 'missed'
+                            ? 'text-status-red'
+                            : 'text-ink',
+                        )}
+                      >
+                        {target.label}
+                      </span>,
+                    ],
+                  ].map(([term, value], i, all) => (
+                    <div
+                      key={String(term)}
                       className={cn(
-                        'font-semibold',
-                        target.state === 'overdue' || target.state === 'missed'
-                          ? 'text-status-red'
-                          : 'text-ink',
+                        'flex min-h-[47px] items-center justify-between gap-3 px-2.5',
+                        i < all.length - 1 && 'border-b border-line-soft',
                       )}
                     >
-                      {target.label}
-                    </span>,
-                  ],
-                ].map(([term, value], i, all) => (
-                  <div
-                    key={String(term)}
-                    className={cn(
-                      'flex min-h-[47px] items-center justify-between gap-3 px-2.5',
-                      i < all.length - 1 && 'border-b border-line-soft',
-                    )}
-                  >
-                    <dt className="text-muted">{term}</dt>
-                    <dd className="text-right">{value}</dd>
-                  </div>
-                ))}
-              </dl>
-              <Button
-                size="sm"
-                className="mt-1"
-                onClick={assignToMe}
-                disabled={ticket.assignee === data.me}
-              >
-                {ticket.assignee === data.me ? 'Assigned to you' : 'Assign to me'}
-              </Button>
-            </Card>
+                      <dt className="text-muted">{term}</dt>
+                      <dd className="text-right">{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <Button
+                  size="sm"
+                  className="mt-1"
+                  onClick={assignToMe}
+                  disabled={ticket.assignee === data.me}
+                >
+                  {ticket.assignee === data.me ? 'Assigned to you' : 'Assign to me'}
+                </Button>
+              </Card>
 
-            <Card as="section" aria-labelledby="related-title" className="min-w-0">
-              <h2 id="related-title" className="text-[15px] leading-tight font-bold">
-                Related
-              </h2>
-              <ul className="mt-[14px] grid gap-[9px] text-[13px]">
-                {ticket.booking && (
+              <Card as="section" aria-labelledby="related-title" className="min-w-0">
+                <h2 id="related-title" className="text-[15px] leading-tight font-bold">
+                  Related
+                </h2>
+                <ul className="mt-[14px] grid gap-[9px] text-[13px]">
+                  {ticket.booking && (
+                    <li className="flex items-center gap-2">
+                      <CalendarCheck size={16} weight="duotone" aria-hidden />
+                      <Link
+                        href={ticket.booking.href}
+                        className={cn('rounded-sm hover:underline', FOCUS_RING)}
+                      >
+                        Booking {ticket.booking.ref}
+                      </Link>
+                    </li>
+                  )}
+                  {ticket.order && (
+                    <li className="flex items-center gap-2">
+                      <Tray size={16} weight="duotone" aria-hidden />
+                      <Link
+                        href={ticket.order.href}
+                        className={cn('rounded-sm hover:underline', FOCUS_RING)}
+                      >
+                        Order {ticket.order.ref}
+                      </Link>
+                    </li>
+                  )}
                   <li className="flex items-center gap-2">
-                    <CalendarCheck size={16} weight="duotone" aria-hidden />
+                    <UserCircle size={16} weight="duotone" aria-hidden />
                     <Link
-                      href={ticket.booking.href}
+                      href={`/customers?c=${ticket.customerId}`}
                       className={cn('rounded-sm hover:underline', FOCUS_RING)}
                     >
-                      Booking {ticket.booking.ref}
+                      {ticket.customerName}
                     </Link>
                   </li>
-                )}
-                {ticket.order && (
-                  <li className="flex items-center gap-2">
-                    <Tray size={16} weight="duotone" aria-hidden />
-                    <Link
-                      href={ticket.order.href}
-                      className={cn('rounded-sm hover:underline', FOCUS_RING)}
-                    >
-                      Order {ticket.order.ref}
-                    </Link>
+                  <li className="flex items-start gap-2">
+                    <UsersThree size={16} weight="duotone" aria-hidden className="mt-px shrink-0" />
+                    <span>
+                      <span className="sr-only">Staff: </span>
+                      {ticket.staff.length ? ticket.staff.join(', ') : 'No staff on this ticket'}
+                    </span>
                   </li>
-                )}
-                <li className="flex items-center gap-2">
-                  <UserCircle size={16} weight="duotone" aria-hidden />
-                  <Link
-                    href={`/customers?c=${ticket.customerId}`}
-                    className={cn('rounded-sm hover:underline', FOCUS_RING)}
-                  >
-                    {ticket.customerName}
-                  </Link>
-                </li>
-                <li className="flex items-start gap-2">
-                  <UsersThree size={16} weight="duotone" aria-hidden className="mt-px shrink-0" />
-                  <span>
-                    <span className="sr-only">Staff: </span>
-                    {ticket.staff.length ? ticket.staff.join(', ') : 'No staff on this ticket'}
-                  </span>
-                </li>
-              </ul>
-            </Card>
-          </div>
+                </ul>
+              </Card>
+            </div>
+          </ScrollArea>
         )}
       </div>
     </div>

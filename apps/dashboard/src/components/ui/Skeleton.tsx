@@ -5,9 +5,12 @@ export interface SkeletonProps {
   className?: string;
 }
 
-/** One cream placeholder block (19, loading state). Hidden from assistive tech. */
+/**
+ * One cream placeholder block (19, loading state) with the shared soft sweep (.skeleton in
+ * globals.css; none under reduced motion). Hidden from assistive tech.
+ */
 export function Skeleton({ className }: SkeletonProps) {
-  return <span aria-hidden className={cn('block bg-cream motion-safe:animate-pulse', className)} />;
+  return <span aria-hidden className={cn('skeleton block', className)} />;
 }
 
 export interface SkeletonRowsProps {
