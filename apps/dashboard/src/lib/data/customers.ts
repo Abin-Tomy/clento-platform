@@ -181,13 +181,21 @@ export function siteCustomerName(siteId: string): string | null {
   return site ? (customers.find((c) => c.id === site.customerId)?.name ?? null) : null;
 }
 
-/** Totals per tab over all customers. */
+/**
+ * Totals per tab over all customers, and how many joined this calendar month up to today (the
+ * Customers panel shows them as "Customer since" this month).
+ */
 export async function getCustomerSummary(): Promise<{
   total: number;
   counts: Record<CustomerTab, number>;
+  newThisMonth: number;
 }> {
   const counts = Object.fromEntries(
     CUSTOMER_TABS.map((tab) => [tab, rows.filter(IN_TAB[tab]).length]),
   ) as Record<CustomerTab, number>;
-  return { total: rows.length, counts };
+  const month = TODAY.slice(0, 7);
+  const newThisMonth = customers.filter(
+    (c) => c.joinedOn.startsWith(month) && c.joinedOn <= TODAY,
+  ).length;
+  return { total: rows.length, counts, newThisMonth };
 }

@@ -184,7 +184,11 @@ export function AdjustPanel({
                 next !== null && next < 0 && 'text-status-red',
               )}
             >
-              {next === null ? '–' : formatNumber(next)}
+              {next === null ? (
+                <span className="font-normal text-muted">Not set</span>
+              ) : (
+                formatNumber(next)
+              )}
             </output>
           </div>
         </div>

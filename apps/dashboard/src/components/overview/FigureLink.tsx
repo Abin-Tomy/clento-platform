@@ -1,0 +1,59 @@
+import Link from 'next/link';
+import { CaretRight } from '@phosphor-icons/react/ssr';
+import { cn } from '@/lib/cn';
+import { FOCUS_RING } from '@/lib/ui';
+
+export interface FigureLinkProps {
+  href: string;
+  label: string;
+  value: string;
+  /** Change on the period before, e.g. "+8%" (violet when up, muted when down). */
+  delta?: { text: string; trend: 'up' | 'down' };
+  /** Neutral text right of the value, e.g. "18 invoices". */
+  note?: string;
+  /** The sub line under the value. */
+  footnote: string;
+}
+
+/**
+ * One business figure on the Overview (step 19): the small card surface and the KPI card sizes
+ * of 11-inventory (label, 28px value, a sub line), as a link to the screen the figure comes
+ * from. A caret beside the label marks it as a link; hover darkens the border.
+ */
+export function FigureLink({ href, label, value, delta, note, footnote }: FigureLinkProps) {
+  return (
+    <Link
+      href={href}
+      className={cn(
+        'card-surface-sm flex h-full min-w-0 flex-col px-[17px] pt-[8px] pb-[10px] transition-colors hover:border-line motion-reduce:transition-none',
+        FOCUS_RING,
+      )}
+    >
+      <span className="flex items-center justify-between gap-2">
+        <span className="truncate text-[11px] text-muted">{label}</span>
+        <CaretRight aria-hidden size={12} weight="bold" className="shrink-0 text-muted" />
+      </span>
+      <span className="mt-px flex items-center justify-between gap-2">
+        <span className="text-[28px] leading-none font-bold tracking-[-0.04em] tabular-nums">
+          {value}
+        </span>
+        {delta ? (
+          <span
+            className={cn(
+              'text-[11px] font-semibold whitespace-nowrap tabular-nums',
+              delta.trend === 'up' ? 'text-violet-ink' : 'text-muted',
+            )}
+          >
+            <span className="sr-only">{delta.trend === 'up' ? 'Up ' : 'Down '}</span>
+            {delta.text}
+          </span>
+        ) : (
+          note && (
+            <span className="text-[11px] whitespace-nowrap text-muted tabular-nums">{note}</span>
+          )
+        )}
+      </span>
+      <span className="mt-[5px] text-[11px] text-muted">{footnote}</span>
+    </Link>
+  );
+}

@@ -19,7 +19,7 @@ export interface NeedsStaffBooking {
   service: ServiceId;
   serviceLabel: string;
   urgent: boolean;
-  /** "Today 10:00 am – 12:00 pm". */
+  /** "Today 10:00 am to 12:00 pm". */
   window: string;
   /** Booking window, HH:MM 24-hour (end = start plus the service's usual length). */
   start: string;

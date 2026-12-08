@@ -1,12 +1,14 @@
 import 'server-only';
 import { currentAdmin } from '@/mocks/admin';
 import { bookingCounts, bookings } from '@/mocks/bookings';
-import { customers } from '@/mocks/customers';
 import { orders } from '@/mocks/orders';
 import { products } from '@/mocks/products';
 import type { RevenueRange, RevenueSeries } from '@/types/analytics';
 import type { BookingCount, ServiceId } from '@/types/booking';
-import type { OverviewData, ServiceSummary } from '@/types/overview';
+import type { OverviewBusiness, OverviewData, ServiceSummary } from '@/types/overview';
+import { getContractSummary } from './contracts';
+import { getCustomerSummary } from './customers';
+import { getFinanceData } from './finance';
 import { getDailyRevenue, getMonthlyRevenue } from './revenue';
 import { getStaff } from './staff';
 import { TODAY } from './today';
@@ -78,6 +80,38 @@ function serviceCounts(monthStart: string, days: number, includeToday: boolean) 
   return counts;
 }
 
+/**
+ * Money, customers and contracts, from the same functions the Finance, Customers and Contracts
+ * screens use, so no figure here is computed twice.
+ */
+async function getBusiness(): Promise<OverviewBusiness> {
+  const [finance, customerSummary, contracts] = await Promise.all([
+    getFinanceData(),
+    getCustomerSummary(),
+    getContractSummary(),
+  ]);
+  return {
+    revenue: {
+      total: finance.revenue.total,
+      services: finance.revenue.services,
+      products: finance.revenue.products,
+      delta: finance.revenue.delta,
+      windowLabel: finance.window.label,
+    },
+    unpaid: {
+      total: finance.unpaid.total,
+      invoices: finance.unpaid.count,
+      overdueCustomers: finance.unpaid.overdueCustomers,
+    },
+    customers: { total: customerSummary.total, newThisMonth: customerSummary.newThisMonth },
+    contracts: {
+      active: contracts.counts.active,
+      renewing: contracts.counts.renewing,
+      monthlyValue: contracts.monthlyRecurring,
+    },
+  };
+}
+
 export async function getOverviewData(range: RevenueRange = 'weekly'): Promise<OverviewData> {
   const todayBookings = todays(bookings);
   const todayOrders = todays(orders);
@@ -93,13 +127,6 @@ export async function getOverviewData(range: RevenueRange = 'weekly'): Promise<O
     bookings: current[service],
     previousBookings: previous[service],
   }));
-
-  // New customers: joined within the 30 days ending today (dates compare as text).
-  const days = await getDailyRevenue();
-  const windowStart = days[days.length - 30].date;
-  const newCustomers = customers.filter(
-    (c) => c.joinedOn >= windowStart && c.joinedOn <= TODAY,
-  ).length;
 
   const lowStock = products
     .filter((p) => p.stock < p.reorderLevel)
@@ -120,7 +147,7 @@ export async function getOverviewData(range: RevenueRange = 'weekly'): Promise<O
           .sort()
           .at(-1) ?? null,
     },
-    newCustomers,
+    business: await getBusiness(),
     services,
     // The Staff page's On duty tab: same list, same rule.
     staffOnDuty: (await getStaff())

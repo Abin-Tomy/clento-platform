@@ -310,7 +310,7 @@ export function OrderDetailView({ order, meta }: OrderDetailViewProps) {
                   <li key={label} className="flex items-start gap-2">
                     <Icon size={14} weight="duotone" aria-hidden className="shrink-0" />
                     <span className="sr-only">{label}: </span>
-                    <span className="min-w-0 break-words">{value ?? '–'}</span>
+                    <span className="min-w-0 break-words">{value ?? 'Not given'}</span>
                   </li>
                 ))}
               </ul>

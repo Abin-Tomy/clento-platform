@@ -51,7 +51,8 @@ export function ProfitLoss({
                   r.key === 'revenue' && 'font-semibold',
                 )}
               >
-                {r.key === 'revenue' ? formatINR(r.amount) : `–${formatINR(r.amount)}`}
+                {/* Expenses are taken off revenue: a minus sign (U+2212), not a dash. */}
+                {r.key === 'revenue' ? formatINR(r.amount) : `−${formatINR(r.amount)}`}
               </td>
             </tr>
           ))}

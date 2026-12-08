@@ -808,7 +808,11 @@ function LocationsTable({
                   />
                 </td>
                 <td className="px-2.5 text-right align-middle font-semibold tabular-nums">
-                  {available === null ? '–' : formatNumber(available + row.reserved)}
+                  {available === null ? (
+                    <span className="font-normal text-muted">Not set</span>
+                  ) : (
+                    formatNumber(available + row.reserved)
+                  )}
                 </td>
               </tr>
             );

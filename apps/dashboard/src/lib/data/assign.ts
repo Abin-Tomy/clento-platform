@@ -57,6 +57,8 @@ function km(a: { lat: number; lng: number }, b: { lat: number; lng: number }): n
 }
 
 const pad = (n: number) => String(n).padStart(2, '0');
+/** "10:00 am" with a non-breaking space, so a wrapped line never splits a time. */
+const unbroken = (time: string) => time.replace(' ', ' ');
 function plusHours(hhmm: string, hours: number): string {
   const [h, m] = hhmm.split(':').map(Number);
   const total = h * 60 + m + hours * 60;
@@ -104,7 +106,7 @@ function needsStaff(): NeedsStaffBooking[] {
         service: b.service,
         serviceLabel: BOOKING_SERVICE_LABELS[b.service],
         urgent: b.urgent ?? false,
-        window: `Today ${formatTime(b.startTime)} – ${formatTime(end)}`,
+        window: `Today ${unbroken(formatTime(b.startTime))} to ${unbroken(formatTime(end))}`,
         start: b.startTime,
         end,
         staffNeeded: b.staffNeeded,
