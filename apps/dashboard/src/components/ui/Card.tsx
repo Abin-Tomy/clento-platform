@@ -11,11 +11,13 @@ export interface CardProps extends HTMLAttributes<HTMLElement> {
   padded?: boolean;
   as?: CardElement;
   /**
-   * Fills its parent's height as a flex column (step 14): header and toolbar parts keep their
-   * size, one child with min-h-0 flex-1 scrolls (a ScrollArea or DataTable fill), and anything
-   * after it stays pinned at the bottom.
+   * A flex column that sizes to its content, up to its parent's height (step 15): header and
+   * toolbar parts keep their size, and once the content is taller than the room left, one child
+   * with min-h-0 flex-1 scrolls (a ScrollArea or DataTable fill) and anything after it stays
+   * pinned at the bottom. In a grid row the card stretches to the row like any grid item.
+   * 'stretch' always takes the full height (step 14), for lists that fill their page anyway.
    */
-  fill?: boolean;
+  fill?: boolean | 'stretch';
 }
 
 function makeCard(surface: string, displayName: string) {
@@ -32,7 +34,8 @@ function makeCard(surface: string, displayName: string) {
         className={cn(
           surface,
           !padded && 'p-0',
-          fill && 'flex min-h-0 flex-1 flex-col overflow-hidden',
+          fill && 'flex min-h-0 flex-col overflow-hidden',
+          fill === 'stretch' ? 'flex-1' : fill && 'flex-[0_1_auto]',
           className,
         )}
       />

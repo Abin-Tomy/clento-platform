@@ -46,7 +46,7 @@ export function OrdersLoading() {
       header={<PageHeaderSkeleton titleWidth="w-[360px]" actions={2} />}
       summary={<KpiRowSkeleton shape="compact" className="pt-[3px]" />}
     >
-      <ListCardSkeleton className="mt-2.5" controls={4} columns={7} />
+      <ListCardSkeleton fill="stretch" className="mt-2.5" controls={4} columns={7} />
     </SkeletonPage>
   );
 }
@@ -69,7 +69,7 @@ export function ProductsLoading() {
       label="products"
       header={<PageHeaderSkeleton titleWidth="w-[400px]" actions={2} />}
     >
-      <ListCardSkeleton className="mt-[3px]" columns={7} />
+      <ListCardSkeleton fill="stretch" className="mt-[3px]" columns={7} />
     </SkeletonPage>
   );
 }
@@ -97,7 +97,7 @@ export function InventoryLoading() {
         className="mt-3"
         template="@min-[960px]:grid-cols-[minmax(0,977fr)_minmax(0,299fr)] @min-[960px]:grid-rows-[minmax(0,1fr)]"
       >
-        <ListCardSkeleton tabs={false} controls={2} columns={6} />
+        <ListCardSkeleton tabs={false} controls={2} columns={6} rows={7} />
         <PanelSkeleton rows={5} />
       </SplitSkeleton>
     </SkeletonPage>
@@ -111,7 +111,7 @@ export function CustomersLoading() {
       header={<PageHeaderSkeleton titleWidth="w-[340px]" actions={2} />}
     >
       <SplitSkeleton template="@min-[960px]:grid-cols-[minmax(0,826fr)_minmax(0,449fr)] @min-[960px]:grid-rows-[minmax(0,1fr)]">
-        <ListCardSkeleton columns={5} controls={2} />
+        <ListCardSkeleton columns={5} controls={2} rows={8} />
         <PanelSkeleton rows={6} />
       </SplitSkeleton>
     </SkeletonPage>
@@ -125,7 +125,7 @@ export function ContractsLoading() {
       header={<PageHeaderSkeleton titleWidth="w-[420px]" actions={2} />}
       summary={<KpiRowSkeleton className="mt-[11px]" />}
     >
-      <ListCardSkeleton className="mt-3" columns={6} />
+      <ListCardSkeleton className="mt-3" columns={6} rows={5} />
     </SkeletonPage>
   );
 }
@@ -137,7 +137,7 @@ export function StaffLoading() {
         gap="gap-[24px]"
         template="@min-[960px]:grid-cols-[minmax(0,846fr)_minmax(0,428fr)] @min-[960px]:grid-rows-[minmax(0,1fr)]"
       >
-        <ListCardSkeleton columns={5} controls={2} />
+        <ListCardSkeleton columns={5} controls={2} rows={8} />
         <PanelSkeleton rows={6} />
       </SplitSkeleton>
     </SkeletonPage>
@@ -155,7 +155,7 @@ export function AssignStaffLoading() {
         template="@min-[1100px]:grid-cols-[minmax(0,288fr)_minmax(0,674fr)_minmax(0,288fr)] @min-[1100px]:grid-rows-[minmax(0,1fr)]"
       >
         <PanelSkeleton fill rows={9} />
-        <ListCardSkeleton tabs={false} controls={2} columns={5} />
+        <ListCardSkeleton tabs={false} controls={2} columns={5} rows={9} />
         <PanelSkeleton rows={4} />
       </SplitSkeleton>
     </SkeletonPage>

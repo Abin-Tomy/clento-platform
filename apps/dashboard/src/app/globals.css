@@ -406,14 +406,26 @@ html:has(dialog[open]:modal) [data-scroll-root] {
 /*
  * Rail sizing (step 14). Item rows step down on short viewports, never below a 36px tab, and
  * only then does the nav region scroll. Closed: --rail-pitch rows (tab 2px shorter), --rail-sep
- * above and below each separator. Open: --rail-open-pitch rows (tab 1px shorter, so it stays at
- * 37px: a 36px tab is the floor) and --rail-open-label group labels, which step down instead.
+ * above and below each separator. Open: --rail-open-pitch rows around a fixed 36px tab (the
+ * floor) and --rail-open-label group labels.
+ *
+ * Open rail only (step 15), up to 800px tall: the decorative city pill is hidden (the topbar
+ * keeps the city menu), rows lose their 1px gap, labels, the rail's padding (--rail-open-pad),
+ * the pill gaps (--rail-open-gap) and the profile pill (--rail-open-profile) shrink, and the nav
+ * region reaches --rail-open-overlap into the Settings row, so its 24px of fillet room below
+ * Finance costs less. Up to 740px tall the nav region may scroll (40px at most at 720px), so it
+ * no longer reaches into the Settings row (rows would show under it); the labels, padding, gaps
+ * and profile pill shrink once more instead.
  */
 .app-rail {
   --rail-pitch: 42px;
   --rail-sep: 6px;
   --rail-open-pitch: 37px;
   --rail-open-label: 18px;
+  --rail-open-pad: 16px;
+  --rail-open-gap: 8px;
+  --rail-open-profile: 54px;
+  --rail-open-overlap: 0px;
 }
 
 @media (max-height: 890px) {
@@ -428,5 +440,26 @@ html:has(dialog[open]:modal) [data-scroll-root] {
     --rail-pitch: 38px;
     --rail-sep: 4px;
     --rail-open-label: 14px;
+  }
+}
+
+@media (max-height: 800px) {
+  .app-rail {
+    --rail-open-pitch: 36px;
+    --rail-open-label: 12px;
+    --rail-open-pad: 10px;
+    --rail-open-gap: 6px;
+    --rail-open-profile: 44px;
+    --rail-open-overlap: 10px;
+  }
+}
+
+@media (max-height: 740px) {
+  .app-rail {
+    --rail-open-label: 10px;
+    --rail-open-pad: 8px;
+    --rail-open-gap: 4px;
+    --rail-open-profile: 40px;
+    --rail-open-overlap: 0px;
   }
 }

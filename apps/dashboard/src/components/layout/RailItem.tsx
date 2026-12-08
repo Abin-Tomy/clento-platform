@@ -63,8 +63,9 @@ export function RailItem({ item, active, variant, badge }: RailItemProps) {
       className={cn(
         // -mr-[2px]: the tab overhangs the rail edge by 2px (like the closed 72px item and the
         // fillets) so the rail's anti-aliased edge never shows as a hairline beside the tab.
-        // ml-1: the tab starts at x 26 like the pills. The tab is 1px shorter than its row.
-        'rail-item relative -mr-[2px] mb-px ml-1 flex h-[calc(var(--rail-open-pitch)-1px)] items-center gap-3 rounded-l-[var(--tab-radius)] px-4 text-[14px] font-medium whitespace-nowrap',
+        // ml-1: the tab starts at x 26 like the pills. The tab is always 36px (the floor); the
+        // rest of the row pitch is the gap under it (1px, none on short screens).
+        'rail-item relative -mr-[2px] mb-[calc(var(--rail-open-pitch)-36px)] ml-1 flex h-9 items-center gap-3 rounded-l-[var(--tab-radius)] px-4 text-[14px] font-medium whitespace-nowrap',
         'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-lavender',
         active ? 'bg-white text-ink' : 'text-rail-text-open hover:text-white',
       )}

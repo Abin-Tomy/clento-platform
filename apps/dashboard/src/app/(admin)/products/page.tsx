@@ -118,7 +118,7 @@ export default async function ProductsPage({ searchParams }: PageProps<'/product
     >
       {/* 09-products: the list card starts at y 140, like the stat row on Orders. */}
       <Card
-        fill
+        fill="stretch"
         as="section"
         aria-label="Products"
         className="mt-[3px] px-[28px] pt-[26px] pb-[28px]"

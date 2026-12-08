@@ -120,7 +120,7 @@ export function InventoryView({ meta, locations, noDataIllustration }: Inventory
     >
       {/* 977px list and 299px panel, 23px apart, at 1440 with the rail closed. */}
       <div className="@container mt-3 flex min-h-0 flex-1 flex-col">
-        <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] gap-[23px] @min-[960px]:grid-cols-[minmax(0,977fr)_minmax(0,299fr)] @min-[960px]:grid-rows-[minmax(0,1fr)]">
+        <div className="grid min-h-0 flex-[0_1_auto] grid-cols-[minmax(0,1fr)] gap-[23px] @min-[960px]:grid-cols-[minmax(0,977fr)_minmax(0,299fr)] @min-[960px]:grid-rows-[minmax(0,1fr)]">
           <Suspense
             fallback={
               <Card fill as="section" aria-label="Stock by product">

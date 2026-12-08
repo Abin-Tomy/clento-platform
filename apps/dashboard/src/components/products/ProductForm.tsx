@@ -664,21 +664,23 @@ function VariantsTable({
           <span className="text-muted">none</span>
         )}
       </p>
+      {/* Step 15: fixed columns sized to their values, so the table fits its card in the
+          three-column form (about 330px at its narrowest); SKU takes the rest. */}
       <div className="mt-[13px] overflow-x-auto">
-        <table className="w-full min-w-[420px] border-collapse text-[13px]">
+        <table className="w-full min-w-[300px] table-fixed border-collapse text-[13px]">
           <caption className="sr-only">Variants</caption>
           <thead>
             <tr className="border-b border-line">
-              <th scope="col" className={cn(TH, 'text-left')}>
+              <th scope="col" className={cn(TH, 'w-[78px] text-left')}>
                 Variant
               </th>
-              <th scope="col" className={cn(TH, 'w-[96px] text-right')}>
+              <th scope="col" className={cn(TH, 'w-[72px] text-right')}>
                 Price
               </th>
-              <th scope="col" className={cn(TH, 'w-[150px] text-left')}>
+              <th scope="col" className={cn(TH, 'text-left')}>
                 SKU
               </th>
-              <th scope="col" className={cn(TH, 'w-[80px] text-right')}>
+              <th scope="col" className={cn(TH, 'w-[68px] text-right')}>
                 Stock
               </th>
               <th scope="col" className="w-8">
@@ -767,8 +769,10 @@ function LocationsTable({
   onChange: (index: number, available: string) => void;
 }) {
   return (
+    // Step 15: no width floor; long location names wrap, so the table fits its card in the
+    // three-column form (about 265px at its narrowest).
     <div className="mt-[11px] overflow-x-auto">
-      <table className="w-full min-w-[320px] border-collapse text-[13px]">
+      <table className="w-full border-collapse text-[13px]">
         <caption className="sr-only">Stock by location</caption>
         <thead>
           <tr className="border-b border-line">

@@ -39,7 +39,7 @@ export function InvoiceTable({ invoices, className }: { invoices: Invoice[]; cla
       getRowId={(i) => i.number}
       caption="Latest invoices"
       rowSize="tight"
-      minWidth="min-w-[520px]"
+      minWidth="min-w-[400px]"
       className={className}
     />
   );

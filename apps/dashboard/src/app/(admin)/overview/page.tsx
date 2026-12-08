@@ -59,11 +59,11 @@ export default async function OverviewPage() {
       }
     >
       {/*
-        Step 14: one screen, no scrolling. The chart's plot height (--plot-h, 158px in 03) follows
-        the viewport height, clamped to 140 to 500px; on short screens (up to 800px tall) the
-        gaps tighten to 14px and the plot may go down to 128px, so 1280x720 still fits.
+        The chart's plot height (--plot-h) follows the viewport height, clamped to 240 to 500px;
+        on short screens (up to 800px tall) the gaps tighten to 14px. The plot never goes below
+        240px: when the screen is too short for that, the main region scrolls instead.
       */}
-      <div className="@container [--ov-gap:var(--card-gap)] [--plot-h:clamp(140px,calc(100dvh-587px),500px)] [@media(max-height:800px)]:[--ov-gap:14px] [@media(max-height:800px)]:[--plot-h:clamp(128px,calc(100dvh-567px),500px)]">
+      <div className="@container [--ov-gap:var(--card-gap)] [--plot-h:clamp(240px,calc(100dvh-587px),500px)] [@media(max-height:800px)]:[--ov-gap:14px] [@media(max-height:800px)]:[--plot-h:clamp(240px,calc(100dvh-567px),500px)]">
         <div className="grid items-start gap-[var(--ov-gap)] @min-[1000px]:grid-cols-[minmax(0,690fr)_minmax(0,406fr)]">
           <div className="flex min-w-0 flex-col gap-[var(--ov-gap)]">
             <HeroCard

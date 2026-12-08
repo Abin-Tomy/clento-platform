@@ -43,8 +43,11 @@ export interface DataTableProps<Row> {
   activeId?: string | null;
   /** Shown in place of the body when rows is empty. */
   empty?: ReactNode;
-  /** Narrowest the table gets before it scrolls in its card. Default 640px; 520px (06 staff, 17 invoices). */
-  minWidth?: 'min-w-[640px]' | 'min-w-[520px]';
+  /**
+   * Narrowest the table gets before it scrolls in its card. Default 640px; 520px (06 staff);
+   * 400px (17 invoices, which fit a half-width card from a 960px content area up).
+   */
+  minWidth?: 'min-w-[640px]' | 'min-w-[520px]' | 'min-w-[400px]';
   /**
    * Row pitch: default 51px (07-orders), media 76px for rows with a TableCell.Product
    * thumbnail (09-products), roomy 65px (08-order-detail items), comfortable 57px

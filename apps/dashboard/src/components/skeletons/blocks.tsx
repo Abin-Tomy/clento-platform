@@ -158,8 +158,11 @@ export interface ListCardSkeletonProps {
   controls?: number;
   rows?: number;
   columns?: number;
-  /** Fill the body height and clip, like Card fill (default). */
-  fill?: boolean;
+  /**
+   * Like Card fill (default true): size to the rows up to the body height, then clip.
+   * 'stretch' always takes the full height (Orders, Products).
+   */
+  fill?: boolean | 'stretch';
   /** Card spacing, as on the real page (mt-2.5, mt-[11px]). */
   className?: string;
 }
@@ -245,7 +248,7 @@ export function SplitSkeleton({
 }: SplitSkeletonProps) {
   return (
     <div aria-hidden className={cn('@container flex min-h-0 flex-1 flex-col', className)}>
-      <div className={cn('grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)]', gap, template)}>
+      <div className={cn('grid min-h-0 flex-[0_1_auto] grid-cols-[minmax(0,1fr)]', gap, template)}>
         {children}
       </div>
     </div>
@@ -388,7 +391,7 @@ export function OverviewSkeleton() {
   return (
     <div
       aria-hidden
-      className="@container [--ov-gap:var(--card-gap)] [--plot-h:clamp(140px,calc(100dvh-587px),500px)] [@media(max-height:800px)]:[--ov-gap:14px] [@media(max-height:800px)]:[--plot-h:clamp(128px,calc(100dvh-567px),500px)]"
+      className="@container [--ov-gap:var(--card-gap)] [--plot-h:clamp(240px,calc(100dvh-587px),500px)] [@media(max-height:800px)]:[--ov-gap:14px] [@media(max-height:800px)]:[--plot-h:clamp(240px,calc(100dvh-567px),500px)]"
     >
       <div className="grid items-start gap-[var(--ov-gap)] @min-[1000px]:grid-cols-[minmax(0,690fr)_minmax(0,406fr)]">
         <div className="flex min-w-0 flex-col gap-[var(--ov-gap)]">

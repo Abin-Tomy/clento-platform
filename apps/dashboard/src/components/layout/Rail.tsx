@@ -65,7 +65,7 @@ export function Rail({ badges: serverBadges, open, onToggle, animate }: RailProp
       aria-label="Main"
       className={cn(
         'app-rail fixed top-[var(--rail-inset)] bottom-[var(--rail-inset)] left-[var(--rail-inset)] z-20 flex flex-col rounded-[var(--rail-radius)] bg-ink pl-2',
-        open ? 'w-rail-open py-4' : 'w-rail py-[14px]',
+        open ? 'w-rail-open py-[var(--rail-open-pad)]' : 'w-rail py-[14px]',
         animate && 'transition-[width] duration-200 ease-out motion-reduce:transition-none',
       )}
     >
@@ -265,8 +265,9 @@ function Separator({ className }: { className?: string }) {
 /*
  * Open rail, 1440x900 (03-overview, 05-bookings, 07-orders): logo 44px with the collapse button
  * beside it, the city and search pills, then the five groups, each with its label and the same
- * gap before it, then Settings and the profile pill pinned at the bottom. Rows are 37px apart
- * at 900px and taller, 36px below (the floor: a 36px tab); labels 18px, then 16px.
+ * gap before it, then Settings and the profile pill pinned at the bottom. Tabs are 36px (the
+ * floor), 37px apart; labels 18px, then 16px and 14px. Shorter screens step down further, see
+ * .app-rail in globals.css.
  */
 function OpenRail({
   pathname,
@@ -295,9 +296,13 @@ function OpenRail({
           <RailToggle open onToggle={onToggle} refocusRef={refocusRef} />
         </div>
 
+        {/* Decorative city pill: hidden up to 800px tall, the topbar keeps the city menu. */}
         <button
           type="button"
-          className={cn(pill, 'mt-2 h-[44px] shrink-0 gap-2.5 pr-3.5 pl-[11px] text-left')}
+          className={cn(
+            pill,
+            'mt-2 h-[44px] shrink-0 gap-2.5 pr-3.5 pl-[11px] text-left [@media(max-height:800px)]:hidden',
+          )}
         >
           <MapPin
             size={20}
@@ -321,7 +326,7 @@ function OpenRail({
           aria-keyshortcuts="Control+K Meta+K"
           className={cn(
             pill,
-            'mt-2 h-9 shrink-0 gap-[7px] pr-[10px] pl-[11px] text-[13px] text-rail-text-open',
+            'mt-[var(--rail-open-gap)] h-9 shrink-0 gap-[7px] pr-[10px] pl-[11px] text-[13px] text-rail-text-open',
           )}
         >
           <SearchIcon size={18} weight={NAV_ICON_WEIGHT} aria-hidden />
@@ -332,12 +337,16 @@ function OpenRail({
         </button>
       </div>
 
-      {/* pt-1.5: the first group label already leaves room for a fillet above Overview. */}
+      {/*
+        pt-1.5: the first group label already leaves room for a fillet above Overview. pb-6 is
+        the fillet room below Finance; on short screens the region reaches into the Settings
+        row by --rail-open-overlap (that row has no fill), so less of it costs height.
+      */}
       <ScrollArea
         id={NAV_REGION_ID}
         scrollbar="hidden"
         fade="both"
-        className="-mr-2 min-h-0 flex-1 pt-1.5 pr-2 pb-6"
+        className="-mr-2 mb-[calc(0px-var(--rail-open-overlap))] min-h-0 flex-1 pt-1.5 pr-2 pb-6"
       >
         {NAV_MIDDLE_GROUPS.map((group) => {
           const labelId = `rail-group-${group.label.toLowerCase()}`;
@@ -379,10 +388,15 @@ function OpenRail({
             </li>
           ))}
         </ul>
-        <div className={cn(pill, 'mt-2 h-[54px] shrink-0 gap-2.5 pr-1 pl-2')}>
+        <div
+          className={cn(
+            pill,
+            'mt-[var(--rail-open-gap)] h-[var(--rail-open-profile)] shrink-0 gap-2.5 pr-1 pl-2',
+          )}
+        >
           <span
             aria-hidden
-            className="grid size-9 shrink-0 place-items-center rounded-full bg-white text-[13px] font-bold text-ink"
+            className="grid size-[min(36px,calc(var(--rail-open-profile)-8px))] shrink-0 place-items-center rounded-full bg-white text-[13px] font-bold text-ink"
           >
             AT
           </span>

@@ -94,7 +94,7 @@ export default async function StaffPage({ searchParams }: PageProps<'/staff'>) {
     >
       {/* 15 at 1440, rail closed: 846px list and 428px panel, 24px apart, from y 140. */}
       <div className="@container mt-[3px] flex min-h-0 flex-1 flex-col">
-        <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] gap-[24px] @min-[960px]:grid-cols-[minmax(0,846fr)_minmax(0,428fr)] @min-[960px]:grid-rows-[minmax(0,1fr)]">
+        <div className="grid min-h-0 flex-[0_1_auto] grid-cols-[minmax(0,1fr)] gap-[24px] @min-[960px]:grid-cols-[minmax(0,846fr)_minmax(0,428fr)] @min-[960px]:grid-rows-[minmax(0,1fr)]">
           <Card fill as="section" aria-label="Staff" className="min-w-0 pb-[28px]">
             <FilterTabs
               param="tab"

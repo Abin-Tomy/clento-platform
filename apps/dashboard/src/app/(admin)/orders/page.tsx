@@ -168,7 +168,7 @@ export default async function OrdersPage({ searchParams }: PageProps<'/orders'>)
       }
     >
       <Card
-        fill
+        fill="stretch"
         as="section"
         aria-label="Orders"
         className="mt-[10px] px-[28px] pt-[26px] pb-[28px]"

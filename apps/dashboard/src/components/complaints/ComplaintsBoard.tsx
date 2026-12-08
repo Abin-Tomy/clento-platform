@@ -192,7 +192,7 @@ export function ComplaintsBoard({
 
   return (
     <div className="@container mt-[3px] flex min-h-0 flex-1 flex-col">
-      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] gap-6 @min-[1100px]:grid-cols-[minmax(0,328fr)_minmax(0,634fr)_minmax(0,288fr)] @min-[1100px]:grid-rows-[minmax(0,1fr)]">
+      <div className="grid min-h-0 flex-[0_1_auto] grid-cols-[minmax(0,1fr)] gap-6 @min-[1100px]:grid-cols-[minmax(0,328fr)_minmax(0,634fr)_minmax(0,288fr)] @min-[1100px]:grid-rows-[minmax(0,1fr)]">
         {/* Ticket list */}
         <Card fill as="section" aria-label="Tickets" className="min-w-0 pb-[36px]">
           <Tabs

@@ -195,7 +195,7 @@ async function renderList(
   const { info } = list;
   const caption = `Bookings, ${status ? BOOKING_STATUS_LABELS[status] : 'all statuses'}, page ${info.page} of ${info.pageCount}`;
   return (
-    <Card fill className="px-[29px] pt-[26px] pb-[18px]">
+    <Card fill="stretch" className="px-[29px] pt-[26px] pb-[18px]">
       <FilterTabs
         className="mb-3"
         param="status"
