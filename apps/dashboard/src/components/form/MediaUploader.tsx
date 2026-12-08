@@ -146,7 +146,9 @@ export function MediaUploader({
       <p id={labelId} className="mb-1.5 text-xs font-semibold text-ink">
         {label}
       </p>
-      <div className="flex items-start gap-[13px]">
+      {/* Wraps when the cover, thumbnails and the drop area's 180px minimum do not fit on one line:
+          the drop area then takes its own full-width line instead of spilling out of the card. */}
+      <div className="flex flex-wrap items-start gap-[13px]">
         <ul
           ref={listRef}
           className="contents"

@@ -38,6 +38,8 @@ const badgeFor = (item: NavItem, badges: NavBadges) =>
 
 const RAIL_ID = 'app-rail';
 const NAV_REGION_ID = 'app-rail-nav';
+/** Room kept around the active open-rail tab when the nav scrolls it into view (fillet size). */
+const ACTIVE_EDGE = 24;
 
 /*
  * Floating black rail (step 14 structure): a fixed top block, a middle nav region that scrolls
@@ -286,6 +288,22 @@ function OpenRail({
   const SignOutIcon = NAV_SIGN_OUT.icon;
   const openSearch = useQuickSearch();
   const pill = 'bg-rail-surface mr-3.5 ml-1 flex items-center rounded-full';
+
+  // When the rail opens or the route changes, scroll only the nav region (never the page) so
+  // the active tab sits fully in view, 24px clear of the edges: room for its fillets and for
+  // the 18px edge fades. Nothing happens when the region does not scroll.
+  useEffect(() => {
+    const region = document.getElementById(NAV_REGION_ID);
+    const item = region?.querySelector<HTMLElement>('a[aria-current="page"]');
+    if (!region || !item || region.scrollHeight <= region.clientHeight) return;
+    const box = region.getBoundingClientRect();
+    const tab = item.getBoundingClientRect();
+    if (tab.bottom > box.bottom - ACTIVE_EDGE) {
+      region.scrollTop += tab.bottom - (box.bottom - ACTIVE_EDGE);
+    } else if (tab.top < box.top + ACTIVE_EDGE) {
+      region.scrollTop -= box.top + ACTIVE_EDGE - tab.top;
+    }
+  }, [pathname]);
 
   return (
     <div className={cn('flex min-h-0 flex-1 flex-col', animate && 'rail-fade-in')}>

@@ -340,43 +340,47 @@ export function ProductForm({ product, options, meta, illustration }: ProductFor
             </FormSection>
 
             <FormSection title="Inventory">
-              <div className="grid grid-cols-3 gap-x-[13px] gap-y-3">
-                <Field spacing="none" label="SKU" error={errors.sku}>
-                  {(p) => (
-                    <Input
-                      {...p}
-                      tone="card"
-                      value={values.sku}
-                      onChange={(e) => set('sku', e.target.value)}
-                      autoCapitalize="characters"
-                      spellCheck={false}
-                    />
-                  )}
-                </Field>
-                <Field spacing="none" label="Barcode">
-                  {(p) => (
-                    <Input
-                      {...p}
-                      tone="card"
-                      inputMode="numeric"
-                      value={values.barcode}
-                      onChange={(e) => set('barcode', e.target.value)}
-                    />
-                  )}
-                </Field>
-                <Field spacing="none" label="Reorder level" error={errors.reorderLevel}>
-                  {(p) => (
-                    <Input
-                      {...p}
-                      tone="card"
-                      fit
-                      inputMode="numeric"
-                      value={values.reorderLevel}
-                      onChange={(e) => set('reorderLevel', e.target.value)}
-                      suffix={' units'}
-                    />
-                  )}
-                </Field>
+              {/* A field needs about 127px for a 13-digit barcode: three across from a 410px card
+                  body, two (SKU and Barcode, then Reorder level) from 270px, else one. */}
+              <div className="@container/inventory">
+                <div className="grid grid-cols-1 gap-x-[13px] gap-y-3 @min-[270px]/inventory:grid-cols-2 @min-[410px]/inventory:grid-cols-3">
+                  <Field spacing="none" label="SKU" error={errors.sku}>
+                    {(p) => (
+                      <Input
+                        {...p}
+                        tone="card"
+                        value={values.sku}
+                        onChange={(e) => set('sku', e.target.value)}
+                        autoCapitalize="characters"
+                        spellCheck={false}
+                      />
+                    )}
+                  </Field>
+                  <Field spacing="none" label="Barcode">
+                    {(p) => (
+                      <Input
+                        {...p}
+                        tone="card"
+                        inputMode="numeric"
+                        value={values.barcode}
+                        onChange={(e) => set('barcode', e.target.value)}
+                      />
+                    )}
+                  </Field>
+                  <Field spacing="none" label="Reorder level" error={errors.reorderLevel}>
+                    {(p) => (
+                      <Input
+                        {...p}
+                        tone="card"
+                        fit
+                        inputMode="numeric"
+                        value={values.reorderLevel}
+                        onChange={(e) => set('reorderLevel', e.target.value)}
+                        suffix={' units'}
+                      />
+                    )}
+                  </Field>
+                </div>
               </div>
               <LocationsTable
                 rows={values.locations}
