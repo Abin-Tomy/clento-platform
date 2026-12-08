@@ -252,6 +252,48 @@
   }
 }
 
+/* Portal tooltip (Tooltip.tsx), 150ms. */
+@keyframes tooltip-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/*
+ * Loading skeletons (Skeleton.tsx): cream blocks with a slow, soft highlight. The gradient is
+ * fixed to the viewport, so every block on screen shares one sweep instead of each block
+ * flashing on its own. Opaque colours only (the highlight is cream mixed with white). No sweep
+ * under prefers-reduced-motion: the blocks stay plain cream.
+ */
+@keyframes skeleton-sweep {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+.skeleton {
+  background-color: var(--color-cream);
+  background-image: linear-gradient(
+    100deg,
+    var(--color-cream) 35%,
+    color-mix(in srgb, var(--color-cream) 40%, var(--color-white)) 50%,
+    var(--color-cream) 65%
+  );
+  background-size: 200% 100%;
+  background-attachment: fixed;
+  animation: skeleton-sweep 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    background-image: none;
+    animation: none;
+  }
+}
+
 /* Modal open (150ms). */
 @keyframes modal-in {
   from {
@@ -260,9 +302,164 @@
   }
 }
 
-/* Lock page scroll while a modal dialog is open (html, body and the shell's scroll root). */
-html:has(dialog[open]:modal),
-html:has(dialog[open]:modal) body,
+/* Fixed shell (step 14): the document never scrolls; scrolling lives in ScrollAreas. */
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Lock the shell's scroll regions while a modal dialog is open. */
 html:has(dialog[open]:modal) [data-scroll-root] {
   overflow: hidden;
+}
+
+/*
+ * Slim scrollbar (ScrollArea). The thumb colour is a registered property so it can fade:
+ * shown while the area is hovered or scrolling, transparent otherwise. Chromium and Safari use
+ * the 6px ::-webkit-scrollbar rules (standard scrollbar-* properties would switch those off);
+ * Firefox gets scrollbar-width thin.
+ */
+@property --sa-thumb {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+.scroll-area {
+  --sa-thumb: transparent;
+  scrollbar-gutter: stable;
+  transition: --sa-thumb 300ms ease-out;
+}
+
+.scroll-area:hover,
+.scroll-area[data-scrolling] {
+  --sa-thumb: var(--color-control-border);
+  transition-duration: 120ms;
+}
+
+.scroll-area::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.scroll-area::-webkit-scrollbar-track,
+.scroll-area::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.scroll-area::-webkit-scrollbar-thumb {
+  background: var(--sa-thumb);
+  border-radius: 9999px;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .scroll-area {
+    scrollbar-width: thin;
+    scrollbar-color: var(--sa-thumb) transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-area {
+    transition: none;
+  }
+}
+
+/* Hidden scrollbar: rows that scroll sideways (the board) and the rail's nav region. */
+.scroll-hidden {
+  scrollbar-width: none;
+  scrollbar-gutter: auto;
+}
+
+.scroll-hidden::-webkit-scrollbar {
+  display: none;
+}
+
+/*
+ * Edge fades: a luminance mask (ink hides, white shows), so the gradient has opaque stops only.
+ * Each edge fades only while there is more content past it.
+ */
+.scroll-area[data-fade] {
+  --sa-fade-top: 0px;
+  --sa-fade-bottom: 0px;
+  mask-image: linear-gradient(
+    to bottom,
+    var(--color-ink) 0,
+    var(--color-white) var(--sa-fade-top),
+    var(--color-white) calc(100% - var(--sa-fade-bottom)),
+    var(--color-ink) 100%
+  );
+  mask-mode: luminance;
+}
+
+.scroll-area[data-fade='top'][data-more-top],
+.scroll-area[data-fade='both'][data-more-top] {
+  --sa-fade-top: 18px;
+}
+
+.scroll-area[data-fade='bottom'][data-more-bottom],
+.scroll-area[data-fade='both'][data-more-bottom] {
+  --sa-fade-bottom: 18px;
+}
+
+/*
+ * Rail sizing (step 14). Item rows step down on short viewports, never below a 36px tab, and
+ * only then does the nav region scroll. Closed: --rail-pitch rows (tab 2px shorter), --rail-sep
+ * above and below each separator. Open: --rail-open-pitch rows around a fixed 36px tab (the
+ * floor) and --rail-open-label group labels.
+ *
+ * Open rail only (step 15), up to 800px tall: the decorative city pill is hidden (the topbar
+ * keeps the city menu), rows lose their 1px gap, labels, the rail's padding (--rail-open-pad),
+ * the pill gaps (--rail-open-gap) and the profile pill (--rail-open-profile) shrink, and the nav
+ * region reaches --rail-open-overlap into the Settings row, so its 24px of fillet room below
+ * Finance costs less. Up to 740px tall the nav region may scroll (40px at most at 720px), so it
+ * no longer reaches into the Settings row (rows would show under it); the labels, padding, gaps
+ * and profile pill shrink once more instead.
+ */
+.app-rail {
+  --rail-pitch: 42px;
+  --rail-sep: 6px;
+  --rail-open-pitch: 37px;
+  --rail-open-label: 18px;
+  --rail-open-pad: 16px;
+  --rail-open-gap: 8px;
+  --rail-open-profile: 54px;
+  --rail-open-overlap: 0px;
+}
+
+@media (max-height: 890px) {
+  .app-rail {
+    --rail-pitch: 40px;
+    --rail-open-label: 16px;
+  }
+}
+
+@media (max-height: 858px) {
+  .app-rail {
+    --rail-pitch: 38px;
+    --rail-sep: 4px;
+    --rail-open-label: 14px;
+  }
+}
+
+@media (max-height: 800px) {
+  .app-rail {
+    --rail-open-pitch: 36px;
+    --rail-open-label: 12px;
+    --rail-open-pad: 10px;
+    --rail-open-gap: 6px;
+    --rail-open-profile: 44px;
+    --rail-open-overlap: 10px;
+  }
+}
+
+@media (max-height: 740px) {
+  .app-rail {
+    --rail-open-label: 10px;
+    --rail-open-pad: 8px;
+    --rail-open-gap: 4px;
+    --rail-open-profile: 40px;
+    --rail-open-overlap: 0px;
+  }
 }

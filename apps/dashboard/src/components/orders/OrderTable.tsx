@@ -1,9 +1,13 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
+import Link from 'next/link';
+import { useSession } from '@/components/session/SessionProvider';
 import { Chip } from '@/components/ui/Chip';
 import { DataTable, type DataTableColumn } from '@/components/ui/DataTable';
+import { cn } from '@/lib/cn';
 import { formatINR, formatNumber } from '@/lib/format';
+import { FOCUS_RING } from '@/lib/ui';
 import type { OrderRow } from '@/types/order';
 import { PAYMENT_CHIP, STATUS_CHIP, formatPlaced } from './labels';
 
@@ -13,7 +17,18 @@ const COLUMNS: DataTableColumn<OrderRow>[] = [
     key: 'ref',
     header: 'Order',
     width: '8.1%',
-    render: (row) => <span className="font-semibold whitespace-nowrap">{row.ref}</span>,
+    // Only the number is a link to the order (08), not the whole row.
+    render: (row) => (
+      <Link
+        href={`/orders/${row.id}`}
+        className={cn(
+          'rounded-sm font-semibold whitespace-nowrap hover:underline hover:underline-offset-2',
+          FOCUS_RING,
+        )}
+      >
+        {row.ref}
+      </Link>
+    ),
   },
   {
     key: 'placed',
@@ -76,14 +91,21 @@ export interface OrderTableProps {
 /**
  * The orders list. Selection is local to this table and starts empty; the page remounts it
  * (key) when the rows change, so a new page or filter never keeps a hidden selection.
- * TODO(overlays): row click opens the order detail (08); bulk actions act on the selection.
+ * Orders packed in this session show as Packed. TODO(overlays): bulk actions act on the
+ * selection.
  */
 export function OrderTable({ rows, caption, empty }: OrderTableProps) {
   const [selected, setSelected] = useState<string[]>([]);
+  const { changes } = useSession();
+  const live = useMemo(
+    () => rows.map((row) => (changes.packed[row.id] ? { ...row, status: 'packed' as const } : row)),
+    [rows, changes.packed],
+  );
   return (
     <DataTable
+      fill
       columns={COLUMNS}
-      rows={rows}
+      rows={live}
       getRowId={(row) => String(row.id)}
       getRowLabel={(row) => `order ${row.ref}`}
       caption={caption}

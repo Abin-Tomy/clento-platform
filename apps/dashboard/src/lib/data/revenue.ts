@@ -3,7 +3,8 @@ import { dailyStats, monthlyStats } from '@/mocks/analytics';
 import { bookingCounts, bookings } from '@/mocks/bookings';
 import { orders } from '@/mocks/orders';
 import type { DailyRevenue, MonthlyRevenue } from '@/types/analytics';
-import { getOrderSummary, orderTotal } from './orders';
+import { getOrderSummary } from './orders';
+import { recordRevenue } from './recordRevenue';
 import { TODAY } from './today';
 
 /*
@@ -11,6 +12,7 @@ import { TODAY } from './today';
  * component adds revenue up on its own.
  *
  * revenue(day) = bookingsRevenue(day) + ordersRevenue(day)
+ * Records are added up by recordRevenue (./recordRevenue), the rule Customers uses too.
  *   bookingsRevenue: the day's booking records if there are any; else the day's per-service
  *     booking counts times the service averages, to the nearest ₹50; else the mock's literal.
  *   ordersRevenue: the day's order records from the first recorded day on; before that, the day's
@@ -40,7 +42,7 @@ function buildDay(date: string, literal: number, literalOrders: number, aov: num
   let bookingsRevenue: number;
   let bookingsSource: DailyRevenue['bookingsSource'];
   if (records?.length) {
-    bookingsRevenue = records.reduce((sum, b) => sum + b.amount, 0);
+    bookingsRevenue = recordRevenue({ bookings: records }).bookingsRevenue;
     bookingsSource = 'records';
   } else if (counts) {
     bookingsRevenue = toNearest50(
@@ -58,7 +60,7 @@ function buildDay(date: string, literal: number, literalOrders: number, aov: num
   const dayOrders = ordersByDate.get(date) ?? [];
   const count = recorded ? dayOrders.length : literalOrders;
   const ordersRevenue = recorded
-    ? dayOrders.reduce((sum, o) => sum + orderTotal(o), 0)
+    ? recordRevenue({ orders: dayOrders }).ordersRevenue
     : toNearest50(count * aov);
 
   return {

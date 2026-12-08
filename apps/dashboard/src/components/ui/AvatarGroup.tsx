@@ -18,6 +18,7 @@ export interface AvatarGroupProps {
 const OVERLAP: Record<AvatarSize, string> = {
   24: '-ml-1',
   32: '-ml-2',
+  34: '-ml-2',
   40: '-ml-2.5',
   52: '-ml-3',
 };

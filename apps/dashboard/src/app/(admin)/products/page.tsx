@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { ArrowUpRight, Plus, TrayArrowDown } from '@phosphor-icons/react/ssr';
+import { PageFrame } from '@/components/layout/PageFrame';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { FilterTabs } from '@/components/list/FilterTabs';
 import { ListFilterButton } from '@/components/list/ListFilterButton';
@@ -10,7 +11,8 @@ import { Pagination } from '@/components/list/Pagination';
 import { ProductTable } from '@/components/products/ProductTable';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { EmptyState } from '@/components/ui/EmptyState';
+import { ListEmptyState } from '@/components/list/ListEmptyState';
+import { Illustration } from '@/components/ui/Illustration';
 import { getPageMeta } from '@/config/pages';
 import {
   PRODUCT_SORTS,
@@ -72,52 +74,55 @@ export default async function ProductsPage({ searchParams }: PageProps<'/product
     page: null,
   });
   const empty = (
-    <EmptyState
-      as="h3"
-      title={query.q ? 'No products match your search' : 'No products here'}
-      description={
-        query.q
-          ? `Nothing matches "${query.q}" with these filters. Check the spelling or clear the search.`
-          : 'No products in this tab for the filters chosen.'
-      }
-      action={
-        filtered || query.tab !== 'all' ? (
-          <Button href={clearHref} variant="secondary" size="sm">
-            Clear filters
-          </Button>
-        ) : undefined
-      }
+    <ListEmptyState
+      noun="products"
+      query={query.q}
+      clearSearch={{ href: hrefWith(PATH, params, { q: null, page: null }) }}
+      filtered={filtered || query.tab !== 'all'}
+      clearFilters={{ href: clearHref }}
+      hasData={summary.total > 0}
+      noData={{
+        description: 'Add your first product or import a CSV.',
+        illustration: <Illustration name="empty" height={96} />,
+        action: <Button href="/products/new">Add product</Button>,
+      }}
     />
   );
 
   return (
-    <>
-      <PageHeader
-        breadcrumb={meta.breadcrumb}
-        title={meta.title}
-        subtitle={subtitle}
-        spacing="tight"
-        actions={
-          <>
-            {/* TODO(overlays): import products from a spreadsheet. */}
-            <Button variant="secondary" icon={ArrowUpRight}>
-              Import
-            </Button>
-            {/* TODO(export): download the current list as CSV. */}
-            <Button variant="secondary" icon={TrayArrowDown}>
-              Export
-            </Button>
-            {/* TODO(step 9): open the new-product form (10-product-edit). No route yet. */}
-            <Button>
-              <Plus size={16} weight="bold" aria-hidden />
-              Add product
-            </Button>
-          </>
-        }
-      />
-
+    <PageFrame
+      header={
+        <PageHeader
+          breadcrumb={meta.breadcrumb}
+          title={meta.title}
+          subtitle={subtitle}
+          spacing="tight"
+          actions={
+            <>
+              {/* TODO(overlays): import products from a spreadsheet. */}
+              <Button variant="secondary" icon={ArrowUpRight}>
+                Import
+              </Button>
+              {/* TODO(export): download the current list as CSV. */}
+              <Button variant="secondary" icon={TrayArrowDown}>
+                Export
+              </Button>
+              <Button href="/products/new">
+                <Plus size={16} weight="bold" aria-hidden />
+                Add product
+              </Button>
+            </>
+          }
+        />
+      }
+    >
       {/* 09-products: the list card starts at y 140, like the stat row on Orders. */}
-      <Card as="section" aria-label="Products" className="mt-[11px] px-[28px] pt-[26px] pb-[28px]">
+      <Card
+        fill="stretch"
+        as="section"
+        aria-label="Products"
+        className="mt-[3px] px-[28px] pt-[26px] pb-[28px]"
+      >
         <FilterTabs
           param="status"
           aria-label="Products by status"
@@ -196,6 +201,6 @@ export default async function ProductsPage({ searchParams }: PageProps<'/product
           info={info}
         />
       </Card>
-    </>
+    </PageFrame>
   );
 }

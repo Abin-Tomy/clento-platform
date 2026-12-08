@@ -1,7 +1,7 @@
 'use client';
 
 import { useOptimistic } from 'react';
-import { CaretDown } from '@phosphor-icons/react/ssr';
+import { Dropdown } from '@/components/ui/Dropdown';
 import { cn } from '@/lib/cn';
 import { listControlShell, type ListSurface } from './controls';
 import { useListParams } from './useListParams';
@@ -24,7 +24,7 @@ export interface ListSelectProps {
   className?: string;
 }
 
-/** Native select bound to one URL param. A change pushes a history entry and resets ?page=. */
+/** Dropdown bound to one URL param. A change pushes a history entry and resets ?page=. */
 export function ListSelect({
   param,
   options,
@@ -38,32 +38,20 @@ export function ListSelect({
   const [selected, setSelected] = useOptimistic(value);
 
   return (
-    <span className={cn(listControlShell(surface), className)}>
-      <select
-        aria-label={label}
-        value={selected}
-        onChange={(event) => {
-          const next = event.target.value;
-          navigate(
-            { [param]: next === defaultValue ? null : next },
-            { before: () => setSelected(next) },
-          );
-        }}
-        // field-sizing: the pill fits the selected option, not the longest one (05, 07).
-        className="field-sizing-content h-full cursor-pointer appearance-none rounded-full bg-transparent pr-[34px] pl-3.5 outline-none"
-      >
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-      <CaretDown
-        size={14}
-        weight="bold"
-        aria-hidden
-        className="pointer-events-none absolute right-3.5"
-      />
-    </span>
+    <Dropdown
+      label={label}
+      value={selected}
+      options={options}
+      onChange={(next) =>
+        navigate(
+          { [param]: next === defaultValue ? null : next },
+          { before: () => setSelected(next) },
+        )
+      }
+      className={cn(listControlShell(surface), className)}
+      // The pill fits the selected option, not the longest one (05, 07).
+      triggerClassName="h-full rounded-full pr-[34px] pl-3.5 whitespace-nowrap"
+      caretClassName="right-3.5"
+    />
   );
 }

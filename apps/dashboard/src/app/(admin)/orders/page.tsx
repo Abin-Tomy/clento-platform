@@ -1,16 +1,19 @@
 import type { Metadata } from 'next';
 import { Plus, TrayArrowDown } from '@phosphor-icons/react/ssr';
+import { PageFrame } from '@/components/layout/PageFrame';
 import { PageHeader } from '@/components/layout/PageHeader';
-import { FilterTabs } from '@/components/list/FilterTabs';
 import { ListFilterButton } from '@/components/list/ListFilterButton';
 import { ListSearch } from '@/components/list/ListSearch';
 import { ListSelect } from '@/components/list/ListSelect';
 import { ListToolbar } from '@/components/list/ListToolbar';
 import { Pagination } from '@/components/list/Pagination';
 import { OrderTable } from '@/components/orders/OrderTable';
+import { OrderTabs } from '@/components/orders/OrderTabs';
+import { LiveToPack } from '@/components/session/LiveToPack';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { EmptyState } from '@/components/ui/EmptyState';
+import { ListEmptyState } from '@/components/list/ListEmptyState';
+import { Illustration } from '@/components/ui/Illustration';
 import { StatCard } from '@/components/ui/StatCard';
 import { getPageMeta } from '@/config/pages';
 import {
@@ -88,83 +91,90 @@ export default async function OrdersPage({ searchParams }: PageProps<'/orders'>)
     page: null,
   });
   const empty = (
-    <EmptyState
-      as="h3"
-      title={query.q ? 'No orders match your search' : 'No orders here'}
-      description={
-        query.q
-          ? `Nothing matches "${query.q}" with these filters. Check the spelling or clear the search.`
-          : 'No orders in this tab for the dates and filters chosen.'
-      }
-      action={
-        filtered || query.tab !== 'all' ? (
-          <Button href={clearHref} variant="secondary" size="sm">
-            Clear filters
-          </Button>
-        ) : undefined
-      }
+    <ListEmptyState
+      noun="orders"
+      query={query.q}
+      clearSearch={{ href: hrefWith(PATH, params, { q: null, page: null }) }}
+      filtered={filtered || query.tab !== 'all'}
+      clearFilters={{ href: clearHref }}
+      hasData={summary.total > 0}
+      noData={{
+        description: 'Orders from the store show up here as they come in.',
+        illustration: <Illustration name="add-to-cart" height={96} />,
+      }}
     />
   );
 
   return (
-    <>
-      <PageHeader
-        breadcrumb={meta.breadcrumb}
-        title={meta.title}
-        subtitle={meta.subtitle}
-        spacing="tight"
-        actions={
-          <>
-            {/* TODO(export): download the current list as CSV. */}
-            <Button variant="secondary" icon={TrayArrowDown}>
-              Export
-            </Button>
-            {/* TODO(overlays): open the Create order overlay. */}
-            <Button>
-              <Plus size={16} weight="bold" aria-hidden />
-              Create order
-            </Button>
-          </>
-        }
-      />
-
-      {/* 07-orders: four 75px cards 23px apart at y 140, the list card 10px below. */}
-      <section
-        aria-label="Order figures"
-        className="grid grid-cols-2 gap-[23px] pt-[3px] lg:grid-cols-4"
+    <PageFrame
+      header={
+        <PageHeader
+          breadcrumb={meta.breadcrumb}
+          title={meta.title}
+          subtitle={meta.subtitle}
+          spacing="tight"
+          actions={
+            <>
+              {/* TODO(export): download the current list as CSV. */}
+              <Button variant="secondary" icon={TrayArrowDown}>
+                Export
+              </Button>
+              {/* TODO(overlays): open the Create order overlay. */}
+              <Button>
+                <Plus size={16} weight="bold" aria-hidden />
+                Create order
+              </Button>
+            </>
+          }
+        />
+      }
+      summary={
+        <>
+          {/* 07-orders: four 75px cards 23px apart at y 140, the list card 10px below. */}
+          <section
+            aria-label="Order figures"
+            className="grid grid-cols-2 gap-[23px] pt-[3px] lg:grid-cols-4"
+          >
+            <StatCard
+              shape="compact"
+              label="Orders today"
+              value={formatNumber(summary.ordersToday)}
+              delta={formatPercent(summary.ordersTodayChange, { signed: true })}
+              trend={summary.ordersTodayChange >= 0 ? 'up' : 'down'}
+            />
+            <StatCard
+              shape="compact"
+              label="Orders to pack"
+              value={<LiveToPack scope="all" base={summary.toPack} />}
+              delta={signed(summary.toPackChange)}
+              trend={summary.toPackChange >= 0 ? 'up' : 'down'}
+            />
+            <StatCard
+              shape="compact"
+              label="Avg order value"
+              value={formatINR(summary.avgOrderValue)}
+              delta={formatPercent(summary.avgOrderValueChange, { signed: true })}
+              trend={summary.avgOrderValueChange >= 0 ? 'up' : 'down'}
+            />
+            <StatCard
+              shape="compact"
+              label="Delivered on time"
+              value={formatPercent(summary.onTimeRate)}
+              delta={formatPercent(summary.onTimeRateChange, { signed: true })}
+              trend={summary.onTimeRateChange >= 0 ? 'up' : 'down'}
+            />
+          </section>
+        </>
+      }
+    >
+      <Card
+        fill="stretch"
+        as="section"
+        aria-label="Orders"
+        className="mt-[10px] px-[28px] pt-[26px] pb-[28px]"
       >
-        <StatCard
-          shape="compact"
-          label="Orders today"
-          value={formatNumber(summary.ordersToday)}
-          delta={formatPercent(summary.ordersTodayChange, { signed: true })}
-          trend={summary.ordersTodayChange >= 0 ? 'up' : 'down'}
-        />
-        <StatCard
-          shape="compact"
-          label="Orders to pack"
-          value={formatNumber(summary.toPack)}
-          delta={signed(summary.toPackChange)}
-          trend={summary.toPackChange >= 0 ? 'up' : 'down'}
-        />
-        <StatCard
-          shape="compact"
-          label="Avg order value"
-          value={formatINR(summary.avgOrderValue)}
-          delta={formatPercent(summary.avgOrderValueChange, { signed: true })}
-          trend={summary.avgOrderValueChange >= 0 ? 'up' : 'down'}
-        />
-        <StatCard
-          shape="compact"
-          label="Delivered on time"
-          value={formatPercent(summary.onTimeRate)}
-          delta={formatPercent(summary.onTimeRateChange, { signed: true })}
-          trend={summary.onTimeRateChange >= 0 ? 'up' : 'down'}
-        />
-      </section>
-
-      <Card as="section" aria-label="Orders" className="mt-[10px] px-[28px] pt-[26px] pb-[28px]">
-        <FilterTabs
+        <OrderTabs
+          toPackIds={list.toPackIds}
           param="status"
           aria-label="Orders by status"
           value={query.tab}
@@ -239,6 +249,6 @@ export default async function OrdersPage({ searchParams }: PageProps<'/orders'>)
           info={info}
         />
       </Card>
-    </>
+    </PageFrame>
   );
 }

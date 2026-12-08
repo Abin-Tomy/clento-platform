@@ -84,6 +84,7 @@ interface BookingTableProps {
 export function BookingTable({ rows, caption, empty }: BookingTableProps) {
   return (
     <DataTable
+      fill
       columns={COLUMNS}
       rows={rows}
       getRowId={(row) => row.id}

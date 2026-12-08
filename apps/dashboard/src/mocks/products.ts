@@ -26,6 +26,35 @@ export const products: Product[] = [
     category: 'Floor care',
     vendor: 'Shine Chem Pvt Ltd',
     options: '3 variants',
+    // Edit form fields (10-product-edit). Only this product has them; the others get defaults.
+    description:
+      'Concentrated floor cleaner for tiles, marble and vitrified floors. Neutral pH, safe for daily use. Dilute 1:40 for routine mopping. Fragrance: lemon.',
+    compareAtPrice: 480,
+    cost: 300,
+    gstRate: 18,
+    hsnCode: '3402',
+    barcode: '8901234567890',
+    tags: ['bulk', 'daily-use', 'lemon'],
+    // Extra photos for the edit form's media list (stand-ins until real product shots exist).
+    gallery: [
+      '/mock/products/phenyl.jpg',
+      '/mock/products/microfibre-cloth.jpg',
+      '/mock/products/glass-cleaner.jpg',
+    ],
+    channels: ['retail', 'contract'],
+    variantOption: 'Size',
+    // The 5 L variant is this product: same price, SKU and stock.
+    variants: [
+      { id: 'floor-cleaner-1l', value: '1 L', price: 120, sku: 'CLN-FLR-1L', stock: 140 },
+      { id: 'floor-cleaner-5l', value: '5 L', price: 420, sku: 'CLN-FLR-5L', stock: 64 },
+      { id: 'floor-cleaner-20l', value: '20 L', price: 1560, sku: 'CLN-FLR-20L', stock: 12 },
+    ],
+    // Adds up to stock (64).
+    locations: [
+      { name: 'Hyderabad main warehouse', available: 54 },
+      { name: 'Hitec City hub', available: 10 },
+    ],
+    updatedAt: '2026-12-04T09:42',
   },
   {
     id: 'garbage-bags',
@@ -33,6 +62,7 @@ export const products: Product[] = [
     name: 'Garbage bags',
     unit: 'Pack of 30',
     price: 180,
+    cost: 125,
     stock: 12,
     reorderLevel: 60,
     image: '/mock/products/garbage-bags.jpg',
@@ -47,6 +77,7 @@ export const products: Product[] = [
     name: 'Glass cleaner 500 ml',
     unit: 'Bottle',
     price: 145,
+    cost: 100,
     stock: 48,
     reorderLevel: 25,
     image: '/mock/products/glass-cleaner.jpg',
@@ -61,6 +92,7 @@ export const products: Product[] = [
     name: 'Nitrile gloves',
     unit: 'Box of 100',
     price: 520,
+    cost: 365,
     stock: 14,
     reorderLevel: 20,
     image: '/mock/products/gloves.jpg',
@@ -75,6 +107,7 @@ export const products: Product[] = [
     name: 'Hand wash 5 L',
     unit: 'Can',
     price: 610,
+    cost: 425,
     stock: 16,
     reorderLevel: 20,
     image: '/mock/products/hand-wash.jpg',
@@ -89,6 +122,7 @@ export const products: Product[] = [
     name: 'Microfibre cloths',
     unit: 'Pack of 5',
     price: 240,
+    cost: 170,
     stock: 90,
     reorderLevel: 40,
     image: '/mock/products/microfibre-cloth.jpg',
@@ -103,6 +137,7 @@ export const products: Product[] = [
     name: 'Phenyl 5 L',
     unit: 'Can',
     price: 310,
+    cost: 215,
     stock: 6,
     reorderLevel: 40,
     image: '/mock/products/phenyl.jpg',
@@ -116,6 +151,7 @@ export const products: Product[] = [
     name: 'Toilet cleaner 1 L',
     unit: 'Bottle',
     price: 165,
+    cost: 115,
     stock: 22,
     reorderLevel: 30,
     image: '/mock/products/toilet-cleaner.jpg',
@@ -130,6 +166,7 @@ export const products: Product[] = [
     name: 'Spin mop refill',
     unit: 'Piece',
     price: 190,
+    cost: 135,
     stock: 85,
     reorderLevel: 30,
     // TODO(images): no photo of this product yet; microfibre-cloth.jpg is the closest.
@@ -145,6 +182,7 @@ export const products: Product[] = [
     name: 'Scrub pads',
     unit: 'Pack of 10',
     price: 120,
+    cost: 85,
     stock: 140,
     reorderLevel: 50,
     // TODO(images): no photo of this product yet; microfibre-cloth.jpg is the closest.
@@ -159,6 +197,7 @@ export const products: Product[] = [
     name: 'Dishwash liquid 5 L',
     unit: 'Can',
     price: 450,
+    cost: 315,
     stock: 52,
     reorderLevel: 20,
     // TODO(images): no photo of this product yet; hand-wash.jpg is the closest.
@@ -174,6 +213,7 @@ export const products: Product[] = [
     name: 'Air freshener spray',
     unit: 'Can',
     price: 210,
+    cost: 145,
     stock: 75,
     reorderLevel: 30,
     // TODO(images): no photo of this product yet; glass-cleaner.jpg is the closest.
@@ -189,6 +229,7 @@ export const products: Product[] = [
     name: 'Urinal cubes',
     unit: 'Pack of 1 kg',
     price: 260,
+    cost: 180,
     stock: 46,
     reorderLevel: 20,
     // TODO(images): no photo of this product yet; toilet-cleaner.jpg is the closest.
@@ -203,6 +244,7 @@ export const products: Product[] = [
     name: 'Toilet tissue rolls',
     unit: 'Pack of 12',
     price: 330,
+    cost: 230,
     stock: 120,
     reorderLevel: 40,
     // TODO(images): no photo of this product yet; garbage-bags.jpg is the closest.
@@ -217,6 +259,7 @@ export const products: Product[] = [
     name: 'Paper towels',
     unit: 'Pack of 6',
     price: 280,
+    cost: 195,
     stock: 96,
     reorderLevel: 30,
     // TODO(images): no photo of this product yet; garbage-bags.jpg is the closest.
@@ -231,6 +274,7 @@ export const products: Product[] = [
     name: 'Floor squeegee 18 in',
     unit: 'Piece',
     price: 380,
+    cost: 265,
     stock: 34,
     reorderLevel: 10,
     // TODO(images): no photo of this product yet; microfibre-cloth.jpg is the closest.
@@ -245,6 +289,7 @@ export const products: Product[] = [
     name: 'Surface disinfectant 5 L',
     unit: 'Can',
     price: 690,
+    cost: 485,
     stock: 40,
     reorderLevel: 15,
     // TODO(images): no photo of this product yet; floor-cleaner.jpg is the closest.
@@ -260,6 +305,7 @@ export const products: Product[] = [
     name: 'Kitchen degreaser 5 L',
     unit: 'Can',
     price: 560,
+    cost: 390,
     stock: 28,
     reorderLevel: 12,
     // TODO(images): no photo of this product yet; floor-cleaner.jpg is the closest.
@@ -274,6 +320,7 @@ export const products: Product[] = [
     name: 'Face masks, 3-ply',
     unit: 'Box of 50',
     price: 150,
+    cost: 105,
     stock: 210,
     reorderLevel: 60,
     // TODO(images): no photo of this product yet; gloves.jpg is the closest.
@@ -288,6 +335,7 @@ export const products: Product[] = [
     name: 'Hand sanitiser 500 ml',
     unit: 'Bottle',
     price: 175,
+    cost: 120,
     stock: 88,
     reorderLevel: 30,
     // TODO(images): no photo of this product yet; hand-wash.jpg is the closest.
@@ -303,6 +351,7 @@ export const products: Product[] = [
     name: 'Bin liners, large',
     unit: 'Pack of 15',
     price: 220,
+    cost: 155,
     stock: 130,
     reorderLevel: 40,
     // TODO(images): no photo of this product yet; garbage-bags.jpg is the closest.
@@ -318,6 +367,7 @@ export const products: Product[] = [
     name: 'Steel polish 500 ml',
     unit: 'Bottle',
     price: 240,
+    cost: 170,
     stock: 36,
     reorderLevel: 15,
     // TODO(images): no photo of this product yet; glass-cleaner.jpg is the closest.
@@ -332,6 +382,7 @@ export const products: Product[] = [
     name: 'Diffuser refill 250 ml',
     unit: 'Bottle',
     price: 320,
+    cost: 225,
     stock: 44,
     reorderLevel: 20,
     // TODO(images): no photo of this product yet; glass-cleaner.jpg is the closest.
@@ -347,6 +398,7 @@ export const products: Product[] = [
     name: 'Safety goggles',
     unit: 'Piece',
     price: 190,
+    cost: 135,
     stock: 30,
     reorderLevel: 10,
     // TODO(images): no photo of this product yet; gloves.jpg is the closest.
@@ -361,6 +413,7 @@ export const products: Product[] = [
     name: 'Toilet brush with holder',
     unit: 'Piece',
     price: 160,
+    cost: 110,
     stock: 58,
     reorderLevel: 20,
     // TODO(images): no photo of this product yet; toilet-cleaner.jpg is the closest.
@@ -375,6 +428,7 @@ export const products: Product[] = [
     name: 'Eco floor cleaner 5 L',
     unit: 'Can',
     price: 520,
+    cost: 365,
     stock: 40,
     reorderLevel: 15,
     // TODO(images): no photo of this product yet; floor-cleaner.jpg is the closest.
@@ -389,6 +443,7 @@ export const products: Product[] = [
     name: 'Compostable garbage bags',
     unit: 'Pack of 30',
     price: 290,
+    cost: 205,
     stock: 60,
     reorderLevel: 20,
     // TODO(images): no photo of this product yet; garbage-bags.jpg is the closest.
@@ -404,6 +459,7 @@ export const products: Product[] = [
     name: 'Foam soap refill 1 L',
     unit: 'Bottle',
     price: 230,
+    cost: 160,
     stock: 25,
     reorderLevel: 10,
     // TODO(images): no photo of this product yet; hand-wash.jpg is the closest.
@@ -418,6 +474,7 @@ export const products: Product[] = [
     name: 'Bleach 5 L',
     unit: 'Can',
     price: 270,
+    cost: 190,
     stock: 7,
     reorderLevel: 0,
     // TODO(images): no photo of this product yet; phenyl.jpg is the closest.
@@ -432,6 +489,7 @@ export const products: Product[] = [
     name: 'Cotton mop head',
     unit: 'Piece',
     price: 140,
+    cost: 100,
     stock: 4,
     reorderLevel: 0,
     // TODO(images): no photo of this product yet; microfibre-cloth.jpg is the closest.
@@ -446,6 +504,7 @@ export const products: Product[] = [
     name: 'Naphthalene balls',
     unit: 'Pack of 200 g',
     price: 95,
+    cost: 65,
     stock: 11,
     reorderLevel: 0,
     // TODO(images): no photo of this product yet; toilet-cleaner.jpg is the closest.
@@ -460,6 +519,7 @@ export const products: Product[] = [
     name: 'Glass wiper 12 in',
     unit: 'Piece',
     price: 210,
+    cost: 145,
     stock: 3,
     reorderLevel: 0,
     // TODO(images): no photo of this product yet; glass-cleaner.jpg is the closest.

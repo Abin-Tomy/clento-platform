@@ -38,25 +38,41 @@ const PAGES: Record<string, PageConfig> = {
   '/assign-staff': {
     breadcrumb: 'Services / Assign staff',
     title: 'Assign staff',
-    subtitle: 'Match available staff to unassigned bookings.',
+    subtitle: 'Pick a booking, choose people, notify them in one step',
   },
   '/contracts': {
     breadcrumb: 'Services / Contracts',
-    subtitle: 'Recurring service contracts with business clients.',
+    subtitle: 'Recurring service agreements with customers. Track value, renewals and scope.',
   },
   // Store
   '/orders': {
     breadcrumb: 'Store / Orders',
     subtitle: 'Product orders from customers. Pack, dispatch and track in one list.',
   },
+  '/orders/[id]': {
+    breadcrumb: 'Store / Orders / {ref}',
+    title: 'Order {ref}',
+    subtitle: '{placed} · {customer} · {area}',
+  },
   // The page puts the catalogue count in front: "32 products across 8 categories. Edit ...".
   '/products': {
     breadcrumb: 'Store / Products',
     subtitle: 'Edit prices, stock and visibility from one list.',
   },
+  // Dynamic routes: {name} is filled in by getPageMeta(href, { name }).
+  '/products/new': {
+    breadcrumb: 'Store / Products / Add product',
+    title: 'Add product',
+    subtitle: 'New product · not saved yet',
+  },
+  '/products/[id]': {
+    breadcrumb: 'Store / Products / {name}',
+    title: '{name}',
+    subtitle: 'Edit product',
+  },
   '/inventory': {
     breadcrumb: 'Store / Inventory',
-    subtitle: 'Stock levels and items below reorder level.',
+    subtitle: 'Track stock across warehouses. Reorder before products run out.',
   },
   '/purchase-orders': {
     breadcrumb: 'Store / Purchase orders',
@@ -65,28 +81,39 @@ const PAGES: Record<string, PageConfig> = {
   // People
   '/customers': {
     breadcrumb: 'People / Customers',
-    subtitle: 'Business customers, their sites and contacts.',
+    subtitle: 'Business customers. See orders, sites, balances and history.',
   },
   '/staff': {
     breadcrumb: 'People / Staff',
-    subtitle: 'Housekeeping staff, shifts and availability.',
+    // The page puts "N people across M sites." in front, from the data.
+    subtitle: 'Attendance, performance and documents.',
   },
   '/complaints': {
     breadcrumb: 'People / Complaints',
-    subtitle: 'Customer complaints and how they were resolved.',
+    title: 'Complaints and support',
+    subtitle: 'Resolve issues quickly. Every ticket links to the booking and staff.',
   },
   // Business
-  '/finance': { breadcrumb: 'Business / Finance', subtitle: 'Payments, invoices and payouts.' },
+  '/finance': {
+    breadcrumb: 'Business / Finance',
+    subtitle: 'Revenue, expenses, invoices and GST in one view.',
+  },
   '/settings': {
     breadcrumb: 'Business / Settings',
-    subtitle: 'Company, cities, roles and notifications.',
+    subtitle: 'Team access, cities, invoicing and notifications.',
   },
 };
 
-export function getPageMeta(href: string): PageMeta {
+/**
+ * href is the route as written in the app folder, e.g. "/orders" or "/products/[id]".
+ * values fills {placeholders} in a dynamic route's breadcrumb, title and subtitle.
+ */
+export function getPageMeta(href: string, values: Record<string, string> = {}): PageMeta {
   const page = PAGES[href];
   if (!page) throw new Error(`No page config for ${href}`);
   const title = page.title ?? findNavItem(href)?.item.label;
   if (!title) throw new Error(`No title for ${href}: add it to the nav config or to PAGES`);
-  return { breadcrumb: page.breadcrumb, title, subtitle: page.subtitle };
+  const fill = (text: string) =>
+    text.replace(/\{(\w+)\}/g, (match, key: string) => values[key] ?? match);
+  return { breadcrumb: fill(page.breadcrumb), title: fill(title), subtitle: fill(page.subtitle) };
 }

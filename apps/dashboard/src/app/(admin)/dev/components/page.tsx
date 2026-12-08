@@ -12,10 +12,13 @@ import {
   UsersThree,
   Tray,
   CurrencyInr,
+  MagnifyingGlass,
 } from '@phosphor-icons/react/ssr';
 import { LineChart, type LineChartPoint } from '@/components/charts/LineChart';
 import { niceTicks } from '@/components/charts/scale';
+import { PageFrame } from '@/components/layout/PageFrame';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { ListEmptyState } from '@/components/list/ListEmptyState';
 import { Avatar, type AvatarSize, type AvatarTone } from '@/components/ui/Avatar';
 import { AvatarGroup } from '@/components/ui/AvatarGroup';
 import { Button, IconButton } from '@/components/ui/Button';
@@ -36,12 +39,14 @@ import { Tabs } from '@/components/ui/Tabs';
 import { Textarea } from '@/components/ui/Textarea';
 import {
   DataTableDemo,
+  FormPatternDemo,
   SelectionBarDemo,
   ListPatternDemo,
   MetricCardDemo,
   OverlayDemo,
   type DemoSite,
 } from './_demos';
+import { OverlayTriggersDemo, SkeletonDemo, ToastVariantsDemo } from './_overlayDemos';
 
 export const metadata: Metadata = { title: 'Components', robots: { index: false } };
 
@@ -120,17 +125,58 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 }
 
 /** Dev-only showcase of every shared UI component. Returns 404 in production builds. */
+const STATUS_OPTIONS = [
+  { value: 'active', label: 'Active' },
+  { value: 'draft', label: 'Draft' },
+  { value: 'archived', label: 'Archived' },
+];
+const SORT_OPTIONS = [
+  { value: 'newest', label: 'Newest first' },
+  { value: 'oldest', label: 'Oldest first' },
+  { value: 'value', label: 'Highest value' },
+];
+const CITY_OPTIONS = [
+  'Ahmedabad',
+  'Bengaluru',
+  'Bhopal',
+  'Chandigarh',
+  'Chennai',
+  'Coimbatore',
+  'Delhi',
+  'Goa',
+  'Guwahati',
+  'Hyderabad',
+  'Indore',
+  'Jaipur',
+  'Kochi',
+  'Kolkata',
+  'Lucknow',
+  'Mumbai',
+  'Mysuru',
+  'Nagpur',
+  'Nashik',
+  'Patna',
+  'Pune',
+  'Surat',
+  'Thiruvananthapuram',
+  'Vadodara',
+  'Visakhapatnam',
+].map((name) => ({ value: name.toLowerCase(), label: name }));
+
 export default function ComponentsShowcasePage() {
   if (process.env.NODE_ENV === 'production') notFound();
 
   return (
-    <>
-      <PageHeader
-        breadcrumb="Dev / Components"
-        title="Components"
-        subtitle="Every shared UI component in every variant and state. Development only, not in the nav."
-      />
-
+    <PageFrame
+      scroll="page"
+      header={
+        <PageHeader
+          breadcrumb="Dev / Components"
+          title="Components"
+          subtitle="Every shared UI component in every variant and state. Development only, not in the nav."
+        />
+      }
+    >
       <div className="grid grid-cols-2 gap-[var(--card-gap)]">
         <Section title="Button" wide>
           <Row label="primary">
@@ -376,6 +422,69 @@ export default function ComponentsShowcasePage() {
           </Field>
         </Section>
 
+        <Section title="Select (custom dropdown: click, Enter, Space or ArrowDown opens)" wide>
+          <div className="grid grid-cols-4 gap-x-6 gap-y-[18px]">
+            <Field label="Default" spacing="none">
+              {(p) => (
+                <Select
+                  {...p}
+                  defaultValue=""
+                  options={STATUS_OPTIONS}
+                  placeholder="Select status"
+                />
+              )}
+            </Field>
+            <Field label="Selected" spacing="none">
+              {(p) => <Select {...p} defaultValue="draft" options={STATUS_OPTIONS} />}
+            </Field>
+            <Field label="Disabled" spacing="none">
+              {(p) => <Select {...p} defaultValue="active" options={STATUS_OPTIONS} disabled />}
+            </Field>
+            <Field label="Error" error="Choose a status before saving." spacing="none">
+              {(p) => (
+                <Select
+                  {...p}
+                  defaultValue=""
+                  options={STATUS_OPTIONS}
+                  placeholder="Select status"
+                />
+              )}
+            </Field>
+            <Field label="Prefix label" spacing="none">
+              {(p) => (
+                <Select {...p} defaultValue="newest" options={SORT_OPTIONS} prefixLabel="Sort" />
+              )}
+            </Field>
+            <Field label="Long list (scrolls, type to jump)" spacing="none">
+              {(p) => <Select {...p} defaultValue="hyderabad" options={CITY_OPTIONS} />}
+            </Field>
+            <Field label="Disabled option" spacing="none">
+              {(p) => (
+                <Select {...p} defaultValue="all">
+                  <option value="all">All cities</option>
+                  <option value="hyderabad">Hyderabad</option>
+                  <option value="pune" disabled>
+                    Pune (planned)
+                  </option>
+                </Select>
+              )}
+            </Field>
+            <CardSm>
+              <Field label="Card tone" spacing="none">
+                {(p) => (
+                  <Select {...p} tone="card" defaultValue="active" options={STATUS_OPTIONS} />
+                )}
+              </Field>
+            </CardSm>
+          </div>
+          {/* Open: a static open state; the popup sits in the top layer. */}
+          <div className="mt-[18px] h-[200px] w-[240px]">
+            <Field label="Open" spacing="none">
+              {(p) => <Select {...p} defaultValue="draft" options={STATUS_OPTIONS} defaultOpen />}
+            </Field>
+          </div>
+        </Section>
+
         <Section title="Checkbox and Switch">
           <Row label="checkbox">
             <Checkbox aria-label="Unchecked" />
@@ -619,6 +728,7 @@ export default function ComponentsShowcasePage() {
               empty={
                 <EmptyState
                   as="h3"
+                  icon={MagnifyingGlass}
                   title="No sites match"
                   description="Clear the search or pick another status."
                 />
@@ -642,19 +752,60 @@ export default function ComponentsShowcasePage() {
           </div>
         </Section>
 
-        <Section title="EmptyState">
-          <EmptyState
-            title="No products yet"
-            description="Add your first product or import a CSV."
-            action={<Button href="/products">Add product</Button>}
-            as="h3"
-          />
+        <Section title="EmptyState and ListEmptyState" wide>
+          <div className="grid gap-4 md:grid-cols-3">
+            <Card>
+              <EmptyState
+                title="No products yet"
+                description="Add your first product or import a CSV."
+                illustration={<Illustration name="empty" height={96} />}
+                action={<Button href="/products/new">Add product</Button>}
+                as="h3"
+              />
+            </Card>
+            <Card>
+              <ListEmptyState
+                noun="products"
+                query="zzz"
+                clearSearch={{ href: '/dev/components' }}
+                filtered={false}
+                hasData
+                noData={{ description: '' }}
+              />
+            </Card>
+            <Card>
+              <ListEmptyState
+                noun="products"
+                query=""
+                filtered
+                clearFilters={{ href: '/dev/components' }}
+                hasData
+                noData={{ description: '' }}
+              />
+            </Card>
+          </div>
+        </Section>
+
+        <Section title="Form pattern: FormSection, ActionBar, MediaUploader" wide>
+          <FormPatternDemo illustration={<Illustration name="image-upload" height={52} />} />
         </Section>
 
         <Section title="Modal and Toast" wide>
           <OverlayDemo />
         </Section>
+
+        <Section title="Overlays: Menu, city switcher, notifications, quick search" wide>
+          <OverlayTriggersDemo />
+        </Section>
+
+        <Section title="Toast variants" wide>
+          <ToastVariantsDemo />
+        </Section>
+
+        <Section title="Skeleton (loading state)" wide>
+          <SkeletonDemo />
+        </Section>
       </div>
-    </>
+    </PageFrame>
   );
 }

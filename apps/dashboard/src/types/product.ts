@@ -24,6 +24,48 @@ export interface Product {
   vendor: string;
   /** Option summary shown after the unit, e.g. "3 variants" or "4 sizes". None for a single option. */
   options?: string;
+
+  // Product edit form (10-product-edit). All optional: products without them get empty fields.
+  description?: string;
+  /** Rupees: the struck-through "was" price. Above price when set. */
+  compareAtPrice?: number;
+  /** Rupees paid to the vendor per unit. */
+  cost?: number;
+  /** GST in percent, e.g. 18. */
+  gstRate?: number;
+  hsnCode?: string;
+  barcode?: string;
+  tags?: string[];
+  /** More photos after image (the main photo), paths under public/. */
+  gallery?: string[];
+  /** Who can buy it. Default: both. */
+  channels?: ProductChannel[];
+  /** Name of the option the variants differ by, e.g. "Size". */
+  variantOption?: string;
+  variants?: ProductVariant[];
+  /** Available stock per location; adds up to stock. Default: all in the main warehouse. */
+  locations?: ProductLocationStock[];
+  /** Last saved, local date and time: YYYY-MM-DDTHH:MM. */
+  updatedAt?: string;
+}
+
+/** retail: the customer app. contract: business customers on a contract. */
+export type ProductChannel = 'retail' | 'contract';
+
+export interface ProductVariant {
+  id: string;
+  /** Option value, e.g. "1 L". */
+  value: string;
+  /** Rupees. */
+  price: number;
+  sku: string;
+  stock: number;
+}
+
+export interface ProductLocationStock {
+  name: string;
+  /** Available units (on hand minus units reserved by orders still to pack). */
+  available: number;
 }
 
 /** Products page tabs (09-products). Low stock cuts across statuses; the others are statuses. */
@@ -83,4 +125,47 @@ export interface ProductSummary {
   vendors: string[];
   /** Below the reorder level. Matches Overview and the Inventory badge. */
   lowStock: number;
+}
+
+/** One location in the edit form's inventory table. */
+export interface ProductLocationRow extends ProductLocationStock {
+  /** Units held for orders still to pack. */
+  reserved: number;
+  /** available + reserved. */
+  onHand: number;
+}
+
+/** Everything the edit form shows for one product, defaults filled in. */
+export interface ProductDetail {
+  id: string;
+  name: string;
+  description: string;
+  status: ProductStatus;
+  price: number;
+  compareAtPrice: number | null;
+  cost: number | null;
+  gstRate: number | null;
+  hsnCode: string;
+  sku: string;
+  barcode: string;
+  reorderLevel: number;
+  category: string;
+  vendor: string;
+  tags: string[];
+  /** Main photo first. */
+  images: string[];
+  channels: ProductChannel[];
+  variantOption: string;
+  variants: ProductVariant[];
+  locations: ProductLocationRow[];
+  updatedAt: string | null;
+}
+
+/** Choices for the form's suggestion lists, from the products that exist. */
+export interface ProductFormOptions {
+  categories: string[];
+  vendors: string[];
+  statuses: ProductStatus[];
+  /** Location names, for a new product's inventory table. */
+  locations: string[];
 }

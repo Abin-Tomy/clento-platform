@@ -66,7 +66,7 @@ export function LineChart({
   return (
     <figure className="relative m-0">
       <div role="img" aria-label={summary} className="relative mr-[12px] ml-[45px]">
-        <div className="relative h-[158px]">
+        <div className="relative h-[var(--plot-h,158px)]">
           {yTicks.map((tick) => (
             <span
               key={tick.value}
@@ -159,37 +159,40 @@ export function LineChart({
       </div>
       {/* Hover and keyboard layer over the plot box (same insets as above). */}
       <div className="pointer-events-none absolute inset-x-0 top-0">
-        <div className="relative mr-[12px] ml-[45px] h-[158px]">
+        <div className="relative mr-[12px] ml-[45px] h-[var(--plot-h,158px)]">
           <ChartHover points={hover} label={exploreLabel} />
         </div>
       </div>
-      <table className="sr-only">
-        <caption>{table.caption}</caption>
-        <thead>
-          <tr>
-            {table.head.map((h) => (
-              <th key={h} scope="col">
-                {h}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {table.rows.map((row) => (
-            <tr key={row[0]}>
-              {row.map((cell, i) =>
-                i === 0 ? (
-                  <th key={i} scope="row">
-                    {cell}
-                  </th>
-                ) : (
-                  <td key={i}>{cell}</td>
-                ),
-              )}
+      {/* A table ignores sr-only's 1px height, so a wrapper hides it (else it adds scroll height). */}
+      <div className="sr-only">
+        <table>
+          <caption>{table.caption}</caption>
+          <thead>
+            <tr>
+              {table.head.map((h) => (
+                <th key={h} scope="col">
+                  {h}
+                </th>
+              ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {table.rows.map((row) => (
+              <tr key={row[0]}>
+                {row.map((cell, i) =>
+                  i === 0 ? (
+                    <th key={i} scope="row">
+                      {cell}
+                    </th>
+                  ) : (
+                    <td key={i}>{cell}</td>
+                  ),
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </figure>
   );
 }

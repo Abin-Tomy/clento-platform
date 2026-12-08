@@ -1,5 +1,6 @@
 import { Button } from '@/components/ui/Button';
 import { Illustration } from '@/components/ui/Illustration';
+import { LiveToPack } from '@/components/session/LiveToPack';
 import { countWord, formatNumber, formatTime } from '@/lib/format';
 
 export interface HeroCardProps {
@@ -28,8 +29,8 @@ export function HeroCard({ firstName, bookingsToday, ordersToPack, unassigned }:
           Hi {firstName},
         </h2>
         <p className="mt-[7px] text-[13px] leading-5 text-muted">
-          {formatNumber(bookingsToday)} bookings today and {formatNumber(ordersToPack)} orders to
-          pack. {staffLine}
+          {formatNumber(bookingsToday)} bookings today and{' '}
+          <LiveToPack scope="today" base={ordersToPack} /> orders to pack. {staffLine}
         </p>
         <Button href="/assign-staff" className="mt-[17px]">
           Assign staff

@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 import { FOCUS_RING } from '@/lib/ui';
 
@@ -36,6 +36,12 @@ export interface TabsProps {
   variant?: 'default' | 'segmented' | 'pill';
   /** Content placed left of the tab list on the same row, e.g. the card title. */
   leading?: ReactNode;
+  /**
+   * wrap (default): tabs wrap onto a new line when the row is too narrow. scroll: one line that
+   * scrolls sideways, the selected tab kept in view (16-complaints, where the card is narrower
+   * than its three tabs).
+   */
+  overflow?: 'wrap' | 'scroll';
   /** Classes for the tab panel. Defaults to a 16px top margin. */
   panelClassName?: string;
   className?: string;
@@ -53,6 +59,7 @@ export function Tabs({
   'aria-label': ariaLabel,
   variant = 'default',
   leading,
+  overflow = 'wrap',
   panelClassName = 'mt-4',
   className,
 }: TabsProps) {
@@ -86,6 +93,12 @@ export function Tabs({
   const tabId = (id: string) => `${baseId}-tab-${id}`;
   const panelId = (id: string) => `${baseId}-panel-${id}`;
 
+  // Scrolling row: bring the selected tab into view when it changes (clicks, arrows, the URL).
+  useEffect(() => {
+    if (overflow !== 'scroll' || selected === undefined) return;
+    tabRefs.current.get(selected)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [overflow, selected]);
+
   const segmented = variant === 'segmented';
   const pill = variant === 'pill';
 
@@ -94,7 +107,13 @@ export function Tabs({
       role="tablist"
       aria-label={ariaLabel}
       onKeyDown={onKeyDown}
-      className="flex flex-wrap items-center gap-[7px]"
+      className={cn(
+        'flex items-center gap-[7px]',
+        overflow === 'scroll'
+          ? // 4px of padding (cancelled by the negative margin) keeps the focus ring unclipped.
+            '-m-1 [scrollbar-width:none] flex-nowrap overflow-x-auto p-1 [&::-webkit-scrollbar]:hidden'
+          : 'flex-wrap',
+      )}
     >
       {items.map((item) => {
         const isActive = item.id === selected;

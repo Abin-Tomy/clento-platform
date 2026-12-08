@@ -17,6 +17,13 @@ export interface FieldProps {
   children: (control: FieldControlProps) => ReactNode;
   /** dark: label and error colours for the dark login panel (20). */
   tone?: 'light' | 'dark';
+  /**
+   * stack (default): consecutive Fields 18px apart. none: no margin, for Fields laid out by a
+   * parent grid or flex gap (10-product-edit).
+   */
+  spacing?: 'stack' | 'none';
+  /** Keep the label for screen readers only, when a heading already names the control. */
+  hideLabel?: boolean;
   className?: string;
 }
 
@@ -26,7 +33,16 @@ export interface FieldProps {
  *
  *   <Field label="Title" hint="Shown to customers">{(p) => <Input {...p} />}</Field>
  */
-export function Field({ label, hint, error, children, tone = 'light', className }: FieldProps) {
+export function Field({
+  label,
+  hint,
+  error,
+  children,
+  tone = 'light',
+  spacing = 'stack',
+  hideLabel = false,
+  className,
+}: FieldProps) {
   const dark = tone === 'dark';
   const id = useId();
   const hintId = hint ? `${id}-hint` : undefined;
@@ -37,13 +53,16 @@ export function Field({ label, hint, error, children, tone = 'light', className 
     <div
       className={cn(
         'flex flex-col',
-        dark ? 'gap-2.5 not-last:mb-4' : 'gap-1.5 not-last:mb-[18px]',
+        dark ? 'gap-2.5' : 'gap-1.5',
+        spacing === 'stack' && (dark ? 'not-last:mb-4' : 'not-last:mb-[18px]'),
         className,
       )}
     >
       <label
+        id={`${id}-label`}
         htmlFor={id}
         className={cn(
+          hideLabel && 'sr-only',
           dark ? 'pl-1.5 text-[13px] leading-4 text-white/85' : 'text-xs font-semibold text-ink',
         )}
       >

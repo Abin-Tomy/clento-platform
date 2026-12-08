@@ -14,6 +14,7 @@ export const orders: Order[] = [
     time: '07:02',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -29,6 +30,7 @@ export const orders: Order[] = [
     time: '07:06',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -48,6 +50,7 @@ export const orders: Order[] = [
     time: '07:32',
     status: 'delivered',
     payment: 'overdue',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -67,6 +70,7 @@ export const orders: Order[] = [
     time: '08:33',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -82,6 +86,7 @@ export const orders: Order[] = [
     time: '08:40',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -97,6 +102,7 @@ export const orders: Order[] = [
     time: '08:54',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'phenyl',
@@ -112,6 +118,7 @@ export const orders: Order[] = [
     time: '09:03',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'phenyl',
@@ -127,6 +134,7 @@ export const orders: Order[] = [
     time: '10:26',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -142,6 +150,7 @@ export const orders: Order[] = [
     time: '10:36',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -157,6 +166,7 @@ export const orders: Order[] = [
     time: '10:37',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -172,6 +182,7 @@ export const orders: Order[] = [
     time: '10:43',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -191,6 +202,7 @@ export const orders: Order[] = [
     time: '11:34',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'glass-cleaner',
@@ -206,6 +218,7 @@ export const orders: Order[] = [
     time: '11:47',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'phenyl',
@@ -221,6 +234,7 @@ export const orders: Order[] = [
     time: '12:32',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -236,6 +250,7 @@ export const orders: Order[] = [
     time: '12:37',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'garbage-bags',
@@ -255,6 +270,7 @@ export const orders: Order[] = [
     time: '13:32',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -274,6 +290,7 @@ export const orders: Order[] = [
     time: '13:37',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -293,6 +310,7 @@ export const orders: Order[] = [
     time: '14:08',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -312,6 +330,7 @@ export const orders: Order[] = [
     time: '14:30',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'phenyl',
@@ -327,6 +346,7 @@ export const orders: Order[] = [
     time: '16:21',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -346,6 +366,7 @@ export const orders: Order[] = [
     time: '16:21',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -369,6 +390,7 @@ export const orders: Order[] = [
     time: '16:31',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -384,6 +406,7 @@ export const orders: Order[] = [
     time: '16:37',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -399,6 +422,7 @@ export const orders: Order[] = [
     time: '16:53',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'garbage-bags',
@@ -418,6 +442,7 @@ export const orders: Order[] = [
     time: '16:53',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -441,6 +466,7 @@ export const orders: Order[] = [
     time: '17:17',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'hand-wash',
@@ -456,6 +482,7 @@ export const orders: Order[] = [
     time: '17:46',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -471,6 +498,7 @@ export const orders: Order[] = [
     time: '18:22',
     status: 'delivered',
     payment: 'overdue',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -490,6 +518,7 @@ export const orders: Order[] = [
     time: '18:33',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -505,6 +534,7 @@ export const orders: Order[] = [
     time: '18:40',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'garbage-bags',
@@ -528,6 +558,7 @@ export const orders: Order[] = [
     time: '18:42',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'hand-wash',
@@ -547,6 +578,7 @@ export const orders: Order[] = [
     time: '19:00',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -566,6 +598,7 @@ export const orders: Order[] = [
     time: '19:25',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -581,6 +614,7 @@ export const orders: Order[] = [
     time: '07:06',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -600,6 +634,7 @@ export const orders: Order[] = [
     time: '07:14',
     status: 'delivered',
     payment: 'overdue',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -615,6 +650,7 @@ export const orders: Order[] = [
     time: '07:46',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'garbage-bags',
@@ -638,6 +674,7 @@ export const orders: Order[] = [
     time: '08:29',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -653,6 +690,7 @@ export const orders: Order[] = [
     time: '08:56',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -668,6 +706,7 @@ export const orders: Order[] = [
     time: '09:10',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -683,6 +722,7 @@ export const orders: Order[] = [
     time: '09:27',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'hand-wash',
@@ -698,6 +738,7 @@ export const orders: Order[] = [
     time: '09:30',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -721,6 +762,7 @@ export const orders: Order[] = [
     time: '09:39',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -736,6 +778,7 @@ export const orders: Order[] = [
     time: '10:33',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -751,6 +794,7 @@ export const orders: Order[] = [
     time: '10:38',
     status: 'delivered',
     payment: 'overdue',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -766,6 +810,7 @@ export const orders: Order[] = [
     time: '10:58',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'glass-cleaner',
@@ -781,6 +826,7 @@ export const orders: Order[] = [
     time: '11:10',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -796,6 +842,7 @@ export const orders: Order[] = [
     time: '11:41',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -811,6 +858,7 @@ export const orders: Order[] = [
     time: '12:17',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -830,6 +878,7 @@ export const orders: Order[] = [
     time: '12:43',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'phenyl',
@@ -845,6 +894,7 @@ export const orders: Order[] = [
     time: '13:59',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -860,6 +910,7 @@ export const orders: Order[] = [
     time: '14:14',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'garbage-bags',
@@ -879,6 +930,7 @@ export const orders: Order[] = [
     time: '14:19',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'phenyl',
@@ -898,6 +950,7 @@ export const orders: Order[] = [
     time: '14:21',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'phenyl',
@@ -913,6 +966,7 @@ export const orders: Order[] = [
     time: '14:40',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'glass-cleaner',
@@ -936,6 +990,7 @@ export const orders: Order[] = [
     time: '15:21',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -951,6 +1006,7 @@ export const orders: Order[] = [
     time: '16:19',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -966,6 +1022,7 @@ export const orders: Order[] = [
     time: '16:22',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -981,6 +1038,7 @@ export const orders: Order[] = [
     time: '17:25',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -996,6 +1054,7 @@ export const orders: Order[] = [
     time: '17:31',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -1011,6 +1070,7 @@ export const orders: Order[] = [
     time: '18:25',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -1030,6 +1090,7 @@ export const orders: Order[] = [
     time: '18:30',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -1053,6 +1114,7 @@ export const orders: Order[] = [
     time: '19:26',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -1068,6 +1130,7 @@ export const orders: Order[] = [
     time: '07:29',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'phenyl',
@@ -1083,6 +1146,7 @@ export const orders: Order[] = [
     time: '09:08',
     status: 'returned',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -1106,6 +1170,7 @@ export const orders: Order[] = [
     time: '10:06',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -1129,6 +1194,7 @@ export const orders: Order[] = [
     time: '10:20',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -1148,6 +1214,7 @@ export const orders: Order[] = [
     time: '10:35',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -1171,6 +1238,7 @@ export const orders: Order[] = [
     time: '11:47',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -1190,6 +1258,7 @@ export const orders: Order[] = [
     time: '11:52',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'hand-wash',
@@ -1209,6 +1278,7 @@ export const orders: Order[] = [
     time: '11:54',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -1224,6 +1294,7 @@ export const orders: Order[] = [
     time: '12:13',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -1239,6 +1310,7 @@ export const orders: Order[] = [
     time: '12:34',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'garbage-bags',
@@ -1262,6 +1334,7 @@ export const orders: Order[] = [
     time: '12:54',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'phenyl',
@@ -1281,6 +1354,7 @@ export const orders: Order[] = [
     time: '13:59',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -1304,6 +1378,7 @@ export const orders: Order[] = [
     time: '14:05',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -1327,6 +1402,7 @@ export const orders: Order[] = [
     time: '14:08',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -1350,6 +1426,7 @@ export const orders: Order[] = [
     time: '14:09',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -1365,6 +1442,7 @@ export const orders: Order[] = [
     time: '14:14',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'hand-wash',
@@ -1380,6 +1458,7 @@ export const orders: Order[] = [
     time: '15:47',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -1395,6 +1474,7 @@ export const orders: Order[] = [
     time: '16:07',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -1414,6 +1494,7 @@ export const orders: Order[] = [
     time: '16:08',
     status: 'delivered',
     payment: 'overdue',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -1429,6 +1510,7 @@ export const orders: Order[] = [
     time: '16:31',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -1452,6 +1534,7 @@ export const orders: Order[] = [
     time: '17:20',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -1471,6 +1554,7 @@ export const orders: Order[] = [
     time: '17:41',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'glass-cleaner',
@@ -1490,6 +1574,7 @@ export const orders: Order[] = [
     time: '17:59',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -1505,6 +1590,7 @@ export const orders: Order[] = [
     time: '18:01',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -1528,6 +1614,7 @@ export const orders: Order[] = [
     time: '18:46',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -1543,6 +1630,7 @@ export const orders: Order[] = [
     time: '18:52',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -1562,6 +1650,7 @@ export const orders: Order[] = [
     time: '19:01',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -1577,6 +1666,7 @@ export const orders: Order[] = [
     time: '07:11',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'garbage-bags',
@@ -1596,6 +1686,7 @@ export const orders: Order[] = [
     time: '07:31',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -1611,6 +1702,7 @@ export const orders: Order[] = [
     time: '08:02',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -1626,6 +1718,7 @@ export const orders: Order[] = [
     time: '08:49',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -1641,6 +1734,7 @@ export const orders: Order[] = [
     time: '09:28',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -1660,6 +1754,7 @@ export const orders: Order[] = [
     time: '10:09',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -1679,6 +1774,7 @@ export const orders: Order[] = [
     time: '10:21',
     status: 'delivered',
     payment: 'overdue',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -1698,6 +1794,7 @@ export const orders: Order[] = [
     time: '10:23',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -1721,6 +1818,7 @@ export const orders: Order[] = [
     time: '11:06',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -1740,6 +1838,7 @@ export const orders: Order[] = [
     time: '11:10',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -1763,6 +1862,7 @@ export const orders: Order[] = [
     time: '11:22',
     status: 'returned',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'hand-wash',
@@ -1778,6 +1878,7 @@ export const orders: Order[] = [
     time: '11:35',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -1793,6 +1894,7 @@ export const orders: Order[] = [
     time: '13:58',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -1808,6 +1910,7 @@ export const orders: Order[] = [
     time: '14:45',
     status: 'delivered',
     payment: 'overdue',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -1831,6 +1934,7 @@ export const orders: Order[] = [
     time: '15:27',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -1846,6 +1950,7 @@ export const orders: Order[] = [
     time: '16:20',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'hand-wash',
@@ -1865,6 +1970,7 @@ export const orders: Order[] = [
     time: '16:41',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -1880,6 +1986,7 @@ export const orders: Order[] = [
     time: '17:32',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -1899,6 +2006,7 @@ export const orders: Order[] = [
     time: '17:52',
     status: 'returned',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -1914,6 +2022,7 @@ export const orders: Order[] = [
     time: '18:06',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -1929,6 +2038,7 @@ export const orders: Order[] = [
     time: '07:16',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -1952,6 +2062,7 @@ export const orders: Order[] = [
     time: '08:07',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'garbage-bags',
@@ -1967,6 +2078,7 @@ export const orders: Order[] = [
     time: '09:38',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -1990,6 +2102,7 @@ export const orders: Order[] = [
     time: '09:41',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'hand-wash',
@@ -2005,6 +2118,7 @@ export const orders: Order[] = [
     time: '11:10',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'phenyl',
@@ -2020,6 +2134,7 @@ export const orders: Order[] = [
     time: '11:13',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -2035,6 +2150,7 @@ export const orders: Order[] = [
     time: '11:21',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -2050,6 +2166,7 @@ export const orders: Order[] = [
     time: '11:38',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -2065,6 +2182,7 @@ export const orders: Order[] = [
     time: '13:22',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -2084,6 +2202,7 @@ export const orders: Order[] = [
     time: '14:18',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -2099,6 +2218,7 @@ export const orders: Order[] = [
     time: '14:19',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -2114,6 +2234,7 @@ export const orders: Order[] = [
     time: '14:23',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -2129,6 +2250,7 @@ export const orders: Order[] = [
     time: '14:49',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -2144,6 +2266,7 @@ export const orders: Order[] = [
     time: '14:55',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -2163,6 +2286,7 @@ export const orders: Order[] = [
     time: '15:04',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -2182,6 +2306,7 @@ export const orders: Order[] = [
     time: '15:16',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -2197,6 +2322,7 @@ export const orders: Order[] = [
     time: '16:20',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -2212,6 +2338,7 @@ export const orders: Order[] = [
     time: '16:49',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -2227,6 +2354,7 @@ export const orders: Order[] = [
     time: '16:51',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -2250,6 +2378,7 @@ export const orders: Order[] = [
     time: '18:53',
     status: 'delivered',
     payment: 'overdue',
+    method: 'razorpay',
     items: [
       {
         productId: 'hand-wash',
@@ -2265,6 +2394,7 @@ export const orders: Order[] = [
     time: '18:58',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -2280,6 +2410,7 @@ export const orders: Order[] = [
     time: '19:07',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'hand-wash',
@@ -2295,6 +2426,7 @@ export const orders: Order[] = [
     time: '19:25',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -2310,6 +2442,7 @@ export const orders: Order[] = [
     time: '07:22',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -2325,6 +2458,7 @@ export const orders: Order[] = [
     time: '08:03',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'phenyl',
@@ -2340,6 +2474,7 @@ export const orders: Order[] = [
     time: '08:36',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'hand-wash',
@@ -2359,6 +2494,7 @@ export const orders: Order[] = [
     time: '08:57',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -2374,6 +2510,7 @@ export const orders: Order[] = [
     time: '09:04',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -2389,6 +2526,7 @@ export const orders: Order[] = [
     time: '09:40',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -2412,6 +2550,7 @@ export const orders: Order[] = [
     time: '09:46',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'hand-wash',
@@ -2427,6 +2566,7 @@ export const orders: Order[] = [
     time: '10:14',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -2450,6 +2590,7 @@ export const orders: Order[] = [
     time: '10:26',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -2465,6 +2606,7 @@ export const orders: Order[] = [
     time: '10:44',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -2484,6 +2626,7 @@ export const orders: Order[] = [
     time: '10:48',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -2503,6 +2646,7 @@ export const orders: Order[] = [
     time: '10:55',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'hand-wash',
@@ -2522,6 +2666,7 @@ export const orders: Order[] = [
     time: '11:47',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -2541,6 +2686,7 @@ export const orders: Order[] = [
     time: '13:28',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -2560,6 +2706,7 @@ export const orders: Order[] = [
     time: '13:32',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'hand-wash',
@@ -2579,6 +2726,7 @@ export const orders: Order[] = [
     time: '14:48',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -2594,6 +2742,7 @@ export const orders: Order[] = [
     time: '15:00',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -2609,6 +2758,7 @@ export const orders: Order[] = [
     time: '15:34',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'phenyl',
@@ -2624,6 +2774,7 @@ export const orders: Order[] = [
     time: '15:35',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -2643,6 +2794,7 @@ export const orders: Order[] = [
     time: '15:42',
     status: 'delivered',
     payment: 'overdue',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -2658,6 +2810,7 @@ export const orders: Order[] = [
     time: '17:08',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'phenyl',
@@ -2673,6 +2826,7 @@ export const orders: Order[] = [
     time: '19:05',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -2688,6 +2842,7 @@ export const orders: Order[] = [
     time: '08:12',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'hand-wash',
@@ -2703,6 +2858,7 @@ export const orders: Order[] = [
     time: '08:12',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -2722,6 +2878,7 @@ export const orders: Order[] = [
     time: '08:21',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'phenyl',
@@ -2741,6 +2898,7 @@ export const orders: Order[] = [
     time: '08:32',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -2760,6 +2918,7 @@ export const orders: Order[] = [
     time: '08:39',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -2779,6 +2938,7 @@ export const orders: Order[] = [
     time: '10:47',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -2794,6 +2954,7 @@ export const orders: Order[] = [
     time: '11:33',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -2809,6 +2970,7 @@ export const orders: Order[] = [
     time: '11:39',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -2832,6 +2994,7 @@ export const orders: Order[] = [
     time: '12:25',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'phenyl',
@@ -2847,6 +3010,7 @@ export const orders: Order[] = [
     time: '12:37',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -2862,6 +3026,7 @@ export const orders: Order[] = [
     time: '13:10',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -2877,6 +3042,7 @@ export const orders: Order[] = [
     time: '15:02',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -2900,6 +3066,7 @@ export const orders: Order[] = [
     time: '15:09',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -2915,6 +3082,7 @@ export const orders: Order[] = [
     time: '16:03',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -2930,6 +3098,7 @@ export const orders: Order[] = [
     time: '16:38',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -2949,6 +3118,7 @@ export const orders: Order[] = [
     time: '16:42',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -2964,6 +3134,7 @@ export const orders: Order[] = [
     time: '16:47',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -2987,6 +3158,7 @@ export const orders: Order[] = [
     time: '16:49',
     status: 'delivered',
     payment: 'overdue',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -3010,6 +3182,7 @@ export const orders: Order[] = [
     time: '17:01',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -3029,6 +3202,7 @@ export const orders: Order[] = [
     time: '17:02',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -3052,6 +3226,7 @@ export const orders: Order[] = [
     time: '17:37',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -3067,6 +3242,7 @@ export const orders: Order[] = [
     time: '18:26',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -3086,6 +3262,7 @@ export const orders: Order[] = [
     time: '19:05',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -3101,6 +3278,7 @@ export const orders: Order[] = [
     time: '19:08',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -3116,6 +3294,7 @@ export const orders: Order[] = [
     time: '07:09',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -3131,6 +3310,7 @@ export const orders: Order[] = [
     time: '08:01',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -3146,6 +3326,7 @@ export const orders: Order[] = [
     time: '08:08',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -3165,6 +3346,7 @@ export const orders: Order[] = [
     time: '08:13',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -3184,6 +3366,7 @@ export const orders: Order[] = [
     time: '08:51',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -3199,6 +3382,7 @@ export const orders: Order[] = [
     time: '09:53',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -3218,6 +3402,7 @@ export const orders: Order[] = [
     time: '10:09',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -3241,6 +3426,7 @@ export const orders: Order[] = [
     time: '10:18',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'garbage-bags',
@@ -3256,6 +3442,7 @@ export const orders: Order[] = [
     time: '10:57',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -3275,6 +3462,7 @@ export const orders: Order[] = [
     time: '11:12',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'phenyl',
@@ -3290,6 +3478,7 @@ export const orders: Order[] = [
     time: '11:25',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -3305,6 +3494,7 @@ export const orders: Order[] = [
     time: '11:53',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -3328,6 +3518,7 @@ export const orders: Order[] = [
     time: '11:58',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'hand-wash',
@@ -3343,6 +3534,7 @@ export const orders: Order[] = [
     time: '13:00',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -3358,6 +3550,7 @@ export const orders: Order[] = [
     time: '13:51',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -3377,6 +3570,7 @@ export const orders: Order[] = [
     time: '14:16',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'phenyl',
@@ -3392,6 +3586,7 @@ export const orders: Order[] = [
     time: '14:23',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -3411,6 +3606,7 @@ export const orders: Order[] = [
     time: '14:27',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -3426,6 +3622,7 @@ export const orders: Order[] = [
     time: '14:53',
     status: 'delivered',
     payment: 'overdue',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -3445,6 +3642,7 @@ export const orders: Order[] = [
     time: '16:16',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'glass-cleaner',
@@ -3464,6 +3662,7 @@ export const orders: Order[] = [
     time: '16:41',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -3483,6 +3682,7 @@ export const orders: Order[] = [
     time: '16:48',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -3498,6 +3698,7 @@ export const orders: Order[] = [
     time: '17:44',
     status: 'delivered',
     payment: 'overdue',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -3521,6 +3722,7 @@ export const orders: Order[] = [
     time: '17:56',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -3540,6 +3742,7 @@ export const orders: Order[] = [
     time: '18:31',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'hand-wash',
@@ -3559,6 +3762,7 @@ export const orders: Order[] = [
     time: '18:40',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'hand-wash',
@@ -3574,6 +3778,7 @@ export const orders: Order[] = [
     time: '18:47',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -3593,6 +3798,7 @@ export const orders: Order[] = [
     time: '07:16',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -3616,6 +3822,7 @@ export const orders: Order[] = [
     time: '08:21',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -3635,6 +3842,7 @@ export const orders: Order[] = [
     time: '08:26',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'phenyl',
@@ -3650,6 +3858,7 @@ export const orders: Order[] = [
     time: '09:49',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -3669,6 +3878,7 @@ export const orders: Order[] = [
     time: '10:59',
     status: 'returned',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -3684,6 +3894,7 @@ export const orders: Order[] = [
     time: '11:18',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -3699,6 +3910,7 @@ export const orders: Order[] = [
     time: '11:22',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -3714,6 +3926,7 @@ export const orders: Order[] = [
     time: '12:14',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -3733,6 +3946,7 @@ export const orders: Order[] = [
     time: '12:15',
     status: 'delivered',
     payment: 'overdue',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -3748,6 +3962,7 @@ export const orders: Order[] = [
     time: '12:15',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'phenyl',
@@ -3763,6 +3978,7 @@ export const orders: Order[] = [
     time: '12:46',
     status: 'delivered',
     payment: 'overdue',
+    method: 'razorpay',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -3778,6 +3994,7 @@ export const orders: Order[] = [
     time: '13:07',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -3793,6 +4010,7 @@ export const orders: Order[] = [
     time: '13:08',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -3808,6 +4026,7 @@ export const orders: Order[] = [
     time: '13:11',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -3827,6 +4046,7 @@ export const orders: Order[] = [
     time: '13:24',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -3842,6 +4062,7 @@ export const orders: Order[] = [
     time: '13:42',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -3861,6 +4082,7 @@ export const orders: Order[] = [
     time: '14:35',
     status: 'delivered',
     payment: 'overdue',
+    method: 'razorpay',
     items: [
       {
         productId: 'garbage-bags',
@@ -3880,6 +4102,7 @@ export const orders: Order[] = [
     time: '15:07',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'phenyl',
@@ -3899,6 +4122,7 @@ export const orders: Order[] = [
     time: '15:27',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -3922,6 +4146,7 @@ export const orders: Order[] = [
     time: '15:33',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -3937,6 +4162,7 @@ export const orders: Order[] = [
     time: '16:07',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -3956,6 +4182,7 @@ export const orders: Order[] = [
     time: '16:17',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -3979,6 +4206,7 @@ export const orders: Order[] = [
     time: '16:38',
     status: 'delivered',
     payment: 'overdue',
+    method: 'razorpay',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -3998,6 +4226,7 @@ export const orders: Order[] = [
     time: '17:09',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -4013,6 +4242,7 @@ export const orders: Order[] = [
     time: '17:10',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -4028,6 +4258,7 @@ export const orders: Order[] = [
     time: '17:53',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'glass-cleaner',
@@ -4043,6 +4274,7 @@ export const orders: Order[] = [
     time: '19:06',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -4058,6 +4290,7 @@ export const orders: Order[] = [
     time: '19:07',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'hand-wash',
@@ -4073,6 +4306,7 @@ export const orders: Order[] = [
     time: '19:30',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -4088,6 +4322,7 @@ export const orders: Order[] = [
     time: '07:08',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -4107,6 +4342,7 @@ export const orders: Order[] = [
     time: '07:31',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'hand-wash',
@@ -4122,6 +4358,7 @@ export const orders: Order[] = [
     time: '08:37',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'glass-cleaner',
@@ -4145,6 +4382,7 @@ export const orders: Order[] = [
     time: '09:58',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -4164,6 +4402,7 @@ export const orders: Order[] = [
     time: '10:00',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -4179,6 +4418,7 @@ export const orders: Order[] = [
     time: '10:31',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -4198,6 +4438,7 @@ export const orders: Order[] = [
     time: '11:00',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -4213,6 +4454,7 @@ export const orders: Order[] = [
     time: '11:09',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -4232,6 +4474,7 @@ export const orders: Order[] = [
     time: '11:14',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -4247,6 +4490,7 @@ export const orders: Order[] = [
     time: '11:35',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'hand-wash',
@@ -4266,6 +4510,7 @@ export const orders: Order[] = [
     time: '11:38',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'hand-wash',
@@ -4281,6 +4526,7 @@ export const orders: Order[] = [
     time: '11:38',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'glass-cleaner',
@@ -4296,6 +4542,7 @@ export const orders: Order[] = [
     time: '12:01',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -4311,6 +4558,7 @@ export const orders: Order[] = [
     time: '12:03',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'hand-wash',
@@ -4326,6 +4574,7 @@ export const orders: Order[] = [
     time: '12:03',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -4345,6 +4594,7 @@ export const orders: Order[] = [
     time: '12:57',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -4360,6 +4610,7 @@ export const orders: Order[] = [
     time: '14:19',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -4379,6 +4630,7 @@ export const orders: Order[] = [
     time: '14:50',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'hand-wash',
@@ -4394,6 +4646,7 @@ export const orders: Order[] = [
     time: '15:13',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -4417,6 +4670,7 @@ export const orders: Order[] = [
     time: '15:20',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -4436,6 +4690,7 @@ export const orders: Order[] = [
     time: '15:26',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -4455,6 +4710,7 @@ export const orders: Order[] = [
     time: '15:33',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'hand-wash',
@@ -4474,6 +4730,7 @@ export const orders: Order[] = [
     time: '15:45',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -4489,6 +4746,7 @@ export const orders: Order[] = [
     time: '15:53',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'glass-cleaner',
@@ -4504,6 +4762,7 @@ export const orders: Order[] = [
     time: '16:20',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -4523,6 +4782,7 @@ export const orders: Order[] = [
     time: '16:21',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'hand-wash',
@@ -4542,6 +4802,7 @@ export const orders: Order[] = [
     time: '16:22',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -4561,6 +4822,7 @@ export const orders: Order[] = [
     time: '17:28',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -4576,6 +4838,7 @@ export const orders: Order[] = [
     time: '17:30',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -4591,6 +4854,7 @@ export const orders: Order[] = [
     time: '18:35',
     status: 'delivered',
     payment: 'overdue',
+    method: 'razorpay',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -4606,6 +4870,7 @@ export const orders: Order[] = [
     time: '18:41',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -4621,6 +4886,7 @@ export const orders: Order[] = [
     time: '07:13',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -4636,6 +4902,7 @@ export const orders: Order[] = [
     time: '07:18',
     status: 'delivered',
     payment: 'overdue',
+    method: 'razorpay',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -4651,6 +4918,7 @@ export const orders: Order[] = [
     time: '07:39',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -4670,6 +4938,7 @@ export const orders: Order[] = [
     time: '07:57',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -4685,6 +4954,7 @@ export const orders: Order[] = [
     time: '08:08',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -4700,6 +4970,7 @@ export const orders: Order[] = [
     time: '08:14',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -4719,6 +4990,7 @@ export const orders: Order[] = [
     time: '08:55',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'hand-wash',
@@ -4738,6 +5010,7 @@ export const orders: Order[] = [
     time: '09:43',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -4757,6 +5030,7 @@ export const orders: Order[] = [
     time: '10:35',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -4772,6 +5046,7 @@ export const orders: Order[] = [
     time: '11:01',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -4787,6 +5062,7 @@ export const orders: Order[] = [
     time: '11:53',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -4806,6 +5082,7 @@ export const orders: Order[] = [
     time: '12:29',
     status: 'delivered',
     payment: 'overdue',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -4825,6 +5102,7 @@ export const orders: Order[] = [
     time: '13:19',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -4840,6 +5118,7 @@ export const orders: Order[] = [
     time: '14:17',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'phenyl',
@@ -4855,6 +5134,7 @@ export const orders: Order[] = [
     time: '14:27',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -4874,6 +5154,7 @@ export const orders: Order[] = [
     time: '14:40',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -4889,6 +5170,7 @@ export const orders: Order[] = [
     time: '14:50',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'hand-wash',
@@ -4904,6 +5186,7 @@ export const orders: Order[] = [
     time: '14:57',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -4919,6 +5202,7 @@ export const orders: Order[] = [
     time: '16:12',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -4934,6 +5218,7 @@ export const orders: Order[] = [
     time: '16:39',
     status: 'delivered',
     payment: 'overdue',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -4949,6 +5234,7 @@ export const orders: Order[] = [
     time: '17:14',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -4964,6 +5250,7 @@ export const orders: Order[] = [
     time: '17:17',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -4983,6 +5270,7 @@ export const orders: Order[] = [
     time: '17:27',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -4998,6 +5286,7 @@ export const orders: Order[] = [
     time: '17:27',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'glass-cleaner',
@@ -5013,6 +5302,7 @@ export const orders: Order[] = [
     time: '17:39',
     status: 'delivered',
     payment: 'overdue',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -5032,6 +5322,7 @@ export const orders: Order[] = [
     time: '17:58',
     status: 'delivered',
     payment: 'paid',
+    method: 'cash-upi',
     items: [
       {
         productId: 'floor-cleaner',
@@ -5047,6 +5338,7 @@ export const orders: Order[] = [
     time: '18:57',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -5062,6 +5354,7 @@ export const orders: Order[] = [
     time: '19:01',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -5077,6 +5370,7 @@ export const orders: Order[] = [
     time: '19:08',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -5096,6 +5390,7 @@ export const orders: Order[] = [
     time: '07:18',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -5111,6 +5406,7 @@ export const orders: Order[] = [
     time: '07:20',
     status: 'delivered',
     payment: 'overdue',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -5126,6 +5422,7 @@ export const orders: Order[] = [
     time: '07:24',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -5141,6 +5438,7 @@ export const orders: Order[] = [
     time: '07:46',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -5160,6 +5458,7 @@ export const orders: Order[] = [
     time: '08:03',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -5175,6 +5474,7 @@ export const orders: Order[] = [
     time: '08:10',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -5198,6 +5498,7 @@ export const orders: Order[] = [
     time: '08:18',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -5213,6 +5514,7 @@ export const orders: Order[] = [
     time: '08:25',
     status: 'delivered',
     payment: 'overdue',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -5232,6 +5534,7 @@ export const orders: Order[] = [
     time: '08:53',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -5247,6 +5550,7 @@ export const orders: Order[] = [
     time: '09:08',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -5262,6 +5566,7 @@ export const orders: Order[] = [
     time: '09:26',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -5277,6 +5582,7 @@ export const orders: Order[] = [
     time: '09:29',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -5292,6 +5598,7 @@ export const orders: Order[] = [
     time: '09:36',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -5307,6 +5614,7 @@ export const orders: Order[] = [
     time: '09:40',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -5322,6 +5630,7 @@ export const orders: Order[] = [
     time: '09:45',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -5337,6 +5646,7 @@ export const orders: Order[] = [
     time: '09:51',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -5360,6 +5670,7 @@ export const orders: Order[] = [
     time: '10:12',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -5383,6 +5694,7 @@ export const orders: Order[] = [
     time: '10:38',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'garbage-bags',
@@ -5398,6 +5710,7 @@ export const orders: Order[] = [
     time: '10:44',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -5413,6 +5726,7 @@ export const orders: Order[] = [
     time: '10:49',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -5428,6 +5742,7 @@ export const orders: Order[] = [
     time: '10:56',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'garbage-bags',
@@ -5447,6 +5762,7 @@ export const orders: Order[] = [
     time: '11:02',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -5466,6 +5782,7 @@ export const orders: Order[] = [
     time: '11:12',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -5489,6 +5806,7 @@ export const orders: Order[] = [
     time: '11:57',
     status: 'delivered',
     payment: 'overdue',
+    method: 'razorpay',
     items: [
       {
         productId: 'glass-cleaner',
@@ -5508,6 +5826,7 @@ export const orders: Order[] = [
     time: '12:42',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'hand-wash',
@@ -5523,6 +5842,7 @@ export const orders: Order[] = [
     time: '12:47',
     status: 'returned',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -5542,6 +5862,7 @@ export const orders: Order[] = [
     time: '12:48',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -5561,6 +5882,7 @@ export const orders: Order[] = [
     time: '13:01',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -5580,6 +5902,7 @@ export const orders: Order[] = [
     time: '14:15',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -5595,6 +5918,7 @@ export const orders: Order[] = [
     time: '14:35',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -5610,6 +5934,7 @@ export const orders: Order[] = [
     time: '14:37',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -5625,6 +5950,7 @@ export const orders: Order[] = [
     time: '14:39',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -5640,6 +5966,7 @@ export const orders: Order[] = [
     time: '15:16',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -5659,6 +5986,7 @@ export const orders: Order[] = [
     time: '15:16',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -5682,6 +6010,7 @@ export const orders: Order[] = [
     time: '16:39',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -5697,6 +6026,7 @@ export const orders: Order[] = [
     time: '17:28',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -5716,6 +6046,7 @@ export const orders: Order[] = [
     time: '18:28',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'phenyl',
@@ -5731,6 +6062,7 @@ export const orders: Order[] = [
     time: '07:08',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -5746,6 +6078,7 @@ export const orders: Order[] = [
     time: '07:17',
     status: 'delivered',
     payment: 'paid',
+    method: 'cash-upi',
     items: [
       {
         productId: 'floor-cleaner',
@@ -5765,6 +6098,7 @@ export const orders: Order[] = [
     time: '07:43',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -5784,6 +6118,7 @@ export const orders: Order[] = [
     time: '08:56',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -5807,6 +6142,7 @@ export const orders: Order[] = [
     time: '09:21',
     status: 'delivered',
     payment: 'paid',
+    method: 'cash-upi',
     items: [
       {
         productId: 'floor-cleaner',
@@ -5822,6 +6158,7 @@ export const orders: Order[] = [
     time: '09:37',
     status: 'delivered',
     payment: 'overdue',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -5837,6 +6174,7 @@ export const orders: Order[] = [
     time: '09:56',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -5852,6 +6190,7 @@ export const orders: Order[] = [
     time: '10:13',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'glass-cleaner',
@@ -5867,6 +6206,7 @@ export const orders: Order[] = [
     time: '10:40',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -5886,6 +6226,7 @@ export const orders: Order[] = [
     time: '10:43',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -5905,6 +6246,7 @@ export const orders: Order[] = [
     time: '11:05',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -5920,6 +6262,7 @@ export const orders: Order[] = [
     time: '11:51',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -5935,6 +6278,7 @@ export const orders: Order[] = [
     time: '11:57',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -5950,6 +6294,7 @@ export const orders: Order[] = [
     time: '12:04',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -5969,6 +6314,7 @@ export const orders: Order[] = [
     time: '12:06',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -5984,6 +6330,7 @@ export const orders: Order[] = [
     time: '12:47',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -6007,6 +6354,7 @@ export const orders: Order[] = [
     time: '12:48',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -6022,6 +6370,7 @@ export const orders: Order[] = [
     time: '12:59',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -6037,6 +6386,7 @@ export const orders: Order[] = [
     time: '13:07',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -6052,6 +6402,7 @@ export const orders: Order[] = [
     time: '13:28',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -6071,6 +6422,7 @@ export const orders: Order[] = [
     time: '13:34',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'hand-wash',
@@ -6090,6 +6442,7 @@ export const orders: Order[] = [
     time: '13:39',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -6109,6 +6462,7 @@ export const orders: Order[] = [
     time: '13:57',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -6128,6 +6482,7 @@ export const orders: Order[] = [
     time: '14:09',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -6147,6 +6502,7 @@ export const orders: Order[] = [
     time: '14:21',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -6162,6 +6518,7 @@ export const orders: Order[] = [
     time: '14:33',
     status: 'delivered',
     payment: 'overdue',
+    method: 'cash-upi',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -6177,6 +6534,7 @@ export const orders: Order[] = [
     time: '15:03',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -6192,6 +6550,7 @@ export const orders: Order[] = [
     time: '15:04',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'phenyl',
@@ -6207,6 +6566,7 @@ export const orders: Order[] = [
     time: '15:13',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'glass-cleaner',
@@ -6222,6 +6582,7 @@ export const orders: Order[] = [
     time: '15:38',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -6241,6 +6602,7 @@ export const orders: Order[] = [
     time: '15:54',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -6264,6 +6626,7 @@ export const orders: Order[] = [
     time: '16:36',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -6283,6 +6646,7 @@ export const orders: Order[] = [
     time: '17:18',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -6298,6 +6662,7 @@ export const orders: Order[] = [
     time: '17:31',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -6317,6 +6682,7 @@ export const orders: Order[] = [
     time: '17:50',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -6332,6 +6698,7 @@ export const orders: Order[] = [
     time: '18:18',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -6351,6 +6718,7 @@ export const orders: Order[] = [
     time: '18:18',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -6370,6 +6738,7 @@ export const orders: Order[] = [
     time: '18:38',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -6385,6 +6754,7 @@ export const orders: Order[] = [
     time: '18:39',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -6404,6 +6774,7 @@ export const orders: Order[] = [
     time: '18:44',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -6423,6 +6794,7 @@ export const orders: Order[] = [
     time: '19:12',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -6446,6 +6818,7 @@ export const orders: Order[] = [
     time: '07:04',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -6461,6 +6834,7 @@ export const orders: Order[] = [
     time: '07:26',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -6476,6 +6850,7 @@ export const orders: Order[] = [
     time: '07:33',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -6491,6 +6866,7 @@ export const orders: Order[] = [
     time: '07:36',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'hand-wash',
@@ -6506,6 +6882,7 @@ export const orders: Order[] = [
     time: '07:48',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'hand-wash',
@@ -6525,6 +6902,7 @@ export const orders: Order[] = [
     time: '08:31',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -6540,6 +6918,7 @@ export const orders: Order[] = [
     time: '10:07',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -6555,6 +6934,7 @@ export const orders: Order[] = [
     time: '10:30',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -6570,6 +6950,7 @@ export const orders: Order[] = [
     time: '11:06',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -6589,6 +6970,7 @@ export const orders: Order[] = [
     time: '11:10',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -6604,6 +6986,7 @@ export const orders: Order[] = [
     time: '11:12',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -6619,6 +7002,7 @@ export const orders: Order[] = [
     time: '11:15',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -6634,6 +7018,7 @@ export const orders: Order[] = [
     time: '11:36',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -6653,6 +7038,7 @@ export const orders: Order[] = [
     time: '12:11',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -6672,6 +7058,7 @@ export const orders: Order[] = [
     time: '12:37',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -6687,6 +7074,7 @@ export const orders: Order[] = [
     time: '13:27',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -6706,6 +7094,7 @@ export const orders: Order[] = [
     time: '13:41',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -6721,6 +7110,7 @@ export const orders: Order[] = [
     time: '13:50',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'glass-cleaner',
@@ -6736,6 +7126,7 @@ export const orders: Order[] = [
     time: '14:11',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -6751,6 +7142,7 @@ export const orders: Order[] = [
     time: '14:19',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -6766,6 +7158,7 @@ export const orders: Order[] = [
     time: '15:05',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'glass-cleaner',
@@ -6785,6 +7178,7 @@ export const orders: Order[] = [
     time: '15:10',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -6800,6 +7194,7 @@ export const orders: Order[] = [
     time: '15:58',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -6819,6 +7214,7 @@ export const orders: Order[] = [
     time: '16:02',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -6838,6 +7234,7 @@ export const orders: Order[] = [
     time: '16:26',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'phenyl',
@@ -6853,6 +7250,7 @@ export const orders: Order[] = [
     time: '16:26',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -6868,6 +7266,7 @@ export const orders: Order[] = [
     time: '16:53',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -6887,6 +7286,7 @@ export const orders: Order[] = [
     time: '16:54',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -6902,6 +7302,7 @@ export const orders: Order[] = [
     time: '17:01',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -6917,6 +7318,7 @@ export const orders: Order[] = [
     time: '17:11',
     status: 'delivered',
     payment: 'paid',
+    method: 'cash-upi',
     items: [
       {
         productId: 'gloves',
@@ -6932,6 +7334,7 @@ export const orders: Order[] = [
     time: '17:17',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -6947,6 +7350,7 @@ export const orders: Order[] = [
     time: '17:18',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'hand-wash',
@@ -6966,6 +7370,7 @@ export const orders: Order[] = [
     time: '17:21',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -6981,6 +7386,7 @@ export const orders: Order[] = [
     time: '18:09',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -6996,6 +7402,7 @@ export const orders: Order[] = [
     time: '18:16',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -7019,6 +7426,7 @@ export const orders: Order[] = [
     time: '18:20',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -7042,6 +7450,7 @@ export const orders: Order[] = [
     time: '18:23',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'phenyl',
@@ -7061,6 +7470,7 @@ export const orders: Order[] = [
     time: '18:28',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -7080,6 +7490,7 @@ export const orders: Order[] = [
     time: '18:57',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'garbage-bags',
@@ -7095,6 +7506,7 @@ export const orders: Order[] = [
     time: '19:01',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -7110,6 +7522,7 @@ export const orders: Order[] = [
     time: '19:29',
     status: 'delivered',
     payment: 'overdue',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'phenyl',
@@ -7125,6 +7538,7 @@ export const orders: Order[] = [
     time: '07:20',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'hand-wash',
@@ -7140,6 +7554,7 @@ export const orders: Order[] = [
     time: '07:40',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'hand-wash',
@@ -7155,6 +7570,7 @@ export const orders: Order[] = [
     time: '08:19',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -7170,6 +7586,7 @@ export const orders: Order[] = [
     time: '08:28',
     status: 'delivered',
     payment: 'paid',
+    method: 'cash-upi',
     items: [
       {
         productId: 'hand-wash',
@@ -7185,6 +7602,7 @@ export const orders: Order[] = [
     time: '09:22',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -7204,6 +7622,7 @@ export const orders: Order[] = [
     time: '09:24',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'phenyl',
@@ -7219,6 +7638,7 @@ export const orders: Order[] = [
     time: '09:27',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -7238,6 +7658,7 @@ export const orders: Order[] = [
     time: '09:27',
     status: 'delivered',
     payment: 'overdue',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -7257,6 +7678,7 @@ export const orders: Order[] = [
     time: '09:40',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -7276,6 +7698,7 @@ export const orders: Order[] = [
     time: '10:22',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'phenyl',
@@ -7291,6 +7714,7 @@ export const orders: Order[] = [
     time: '11:26',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -7306,6 +7730,7 @@ export const orders: Order[] = [
     time: '11:45',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -7321,6 +7746,7 @@ export const orders: Order[] = [
     time: '12:06',
     status: 'delivered',
     payment: 'overdue',
+    method: 'cash-upi',
     items: [
       {
         productId: 'hand-wash',
@@ -7336,6 +7762,7 @@ export const orders: Order[] = [
     time: '12:12',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -7351,6 +7778,7 @@ export const orders: Order[] = [
     time: '12:36',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -7366,6 +7794,7 @@ export const orders: Order[] = [
     time: '12:40',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -7381,6 +7810,7 @@ export const orders: Order[] = [
     time: '12:44',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -7400,6 +7830,7 @@ export const orders: Order[] = [
     time: '13:16',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'hand-wash',
@@ -7415,6 +7846,7 @@ export const orders: Order[] = [
     time: '13:48',
     status: 'returned',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -7438,6 +7870,7 @@ export const orders: Order[] = [
     time: '13:56',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -7461,6 +7894,7 @@ export const orders: Order[] = [
     time: '14:02',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -7476,6 +7910,7 @@ export const orders: Order[] = [
     time: '14:15',
     status: 'delivered',
     payment: 'paid',
+    method: 'cash-upi',
     items: [
       {
         productId: 'gloves',
@@ -7495,6 +7930,7 @@ export const orders: Order[] = [
     time: '14:16',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -7510,6 +7946,7 @@ export const orders: Order[] = [
     time: '14:23',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -7525,6 +7962,7 @@ export const orders: Order[] = [
     time: '14:48',
     status: 'delivered',
     payment: 'paid',
+    method: 'cash-upi',
     items: [
       {
         productId: 'gloves',
@@ -7544,6 +7982,7 @@ export const orders: Order[] = [
     time: '14:50',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -7563,6 +8002,7 @@ export const orders: Order[] = [
     time: '15:08',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'hand-wash',
@@ -7578,6 +8018,7 @@ export const orders: Order[] = [
     time: '15:18',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -7597,6 +8038,7 @@ export const orders: Order[] = [
     time: '15:28',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -7616,6 +8058,7 @@ export const orders: Order[] = [
     time: '15:39',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -7635,6 +8078,7 @@ export const orders: Order[] = [
     time: '15:48',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -7650,6 +8094,7 @@ export const orders: Order[] = [
     time: '15:49',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -7673,6 +8118,7 @@ export const orders: Order[] = [
     time: '15:52',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -7692,6 +8138,7 @@ export const orders: Order[] = [
     time: '15:54',
     status: 'returned',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -7707,6 +8154,7 @@ export const orders: Order[] = [
     time: '16:29',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -7722,6 +8170,7 @@ export const orders: Order[] = [
     time: '16:58',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'hand-wash',
@@ -7737,6 +8186,7 @@ export const orders: Order[] = [
     time: '17:13',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'phenyl',
@@ -7752,6 +8202,7 @@ export const orders: Order[] = [
     time: '17:34',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'phenyl',
@@ -7767,6 +8218,7 @@ export const orders: Order[] = [
     time: '18:09',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -7782,6 +8234,7 @@ export const orders: Order[] = [
     time: '19:22',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -7797,6 +8250,7 @@ export const orders: Order[] = [
     time: '19:24',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -7812,6 +8266,7 @@ export const orders: Order[] = [
     time: '07:07',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -7827,6 +8282,7 @@ export const orders: Order[] = [
     time: '08:01',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'garbage-bags',
@@ -7842,6 +8298,7 @@ export const orders: Order[] = [
     time: '08:07',
     status: 'returned',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -7861,6 +8318,7 @@ export const orders: Order[] = [
     time: '08:30',
     status: 'delivered',
     payment: 'pending',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -7876,6 +8334,7 @@ export const orders: Order[] = [
     time: '08:43',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -7891,6 +8350,7 @@ export const orders: Order[] = [
     time: '09:11',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -7906,6 +8366,7 @@ export const orders: Order[] = [
     time: '09:19',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -7929,6 +8390,7 @@ export const orders: Order[] = [
     time: '09:28',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -7944,6 +8406,7 @@ export const orders: Order[] = [
     time: '10:15',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -7959,6 +8422,7 @@ export const orders: Order[] = [
     time: '10:53',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -7978,6 +8442,7 @@ export const orders: Order[] = [
     time: '10:59',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -7993,6 +8458,7 @@ export const orders: Order[] = [
     time: '11:00',
     status: 'delivered',
     payment: 'pending',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -8008,6 +8474,7 @@ export const orders: Order[] = [
     time: '11:11',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -8023,6 +8490,7 @@ export const orders: Order[] = [
     time: '11:16',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -8042,6 +8510,7 @@ export const orders: Order[] = [
     time: '11:19',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -8061,6 +8530,7 @@ export const orders: Order[] = [
     time: '11:36',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -8080,6 +8550,7 @@ export const orders: Order[] = [
     time: '12:15',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -8099,6 +8570,7 @@ export const orders: Order[] = [
     time: '12:24',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -8114,6 +8586,7 @@ export const orders: Order[] = [
     time: '12:30',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'phenyl',
@@ -8129,6 +8602,7 @@ export const orders: Order[] = [
     time: '12:38',
     status: 'delivered',
     payment: 'pending',
+    method: 'razorpay',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -8144,6 +8618,7 @@ export const orders: Order[] = [
     time: '12:59',
     status: 'delivered',
     payment: 'pending',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -8159,6 +8634,7 @@ export const orders: Order[] = [
     time: '13:03',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -8178,6 +8654,7 @@ export const orders: Order[] = [
     time: '13:20',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -8193,6 +8670,7 @@ export const orders: Order[] = [
     time: '14:10',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -8212,6 +8690,7 @@ export const orders: Order[] = [
     time: '14:14',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'hand-wash',
@@ -8231,6 +8710,7 @@ export const orders: Order[] = [
     time: '14:20',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -8254,6 +8734,7 @@ export const orders: Order[] = [
     time: '15:12',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -8269,6 +8750,7 @@ export const orders: Order[] = [
     time: '16:27',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -8288,6 +8770,7 @@ export const orders: Order[] = [
     time: '17:07',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'glass-cleaner',
@@ -8307,6 +8790,7 @@ export const orders: Order[] = [
     time: '17:13',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -8326,6 +8810,7 @@ export const orders: Order[] = [
     time: '17:29',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -8345,6 +8830,7 @@ export const orders: Order[] = [
     time: '17:29',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -8364,6 +8850,7 @@ export const orders: Order[] = [
     time: '17:37',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -8379,6 +8866,7 @@ export const orders: Order[] = [
     time: '17:48',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -8398,6 +8886,7 @@ export const orders: Order[] = [
     time: '17:48',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'glass-cleaner',
@@ -8417,6 +8906,7 @@ export const orders: Order[] = [
     time: '18:04',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -8436,6 +8926,7 @@ export const orders: Order[] = [
     time: '18:14',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -8459,6 +8950,7 @@ export const orders: Order[] = [
     time: '18:43',
     status: 'delivered',
     payment: 'paid',
+    method: 'cash-upi',
     items: [
       {
         productId: 'glass-cleaner',
@@ -8474,6 +8966,7 @@ export const orders: Order[] = [
     time: '19:09',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'hand-wash',
@@ -8493,6 +8986,7 @@ export const orders: Order[] = [
     time: '19:12',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -8508,6 +9002,7 @@ export const orders: Order[] = [
     time: '19:27',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -8527,6 +9022,7 @@ export const orders: Order[] = [
     time: '07:35',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'garbage-bags',
@@ -8542,6 +9038,7 @@ export const orders: Order[] = [
     time: '07:39',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -8565,6 +9062,7 @@ export const orders: Order[] = [
     time: '07:41',
     status: 'delivered',
     payment: 'paid',
+    method: 'cash-upi',
     items: [
       {
         productId: 'glass-cleaner',
@@ -8584,6 +9082,7 @@ export const orders: Order[] = [
     time: '07:43',
     status: 'delivered',
     payment: 'pending',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -8603,6 +9102,7 @@ export const orders: Order[] = [
     time: '08:04',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -8622,6 +9122,7 @@ export const orders: Order[] = [
     time: '08:04',
     status: 'delivered',
     payment: 'paid',
+    method: 'cash-upi',
     items: [
       {
         productId: 'gloves',
@@ -8637,6 +9138,7 @@ export const orders: Order[] = [
     time: '08:11',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -8656,6 +9158,7 @@ export const orders: Order[] = [
     time: '08:13',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'phenyl',
@@ -8671,6 +9174,7 @@ export const orders: Order[] = [
     time: '08:50',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -8694,6 +9198,7 @@ export const orders: Order[] = [
     time: '09:07',
     status: 'delivered',
     payment: 'pending',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -8709,6 +9214,7 @@ export const orders: Order[] = [
     time: '09:26',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -8724,6 +9230,7 @@ export const orders: Order[] = [
     time: '10:25',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -8743,6 +9250,7 @@ export const orders: Order[] = [
     time: '10:33',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'phenyl',
@@ -8758,6 +9266,7 @@ export const orders: Order[] = [
     time: '11:12',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -8773,6 +9282,7 @@ export const orders: Order[] = [
     time: '12:54',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'phenyl',
@@ -8788,6 +9298,7 @@ export const orders: Order[] = [
     time: '13:14',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -8803,6 +9314,7 @@ export const orders: Order[] = [
     time: '13:28',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -8822,6 +9334,7 @@ export const orders: Order[] = [
     time: '13:37',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'glass-cleaner',
@@ -8837,6 +9350,7 @@ export const orders: Order[] = [
     time: '14:06',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -8852,6 +9366,7 @@ export const orders: Order[] = [
     time: '14:10',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'phenyl',
@@ -8867,6 +9382,7 @@ export const orders: Order[] = [
     time: '14:49',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -8886,6 +9402,7 @@ export const orders: Order[] = [
     time: '14:51',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -8901,6 +9418,7 @@ export const orders: Order[] = [
     time: '15:06',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -8916,6 +9434,7 @@ export const orders: Order[] = [
     time: '15:18',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -8931,6 +9450,7 @@ export const orders: Order[] = [
     time: '15:38',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -8946,6 +9466,7 @@ export const orders: Order[] = [
     time: '16:14',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'garbage-bags',
@@ -8969,6 +9490,7 @@ export const orders: Order[] = [
     time: '16:15',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'garbage-bags',
@@ -8988,6 +9510,7 @@ export const orders: Order[] = [
     time: '16:46',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -9007,6 +9530,7 @@ export const orders: Order[] = [
     time: '16:46',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -9022,6 +9546,7 @@ export const orders: Order[] = [
     time: '17:12',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -9037,6 +9562,7 @@ export const orders: Order[] = [
     time: '17:13',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'phenyl',
@@ -9056,6 +9582,7 @@ export const orders: Order[] = [
     time: '17:15',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -9075,6 +9602,7 @@ export const orders: Order[] = [
     time: '17:25',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -9090,6 +9618,7 @@ export const orders: Order[] = [
     time: '17:29',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -9105,6 +9634,7 @@ export const orders: Order[] = [
     time: '17:41',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -9124,6 +9654,7 @@ export const orders: Order[] = [
     time: '18:06',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'glass-cleaner',
@@ -9143,6 +9674,7 @@ export const orders: Order[] = [
     time: '18:51',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'phenyl',
@@ -9158,6 +9690,7 @@ export const orders: Order[] = [
     time: '18:55',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -9173,6 +9706,7 @@ export const orders: Order[] = [
     time: '19:26',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -9188,6 +9722,7 @@ export const orders: Order[] = [
     time: '07:25',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -9207,6 +9742,7 @@ export const orders: Order[] = [
     time: '07:33',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -9226,6 +9762,7 @@ export const orders: Order[] = [
     time: '07:42',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -9249,6 +9786,7 @@ export const orders: Order[] = [
     time: '07:53',
     status: 'delivered',
     payment: 'pending',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'phenyl',
@@ -9268,6 +9806,7 @@ export const orders: Order[] = [
     time: '08:28',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -9291,6 +9830,7 @@ export const orders: Order[] = [
     time: '08:34',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'phenyl',
@@ -9306,6 +9846,7 @@ export const orders: Order[] = [
     time: '09:52',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -9325,6 +9866,7 @@ export const orders: Order[] = [
     time: '10:09',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -9340,6 +9882,7 @@ export const orders: Order[] = [
     time: '10:13',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -9359,6 +9902,7 @@ export const orders: Order[] = [
     time: '10:20',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -9374,6 +9918,7 @@ export const orders: Order[] = [
     time: '10:20',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -9393,6 +9938,7 @@ export const orders: Order[] = [
     time: '10:54',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -9412,6 +9958,7 @@ export const orders: Order[] = [
     time: '11:06',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -9431,6 +9978,7 @@ export const orders: Order[] = [
     time: '11:15',
     status: 'delivered',
     payment: 'pending',
+    method: 'razorpay',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -9450,6 +9998,7 @@ export const orders: Order[] = [
     time: '11:58',
     status: 'delivered',
     payment: 'paid',
+    method: 'cash-upi',
     items: [
       {
         productId: 'floor-cleaner',
@@ -9469,6 +10018,7 @@ export const orders: Order[] = [
     time: '12:52',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -9488,6 +10038,7 @@ export const orders: Order[] = [
     time: '13:56',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -9507,6 +10058,7 @@ export const orders: Order[] = [
     time: '14:27',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'glass-cleaner',
@@ -9522,6 +10074,7 @@ export const orders: Order[] = [
     time: '14:47',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -9537,6 +10090,7 @@ export const orders: Order[] = [
     time: '15:10',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -9556,6 +10110,7 @@ export const orders: Order[] = [
     time: '15:16',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -9579,6 +10134,7 @@ export const orders: Order[] = [
     time: '16:04',
     status: 'delivered',
     payment: 'pending',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -9598,6 +10154,7 @@ export const orders: Order[] = [
     time: '16:25',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -9617,6 +10174,7 @@ export const orders: Order[] = [
     time: '16:45',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'garbage-bags',
@@ -9632,6 +10190,7 @@ export const orders: Order[] = [
     time: '17:00',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'phenyl',
@@ -9647,6 +10206,7 @@ export const orders: Order[] = [
     time: '17:07',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -9670,6 +10230,7 @@ export const orders: Order[] = [
     time: '17:25',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -9693,6 +10254,7 @@ export const orders: Order[] = [
     time: '17:40',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -9708,6 +10270,7 @@ export const orders: Order[] = [
     time: '17:46',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -9727,6 +10290,7 @@ export const orders: Order[] = [
     time: '18:38',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'garbage-bags',
@@ -9742,6 +10306,7 @@ export const orders: Order[] = [
     time: '18:56',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -9761,6 +10326,7 @@ export const orders: Order[] = [
     time: '19:17',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'hand-wash',
@@ -9776,6 +10342,7 @@ export const orders: Order[] = [
     time: '19:23',
     status: 'delivered',
     payment: 'paid',
+    method: 'cash-upi',
     items: [
       {
         productId: 'gloves',
@@ -9791,6 +10358,7 @@ export const orders: Order[] = [
     time: '07:00',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'hand-wash',
@@ -9806,6 +10374,7 @@ export const orders: Order[] = [
     time: '07:01',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -9821,6 +10390,7 @@ export const orders: Order[] = [
     time: '08:24',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -9836,6 +10406,7 @@ export const orders: Order[] = [
     time: '08:30',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -9851,6 +10422,7 @@ export const orders: Order[] = [
     time: '08:41',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'phenyl',
@@ -9866,6 +10438,7 @@ export const orders: Order[] = [
     time: '09:09',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'glass-cleaner',
@@ -9885,6 +10458,7 @@ export const orders: Order[] = [
     time: '10:00',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -9900,6 +10474,7 @@ export const orders: Order[] = [
     time: '10:06',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'hand-wash',
@@ -9915,6 +10490,7 @@ export const orders: Order[] = [
     time: '10:45',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'garbage-bags',
@@ -9938,6 +10514,7 @@ export const orders: Order[] = [
     time: '10:55',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -9961,6 +10538,7 @@ export const orders: Order[] = [
     time: '11:47',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -9980,6 +10558,7 @@ export const orders: Order[] = [
     time: '12:08',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -10003,6 +10582,7 @@ export const orders: Order[] = [
     time: '12:09',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -10022,6 +10602,7 @@ export const orders: Order[] = [
     time: '12:13',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'hand-wash',
@@ -10037,6 +10618,7 @@ export const orders: Order[] = [
     time: '12:35',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -10052,6 +10634,7 @@ export const orders: Order[] = [
     time: '13:01',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -10071,6 +10654,7 @@ export const orders: Order[] = [
     time: '13:03',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -10090,6 +10674,7 @@ export const orders: Order[] = [
     time: '13:15',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'garbage-bags',
@@ -10109,6 +10694,7 @@ export const orders: Order[] = [
     time: '13:28',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -10128,6 +10714,7 @@ export const orders: Order[] = [
     time: '14:33',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -10147,6 +10734,7 @@ export const orders: Order[] = [
     time: '15:04',
     status: 'delivered',
     payment: 'pending',
+    method: 'razorpay',
     items: [
       {
         productId: 'hand-wash',
@@ -10162,6 +10750,7 @@ export const orders: Order[] = [
     time: '15:43',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -10177,6 +10766,7 @@ export const orders: Order[] = [
     time: '15:46',
     status: 'returned',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -10192,6 +10782,7 @@ export const orders: Order[] = [
     time: '15:59',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -10207,6 +10798,7 @@ export const orders: Order[] = [
     time: '16:23',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -10226,6 +10818,7 @@ export const orders: Order[] = [
     time: '16:42',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -10249,6 +10842,7 @@ export const orders: Order[] = [
     time: '16:48',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -10264,6 +10858,7 @@ export const orders: Order[] = [
     time: '17:06',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -10279,6 +10874,7 @@ export const orders: Order[] = [
     time: '17:06',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -10298,6 +10894,7 @@ export const orders: Order[] = [
     time: '17:09',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'glass-cleaner',
@@ -10313,6 +10910,7 @@ export const orders: Order[] = [
     time: '17:25',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -10328,6 +10926,7 @@ export const orders: Order[] = [
     time: '17:26',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -10351,6 +10950,7 @@ export const orders: Order[] = [
     time: '17:37',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'garbage-bags',
@@ -10370,6 +10970,7 @@ export const orders: Order[] = [
     time: '18:18',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -10385,6 +10986,7 @@ export const orders: Order[] = [
     time: '18:26',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'hand-wash',
@@ -10404,6 +11006,7 @@ export const orders: Order[] = [
     time: '18:34',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -10419,6 +11022,7 @@ export const orders: Order[] = [
     time: '19:03',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'phenyl',
@@ -10438,6 +11042,7 @@ export const orders: Order[] = [
     time: '19:11',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'hand-wash',
@@ -10453,6 +11058,7 @@ export const orders: Order[] = [
     time: '07:13',
     status: 'delivered',
     payment: 'paid',
+    method: 'cash-upi',
     items: [
       {
         productId: 'glass-cleaner',
@@ -10468,6 +11074,7 @@ export const orders: Order[] = [
     time: '08:16',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'glass-cleaner',
@@ -10487,6 +11094,7 @@ export const orders: Order[] = [
     time: '09:13',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -10506,6 +11114,7 @@ export const orders: Order[] = [
     time: '09:38',
     status: 'delivered',
     payment: 'paid',
+    method: 'cash-upi',
     items: [
       {
         productId: 'glass-cleaner',
@@ -10521,6 +11130,7 @@ export const orders: Order[] = [
     time: '09:48',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'hand-wash',
@@ -10536,6 +11146,7 @@ export const orders: Order[] = [
     time: '09:56',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -10551,6 +11162,7 @@ export const orders: Order[] = [
     time: '10:02',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -10566,6 +11178,7 @@ export const orders: Order[] = [
     time: '10:06',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -10585,6 +11198,7 @@ export const orders: Order[] = [
     time: '10:22',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -10608,6 +11222,7 @@ export const orders: Order[] = [
     time: '10:41',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -10623,6 +11238,7 @@ export const orders: Order[] = [
     time: '11:00',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -10638,6 +11254,7 @@ export const orders: Order[] = [
     time: '11:59',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -10657,6 +11274,7 @@ export const orders: Order[] = [
     time: '12:29',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -10672,6 +11290,7 @@ export const orders: Order[] = [
     time: '13:02',
     status: 'delivered',
     payment: 'pending',
+    method: 'razorpay',
     items: [
       {
         productId: 'glass-cleaner',
@@ -10691,6 +11310,7 @@ export const orders: Order[] = [
     time: '13:20',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -10710,6 +11330,7 @@ export const orders: Order[] = [
     time: '13:52',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -10729,6 +11350,7 @@ export const orders: Order[] = [
     time: '14:16',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'glass-cleaner',
@@ -10744,6 +11366,7 @@ export const orders: Order[] = [
     time: '14:21',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -10767,6 +11390,7 @@ export const orders: Order[] = [
     time: '15:14',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -10782,6 +11406,7 @@ export const orders: Order[] = [
     time: '15:18',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -10797,6 +11422,7 @@ export const orders: Order[] = [
     time: '15:24',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'hand-wash',
@@ -10812,6 +11438,7 @@ export const orders: Order[] = [
     time: '15:28',
     status: 'delivered',
     payment: 'paid',
+    method: 'cash-upi',
     items: [
       {
         productId: 'phenyl',
@@ -10827,6 +11454,7 @@ export const orders: Order[] = [
     time: '15:49',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -10842,6 +11470,7 @@ export const orders: Order[] = [
     time: '16:11',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -10861,6 +11490,7 @@ export const orders: Order[] = [
     time: '16:57',
     status: 'delivered',
     payment: 'paid',
+    method: 'cash-upi',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -10876,6 +11506,7 @@ export const orders: Order[] = [
     time: '17:05',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'hand-wash',
@@ -10891,6 +11522,7 @@ export const orders: Order[] = [
     time: '17:17',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -10910,6 +11542,7 @@ export const orders: Order[] = [
     time: '17:51',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'garbage-bags',
@@ -10925,6 +11558,7 @@ export const orders: Order[] = [
     time: '18:14',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -10940,6 +11574,7 @@ export const orders: Order[] = [
     time: '18:16',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -10959,6 +11594,7 @@ export const orders: Order[] = [
     time: '18:43',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'garbage-bags',
@@ -10978,6 +11614,7 @@ export const orders: Order[] = [
     time: '18:52',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -10993,6 +11630,7 @@ export const orders: Order[] = [
     time: '19:06',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -11012,6 +11650,7 @@ export const orders: Order[] = [
     time: '19:22',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -11027,6 +11666,7 @@ export const orders: Order[] = [
     time: '19:27',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -11050,6 +11690,7 @@ export const orders: Order[] = [
     time: '07:02',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -11065,6 +11706,7 @@ export const orders: Order[] = [
     time: '07:36',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'glass-cleaner',
@@ -11088,6 +11730,7 @@ export const orders: Order[] = [
     time: '08:51',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'hand-wash',
@@ -11103,6 +11746,7 @@ export const orders: Order[] = [
     time: '08:55',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -11122,6 +11766,7 @@ export const orders: Order[] = [
     time: '09:39',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'phenyl',
@@ -11141,6 +11786,7 @@ export const orders: Order[] = [
     time: '10:10',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -11156,6 +11802,7 @@ export const orders: Order[] = [
     time: '10:18',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -11175,6 +11822,7 @@ export const orders: Order[] = [
     time: '10:43',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -11194,6 +11842,7 @@ export const orders: Order[] = [
     time: '11:16',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -11209,6 +11858,7 @@ export const orders: Order[] = [
     time: '11:46',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -11224,6 +11874,7 @@ export const orders: Order[] = [
     time: '11:58',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -11247,6 +11898,7 @@ export const orders: Order[] = [
     time: '11:58',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -11262,6 +11914,7 @@ export const orders: Order[] = [
     time: '12:05',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -11277,6 +11930,7 @@ export const orders: Order[] = [
     time: '12:06',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -11292,6 +11946,7 @@ export const orders: Order[] = [
     time: '12:43',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -11307,6 +11962,7 @@ export const orders: Order[] = [
     time: '12:44',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -11330,6 +11986,7 @@ export const orders: Order[] = [
     time: '12:59',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'phenyl',
@@ -11349,6 +12006,7 @@ export const orders: Order[] = [
     time: '13:21',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'phenyl',
@@ -11364,6 +12022,7 @@ export const orders: Order[] = [
     time: '13:24',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -11387,6 +12046,7 @@ export const orders: Order[] = [
     time: '14:10',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -11406,6 +12066,7 @@ export const orders: Order[] = [
     time: '14:56',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'glass-cleaner',
@@ -11421,6 +12082,7 @@ export const orders: Order[] = [
     time: '15:16',
     status: 'delivered',
     payment: 'pending',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -11444,6 +12106,7 @@ export const orders: Order[] = [
     time: '15:34',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'hand-wash',
@@ -11459,6 +12122,7 @@ export const orders: Order[] = [
     time: '15:53',
     status: 'returned',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -11482,6 +12146,7 @@ export const orders: Order[] = [
     time: '16:22',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'phenyl',
@@ -11497,6 +12162,7 @@ export const orders: Order[] = [
     time: '16:54',
     status: 'delivered',
     payment: 'paid',
+    method: 'cash-upi',
     items: [
       {
         productId: 'floor-cleaner',
@@ -11512,6 +12178,7 @@ export const orders: Order[] = [
     time: '17:44',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -11531,6 +12198,7 @@ export const orders: Order[] = [
     time: '17:48',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -11546,6 +12214,7 @@ export const orders: Order[] = [
     time: '18:36',
     status: 'delivered',
     payment: 'pending',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -11565,6 +12234,7 @@ export const orders: Order[] = [
     time: '18:44',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -11588,6 +12258,7 @@ export const orders: Order[] = [
     time: '18:55',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'phenyl',
@@ -11603,6 +12274,7 @@ export const orders: Order[] = [
     time: '07:33',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'glass-cleaner',
@@ -11622,6 +12294,7 @@ export const orders: Order[] = [
     time: '07:36',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -11637,6 +12310,7 @@ export const orders: Order[] = [
     time: '08:14',
     status: 'delivered',
     payment: 'pending',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -11652,6 +12326,7 @@ export const orders: Order[] = [
     time: '08:29',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'phenyl',
@@ -11667,6 +12342,7 @@ export const orders: Order[] = [
     time: '09:14',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'garbage-bags',
@@ -11686,6 +12362,7 @@ export const orders: Order[] = [
     time: '10:14',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -11709,6 +12386,7 @@ export const orders: Order[] = [
     time: '10:34',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'garbage-bags',
@@ -11728,6 +12406,7 @@ export const orders: Order[] = [
     time: '10:40',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -11747,6 +12426,7 @@ export const orders: Order[] = [
     time: '12:44',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -11762,6 +12442,7 @@ export const orders: Order[] = [
     time: '14:00',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'hand-wash',
@@ -11777,6 +12458,7 @@ export const orders: Order[] = [
     time: '14:32',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -11792,6 +12474,7 @@ export const orders: Order[] = [
     time: '15:15',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'hand-wash',
@@ -11807,6 +12490,7 @@ export const orders: Order[] = [
     time: '16:18',
     status: 'delivered',
     payment: 'paid',
+    method: 'cash-upi',
     items: [
       {
         productId: 'floor-cleaner',
@@ -11826,6 +12510,7 @@ export const orders: Order[] = [
     time: '17:00',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'phenyl',
@@ -11841,6 +12526,7 @@ export const orders: Order[] = [
     time: '17:08',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -11860,6 +12546,7 @@ export const orders: Order[] = [
     time: '17:47',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -11875,6 +12562,7 @@ export const orders: Order[] = [
     time: '18:03',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -11898,6 +12586,7 @@ export const orders: Order[] = [
     time: '18:03',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'hand-wash',
@@ -11913,6 +12602,7 @@ export const orders: Order[] = [
     time: '18:36',
     status: 'delivered',
     payment: 'paid',
+    method: 'cash-upi',
     items: [
       {
         productId: 'glass-cleaner',
@@ -11928,6 +12618,7 @@ export const orders: Order[] = [
     time: '07:59',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -11951,6 +12642,7 @@ export const orders: Order[] = [
     time: '08:03',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -11974,6 +12666,7 @@ export const orders: Order[] = [
     time: '08:37',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -11989,6 +12682,7 @@ export const orders: Order[] = [
     time: '09:08',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -12004,6 +12698,7 @@ export const orders: Order[] = [
     time: '09:30',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -12027,6 +12722,7 @@ export const orders: Order[] = [
     time: '09:44',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -12050,6 +12746,7 @@ export const orders: Order[] = [
     time: '09:45',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -12069,6 +12766,7 @@ export const orders: Order[] = [
     time: '09:56',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -12084,6 +12782,7 @@ export const orders: Order[] = [
     time: '09:58',
     status: 'delivered',
     payment: 'pending',
+    method: 'razorpay',
     items: [
       {
         productId: 'garbage-bags',
@@ -12103,6 +12802,7 @@ export const orders: Order[] = [
     time: '10:20',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -12122,6 +12822,7 @@ export const orders: Order[] = [
     time: '12:09',
     status: 'delivered',
     payment: 'pending',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -12137,6 +12838,7 @@ export const orders: Order[] = [
     time: '12:31',
     status: 'delivered',
     payment: 'paid',
+    method: 'cash-upi',
     items: [
       {
         productId: 'floor-cleaner',
@@ -12152,6 +12854,7 @@ export const orders: Order[] = [
     time: '12:55',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'hand-wash',
@@ -12167,6 +12870,7 @@ export const orders: Order[] = [
     time: '13:18',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -12186,6 +12890,7 @@ export const orders: Order[] = [
     time: '14:15',
     status: 'delivered',
     payment: 'paid',
+    method: 'cash-upi',
     items: [
       {
         productId: 'glass-cleaner',
@@ -12209,6 +12914,7 @@ export const orders: Order[] = [
     time: '14:49',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -12228,6 +12934,7 @@ export const orders: Order[] = [
     time: '14:49',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -12247,6 +12954,7 @@ export const orders: Order[] = [
     time: '15:05',
     status: 'delivered',
     payment: 'paid',
+    method: 'cash-upi',
     items: [
       {
         productId: 'glass-cleaner',
@@ -12262,6 +12970,7 @@ export const orders: Order[] = [
     time: '15:38',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'hand-wash',
@@ -12277,6 +12986,7 @@ export const orders: Order[] = [
     time: '16:01',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -12292,6 +13002,7 @@ export const orders: Order[] = [
     time: '16:20',
     status: 'delivered',
     payment: 'paid',
+    method: 'cash-upi',
     items: [
       {
         productId: 'glass-cleaner',
@@ -12311,6 +13022,7 @@ export const orders: Order[] = [
     time: '16:45',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -12330,6 +13042,7 @@ export const orders: Order[] = [
     time: '17:06',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -12353,6 +13066,7 @@ export const orders: Order[] = [
     time: '17:10',
     status: 'delivered',
     payment: 'pending',
+    method: 'cash-upi',
     items: [
       {
         productId: 'glass-cleaner',
@@ -12368,6 +13082,7 @@ export const orders: Order[] = [
     time: '17:39',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -12383,6 +13098,7 @@ export const orders: Order[] = [
     time: '18:25',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -12402,6 +13118,7 @@ export const orders: Order[] = [
     time: '18:26',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -12421,6 +13138,7 @@ export const orders: Order[] = [
     time: '18:44',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -12440,6 +13158,7 @@ export const orders: Order[] = [
     time: '07:34',
     status: 'returned',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -12459,6 +13178,7 @@ export const orders: Order[] = [
     time: '08:45',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'hand-wash',
@@ -12478,6 +13198,7 @@ export const orders: Order[] = [
     time: '09:03',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -12497,6 +13218,7 @@ export const orders: Order[] = [
     time: '09:36',
     status: 'delivered',
     payment: 'pending',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -12520,6 +13242,7 @@ export const orders: Order[] = [
     time: '09:45',
     status: 'returned',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'glass-cleaner',
@@ -12535,6 +13258,7 @@ export const orders: Order[] = [
     time: '10:37',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -12558,6 +13282,7 @@ export const orders: Order[] = [
     time: '11:00',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -12577,6 +13302,7 @@ export const orders: Order[] = [
     time: '11:11',
     status: 'delivered',
     payment: 'paid',
+    method: 'cash-upi',
     items: [
       {
         productId: 'gloves',
@@ -12592,6 +13318,7 @@ export const orders: Order[] = [
     time: '12:11',
     status: 'delivered',
     payment: 'pending',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -12615,6 +13342,7 @@ export const orders: Order[] = [
     time: '14:25',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -12630,6 +13358,7 @@ export const orders: Order[] = [
     time: '15:15',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -12645,6 +13374,7 @@ export const orders: Order[] = [
     time: '16:51',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'glass-cleaner',
@@ -12664,6 +13394,7 @@ export const orders: Order[] = [
     time: '16:56',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -12679,6 +13410,7 @@ export const orders: Order[] = [
     time: '17:09',
     status: 'delivered',
     payment: 'paid',
+    method: 'cash-upi',
     items: [
       {
         productId: 'garbage-bags',
@@ -12694,6 +13426,7 @@ export const orders: Order[] = [
     time: '17:52',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -12709,6 +13442,7 @@ export const orders: Order[] = [
     time: '17:59',
     status: 'delivered',
     payment: 'pending',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -12728,6 +13462,7 @@ export const orders: Order[] = [
     time: '18:26',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -12743,6 +13478,7 @@ export const orders: Order[] = [
     time: '18:29',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -12758,6 +13494,7 @@ export const orders: Order[] = [
     time: '18:40',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -12773,6 +13510,7 @@ export const orders: Order[] = [
     time: '18:58',
     status: 'delivered',
     payment: 'paid',
+    method: 'cash-upi',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -12788,6 +13526,7 @@ export const orders: Order[] = [
     time: '19:03',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'hand-wash',
@@ -12803,6 +13542,7 @@ export const orders: Order[] = [
     time: '19:06',
     status: 'returned',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -12818,6 +13558,7 @@ export const orders: Order[] = [
     time: '19:22',
     status: 'delivered',
     payment: 'paid',
+    method: 'cash-upi',
     items: [
       {
         productId: 'glass-cleaner',
@@ -12833,6 +13574,7 @@ export const orders: Order[] = [
     time: '19:25',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -12848,6 +13590,7 @@ export const orders: Order[] = [
     time: '19:30',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -12871,6 +13614,7 @@ export const orders: Order[] = [
     time: '07:09',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -12886,6 +13630,7 @@ export const orders: Order[] = [
     time: '07:37',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -12901,6 +13646,7 @@ export const orders: Order[] = [
     time: '07:43',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -12916,6 +13662,7 @@ export const orders: Order[] = [
     time: '07:46',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -12935,6 +13682,7 @@ export const orders: Order[] = [
     time: '10:32',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -12950,6 +13698,7 @@ export const orders: Order[] = [
     time: '10:32',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -12973,6 +13722,7 @@ export const orders: Order[] = [
     time: '10:34',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -12992,6 +13742,7 @@ export const orders: Order[] = [
     time: '11:15',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -13011,6 +13762,7 @@ export const orders: Order[] = [
     time: '12:04',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -13026,6 +13778,7 @@ export const orders: Order[] = [
     time: '12:18',
     status: 'delivered',
     payment: 'pending',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -13045,6 +13798,7 @@ export const orders: Order[] = [
     time: '13:14',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -13068,6 +13822,7 @@ export const orders: Order[] = [
     time: '13:23',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'glass-cleaner',
@@ -13087,6 +13842,7 @@ export const orders: Order[] = [
     time: '13:35',
     status: 'delivered',
     payment: 'paid',
+    method: 'cash-upi',
     items: [
       {
         productId: 'floor-cleaner',
@@ -13106,6 +13862,7 @@ export const orders: Order[] = [
     time: '13:56',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -13121,6 +13878,7 @@ export const orders: Order[] = [
     time: '14:29',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'glass-cleaner',
@@ -13136,6 +13894,7 @@ export const orders: Order[] = [
     time: '16:47',
     status: 'delivered',
     payment: 'paid',
+    method: 'cash-upi',
     items: [
       {
         productId: 'hand-wash',
@@ -13151,6 +13910,7 @@ export const orders: Order[] = [
     time: '17:02',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -13166,6 +13926,7 @@ export const orders: Order[] = [
     time: '17:14',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -13189,6 +13950,7 @@ export const orders: Order[] = [
     time: '18:19',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'glass-cleaner',
@@ -13204,6 +13966,7 @@ export const orders: Order[] = [
     time: '08:38',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -13223,6 +13986,7 @@ export const orders: Order[] = [
     time: '09:34',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -13238,6 +14002,7 @@ export const orders: Order[] = [
     time: '09:48',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -13253,6 +14018,7 @@ export const orders: Order[] = [
     time: '10:17',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -13268,6 +14034,7 @@ export const orders: Order[] = [
     time: '10:36',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'hand-wash',
@@ -13283,6 +14050,7 @@ export const orders: Order[] = [
     time: '10:40',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'garbage-bags',
@@ -13306,6 +14074,7 @@ export const orders: Order[] = [
     time: '10:54',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'hand-wash',
@@ -13321,6 +14090,7 @@ export const orders: Order[] = [
     time: '11:01',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -13336,6 +14106,7 @@ export const orders: Order[] = [
     time: '11:01',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'garbage-bags',
@@ -13351,6 +14122,7 @@ export const orders: Order[] = [
     time: '11:03',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -13370,6 +14142,7 @@ export const orders: Order[] = [
     time: '12:37',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -13385,6 +14158,7 @@ export const orders: Order[] = [
     time: '14:03',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'hand-wash',
@@ -13400,6 +14174,7 @@ export const orders: Order[] = [
     time: '14:31',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -13419,6 +14194,7 @@ export const orders: Order[] = [
     time: '14:41',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -13438,6 +14214,7 @@ export const orders: Order[] = [
     time: '14:50',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'garbage-bags',
@@ -13453,6 +14230,7 @@ export const orders: Order[] = [
     time: '15:03',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -13468,6 +14246,7 @@ export const orders: Order[] = [
     time: '15:52',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -13483,6 +14262,7 @@ export const orders: Order[] = [
     time: '16:00',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -13498,6 +14278,7 @@ export const orders: Order[] = [
     time: '16:02',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -13513,6 +14294,7 @@ export const orders: Order[] = [
     time: '16:27',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'glass-cleaner',
@@ -13528,6 +14310,7 @@ export const orders: Order[] = [
     time: '16:27',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -13543,6 +14326,7 @@ export const orders: Order[] = [
     time: '16:30',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -13558,6 +14342,7 @@ export const orders: Order[] = [
     time: '17:08',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'phenyl',
@@ -13573,6 +14358,7 @@ export const orders: Order[] = [
     time: '17:32',
     status: 'delivered',
     payment: 'paid',
+    method: 'cash-upi',
     items: [
       {
         productId: 'garbage-bags',
@@ -13588,6 +14374,7 @@ export const orders: Order[] = [
     time: '19:18',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -13603,6 +14390,7 @@ export const orders: Order[] = [
     time: '07:01',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'phenyl',
@@ -13618,6 +14406,7 @@ export const orders: Order[] = [
     time: '07:09',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -13637,6 +14426,7 @@ export const orders: Order[] = [
     time: '07:10',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -13656,6 +14446,7 @@ export const orders: Order[] = [
     time: '07:27',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -13679,6 +14470,7 @@ export const orders: Order[] = [
     time: '08:04',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'garbage-bags',
@@ -13698,6 +14490,7 @@ export const orders: Order[] = [
     time: '08:05',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -13717,6 +14510,7 @@ export const orders: Order[] = [
     time: '08:55',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'hand-wash',
@@ -13732,6 +14526,7 @@ export const orders: Order[] = [
     time: '09:15',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -13751,6 +14546,7 @@ export const orders: Order[] = [
     time: '09:43',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -13770,6 +14566,7 @@ export const orders: Order[] = [
     time: '09:49',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -13789,6 +14586,7 @@ export const orders: Order[] = [
     time: '10:10',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'garbage-bags',
@@ -13804,6 +14602,7 @@ export const orders: Order[] = [
     time: '10:46',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -13819,6 +14618,7 @@ export const orders: Order[] = [
     time: '11:04',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'phenyl',
@@ -13834,6 +14634,7 @@ export const orders: Order[] = [
     time: '12:29',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'phenyl',
@@ -13849,6 +14650,7 @@ export const orders: Order[] = [
     time: '13:07',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'glass-cleaner',
@@ -13864,6 +14666,7 @@ export const orders: Order[] = [
     time: '13:08',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -13879,6 +14682,7 @@ export const orders: Order[] = [
     time: '13:45',
     status: 'delivered',
     payment: 'paid',
+    method: 'cash-upi',
     items: [
       {
         productId: 'hand-wash',
@@ -13902,6 +14706,7 @@ export const orders: Order[] = [
     time: '13:53',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -13917,6 +14722,7 @@ export const orders: Order[] = [
     time: '14:15',
     status: 'returned',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -13936,6 +14742,7 @@ export const orders: Order[] = [
     time: '14:24',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -13955,6 +14762,7 @@ export const orders: Order[] = [
     time: '14:36',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -13978,6 +14786,7 @@ export const orders: Order[] = [
     time: '15:03',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -13993,6 +14802,7 @@ export const orders: Order[] = [
     time: '16:19',
     status: 'delivered',
     payment: 'pending',
+    method: 'razorpay',
     items: [
       {
         productId: 'glass-cleaner',
@@ -14012,6 +14822,7 @@ export const orders: Order[] = [
     time: '16:27',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -14027,6 +14838,7 @@ export const orders: Order[] = [
     time: '16:36',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'hand-wash',
@@ -14042,6 +14854,7 @@ export const orders: Order[] = [
     time: '16:50',
     status: 'delivered',
     payment: 'paid',
+    method: 'cash-upi',
     items: [
       {
         productId: 'phenyl',
@@ -14057,6 +14870,7 @@ export const orders: Order[] = [
     time: '16:51',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -14076,6 +14890,7 @@ export const orders: Order[] = [
     time: '17:09',
     status: 'delivered',
     payment: 'pending',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -14099,6 +14914,7 @@ export const orders: Order[] = [
     time: '17:24',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -14118,6 +14934,7 @@ export const orders: Order[] = [
     time: '17:45',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -14133,6 +14950,7 @@ export const orders: Order[] = [
     time: '17:55',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -14148,6 +14966,7 @@ export const orders: Order[] = [
     time: '17:58',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -14163,6 +14982,7 @@ export const orders: Order[] = [
     time: '18:49',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'hand-wash',
@@ -14178,6 +14998,7 @@ export const orders: Order[] = [
     time: '18:56',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -14193,6 +15014,7 @@ export const orders: Order[] = [
     time: '18:59',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'phenyl',
@@ -14208,6 +15030,7 @@ export const orders: Order[] = [
     time: '19:06',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -14223,6 +15046,7 @@ export const orders: Order[] = [
     time: '07:31',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'phenyl',
@@ -14238,6 +15062,7 @@ export const orders: Order[] = [
     time: '07:51',
     status: 'delivered',
     payment: 'paid',
+    method: 'cash-upi',
     items: [
       {
         productId: 'glass-cleaner',
@@ -14261,6 +15086,7 @@ export const orders: Order[] = [
     time: '08:03',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'hand-wash',
@@ -14280,6 +15106,7 @@ export const orders: Order[] = [
     time: '08:09',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -14295,6 +15122,7 @@ export const orders: Order[] = [
     time: '08:17',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -14318,6 +15146,7 @@ export const orders: Order[] = [
     time: '08:57',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -14337,6 +15166,7 @@ export const orders: Order[] = [
     time: '09:26',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -14356,6 +15186,7 @@ export const orders: Order[] = [
     time: '10:01',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'glass-cleaner',
@@ -14371,6 +15202,7 @@ export const orders: Order[] = [
     time: '10:49',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -14386,6 +15218,7 @@ export const orders: Order[] = [
     time: '10:56',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -14401,6 +15234,7 @@ export const orders: Order[] = [
     time: '11:02',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -14424,6 +15258,7 @@ export const orders: Order[] = [
     time: '11:14',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -14443,6 +15278,7 @@ export const orders: Order[] = [
     time: '11:20',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -14462,6 +15298,7 @@ export const orders: Order[] = [
     time: '11:50',
     status: 'delivered',
     payment: 'paid',
+    method: 'cash-upi',
     items: [
       {
         productId: 'garbage-bags',
@@ -14477,6 +15314,7 @@ export const orders: Order[] = [
     time: '12:50',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -14496,6 +15334,7 @@ export const orders: Order[] = [
     time: '12:50',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -14511,6 +15350,7 @@ export const orders: Order[] = [
     time: '12:55',
     status: 'delivered',
     payment: 'paid',
+    method: 'cash-upi',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -14526,6 +15366,7 @@ export const orders: Order[] = [
     time: '13:05',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -14545,6 +15386,7 @@ export const orders: Order[] = [
     time: '13:33',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -14560,6 +15402,7 @@ export const orders: Order[] = [
     time: '13:36',
     status: 'delivered',
     payment: 'pending',
+    method: 'cash-upi',
     items: [
       {
         productId: 'floor-cleaner',
@@ -14579,6 +15422,7 @@ export const orders: Order[] = [
     time: '13:40',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'hand-wash',
@@ -14594,6 +15438,7 @@ export const orders: Order[] = [
     time: '13:58',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'phenyl',
@@ -14609,6 +15454,7 @@ export const orders: Order[] = [
     time: '14:35',
     status: 'delivered',
     payment: 'paid',
+    method: 'cash-upi',
     items: [
       {
         productId: 'floor-cleaner',
@@ -14628,6 +15474,7 @@ export const orders: Order[] = [
     time: '14:36',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'phenyl',
@@ -14643,6 +15490,7 @@ export const orders: Order[] = [
     time: '14:52',
     status: 'delivered',
     payment: 'pending',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -14658,6 +15506,7 @@ export const orders: Order[] = [
     time: '15:04',
     status: 'delivered',
     payment: 'pending',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -14673,6 +15522,7 @@ export const orders: Order[] = [
     time: '15:46',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -14696,6 +15546,7 @@ export const orders: Order[] = [
     time: '15:58',
     status: 'delivered',
     payment: 'pending',
+    method: 'razorpay',
     items: [
       {
         productId: 'phenyl',
@@ -14711,6 +15562,7 @@ export const orders: Order[] = [
     time: '16:25',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -14734,6 +15586,7 @@ export const orders: Order[] = [
     time: '16:44',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -14757,6 +15610,7 @@ export const orders: Order[] = [
     time: '17:28',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -14776,6 +15630,7 @@ export const orders: Order[] = [
     time: '18:02',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -14791,6 +15646,7 @@ export const orders: Order[] = [
     time: '18:28',
     status: 'delivered',
     payment: 'pending',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -14814,6 +15670,7 @@ export const orders: Order[] = [
     time: '18:34',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -14833,6 +15690,7 @@ export const orders: Order[] = [
     time: '18:40',
     status: 'delivered',
     payment: 'paid',
+    method: 'cash-upi',
     items: [
       {
         productId: 'gloves',
@@ -14848,6 +15706,7 @@ export const orders: Order[] = [
     time: '18:42',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -14871,6 +15730,7 @@ export const orders: Order[] = [
     time: '18:44',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -14886,6 +15746,7 @@ export const orders: Order[] = [
     time: '18:49',
     status: 'delivered',
     payment: 'paid',
+    method: 'cash-upi',
     items: [
       {
         productId: 'floor-cleaner',
@@ -14901,6 +15762,7 @@ export const orders: Order[] = [
     time: '19:03',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -14924,6 +15786,7 @@ export const orders: Order[] = [
     time: '19:04',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -14943,6 +15806,7 @@ export const orders: Order[] = [
     time: '19:18',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -14958,6 +15822,7 @@ export const orders: Order[] = [
     time: '07:00',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'garbage-bags',
@@ -14981,6 +15846,7 @@ export const orders: Order[] = [
     time: '07:02',
     status: 'delivered',
     payment: 'pending',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -15000,6 +15866,7 @@ export const orders: Order[] = [
     time: '07:15',
     status: 'delivered',
     payment: 'paid',
+    method: 'cash-upi',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -15015,6 +15882,7 @@ export const orders: Order[] = [
     time: '07:54',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -15030,6 +15898,7 @@ export const orders: Order[] = [
     time: '08:16',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'hand-wash',
@@ -15045,6 +15914,7 @@ export const orders: Order[] = [
     time: '08:25',
     status: 'delivered',
     payment: 'paid',
+    method: 'cash-upi',
     items: [
       {
         productId: 'floor-cleaner',
@@ -15064,6 +15934,7 @@ export const orders: Order[] = [
     time: '09:49',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -15087,6 +15958,7 @@ export const orders: Order[] = [
     time: '09:53',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -15110,6 +15982,7 @@ export const orders: Order[] = [
     time: '10:25',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -15133,6 +16006,7 @@ export const orders: Order[] = [
     time: '10:26',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -15148,6 +16022,7 @@ export const orders: Order[] = [
     time: '10:57',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -15163,6 +16038,7 @@ export const orders: Order[] = [
     time: '11:04',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'garbage-bags',
@@ -15186,6 +16062,7 @@ export const orders: Order[] = [
     time: '11:28',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -15201,6 +16078,7 @@ export const orders: Order[] = [
     time: '11:28',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -15220,6 +16098,7 @@ export const orders: Order[] = [
     time: '11:31',
     status: 'delivered',
     payment: 'paid',
+    method: 'cash-upi',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -15235,6 +16114,7 @@ export const orders: Order[] = [
     time: '11:41',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -15254,6 +16134,7 @@ export const orders: Order[] = [
     time: '12:19',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -15277,6 +16158,7 @@ export const orders: Order[] = [
     time: '12:32',
     status: 'delivered',
     payment: 'pending',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -15300,6 +16182,7 @@ export const orders: Order[] = [
     time: '12:33',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -15323,6 +16206,7 @@ export const orders: Order[] = [
     time: '12:43',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -15342,6 +16226,7 @@ export const orders: Order[] = [
     time: '13:09',
     status: 'delivered',
     payment: 'paid',
+    method: 'cash-upi',
     items: [
       {
         productId: 'hand-wash',
@@ -15357,6 +16242,7 @@ export const orders: Order[] = [
     time: '13:36',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -15372,6 +16258,7 @@ export const orders: Order[] = [
     time: '13:42',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -15387,6 +16274,7 @@ export const orders: Order[] = [
     time: '13:58',
     status: 'delivered',
     payment: 'paid',
+    method: 'cash-upi',
     items: [
       {
         productId: 'gloves',
@@ -15406,6 +16294,7 @@ export const orders: Order[] = [
     time: '14:08',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'gloves',
@@ -15421,6 +16310,7 @@ export const orders: Order[] = [
     time: '14:27',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -15436,6 +16326,7 @@ export const orders: Order[] = [
     time: '14:28',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'floor-cleaner',
@@ -15451,6 +16342,7 @@ export const orders: Order[] = [
     time: '14:35',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -15470,6 +16362,7 @@ export const orders: Order[] = [
     time: '14:36',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -15485,6 +16378,7 @@ export const orders: Order[] = [
     time: '15:07',
     status: 'delivered',
     payment: 'paid',
+    method: 'cash-upi',
     items: [
       {
         productId: 'garbage-bags',
@@ -15500,6 +16394,7 @@ export const orders: Order[] = [
     time: '15:08',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'phenyl',
@@ -15515,6 +16410,7 @@ export const orders: Order[] = [
     time: '15:15',
     status: 'returned',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -15530,6 +16426,7 @@ export const orders: Order[] = [
     time: '16:57',
     status: 'delivered',
     payment: 'paid',
+    method: 'cash-upi',
     items: [
       {
         productId: 'floor-cleaner',
@@ -15549,6 +16446,7 @@ export const orders: Order[] = [
     time: '17:02',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'garbage-bags',
@@ -15564,6 +16462,7 @@ export const orders: Order[] = [
     time: '17:19',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -15579,6 +16478,7 @@ export const orders: Order[] = [
     time: '17:19',
     status: 'delivered',
     payment: 'paid',
+    method: 'cash-upi',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -15594,6 +16494,7 @@ export const orders: Order[] = [
     time: '17:24',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'gloves',
@@ -15609,6 +16510,7 @@ export const orders: Order[] = [
     time: '17:24',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'hand-wash',
@@ -15624,6 +16526,7 @@ export const orders: Order[] = [
     time: '17:49',
     status: 'delivered',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -15639,6 +16542,7 @@ export const orders: Order[] = [
     time: '18:01',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'microfibre-cloth',
@@ -15654,6 +16558,7 @@ export const orders: Order[] = [
     time: '18:06',
     status: 'delivered',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'toilet-cleaner',
@@ -15669,6 +16574,7 @@ export const orders: Order[] = [
     time: '18:34',
     status: 'dispatched',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'glass-cleaner',
@@ -15687,6 +16593,7 @@ export const orders: Order[] = [
     time: '18:49',
     status: 'dispatched',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'floor-cleaner',
@@ -15701,6 +16608,7 @@ export const orders: Order[] = [
     time: '19:08',
     status: 'dispatched',
     payment: 'paid',
+    method: 'bank-transfer',
     items: [
       {
         productId: 'glass-cleaner',
@@ -15719,6 +16627,7 @@ export const orders: Order[] = [
     time: '19:26',
     status: 'dispatched',
     payment: 'paid',
+    method: 'razorpay',
     items: [
       {
         productId: 'garbage-bags',
@@ -15739,6 +16648,7 @@ export const orders: Order[] = [
     ],
     time: '07:10',
     payment: 'pending',
+    method: 'bank-transfer',
     onTime: true,
   },
   {
@@ -15758,6 +16668,7 @@ export const orders: Order[] = [
     ],
     time: '07:14',
     payment: 'paid',
+    method: 'bank-transfer',
     onTime: true,
   },
   {
@@ -15777,6 +16688,7 @@ export const orders: Order[] = [
     ],
     time: '07:24',
     payment: 'paid',
+    method: 'razorpay',
     onTime: true,
   },
   {
@@ -15792,6 +16704,7 @@ export const orders: Order[] = [
     ],
     time: '07:28',
     payment: 'paid',
+    method: 'bank-transfer',
     onTime: true,
   },
   {
@@ -15811,6 +16724,7 @@ export const orders: Order[] = [
     ],
     time: '07:40',
     payment: 'pending',
+    method: 'bank-transfer',
     onTime: false,
   },
   {
@@ -15830,6 +16744,7 @@ export const orders: Order[] = [
     ],
     time: '07:41',
     payment: 'pending',
+    method: 'cash-upi',
     onTime: true,
   },
   {
@@ -15849,6 +16764,7 @@ export const orders: Order[] = [
     ],
     time: '07:42',
     payment: 'pending',
+    method: 'razorpay',
     onTime: true,
   },
   {
@@ -15864,6 +16780,7 @@ export const orders: Order[] = [
     ],
     time: '07:54',
     payment: 'paid',
+    method: 'razorpay',
     onTime: true,
   },
   {
@@ -15879,6 +16796,7 @@ export const orders: Order[] = [
     ],
     time: '08:00',
     payment: 'paid',
+    method: 'cash-upi',
     onTime: true,
   },
   {
@@ -15898,6 +16816,7 @@ export const orders: Order[] = [
     ],
     time: '08:03',
     payment: 'paid',
+    method: 'bank-transfer',
     onTime: true,
   },
   {
@@ -15913,6 +16832,7 @@ export const orders: Order[] = [
     ],
     time: '08:11',
     payment: 'paid',
+    method: 'razorpay',
     onTime: true,
   },
   {
@@ -15932,6 +16852,7 @@ export const orders: Order[] = [
     ],
     time: '08:15',
     payment: 'paid',
+    method: 'razorpay',
     onTime: true,
   },
   {
@@ -15951,6 +16872,7 @@ export const orders: Order[] = [
     ],
     time: '08:27',
     payment: 'paid',
+    method: 'razorpay',
   },
   {
     id: 1214,
@@ -15965,6 +16887,7 @@ export const orders: Order[] = [
     ],
     time: '08:29',
     payment: 'paid',
+    method: 'bank-transfer',
   },
   {
     id: 1215,
@@ -15983,6 +16906,7 @@ export const orders: Order[] = [
     ],
     time: '08:34',
     payment: 'paid',
+    method: 'razorpay',
   },
   {
     id: 1216,
@@ -15997,6 +16921,7 @@ export const orders: Order[] = [
     ],
     time: '08:35',
     payment: 'paid',
+    method: 'razorpay',
   },
   {
     id: 1217,
@@ -16015,6 +16940,7 @@ export const orders: Order[] = [
     ],
     time: '08:40',
     payment: 'paid',
+    method: 'bank-transfer',
   },
   {
     id: 1218,
@@ -16029,6 +16955,7 @@ export const orders: Order[] = [
     ],
     time: '08:50',
     payment: 'paid',
+    method: 'razorpay',
   },
   {
     id: 1219,
@@ -16043,6 +16970,7 @@ export const orders: Order[] = [
     ],
     time: '08:54',
     payment: 'paid',
+    method: 'bank-transfer',
   },
   {
     id: 1220,
@@ -16061,6 +16989,7 @@ export const orders: Order[] = [
     ],
     time: '08:57',
     payment: 'paid',
+    method: 'bank-transfer',
   },
   {
     id: 1221,
@@ -16079,6 +17008,7 @@ export const orders: Order[] = [
     ],
     time: '08:58',
     payment: 'pending',
+    method: 'cash-upi',
   },
   {
     id: 1222,
@@ -16097,6 +17027,7 @@ export const orders: Order[] = [
     ],
     time: '09:10',
     payment: 'paid',
+    method: 'razorpay',
   },
   {
     id: 1223,
@@ -16115,6 +17046,7 @@ export const orders: Order[] = [
     ],
     time: '09:11',
     payment: 'paid',
+    method: 'razorpay',
   },
   {
     id: 1224,
@@ -16133,6 +17065,7 @@ export const orders: Order[] = [
     ],
     time: '09:15',
     payment: 'paid',
+    method: 'cash-upi',
   },
   {
     id: 1225,
@@ -16151,6 +17084,7 @@ export const orders: Order[] = [
     ],
     time: '09:34',
     payment: 'pending',
+    method: 'bank-transfer',
   },
   {
     id: 1226,
@@ -16165,6 +17099,7 @@ export const orders: Order[] = [
     ],
     time: '09:35',
     payment: 'paid',
+    method: 'bank-transfer',
   },
   {
     id: 1227,
@@ -16183,6 +17118,7 @@ export const orders: Order[] = [
     ],
     time: '09:40',
     payment: 'paid',
+    method: 'razorpay',
   },
   {
     id: 1228,
@@ -16201,6 +17137,7 @@ export const orders: Order[] = [
     ],
     time: '09:44',
     payment: 'paid',
+    method: 'bank-transfer',
   },
   {
     id: 1229,
@@ -16215,6 +17152,7 @@ export const orders: Order[] = [
     ],
     time: '10:00',
     payment: 'paid',
+    method: 'bank-transfer',
   },
   {
     id: 1230,
@@ -16229,6 +17167,7 @@ export const orders: Order[] = [
     ],
     time: '10:01',
     payment: 'paid',
+    method: 'razorpay',
   },
   {
     id: 1231,
@@ -16247,6 +17186,7 @@ export const orders: Order[] = [
     ],
     time: '10:03',
     payment: 'paid',
+    method: 'razorpay',
   },
   {
     id: 1232,
@@ -16265,6 +17205,7 @@ export const orders: Order[] = [
     ],
     time: '10:07',
     payment: 'paid',
+    method: 'bank-transfer',
   },
   {
     id: 1233,
@@ -16279,6 +17220,7 @@ export const orders: Order[] = [
     ],
     time: '10:23',
     payment: 'paid',
+    method: 'razorpay',
   },
   {
     id: 1234,
@@ -16297,6 +17239,7 @@ export const orders: Order[] = [
     ],
     time: '10:35',
     payment: 'paid',
+    method: 'razorpay',
   },
   {
     id: 1235,
@@ -16311,6 +17254,7 @@ export const orders: Order[] = [
     ],
     time: '11:09',
     payment: 'paid',
+    method: 'razorpay',
   },
   {
     id: 1236,
@@ -16325,6 +17269,7 @@ export const orders: Order[] = [
     ],
     time: '11:37',
     payment: 'pending',
+    method: 'razorpay',
   },
   {
     id: 1237,
@@ -16339,6 +17284,7 @@ export const orders: Order[] = [
     ],
     time: '11:59',
     payment: 'paid',
+    method: 'razorpay',
   },
   {
     id: 1238,
@@ -16353,6 +17299,7 @@ export const orders: Order[] = [
     ],
     time: '12:08',
     payment: 'pending',
+    method: 'razorpay',
   },
   {
     id: 1239,
@@ -16367,6 +17314,7 @@ export const orders: Order[] = [
     ],
     time: '12:32',
     payment: 'pending',
+    method: 'razorpay',
   },
   {
     id: 1240,
@@ -16385,6 +17333,7 @@ export const orders: Order[] = [
     ],
     time: '12:35',
     payment: 'pending',
+    method: 'razorpay',
   },
   {
     id: 1241,
@@ -16403,6 +17352,7 @@ export const orders: Order[] = [
     ],
     time: '12:46',
     payment: 'pending',
+    method: 'razorpay',
   },
   {
     id: 1242,
@@ -16421,6 +17371,7 @@ export const orders: Order[] = [
     ],
     time: '12:48',
     payment: 'paid',
+    method: 'razorpay',
   },
   {
     id: 1243,
@@ -16439,6 +17390,7 @@ export const orders: Order[] = [
     ],
     time: '12:48',
     payment: 'pending',
+    method: 'razorpay',
   },
   {
     id: 1244,
@@ -16453,6 +17405,7 @@ export const orders: Order[] = [
     ],
     time: '12:53',
     payment: 'pending',
+    method: 'bank-transfer',
   },
   {
     id: 1245,
@@ -16467,6 +17420,7 @@ export const orders: Order[] = [
     ],
     time: '12:59',
     payment: 'pending',
+    method: 'cash-upi',
   },
   {
     id: 1246,
@@ -16485,6 +17439,7 @@ export const orders: Order[] = [
     ],
     time: '13:09',
     payment: 'paid',
+    method: 'razorpay',
   },
   {
     id: 1247,
@@ -16503,6 +17458,7 @@ export const orders: Order[] = [
     ],
     time: '13:13',
     payment: 'pending',
+    method: 'bank-transfer',
   },
   {
     id: 1248,
@@ -16517,6 +17473,7 @@ export const orders: Order[] = [
     ],
     time: '13:31',
     payment: 'paid',
+    method: 'razorpay',
   },
 ];
 

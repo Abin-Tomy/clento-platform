@@ -17,6 +17,11 @@ export interface CheckboxProps extends Omit<
   tone?: 'light' | 'dark';
   /** md: 18px. sm: 16px, for table rows (07-orders). */
   size?: 'md' | 'sm';
+  /**
+   * tick (default): a white check on ink. solid: a filled ink square with no check, cream
+   * border when off (18-settings role permissions).
+   */
+  look?: 'tick' | 'solid';
 }
 
 /**
@@ -27,10 +32,12 @@ export function Checkbox({
   label,
   tone = 'light',
   size = 'md',
+  look = 'tick',
   className,
   ...rest
 }: CheckboxProps) {
   const dark = tone === 'dark';
+  const solid = look === 'solid' && !dark;
   const box = size === 'sm' ? 'size-4 rounded-[5px]' : 'size-[18px] rounded-[6px]';
   const ref = useRef<HTMLInputElement>(null);
 
@@ -50,7 +57,10 @@ export function Checkbox({
           box,
           dark
             ? 'border-white/40 bg-white/10 checked:border-lavender checked:bg-lavender indeterminate:border-lavender indeterminate:bg-lavender'
-            : 'border-control-border bg-white checked:border-ink checked:bg-ink indeterminate:border-ink indeterminate:bg-ink',
+            : cn(
+                solid ? 'border-cream-strong' : 'border-control-border',
+                'bg-white checked:border-ink checked:bg-ink indeterminate:border-ink indeterminate:bg-ink',
+              ),
           'disabled:cursor-not-allowed disabled:opacity-40',
           FOCUS_RING,
           !label && className,
@@ -63,7 +73,7 @@ export function Checkbox({
           aria-hidden
           className={cn('pointer-events-none absolute', dark ? 'text-ink' : 'text-white')}
         />
-      ) : (
+      ) : solid ? null : (
         <Check
           size={12}
           weight="bold"

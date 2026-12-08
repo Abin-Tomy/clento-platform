@@ -1,0 +1,54 @@
+import type { ServiceId } from './booking';
+
+/** Centre of an area, for straight-line distances (mocks/areas.ts). */
+export interface AreaPoint {
+  area: string;
+  lat: number;
+  lng: number;
+}
+
+/** A booking that still needs staff (Assign staff, left card). */
+export interface NeedsStaffBooking {
+  id: string;
+  /** "#BK-3430". */
+  ref: string;
+  customerId: string;
+  customerName: string;
+  area: string;
+  address: string;
+  service: ServiceId;
+  serviceLabel: string;
+  urgent: boolean;
+  /** "Today 10:00 am – 12:00 pm". */
+  window: string;
+  /** Booking window, HH:MM 24-hour (end = start plus the service's usual length). */
+  start: string;
+  end: string;
+  staffNeeded: number;
+  point: { lat: number; lng: number };
+}
+
+/** free, busy (on a job now) or on-leave. Busy people can still be picked. */
+export type CandidateStatus = 'free' | 'busy' | 'on-leave';
+
+/** One person in "Available staff near …" for one booking. */
+export interface StaffCandidate {
+  id: string;
+  name: string;
+  role: string;
+  rating: number;
+  /** Straight-line km from where the person is now to the booking's area, one decimal. */
+  distanceKm: number;
+  status: CandidateStatus;
+  /** Busy: when the current job ends, HH:MM 24-hour. */
+  busyUntil: string | null;
+  /** Where the distance is measured from: the current site's area, or the hub. */
+  fromArea: string;
+  point: { lat: number; lng: number };
+}
+
+export interface AssignStaffData {
+  bookings: NeedsStaffBooking[];
+  /** Candidates per booking id, nearest first, then best rated. */
+  candidates: Record<string, StaffCandidate[]>;
+}

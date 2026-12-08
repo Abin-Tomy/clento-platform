@@ -65,7 +65,7 @@
 - rail-surface-2 #1F1F23: small round buttons in the rail (collapse caret)
 - rail-kbd #393939: the Ctrl K chip in the open rail's search pill (03, 05, 07), 17px tall, 10px text at white 70%
 - rail-sep #26262B: separators between rail groups
-- closed rail (09-products): icons 24px, items 46px apart, active tab 42px; search icon centre y 108, 10px from an item to the separator below and 5px from a separator to the next item; badge dot 9px (5px lavender, 2px ring); the bottom arrow (02-navigation) expands the menu, and sign out lives only in the open rail's footer
+- closed rail (09-products): icons 24px, items 46px apart (44px since step 13, which added Assign staff from 02-navigation's menu structure; open rail items 39px to 38px), active tab 42px; search icon centre y 108, 10px from an item to the separator below and 5px from a separator to the next item; badge dot 9px (5px lavender, 2px ring); the bottom arrow (02-navigation) expands the menu, and sign out lives only in the open rail's footer
 - open rail (03, 05 and 07 agree): logo 44px at x 34 y 32; caret 28px at x 234; city pill y 86-131 and search pill y 140-175 (icons at x 40 and 38); group labels at x 40, 6px above and 2px below; items 37px tabs from x 26, 39px apart, icon centre x 52, label x 76; count badges 15px tall, 11px semibold, right edge x 245; footer pill y 814-867
 
 ## Overview (step 5, measured from screens/03-overview.png)

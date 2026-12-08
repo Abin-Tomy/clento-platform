@@ -1,0 +1,19 @@
+import type { StockLine } from './inventory';
+import type { DeliverySlot, Driver } from './order';
+
+/**
+ * What the in-memory session needs to recompute figures after packing an order or adjusting
+ * stock (getSessionBaseline in src/lib/data/session.ts).
+ */
+export interface SessionBaseline {
+  stock: StockLine[];
+  /** Orders to pack: the rail badge and the Orders figure. */
+  toPack: number;
+  toPackIds: number[];
+  /** Today's to-pack orders (Overview). */
+  toPackTodayIds: number[];
+  drivers: Driver[];
+  slots: DeliverySlot[];
+  /** How a step done in this session is timed: the mock clock, e.g. "Today, 2:10 pm". */
+  packedAt: string;
+}
