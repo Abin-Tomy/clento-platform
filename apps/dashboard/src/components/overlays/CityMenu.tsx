@@ -1,22 +1,20 @@
 'use client';
 
-import { useState } from 'react';
 import { CaretDown, MapPin, SquaresFour } from '@phosphor-icons/react/ssr';
 import { Chip } from '@/components/ui/Chip';
 import { Menu } from '@/components/ui/Menu';
 import { cn } from '@/lib/cn';
 import { FOCUS_RING } from '@/lib/ui';
-import type { City } from '@/types/team';
+import { useAccount } from '@/components/session/AccountProvider';
 
 /**
  * City switcher (19): live cities, planned ones disabled with a Soon chip, and All cities.
- * TODO(multi-city): the choice only changes this label. Filtering every screen by city comes
- * with the second city's data.
+ * The choice is the session's current city (AccountProvider): the rail pill and the Settings
+ * cities list follow it. TODO(multi-city): filtering every screen by city comes with the second
+ * city's data.
  */
-export function CityMenu({ cities }: { cities: City[] }) {
-  const live = cities.filter((c) => c.status === 'live');
-  const [choice, setChoice] = useState<string>(live[0]?.id ?? 'all');
-  const label = choice === 'all' ? 'All cities' : (cities.find((c) => c.id === choice)?.name ?? '');
+export function CityMenu() {
+  const { cities, cityId: choice, cityLabel: label, setCity: setChoice } = useAccount();
 
   return (
     <Menu

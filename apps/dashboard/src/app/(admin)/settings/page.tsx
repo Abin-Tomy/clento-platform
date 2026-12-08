@@ -6,6 +6,7 @@ import { PageHeader } from '@/components/layout/PageHeader';
 import { SettingsBoard } from '@/components/settings/SettingsBoard';
 import { SettingsFromUrl } from '@/components/settings/SettingsFromUrl';
 import { Button } from '@/components/ui/Button';
+import { DisabledHint } from '@/components/ui/DisabledHint';
 import { getPageMeta } from '@/config/pages';
 import { getSettingsData } from '@/lib/data/team';
 
@@ -27,9 +28,18 @@ export default async function SettingsPage() {
           spacing="tight"
           actions={
             // TODO(audit): the audit log of sign-ins and changes.
-            <Button variant="secondary" icon={FileText}>
-              Audit log
-            </Button>
+            <DisabledHint reason="Coming soon: a log of sign ins and changes.">
+              {(hint) => (
+                <Button
+                  variant="secondary"
+                  icon={FileText}
+                  aria-disabled="true"
+                  aria-describedby={hint}
+                >
+                  Audit log
+                </Button>
+              )}
+            </DisabledHint>
           }
         />
       }

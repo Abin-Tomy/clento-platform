@@ -16,6 +16,7 @@ import type {
   StockLine,
 } from '@/types/inventory';
 import type { PackedOrder } from '@/types/order';
+import type { GoodsReceipt } from '@/types/receipt';
 
 export const LOCATION_IDS: readonly LocationId[] = ['main', 'hitec'];
 
@@ -32,9 +33,11 @@ export interface SessionChanges {
   packed: Record<number, PackedOrder>;
   /** Stock adjustments in the order they were saved. */
   adjustments: StockAdjustment[];
+  /** Goods receipts recorded or changed here, by id. Receiving one also adds adjustments. */
+  receipts: Record<string, GoodsReceipt>;
 }
 
-export const NO_CHANGES: SessionChanges = { packed: {}, adjustments: [] };
+export const NO_CHANGES: SessionChanges = { packed: {}, adjustments: [], receipts: {} };
 
 export const available = (s: LocationStock) => s.onHand - s.committed;
 
@@ -64,7 +67,8 @@ export function lowStockLines(lines: StockLine[]): StockLine[] {
 /**
  * The baseline with this session's changes applied. Packing an order takes its units off the
  * shelf: on hand and committed both drop in the main warehouse, so available is unchanged.
- * An adjustment changes on-hand units at its location.
+ * An adjustment changes on-hand units at its location; units added at a location that did not
+ * stock the product make it stocked there.
  */
 export function applyChanges(lines: StockLine[], changes: SessionChanges): StockLine[] {
   const packed = Object.values(changes.packed);
@@ -85,7 +89,12 @@ export function applyChanges(lines: StockLine[], changes: SessionChanges): Stock
     }
   for (const a of changes.adjustments) {
     const line = byId.get(a.productId);
-    if (line) line.stock[a.location].onHand += a.change;
+    if (!line) continue;
+    line.stock[a.location].onHand += a.change;
+    if (a.change > 0 && !line.stockedAt.includes(a.location))
+      line.stockedAt = LOCATION_IDS.filter(
+        (id) => id === a.location || line.stockedAt.includes(id),
+      );
   }
   return [...byId.values()];
 }

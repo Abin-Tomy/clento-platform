@@ -24,10 +24,6 @@ interface PageConfig {
 const PAGES: Record<string, PageConfig> = {
   // Workspace (top level)
   '/overview': { breadcrumb: 'Overview', subtitle: 'Today across bookings, orders and staff.' },
-  '/analytics': {
-    breadcrumb: 'Analytics',
-    subtitle: 'Revenue, bookings and order trends over time.',
-  },
   // Services
   '/bookings': {
     breadcrumb: 'Services / Bookings',
@@ -74,9 +70,14 @@ const PAGES: Record<string, PageConfig> = {
     breadcrumb: 'Store / Inventory',
     subtitle: 'Track stock across warehouses. Reorder before products run out.',
   },
-  '/purchase-orders': {
-    breadcrumb: 'Store / Purchase orders',
-    subtitle: 'Restock orders placed with suppliers.',
+  '/goods-received': {
+    breadcrumb: 'Store / Goods received',
+    subtitle: 'Stock received from manufacturers, by warehouse.',
+  },
+  '/goods-received/new': {
+    breadcrumb: 'Store / Goods received',
+    title: 'Record receipt',
+    subtitle: 'New receipt · not saved yet',
   },
   // People
   '/customers': {
@@ -100,7 +101,7 @@ const PAGES: Record<string, PageConfig> = {
   },
   '/settings': {
     breadcrumb: 'Business / Settings',
-    subtitle: 'Team access, cities, invoicing and notifications.',
+    subtitle: 'Team members, roles and permissions, and cities.',
   },
 };
 

@@ -13,9 +13,11 @@ import type { SessionBaseline } from '@/types/session';
 import type { StockAdjustment, StockLine } from '@/types/inventory';
 import type { NavBadges } from '@/types/nav';
 import type { PackedOrder } from '@/types/order';
+import type { GoodsReceipt } from '@/types/receipt';
+import { mergeReceipts, receiptAdjustments } from '@/lib/data/receiptRules';
 
 /*
- * Changes made in this browser session: orders packed and stock adjusted. They live in memory
+ * Changes made in this browser session: orders packed, stock adjusted and goods received. They live in memory
  * only (TODO(api): send them to the API instead), so a reload restores the mock values. Every
  * figure that depends on them is recomputed with src/lib/data/rules.ts from the baseline the
  * admin layout got from the data layer, so the Orders list, Overview, Inventory, Products and
@@ -23,12 +25,27 @@ import type { PackedOrder } from '@/types/order';
  */
 
 type Action =
-  { type: 'pack'; order: PackedOrder } | { type: 'adjust'; adjustment: StockAdjustment };
+  | { type: 'pack'; order: PackedOrder }
+  | { type: 'adjust'; adjustment: StockAdjustment }
+  | { type: 'receipt'; receipt: GoodsReceipt; receive: boolean }
+  | { type: 'clear' };
 
 function reducer(state: SessionChanges, action: Action): SessionChanges {
   if (action.type === 'pack')
     return { ...state, packed: { ...state.packed, [action.order.id]: action.order } };
-  return { ...state, adjustments: [...state.adjustments, action.adjustment] };
+  if (action.type === 'clear') return NO_CHANGES;
+  if (action.type === 'adjust')
+    return { ...state, adjustments: [...state.adjustments, action.adjustment] };
+  // A receipt is received once: only then do its lines go into stock.
+  const { receipt, receive } = action;
+  if (state.receipts[receipt.id]?.status === 'received') return state;
+  return {
+    ...state,
+    receipts: { ...state.receipts, [receipt.id]: receipt },
+    adjustments: receive
+      ? [...state.adjustments, ...receiptAdjustments(receipt)]
+      : state.adjustments,
+  };
 }
 
 interface SessionValue {
@@ -36,6 +53,13 @@ interface SessionValue {
   changes: SessionChanges;
   packOrder: (order: PackedOrder) => void;
   adjustStock: (adjustment: StockAdjustment) => void;
+  /**
+   * Saves a new or draft receipt in the session. When it is received (status received and it was
+   * a draft or new until now), its lines are added to on-hand stock at its location.
+   */
+  saveReceipt: (receipt: GoodsReceipt) => void;
+  /** Forgets every change (sign out). */
+  clear: () => void;
 }
 
 const SessionContext = createContext<SessionValue | null>(null);
@@ -54,6 +78,9 @@ export function SessionProvider({
       changes,
       packOrder: (order) => dispatch({ type: 'pack', order }),
       adjustStock: (adjustment) => dispatch({ type: 'adjust', adjustment }),
+      saveReceipt: (receipt) =>
+        dispatch({ type: 'receipt', receipt, receive: receipt.status === 'received' }),
+      clear: () => dispatch({ type: 'clear' }),
     }),
     [baseline, changes],
   );
@@ -70,6 +97,12 @@ export function useSession(): SessionValue {
 export function useLiveStock(): StockLine[] {
   const { baseline, changes } = useSession();
   return useMemo(() => applyChanges(baseline.stock, changes), [baseline.stock, changes]);
+}
+
+/** The stored receipts with the ones recorded or received in this session, newest first. */
+export function useLiveReceipts(base: GoodsReceipt[]): GoodsReceipt[] {
+  const { changes } = useSession();
+  return useMemo(() => mergeReceipts(base, Object.values(changes.receipts)), [base, changes]);
 }
 
 /** Live available stock and low flag per product id. */

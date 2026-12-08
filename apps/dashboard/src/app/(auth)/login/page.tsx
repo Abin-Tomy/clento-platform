@@ -63,7 +63,7 @@ export default function LoginPage() {
             />
           </div>
           <p className="hidden text-[11px] leading-[13px] text-muted min-[900px]:absolute min-[900px]:bottom-[34px] min-[900px]:left-[46px] min-[900px]:block">
-            Clento housekeeping platform · Hyderabad
+            Clento housekeeping platform
             <br />
             Powered by Zyvex Tech
           </p>
@@ -90,7 +90,7 @@ export default function LoginPage() {
               Welcome back
             </h1>
             <p className="mt-2.5 mb-[30px] text-sm leading-[18px] text-white/65">
-              Sign in to manage bookings, orders and crews for Hyderabad.
+              Sign in to manage bookings, orders and crews.
             </p>
             <LoginForm />
           </div>

@@ -22,12 +22,6 @@ import { useToast } from '@/components/ui/Toast';
 import { cn } from '@/lib/cn';
 import { FOCUS_RING } from '@/lib/ui';
 import type { AppNotification } from '@/types/notification';
-import type { City } from '@/types/team';
-
-const DEMO_CITIES: City[] = [
-  { id: 'demo-hyd', name: 'Hyderabad', status: 'live' },
-  { id: 'demo-blr', name: 'Bengaluru', status: 'planned' },
-];
 
 const DEMO_NOTIFICATIONS: AppNotification[] = [
   {
@@ -97,7 +91,8 @@ export function OverlayTriggersDemo() {
           </button>
         )}
       />
-      <CityMenu cities={DEMO_CITIES} />
+      {/* The session's city menu: the same store as the topbar. */}
+      <CityMenu />
       <NotificationsBell notifications={DEMO_NOTIFICATIONS} />
       <Button variant="secondary" icon={MagnifyingGlass} onClick={openSearch}>
         Quick search (Ctrl K)

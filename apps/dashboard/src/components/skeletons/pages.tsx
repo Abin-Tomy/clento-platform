@@ -118,6 +118,32 @@ export function CustomersLoading() {
   );
 }
 
+export function GoodsReceivedLoading() {
+  return (
+    <SkeletonPage
+      label="goods received"
+      header={<PageHeaderSkeleton titleWidth="w-[300px]" actions={1} />}
+    >
+      <SplitSkeleton template="@min-[960px]:grid-cols-[minmax(0,900fr)_minmax(0,376fr)] @min-[960px]:grid-rows-[minmax(0,1fr)]">
+        <ListCardSkeleton columns={7} controls={1} rows={6} />
+        <PanelSkeleton rows={5} />
+      </SplitSkeleton>
+    </SkeletonPage>
+  );
+}
+
+export function ReceiptFormLoading() {
+  return (
+    <SkeletonPage
+      label="the receipt form"
+      scroll="page"
+      header={<PageHeaderSkeleton titleWidth="w-[240px]" actions={2} />}
+    >
+      <FormSkeleton />
+    </SkeletonPage>
+  );
+}
+
 export function ContractsLoading() {
   return (
     <SkeletonPage
@@ -227,6 +253,8 @@ export const SKELETON_VIEWS = {
   'product-form': ProductFormLoading,
   inventory: InventoryLoading,
   customers: CustomersLoading,
+  'goods-received': GoodsReceivedLoading,
+  'receipt-form': ReceiptFormLoading,
   contracts: ContractsLoading,
   staff: StaffLoading,
   'assign-staff': AssignStaffLoading,
