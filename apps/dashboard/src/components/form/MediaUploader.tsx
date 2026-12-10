@@ -31,8 +31,6 @@ export interface MediaUploaderProps {
   coverLabel?: string;
   maxFiles?: number;
   maxBytes?: number;
-  /** Shown when From URL is pressed; omit to hide the button. */
-  onFromUrl?: () => void;
 }
 
 const ACCEPT = ['image/jpeg', 'image/png', 'image/webp'];
@@ -56,7 +54,6 @@ export function MediaUploader({
   coverLabel = 'Main',
   maxFiles = 8,
   maxBytes = 5 * MB,
-  onFromUrl,
 }: MediaUploaderProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -236,11 +233,6 @@ export function MediaUploader({
             <Button data-upload size="sm" onClick={openChooser} disabled={full}>
               Upload
             </Button>
-            {onFromUrl && (
-              <Button size="sm" variant="secondary" onClick={onFromUrl}>
-                From URL
-              </Button>
-            )}
           </div>
         </div>
       </div>

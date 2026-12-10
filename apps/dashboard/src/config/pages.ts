@@ -31,6 +31,11 @@ const PAGES: Record<string, PageConfig> = {
     // The page shows today's live counts instead (getBookingSummary).
     subtitle: 'Housekeeping bookings and their schedules.',
   },
+  '/bookings/new': {
+    breadcrumb: 'Services / Bookings',
+    title: 'New booking',
+    subtitle: 'New booking · not saved yet',
+  },
   '/assign-staff': {
     breadcrumb: 'Services / Assign staff',
     title: 'Assign staff',
@@ -44,6 +49,11 @@ const PAGES: Record<string, PageConfig> = {
   '/orders': {
     breadcrumb: 'Store / Orders',
     subtitle: 'Product orders from customers. Pack, dispatch and track in one list.',
+  },
+  '/orders/new': {
+    breadcrumb: 'Store / Orders',
+    title: 'Create order',
+    subtitle: 'New order · not saved yet',
   },
   '/orders/[id]': {
     breadcrumb: 'Store / Orders / {ref}',
@@ -83,6 +93,11 @@ const PAGES: Record<string, PageConfig> = {
   '/customers': {
     breadcrumb: 'People / Customers',
     subtitle: 'Business customers. See orders, sites, balances and history.',
+  },
+  '/customers/new': {
+    breadcrumb: 'People / Customers',
+    title: 'Add customer',
+    subtitle: 'New customer · not saved yet',
   },
   '/staff': {
     breadcrumb: 'People / Staff',

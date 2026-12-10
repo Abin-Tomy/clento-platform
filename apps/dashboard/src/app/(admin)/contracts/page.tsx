@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Plus, TrayArrowDown } from '@phosphor-icons/react/ssr';
+import { Plus } from '@phosphor-icons/react/ssr';
 import { ContractTable } from '@/components/contracts/ContractTable';
 import { PageFrame } from '@/components/layout/PageFrame';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -69,10 +69,6 @@ export default async function ContractsPage({ searchParams }: PageProps<'/contra
           spacing="tight"
           actions={
             <>
-              {/* TODO(export): download the contracts as CSV. */}
-              <Button variant="secondary" icon={TrayArrowDown}>
-                Export
-              </Button>
               {/* TODO(contracts): the new contract form. */}
               <Button>
                 <Plus size={16} weight="bold" aria-hidden />

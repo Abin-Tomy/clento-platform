@@ -24,5 +24,7 @@ export async function getSessionBaseline(): Promise<SessionBaseline> {
     drivers: dispatch.drivers,
     slots: dispatch.slots,
     packedAt: formatWhen(TODAY, NOW_TIME),
+    today: TODAY,
+    now: NOW_TIME,
   };
 }

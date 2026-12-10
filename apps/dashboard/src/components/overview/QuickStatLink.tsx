@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import type { Icon } from '@phosphor-icons/react';
 import { CaretRight } from '@phosphor-icons/react/ssr';
@@ -8,7 +9,7 @@ export interface QuickStatLinkProps {
   href: string;
   icon: Icon;
   label: string;
-  value: string;
+  value: ReactNode;
   /** Two in a row (step 19): a 40px icon circle and tighter gaps, so labels stay on one line. */
   compact?: boolean;
 }

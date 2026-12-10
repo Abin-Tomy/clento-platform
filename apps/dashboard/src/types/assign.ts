@@ -51,4 +51,9 @@ export interface AssignStaffData {
   bookings: NeedsStaffBooking[];
   /** Candidates per booking id, nearest first, then best rated. */
   candidates: Record<string, StaffCandidate[]>;
+  /** Everyone who can be sent, without distances: bookings made in this session rank them. */
+  people: Omit<StaffCandidate, 'distanceKm'>[];
+  /** Area centres by area name, and the hub's, for those bookings' distances. */
+  points: Record<string, { lat: number; lng: number }>;
+  hubPoint: { lat: number; lng: number };
 }

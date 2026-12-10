@@ -11,13 +11,16 @@ import {
 } from '@/lib/data/rules';
 import type { SessionBaseline } from '@/types/session';
 import type { StockAdjustment, StockLine } from '@/types/inventory';
+import type { NewBooking } from '@/types/booking';
+import type { NewCustomer } from '@/types/customer';
 import type { NavBadges } from '@/types/nav';
-import type { PackedOrder } from '@/types/order';
+import type { NewOrder, PackedOrder } from '@/types/order';
 import type { GoodsReceipt } from '@/types/receipt';
 import { mergeReceipts, receiptAdjustments } from '@/lib/data/receiptRules';
 
 /*
- * Changes made in this browser session: orders packed, stock adjusted and goods received. They live in memory
+ * Changes made in this browser session: orders packed, stock adjusted, goods received, and
+ * customers, bookings and orders created. They live in memory
  * only (TODO(api): send them to the API instead), so a reload restores the mock values. Every
  * figure that depends on them is recomputed with src/lib/data/rules.ts from the baseline the
  * admin layout got from the data layer, so the Orders list, Overview, Inventory, Products and
@@ -28,6 +31,9 @@ type Action =
   | { type: 'pack'; order: PackedOrder }
   | { type: 'adjust'; adjustment: StockAdjustment }
   | { type: 'receipt'; receipt: GoodsReceipt; receive: boolean }
+  | { type: 'customer'; customer: NewCustomer }
+  | { type: 'booking'; booking: NewBooking }
+  | { type: 'order'; order: NewOrder }
   | { type: 'clear' };
 
 function reducer(state: SessionChanges, action: Action): SessionChanges {
@@ -36,6 +42,10 @@ function reducer(state: SessionChanges, action: Action): SessionChanges {
   if (action.type === 'clear') return NO_CHANGES;
   if (action.type === 'adjust')
     return { ...state, adjustments: [...state.adjustments, action.adjustment] };
+  if (action.type === 'customer')
+    return { ...state, customers: [...state.customers, action.customer] };
+  if (action.type === 'booking') return { ...state, bookings: [...state.bookings, action.booking] };
+  if (action.type === 'order') return { ...state, orders: [...state.orders, action.order] };
   // A receipt is received once: only then do its lines go into stock.
   const { receipt, receive } = action;
   if (state.receipts[receipt.id]?.status === 'received') return state;
@@ -58,6 +68,12 @@ interface SessionValue {
    * a draft or new until now), its lines are added to on-hand stock at its location.
    */
   saveReceipt: (receipt: GoodsReceipt) => void;
+  /** Adds a customer (Add customer). */
+  addCustomer: (customer: NewCustomer) => void;
+  /** Adds a booking (New booking). It needs staff until someone is assigned. */
+  addBooking: (booking: NewBooking) => void;
+  /** Adds an order (Create order). It is to pack and reserves its units in the main warehouse. */
+  addOrder: (order: NewOrder) => void;
   /** Forgets every change (sign out). */
   clear: () => void;
 }
@@ -80,6 +96,9 @@ export function SessionProvider({
       adjustStock: (adjustment) => dispatch({ type: 'adjust', adjustment }),
       saveReceipt: (receipt) =>
         dispatch({ type: 'receipt', receipt, receive: receipt.status === 'received' }),
+      addCustomer: (customer) => dispatch({ type: 'customer', customer }),
+      addBooking: (booking) => dispatch({ type: 'booking', booking }),
+      addOrder: (order) => dispatch({ type: 'order', order }),
       clear: () => dispatch({ type: 'clear' }),
     }),
     [baseline, changes],
@@ -130,9 +149,38 @@ export function useToPack(scope: 'all' | 'today', base?: number): number {
     : toPackAfter(base ?? baseline.toPackTodayIds.length, baseline.toPackTodayIds, changes);
 }
 
+/**
+ * What this session adds to the figures that count records: customers added (all joined today,
+ * so this month too), orders created (all placed today), and bookings made for today, with how
+ * many of those need staff (all of them: new bookings have none) and the latest start among them.
+ */
+export function useSessionCounts(): {
+  customers: number;
+  ordersToday: number;
+  bookingsToday: number;
+  latestStartToday: string | null;
+} {
+  const { baseline, changes } = useSession();
+  return useMemo(() => {
+    const today = changes.bookings.filter((b) => b.date === baseline.today);
+    return {
+      customers: changes.customers.length,
+      ordersToday: changes.orders.length,
+      bookingsToday: today.length,
+      latestStartToday:
+        today
+          .map((b) => b.startTime)
+          .sort()
+          .at(-1) ?? null,
+    };
+  }, [baseline.today, changes.customers, changes.orders, changes.bookings]);
+}
+
 /** Rail badges with the session applied (the server counts are the starting point). */
 export function useLiveBadges(badges: NavBadges): NavBadges {
   const toPack = useToPack('all', badges.orders);
   const low = lowStockLines(useLiveStock()).length;
-  return { ...badges, orders: toPack, inventory: low };
+  // A booking made for today is open (it needs staff).
+  const { bookingsToday } = useSessionCounts();
+  return { ...badges, bookings: badges.bookings + bookingsToday, orders: toPack, inventory: low };
 }

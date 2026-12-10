@@ -1,13 +1,11 @@
 'use client';
 
-import { useMemo, useState, type ReactNode } from 'react';
-import { SelectionBar } from '@/components/list/SelectionBar';
+import { useMemo, type ReactNode } from 'react';
 import { useLiveAvailability } from '@/components/session/SessionProvider';
 import { Chip, type ChipVariant } from '@/components/ui/Chip';
 import { DataTable, type DataTableColumn } from '@/components/ui/DataTable';
 import { TableCell } from '@/components/ui/TableCell';
 import { cn } from '@/lib/cn';
-import { FOCUS_RING } from '@/lib/ui';
 import { formatINR, formatNumber } from '@/lib/format';
 import type { ProductRow, ProductStatus } from '@/types/product';
 
@@ -79,15 +77,6 @@ const COLUMNS: DataTableColumn<ProductRow>[] = [
   },
 ];
 
-/* TODO(overlays): each action acts on the selection (status change, tags, price change, archive). */
-const BULK_ACTIONS = [
-  { label: 'Set as active' },
-  { label: 'Set as draft' },
-  { label: 'Add tags' },
-  { label: 'Adjust prices' },
-  { label: 'Archive' },
-];
-
 export interface ProductTableProps {
   rows: ProductRow[];
   caption: string;
@@ -95,13 +84,8 @@ export interface ProductTableProps {
   empty: ReactNode;
 }
 
-/**
- * The products list with its bulk bar. Selection is local and starts empty; the page remounts
- * this (key) when the rows change, so a new page or filter never keeps a hidden selection.
- * Stock follows adjustments made in this session (Inventory page).
- */
+/** The products list. Stock follows adjustments made in this session (Inventory page). */
 export function ProductTable({ rows, caption, empty }: ProductTableProps) {
-  const [selected, setSelected] = useState<string[]>([]);
   const availability = useLiveAvailability();
   const live = useMemo(
     () =>
@@ -111,41 +95,18 @@ export function ProductTable({ rows, caption, empty }: ProductTableProps) {
       }),
     [rows, availability],
   );
-  const allSelected = rows.length > 0 && selected.length === rows.length;
 
   return (
-    <>
-      <SelectionBar
-        className="mt-2.5"
-        count={selected.length}
-        total={rows.length}
-        onToggleAll={() => setSelected(allSelected ? [] : rows.map((r) => r.id))}
-        toggleLabel="Select all products on this page"
-        actions={BULK_ACTIONS}
-        aside={
-          // TODO(overlays): open the bulk editor for the selection.
-          <button
-            type="button"
-            className={cn('rounded-full text-[11px] text-muted hover:text-ink', FOCUS_RING)}
-          >
-            Bulk edit
-          </button>
-        }
-      />
-      <DataTable
-        fill
-        columns={COLUMNS}
-        rows={live}
-        rowSize="media"
-        getRowId={(row) => row.id}
-        getRowLabel={(row) => row.name}
-        caption={caption}
-        selectable
-        selectAll="outside"
-        selectedIds={selected}
-        onSelectionChange={setSelected}
-        empty={empty}
-      />
-    </>
+    <DataTable
+      fill
+      className="mt-2.5"
+      columns={COLUMNS}
+      rows={live}
+      rowSize="media"
+      getRowId={(row) => row.id}
+      getRowLabel={(row) => row.name}
+      caption={caption}
+      empty={empty}
+    />
   );
 }

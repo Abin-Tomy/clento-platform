@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { CaretDown, FileText, Plus } from '@phosphor-icons/react/ssr';
+import { CaretDown, Plus } from '@phosphor-icons/react/ssr';
 import { BarChart } from '@/components/charts/BarChart';
 import { DonutChart } from '@/components/charts/DonutChart';
 import { InvoiceTable } from '@/components/finance/InvoiceTable';
@@ -44,10 +44,6 @@ export default async function FinancePage() {
           spacing="tight"
           actions={
             <>
-              {/* TODO(gst): download the GST report. */}
-              <Button variant="secondary" icon={FileText}>
-                GST report
-              </Button>
               {/* TODO(invoices): the create invoice form. */}
               <Button>
                 <Plus size={16} weight="bold" aria-hidden />

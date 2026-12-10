@@ -38,6 +38,23 @@ export interface Booking {
   doneAt?: string;
   /** Completed: customer rating out of 5, if given. */
   rating?: number;
+  /** Booked in this session (New booking): the customer's site it is for. */
+  siteId?: string;
+  /** Booked in this session: how soon it is needed. urgent and instant also set urgent. */
+  urgency?: BookingUrgency;
+  /** Booked in this session: notes for the crew. */
+  notes?: string;
+}
+
+/** scheduled: a normal booking. instant: needs a crew today, as soon as possible. urgent: flagged. */
+export type BookingUrgency = 'scheduled' | 'instant' | 'urgent';
+
+/** A booking made in this session, with what its rows show (no lookups needed on the client). */
+export interface NewBooking extends Booking {
+  customerName: string;
+  area: string;
+  /** The site's address. */
+  address: string;
 }
 
 /** Bookings per service on one day, for days without individual records. */
@@ -63,17 +80,11 @@ export interface BookingFilter {
   q: string;
 }
 
-export interface BookingListQuery extends BookingFilter {
-  /** null: all statuses. */
-  status: BookingStatus | null;
-  /** 1-based. Clamped to the last page by the data layer. */
-  page: number;
-  pageSize: number;
-}
-
 /** One booking, shaped for display. Times stay HH:MM; the UI formats them. */
 export interface BookingRow {
   id: string;
+  /** ISO date (YYYY-MM-DD). */
+  date: string;
   /** Display reference, e.g. "#BK-3406". */
   ref: string;
   customerName: string;

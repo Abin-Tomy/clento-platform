@@ -1,11 +1,9 @@
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
-import { CalendarBlank, UsersThree } from '@phosphor-icons/react/ssr';
 import { AssignStaffBoard } from '@/components/assign/AssignStaffBoard';
 import { AssignStaffFromUrl } from '@/components/assign/AssignStaffFromUrl';
 import { PageFrame } from '@/components/layout/PageFrame';
 import { PageHeader } from '@/components/layout/PageHeader';
-import { Button } from '@/components/ui/Button';
 import { getPageMeta } from '@/config/pages';
 import { getAssignStaffData } from '@/lib/data/assign';
 
@@ -27,16 +25,6 @@ export default async function AssignStaffPage() {
           title={meta.title}
           subtitle={meta.subtitle}
           spacing="tight"
-          actions={
-            <>
-              {/* TODO(shifts): the shift planner. */}
-              <Button variant="secondary" icon={CalendarBlank}>
-                Shift planner
-              </Button>
-              {/* TODO(assign): bulk assignment is a later slice. */}
-              <Button icon={UsersThree}>Bulk assign</Button>
-            </>
-          }
         />
       }
     >

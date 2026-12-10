@@ -8,6 +8,7 @@ import { HeroCard } from '@/components/overview/HeroCard';
 import { LowStockCard } from '@/components/overview/LowStockCard';
 import { QuickStatLink } from '@/components/overview/QuickStatLink';
 import { StaffOnDutyCard } from '@/components/overview/StaffOnDutyCard';
+import { LiveCount } from '@/components/session/LiveCount';
 import { StatCard } from '@/components/ui/StatCard';
 import { getPageMeta } from '@/config/pages';
 import { getOverviewData, getRevenueSeries } from '@/lib/data/overview';
@@ -122,8 +123,12 @@ export default async function OverviewPage() {
               <FigureLink
                 href="/customers"
                 label="Total customers"
-                value={formatNumber(customers.total)}
-                footnote={`${formatNumber(customers.newThisMonth)} new this month`}
+                value={<LiveCount base={customers.total} add="customers" />}
+                footnote={
+                  <>
+                    <LiveCount base={customers.newThisMonth} add="customers" /> new this month
+                  </>
+                }
               />
               <FigureLink
                 href="/contracts"
@@ -138,14 +143,14 @@ export default async function OverviewPage() {
                 href="/orders"
                 icon={Tray}
                 label="Orders today"
-                value={formatNumber(data.ordersToday)}
+                value={<LiveCount base={data.ordersToday} add="ordersToday" />}
                 compact
               />
               <QuickStatLink
                 href="/bookings"
                 icon={CalendarCheck}
                 label="Bookings today"
-                value={formatNumber(data.bookingsToday)}
+                value={<LiveCount base={data.bookingsToday} add="bookingsToday" />}
                 compact
               />
             </nav>

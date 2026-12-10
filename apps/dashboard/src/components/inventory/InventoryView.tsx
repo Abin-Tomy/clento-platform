@@ -1,7 +1,7 @@
 'use client';
 
 import { Suspense, useRef, useState, type ReactNode } from 'react';
-import { Plus, Truck } from '@phosphor-icons/react/ssr';
+import { Plus } from '@phosphor-icons/react/ssr';
 import { PageFrame } from '@/components/layout/PageFrame';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { useLiveStock, useSession, useToPack } from '@/components/session/SessionProvider';
@@ -70,10 +70,6 @@ export function InventoryView({ meta, locations, noDataIllustration }: Inventory
           spacing="tight"
           actions={
             <>
-              {/* TODO(overlays): move stock between the warehouse and the hub. */}
-              <Button variant="secondary" icon={Truck}>
-                Transfer stock
-              </Button>
               {/* Record receipt, starting with the product and location in the adjust panel. */}
               <Button href={receiveHref(target)}>
                 <Plus size={16} weight="bold" aria-hidden />

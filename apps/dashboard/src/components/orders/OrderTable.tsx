@@ -1,8 +1,7 @@
 'use client';
 
-import { useMemo, useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { useSession } from '@/components/session/SessionProvider';
 import { Chip } from '@/components/ui/Chip';
 import { DataTable, type DataTableColumn } from '@/components/ui/DataTable';
 import { cn } from '@/lib/cn';
@@ -17,18 +16,22 @@ const COLUMNS: DataTableColumn<OrderRow>[] = [
     key: 'ref',
     header: 'Order',
     width: '8.1%',
-    // Only the number is a link to the order (08), not the whole row.
-    render: (row) => (
-      <Link
-        href={`/orders/${row.id}`}
-        className={cn(
-          'rounded-sm font-semibold whitespace-nowrap hover:underline hover:underline-offset-2',
-          FOCUS_RING,
-        )}
-      >
-        {row.ref}
-      </Link>
-    ),
+    // Only the number is a link to the order (08), not the whole row. Orders created in this
+    // session have no order page yet.
+    render: (row) =>
+      row.session ? (
+        <span className="font-semibold whitespace-nowrap">{row.ref}</span>
+      ) : (
+        <Link
+          href={`/orders/${row.id}`}
+          className={cn(
+            'rounded-sm font-semibold whitespace-nowrap hover:underline hover:underline-offset-2',
+            FOCUS_RING,
+          )}
+        >
+          {row.ref}
+        </Link>
+      ),
   },
   {
     key: 'placed',
@@ -88,30 +91,16 @@ export interface OrderTableProps {
   empty: ReactNode;
 }
 
-/**
- * The orders list. Selection is local to this table and starts empty; the page remounts it
- * (key) when the rows change, so a new page or filter never keeps a hidden selection.
- * Orders packed in this session show as Packed. TODO(overlays): bulk actions act on the
- * selection.
- */
+/** The orders list. Rows already carry this session's changes (packed, created). */
 export function OrderTable({ rows, caption, empty }: OrderTableProps) {
-  const [selected, setSelected] = useState<string[]>([]);
-  const { changes } = useSession();
-  const live = useMemo(
-    () => rows.map((row) => (changes.packed[row.id] ? { ...row, status: 'packed' as const } : row)),
-    [rows, changes.packed],
-  );
   return (
     <DataTable
       fill
       columns={COLUMNS}
-      rows={live}
+      rows={rows}
       getRowId={(row) => String(row.id)}
       getRowLabel={(row) => `order ${row.ref}`}
       caption={caption}
-      selectable
-      selectedIds={selected}
-      onSelectionChange={setSelected}
       empty={empty}
     />
   );

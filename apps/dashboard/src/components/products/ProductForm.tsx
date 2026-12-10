@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
-import { Check, Copy, Eye, Plus, Trash } from '@phosphor-icons/react/ssr';
+import { Check, Plus, Trash } from '@phosphor-icons/react/ssr';
 import { ActionBar } from '@/components/form/ActionBar';
 import { FormSection } from '@/components/form/FormSection';
 import { MediaUploader } from '@/components/form/MediaUploader';
@@ -165,23 +165,7 @@ export function ProductForm({ product, options, meta, illustration }: ProductFor
           title={meta.title}
           subtitle={meta.subtitle}
           spacing="tight"
-          actions={
-            isNew ? (
-              saveButton
-            ) : (
-              <>
-                {/* TODO(products): copy this product into a new draft. */}
-                <Button variant="secondary" icon={Copy}>
-                  Duplicate
-                </Button>
-                {/* TODO(products): open the product as customers see it. */}
-                <Button variant="secondary" icon={Eye}>
-                  Preview
-                </Button>
-                {saveButton}
-              </>
-            )
-          }
+          actions={saveButton}
         />
       }
     >
@@ -229,28 +213,12 @@ export function ProductForm({ product, options, meta, illustration }: ProductFor
                   items={values.images}
                   onChange={(images) => set('images', images)}
                   illustration={illustration}
-                  // TODO(overlays): add an image from a web address.
-                  onFromUrl={() => {}}
                   hint="First image is the main photo; use the star on a thumbnail to make it the main one. Link images to variants like 1 L or 5 L later."
                 />
               </div>
             </FormSection>
 
-            <FormSection
-              title="Variants"
-              action={
-                // TODO(overlays): add a second option (e.g. Fragrance) with its own values.
-                <button
-                  type="button"
-                  className={cn(
-                    'rounded-sm text-[13px] font-semibold text-violet-ink underline underline-offset-[3px] hover:text-ink',
-                    FOCUS_RING,
-                  )}
-                >
-                  Add option
-                </button>
-              }
-            >
+            <FormSection title="Variants">
               <VariantsTable
                 option={values.variantOption}
                 rows={values.variants}

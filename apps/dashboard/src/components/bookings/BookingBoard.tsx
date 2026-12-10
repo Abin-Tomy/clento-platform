@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { Plus } from '@phosphor-icons/react/ssr';
 import { cn } from '@/lib/cn';
 import { FOCUS_RING } from '@/lib/ui';
@@ -44,9 +45,10 @@ export function BookingBoard({ board }: { board: Board }) {
                 >
                   {column.rows.length}
                 </span>
-                {/* TODO(overlays): open New booking with this status preset. */}
-                <button
-                  type="button"
+                {/* New booking, with this column's status when a new booking can have it
+                    (only New: a booking has no staff until someone is assigned). */}
+                <Link
+                  href={`/bookings/new?status=${column.status}`}
                   aria-label={`New booking in ${column.label}`}
                   className={cn(
                     'ml-auto grid size-6 place-items-center rounded-full hover:bg-white',
@@ -54,7 +56,7 @@ export function BookingBoard({ board }: { board: Board }) {
                   )}
                 >
                   <Plus size={16} weight="bold" aria-hidden />
-                </button>
+                </Link>
               </div>
               {column.rows.length === 0 ? (
                 <p className="px-1 py-3 text-[12px] text-muted">No bookings</p>

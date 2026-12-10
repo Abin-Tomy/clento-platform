@@ -16,4 +16,7 @@ export interface SessionBaseline {
   slots: DeliverySlot[];
   /** How a step done in this session is timed: the mock clock, e.g. "Today, 2:10 pm". */
   packedAt: string;
+  /** The mock date and clock: ISO date and HH:MM. Records created in this session take them. */
+  today: string;
+  now: string;
 }

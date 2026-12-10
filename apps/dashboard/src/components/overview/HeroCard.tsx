@@ -1,24 +1,13 @@
 import { Button } from '@/components/ui/Button';
 import { Illustration } from '@/components/ui/Illustration';
-import { LiveToPack } from '@/components/session/LiveToPack';
-import { countWord, formatNumber, formatTime } from '@/lib/format';
+import { HeroLine, type HeroLineProps } from './HeroLine';
 
-export interface HeroCardProps {
+export interface HeroCardProps extends HeroLineProps {
   firstName: string;
-  bookingsToday: number;
-  ordersToPack: number;
-  unassigned: { count: number; latestStart: string | null };
 }
 
 /** 03-overview hero: 218px flat mist card, illustration overflowing it top and bottom. */
-export function HeroCard({ firstName, bookingsToday, ordersToPack, unassigned }: HeroCardProps) {
-  const staffLine =
-    unassigned.count === 0
-      ? 'Every booking has staff assigned.'
-      : `${countWord(unassigned.count)} ${unassigned.count === 1 ? 'booking still needs' : 'bookings still need'} staff${
-          unassigned.latestStart ? ` before ${formatTime(unassigned.latestStart)}` : ''
-        }.`;
-
+export function HeroCard({ firstName, ...line }: HeroCardProps) {
   return (
     <section
       aria-labelledby="overview-hero-title"
@@ -28,10 +17,7 @@ export function HeroCard({ firstName, bookingsToday, ordersToPack, unassigned }:
         <h2 id="overview-hero-title" className="title text-[36px]">
           Hi {firstName},
         </h2>
-        <p className="mt-[7px] text-[13px] leading-5 text-muted">
-          {formatNumber(bookingsToday)} bookings today and{' '}
-          <LiveToPack scope="today" base={ordersToPack} /> orders to pack. {staffLine}
-        </p>
+        <HeroLine {...line} />
         <Button href="/assign-staff" className="mt-[17px]">
           Assign staff
         </Button>

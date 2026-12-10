@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { CaretRight } from '@phosphor-icons/react/ssr';
 import { cn } from '@/lib/cn';
@@ -6,13 +7,13 @@ import { FOCUS_RING } from '@/lib/ui';
 export interface FigureLinkProps {
   href: string;
   label: string;
-  value: string;
+  value: ReactNode;
   /** Change on the period before, e.g. "+8%" (violet when up, muted when down). */
   delta?: { text: string; trend: 'up' | 'down' };
   /** Neutral text right of the value, e.g. "18 invoices". */
   note?: string;
   /** The sub line under the value. */
-  footnote: string;
+  footnote: ReactNode;
 }
 
 /**

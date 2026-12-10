@@ -15,6 +15,8 @@ export type PaymentMethod = 'bank-transfer' | 'razorpay' | 'cash-upi';
 export interface OrderItem {
   productId: string;
   quantity: number;
+  /** Create order: the variant chosen, for a product that has variants. */
+  variantId?: string;
 }
 
 export interface Order {
@@ -63,14 +65,6 @@ export interface OrderFilter {
   q: string;
 }
 
-export interface OrderListQuery extends OrderFilter {
-  tab: OrderTab;
-  sort: OrderSort;
-  /** 1-based. Clamped to the last page by the data layer. */
-  page: number;
-  pageSize: number;
-}
-
 /** One order, shaped for display. */
 export interface OrderRow {
   id: number;
@@ -88,6 +82,8 @@ export interface OrderRow {
   status: OrderStatus;
   /** Rupees, the sum of its lines at current product prices. */
   total: number;
+  /** Created in this session: there is no order page for it yet. */
+  session?: boolean;
 }
 
 export type OrderTabCounts = Record<OrderTab, number>;
@@ -203,4 +199,31 @@ export interface PackedOrder {
   slotId: string;
   /** Lines, so committed stock can be released. */
   items: OrderItem[];
+}
+
+/** An order created in this session (Create order), with what its row shows. */
+export interface NewOrder extends Order {
+  customerName: string;
+  area: string;
+  deliveryAddress: string;
+  slotId: string;
+  /** Rupees, GST included: the lines at catalogue (or variant) prices. */
+  total: number;
+  /** Lower-case text the list search matches: number, customer, product names and SKUs. */
+  haystack: string;
+}
+
+/** A product as Create order offers it: catalogue price (GST included) and rate, and variants. */
+export interface OrderProduct {
+  id: string;
+  name: string;
+  sku: string;
+  unit: string;
+  /** Rupees per unit, GST included. */
+  price: number;
+  /** GST in percent. */
+  gstRate: number;
+  /** Name of the option the variants differ by, e.g. "Size". */
+  variantOption: string | null;
+  variants: { id: string; value: string; price: number; sku: string }[];
 }
