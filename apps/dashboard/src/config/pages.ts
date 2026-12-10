@@ -24,16 +24,17 @@ interface PageConfig {
 const PAGES: Record<string, PageConfig> = {
   // Workspace (top level)
   '/overview': { breadcrumb: 'Overview', subtitle: 'Today across bookings, orders and staff.' },
-  '/analytics': {
-    breadcrumb: 'Analytics',
-    subtitle: 'Revenue, bookings and order trends over time.',
-  },
   // Services
   '/bookings': {
     breadcrumb: 'Services / Bookings',
     title: 'Service bookings',
     // The page shows today's live counts instead (getBookingSummary).
     subtitle: 'Housekeeping bookings and their schedules.',
+  },
+  '/bookings/new': {
+    breadcrumb: 'Services / Bookings',
+    title: 'New booking',
+    subtitle: 'New booking · not saved yet',
   },
   '/assign-staff': {
     breadcrumb: 'Services / Assign staff',
@@ -48,6 +49,11 @@ const PAGES: Record<string, PageConfig> = {
   '/orders': {
     breadcrumb: 'Store / Orders',
     subtitle: 'Product orders from customers. Pack, dispatch and track in one list.',
+  },
+  '/orders/new': {
+    breadcrumb: 'Store / Orders',
+    title: 'Create order',
+    subtitle: 'New order · not saved yet',
   },
   '/orders/[id]': {
     breadcrumb: 'Store / Orders / {ref}',
@@ -74,14 +80,24 @@ const PAGES: Record<string, PageConfig> = {
     breadcrumb: 'Store / Inventory',
     subtitle: 'Track stock across warehouses. Reorder before products run out.',
   },
-  '/purchase-orders': {
-    breadcrumb: 'Store / Purchase orders',
-    subtitle: 'Restock orders placed with suppliers.',
+  '/goods-received': {
+    breadcrumb: 'Store / Goods received',
+    subtitle: 'Stock received from manufacturers, by warehouse.',
+  },
+  '/goods-received/new': {
+    breadcrumb: 'Store / Goods received',
+    title: 'Record receipt',
+    subtitle: 'New receipt · not saved yet',
   },
   // People
   '/customers': {
     breadcrumb: 'People / Customers',
     subtitle: 'Business customers. See orders, sites, balances and history.',
+  },
+  '/customers/new': {
+    breadcrumb: 'People / Customers',
+    title: 'Add customer',
+    subtitle: 'New customer · not saved yet',
   },
   '/staff': {
     breadcrumb: 'People / Staff',
@@ -100,7 +116,7 @@ const PAGES: Record<string, PageConfig> = {
   },
   '/settings': {
     breadcrumb: 'Business / Settings',
-    subtitle: 'Team access, cities, invoicing and notifications.',
+    subtitle: 'Team members, roles and permissions, and cities.',
   },
 };
 

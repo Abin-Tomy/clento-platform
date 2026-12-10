@@ -1,5 +1,4 @@
 import type { ServiceId } from './booking';
-import type { PageInfo } from './list';
 
 /** contract: a business on a service contract. retail: buys through the customer app. */
 export type CustomerKind = 'contract' | 'retail';
@@ -44,17 +43,6 @@ export interface CustomerSite {
 /** Customers page tabs (14). */
 export type CustomerTab = 'all' | 'contract' | 'retail' | 'overdue';
 
-export interface CustomerListQuery {
-  tab: CustomerTab;
-  q: string;
-  page: number;
-  pageSize: number;
-  /** ?c=: the selected customer. Unknown ids fall back to the first row. */
-  selected: string | null;
-  /** True when ?page= is in the URL; otherwise the page holding the selected customer opens. */
-  pageGiven: boolean;
-}
-
 export interface CustomerRow {
   id: string;
   name: string;
@@ -88,12 +76,22 @@ export interface CustomerDetail extends CustomerRow {
   activity: CustomerActivity[];
 }
 
-export interface CustomerList {
-  rows: CustomerRow[];
-  info: PageInfo;
-  counts: Record<CustomerTab, number>;
-  /** Every customer, before search and tab (empty state: no customers yet). */
-  total: number;
-  /** The panel's customer: the selected one if valid, else the first row on the page. */
-  selected: CustomerDetail | null;
+/** A customer added in this session (Add customer). */
+export interface NewCustomer extends Customer {
+  kind: CustomerKind;
+  /** 15 characters, upper case; '' when not given. */
+  gstin: string;
+  contactName: string;
+  /** The first service site. */
+  site: CustomerSite;
+}
+
+/** A customer as the New booking and Create order forms offer it. */
+export interface CustomerChoice {
+  id: string;
+  name: string;
+  area: string;
+  /** Billing or delivery address on one line, if known. */
+  address: string | null;
+  sites: Pick<CustomerSite, 'id' | 'label' | 'address' | 'service' | 'staff'>[];
 }

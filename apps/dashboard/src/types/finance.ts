@@ -44,7 +44,15 @@ export interface FinanceData {
   revenue: { total: number; services: number; products: number; delta: number };
   expenses: { total: number; wages: number; stock: number; delta: number };
   net: { amount: number; margin: number; delta: number };
-  unpaid: { total: number; overdueCount: number; oldestDays: number };
+  unpaid: {
+    total: number;
+    /** Unpaid invoices: pending plus overdue. */
+    count: number;
+    overdueCount: number;
+    /** Customers with at least one overdue invoice. */
+    overdueCustomers: number;
+    oldestDays: number;
+  };
   months: FinanceMonth[];
   pnl: FinancePnlRow[];
   invoices: Invoice[];

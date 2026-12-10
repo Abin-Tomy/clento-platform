@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
-import { Check, Copy, Eye, Plus, Trash } from '@phosphor-icons/react/ssr';
+import { Check, Plus, Trash } from '@phosphor-icons/react/ssr';
 import { ActionBar } from '@/components/form/ActionBar';
 import { FormSection } from '@/components/form/FormSection';
 import { MediaUploader } from '@/components/form/MediaUploader';
@@ -165,23 +165,7 @@ export function ProductForm({ product, options, meta, illustration }: ProductFor
           title={meta.title}
           subtitle={meta.subtitle}
           spacing="tight"
-          actions={
-            isNew ? (
-              saveButton
-            ) : (
-              <>
-                {/* TODO(products): copy this product into a new draft. */}
-                <Button variant="secondary" icon={Copy}>
-                  Duplicate
-                </Button>
-                {/* TODO(products): open the product as customers see it. */}
-                <Button variant="secondary" icon={Eye}>
-                  Preview
-                </Button>
-                {saveButton}
-              </>
-            )
-          }
+          actions={saveButton}
         />
       }
     >
@@ -229,28 +213,12 @@ export function ProductForm({ product, options, meta, illustration }: ProductFor
                   items={values.images}
                   onChange={(images) => set('images', images)}
                   illustration={illustration}
-                  // TODO(overlays): add an image from a web address.
-                  onFromUrl={() => {}}
                   hint="First image is the main photo; use the star on a thumbnail to make it the main one. Link images to variants like 1 L or 5 L later."
                 />
               </div>
             </FormSection>
 
-            <FormSection
-              title="Variants"
-              action={
-                // TODO(overlays): add a second option (e.g. Fragrance) with its own values.
-                <button
-                  type="button"
-                  className={cn(
-                    'rounded-sm text-[13px] font-semibold text-violet-ink underline underline-offset-[3px] hover:text-ink',
-                    FOCUS_RING,
-                  )}
-                >
-                  Add option
-                </button>
-              }
-            >
+            <FormSection title="Variants">
               <VariantsTable
                 option={values.variantOption}
                 rows={values.variants}
@@ -340,43 +308,47 @@ export function ProductForm({ product, options, meta, illustration }: ProductFor
             </FormSection>
 
             <FormSection title="Inventory">
-              <div className="grid grid-cols-3 gap-x-[13px] gap-y-3">
-                <Field spacing="none" label="SKU" error={errors.sku}>
-                  {(p) => (
-                    <Input
-                      {...p}
-                      tone="card"
-                      value={values.sku}
-                      onChange={(e) => set('sku', e.target.value)}
-                      autoCapitalize="characters"
-                      spellCheck={false}
-                    />
-                  )}
-                </Field>
-                <Field spacing="none" label="Barcode">
-                  {(p) => (
-                    <Input
-                      {...p}
-                      tone="card"
-                      inputMode="numeric"
-                      value={values.barcode}
-                      onChange={(e) => set('barcode', e.target.value)}
-                    />
-                  )}
-                </Field>
-                <Field spacing="none" label="Reorder level" error={errors.reorderLevel}>
-                  {(p) => (
-                    <Input
-                      {...p}
-                      tone="card"
-                      fit
-                      inputMode="numeric"
-                      value={values.reorderLevel}
-                      onChange={(e) => set('reorderLevel', e.target.value)}
-                      suffix={' units'}
-                    />
-                  )}
-                </Field>
+              {/* A field needs about 127px for a 13-digit barcode: three across from a 410px card
+                  body, two (SKU and Barcode, then Reorder level) from 270px, else one. */}
+              <div className="@container/inventory">
+                <div className="grid grid-cols-1 gap-x-[13px] gap-y-3 @min-[270px]/inventory:grid-cols-2 @min-[410px]/inventory:grid-cols-3">
+                  <Field spacing="none" label="SKU" error={errors.sku}>
+                    {(p) => (
+                      <Input
+                        {...p}
+                        tone="card"
+                        value={values.sku}
+                        onChange={(e) => set('sku', e.target.value)}
+                        autoCapitalize="characters"
+                        spellCheck={false}
+                      />
+                    )}
+                  </Field>
+                  <Field spacing="none" label="Barcode">
+                    {(p) => (
+                      <Input
+                        {...p}
+                        tone="card"
+                        inputMode="numeric"
+                        value={values.barcode}
+                        onChange={(e) => set('barcode', e.target.value)}
+                      />
+                    )}
+                  </Field>
+                  <Field spacing="none" label="Reorder level" error={errors.reorderLevel}>
+                    {(p) => (
+                      <Input
+                        {...p}
+                        tone="card"
+                        fit
+                        inputMode="numeric"
+                        value={values.reorderLevel}
+                        onChange={(e) => set('reorderLevel', e.target.value)}
+                        suffix={' units'}
+                      />
+                    )}
+                  </Field>
+                </div>
               </div>
               <LocationsTable
                 rows={values.locations}
@@ -804,7 +776,11 @@ function LocationsTable({
                   />
                 </td>
                 <td className="px-2.5 text-right align-middle font-semibold tabular-nums">
-                  {available === null ? '–' : formatNumber(available + row.reserved)}
+                  {available === null ? (
+                    <span className="font-normal text-muted">Not set</span>
+                  ) : (
+                    formatNumber(available + row.reserved)
+                  )}
                 </td>
               </tr>
             );

@@ -4,7 +4,6 @@
  */
 import {
   CalendarCheck,
-  ChartLineUp,
   FileText,
   Gear,
   Headset,
@@ -30,7 +29,7 @@ export const NAV_ICON_WEIGHT = 'duotone';
 /** Closed rail above the first group, and the open rail's search pill: opens quick search. */
 export const NAV_SEARCH: NavAction = { label: 'Search', icon: MagnifyingGlass };
 
-/** Open rail footer only. No action yet. TODO(auth): sign out once auth exists. */
+/** Sign out (rail footer, both states): clears the mock session and opens /login. */
 export const NAV_SIGN_OUT: NavAction = { label: 'Sign out', icon: SignOut };
 
 /** Rail toggles (step 14): the open rail's header button and the closed rail's edge button. */
@@ -42,8 +41,8 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Workspace',
     items: [
+      // Analytics comes in a later phase; until then it is not in the menu.
       { label: 'Overview', href: '/overview', icon: SquaresFour },
-      { label: 'Analytics', href: '/analytics', icon: ChartLineUp },
     ],
   },
   {
@@ -61,7 +60,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { label: 'Orders', href: '/orders', icon: Tray, badgeKey: 'orders' },
       { label: 'Products', href: '/products', icon: Package },
       { label: 'Inventory', href: '/inventory', icon: Warehouse, badgeKey: 'inventory' },
-      { label: 'Purchase orders', href: '/purchase-orders', icon: Truck },
+      { label: 'Goods received', href: '/goods-received', icon: Truck },
     ],
   },
   {

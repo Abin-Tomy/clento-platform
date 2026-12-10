@@ -1,7 +1,7 @@
 'use client';
 
 import { Suspense, useRef, useState, type ReactNode } from 'react';
-import { Plus, Truck } from '@phosphor-icons/react/ssr';
+import { Plus } from '@phosphor-icons/react/ssr';
 import { PageFrame } from '@/components/layout/PageFrame';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { useLiveStock, useSession, useToPack } from '@/components/session/SessionProvider';
@@ -12,7 +12,7 @@ import { StatCard } from '@/components/ui/StatCard';
 import { isOut, lowStockLines, stockAt, stockValue } from '@/lib/data/rules';
 import { formatINR, formatNumber } from '@/lib/format';
 import type { PageMeta } from '@/config/pages';
-import type { AdjustReason, LocationId, StockLocation } from '@/types/inventory';
+import type { LocationId, StockLocation } from '@/types/inventory';
 import { AdjustPanel, type AdjustPanelHandle } from './AdjustPanel';
 import { InventoryList, sortByUrgency } from './InventoryList';
 
@@ -26,6 +26,13 @@ export interface InventoryViewProps {
 export interface AdjustTarget {
   productId: string;
   location: LocationId;
+}
+
+/** Goods received, Record receipt: the product and location in the adjust panel come along. */
+function receiveHref(target: AdjustTarget | null): string {
+  if (!target) return '/goods-received/new';
+  const query = new URLSearchParams({ product: target.productId, location: target.location });
+  return `/goods-received/new?${query}`;
 }
 
 /**
@@ -43,9 +50,6 @@ export function InventoryView({ meta, locations, noDataIllustration }: Inventory
     const first = sortByUrgency(baseline.stock)[0];
     return first ? { productId: first.productId, location: 'main' } : null;
   });
-  const [presetReason, setPresetReason] = useState<{ reason: AdjustReason; n: number } | null>(
-    null,
-  );
 
   const low = lowStockLines(lines).length;
   const out = lines.filter(isOut).length;
@@ -66,16 +70,8 @@ export function InventoryView({ meta, locations, noDataIllustration }: Inventory
           spacing="tight"
           actions={
             <>
-              {/* TODO(overlays): move stock between the warehouse and the hub. */}
-              <Button variant="secondary" icon={Truck}>
-                Transfer stock
-              </Button>
-              <Button
-                onClick={() => {
-                  setPresetReason((p) => ({ reason: 'received', n: (p?.n ?? 0) + 1 }));
-                  panel.current?.focusChange();
-                }}
-              >
+              {/* Record receipt, starting with the product and location in the adjust panel. */}
+              <Button href={receiveHref(target)}>
                 <Plus size={16} weight="bold" aria-hidden />
                 Receive stock
               </Button>
@@ -142,13 +138,7 @@ export function InventoryView({ meta, locations, noDataIllustration }: Inventory
             aria-label="Adjust stock panel"
             className="-mr-2 min-w-0 pr-0.5 @min-[960px]:max-h-full @min-[960px]:self-start"
           >
-            <AdjustPanel
-              ref={panel}
-              lines={lines}
-              locations={locations}
-              target={target}
-              presetReason={presetReason}
-            />
+            <AdjustPanel ref={panel} lines={lines} locations={locations} target={target} />
           </ScrollArea>
         </div>
       </div>

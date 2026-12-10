@@ -23,13 +23,6 @@ export function ProfitLoss({
           Profit and loss, {label}
           <span className="sr-only"> ({windowText})</span>
         </h2>
-        {/* TODO(finance): download the statement. */}
-        <span
-          aria-disabled="true"
-          className="text-xs font-semibold text-violet-ink underline underline-offset-[3px] opacity-60"
-        >
-          Download
-        </span>
       </div>
       <table className="mt-[22px] w-full border-collapse text-[13px]">
         <caption className="sr-only">Profit and loss, {windowText}</caption>
@@ -51,7 +44,8 @@ export function ProfitLoss({
                   r.key === 'revenue' && 'font-semibold',
                 )}
               >
-                {r.key === 'revenue' ? formatINR(r.amount) : `–${formatINR(r.amount)}`}
+                {/* Expenses are taken off revenue: a minus sign (U+2212), not a dash. */}
+                {r.key === 'revenue' ? formatINR(r.amount) : `−${formatINR(r.amount)}`}
               </td>
             </tr>
           ))}

@@ -3,14 +3,16 @@ import { HUB_AREA, areaPoints } from '@/mocks/areas';
 import { bookings } from '@/mocks/bookings';
 import { customers } from '@/mocks/customers';
 import { sites } from '@/mocks/sites';
-import type {
-  AssignStaffData,
-  CandidateStatus,
-  NeedsStaffBooking,
-  StaffCandidate,
-} from '@/types/assign';
-import type { ServiceId } from '@/types/booking';
-import { formatTime } from '@/lib/format';
+import type { AssignStaffData, CandidateStatus, NeedsStaffBooking } from '@/types/assign';
+import {
+  SERVICE_HOURS,
+  bookingWindow,
+  byUrgencyThenStart,
+  plusHours,
+  rankCandidates,
+  type CandidateBase,
+} from './assignRules';
+import { bookingRef } from './bookingRules';
 import { BOOKING_SERVICE_LABELS } from './bookings';
 import { NOW_TIME } from './orders';
 import { DRIVER_ROLE, getStaff } from './staff';
@@ -27,12 +29,6 @@ import { TODAY } from './today';
  *   order     nearest first, then best rated, then name
  */
 
-/** Usual length of a job, in hours, by service: sets each booking's window. */
-const SERVICE_HOURS: Record<ServiceId, number> = {
-  'daily-housekeeping': 8,
-  'deep-cleaning': 5,
-  'washroom-care': 2,
-};
 const NON_CLEANING_ROLES = [DRIVER_ROLE, 'Store packer'];
 
 const pointByArea = new Map(areaPoints.map((p) => [p.area, p]));
@@ -43,24 +39,6 @@ function pointOf(area: string): { lat: number; lng: number } {
   const p = pointByArea.get(area) ?? pointByArea.get(HUB_AREA);
   if (!p) throw new Error(`No coordinates for ${area}`);
   return { lat: p.lat, lng: p.lng };
-}
-
-/** Great-circle distance in km, rounded to one decimal. */
-function km(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
-  const rad = Math.PI / 180;
-  const dLat = (b.lat - a.lat) * rad;
-  const dLng = (b.lng - a.lng) * rad;
-  const h =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) ** 2;
-  return Math.round(2 * 6371 * Math.asin(Math.sqrt(h)) * 10) / 10;
-}
-
-const pad = (n: number) => String(n).padStart(2, '0');
-function plusHours(hhmm: string, hours: number): string {
-  const [h, m] = hhmm.split(':').map(Number);
-  const total = h * 60 + m + hours * 60;
-  return `${pad(Math.floor(total / 60))}:${pad(total % 60)}`;
 }
 
 const todays = bookings.filter((b) => b.date === TODAY);
@@ -80,12 +58,6 @@ for (const b of todays) {
 function needsStaff(): NeedsStaffBooking[] {
   return todays
     .filter((b) => b.staffIds.length === 0)
-    .sort(
-      (a, b) =>
-        Number(b.urgent ?? false) - Number(a.urgent ?? false) ||
-        a.startTime.localeCompare(b.startTime) ||
-        a.id.localeCompare(b.id),
-    )
     .map((b) => {
       const customer = customerById.get(b.customerId);
       if (!customer) throw new Error(`Booking ${b.id}: unknown customer ${b.customerId}`);
@@ -93,7 +65,7 @@ function needsStaff(): NeedsStaffBooking[] {
       const end = plusHours(b.startTime, SERVICE_HOURS[b.service]);
       return {
         id: b.id,
-        ref: `#BK-${b.id.replace('bkg-', '')}`,
+        ref: bookingRef(b.id),
         customerId: customer.id,
         customerName: customer.name,
         area: customer.area,
@@ -104,44 +76,43 @@ function needsStaff(): NeedsStaffBooking[] {
         service: b.service,
         serviceLabel: BOOKING_SERVICE_LABELS[b.service],
         urgent: b.urgent ?? false,
-        window: `Today ${formatTime(b.startTime)} – ${formatTime(end)}`,
+        window: bookingWindow(b.startTime, end),
         start: b.startTime,
         end,
         staffNeeded: b.staffNeeded,
         point: pointOf(customer.area),
       };
-    });
+    })
+    .sort(byUrgencyThenStart);
 }
 
 export async function getAssignStaffData(): Promise<AssignStaffData> {
   const list = needsStaff();
-  const people = (await getStaff()).filter((s) => !NON_CLEANING_ROLES.includes(s.role));
-  const candidates: Record<string, StaffCandidate[]> = {};
-  for (const booking of list) {
-    candidates[booking.id] = people
-      .map((s) => {
-        const site = s.siteId ? siteById.get(s.siteId) : undefined;
-        const fromArea = site ? (customerById.get(site.customerId)?.area ?? HUB_AREA) : HUB_AREA;
-        const point = pointOf(fromArea);
-        const until = busyUntil.get(s.id) ?? null;
-        const status: CandidateStatus =
-          s.status === 'on-leave' ? 'on-leave' : until ? 'busy' : 'free';
-        return {
-          id: s.id,
-          name: s.name,
-          role: s.role,
-          rating: s.rating,
-          distanceKm: km(point, booking.point),
-          status,
-          busyUntil: status === 'busy' ? until : null,
-          fromArea,
-          point,
-        };
-      })
-      .sort(
-        (a, b) =>
-          a.distanceKm - b.distanceKm || b.rating - a.rating || a.name.localeCompare(b.name),
-      );
-  }
-  return { bookings: list, candidates };
+  const staffPeople = (await getStaff()).filter((s) => !NON_CLEANING_ROLES.includes(s.role));
+  const people: CandidateBase[] = staffPeople.map((s) => {
+    const site = s.siteId ? siteById.get(s.siteId) : undefined;
+    const fromArea = site ? (customerById.get(site.customerId)?.area ?? HUB_AREA) : HUB_AREA;
+    const until = busyUntil.get(s.id) ?? null;
+    const status: CandidateStatus = s.status === 'on-leave' ? 'on-leave' : until ? 'busy' : 'free';
+    return {
+      id: s.id,
+      name: s.name,
+      role: s.role,
+      rating: s.rating,
+      status,
+      busyUntil: status === 'busy' ? until : null,
+      fromArea,
+      point: pointOf(fromArea),
+    };
+  });
+  const candidates = Object.fromEntries(
+    list.map((booking) => [booking.id, rankCandidates(people, booking.point)]),
+  );
+  return {
+    bookings: list,
+    candidates,
+    people,
+    points: Object.fromEntries(areaPoints.map((p) => [p.area, { lat: p.lat, lng: p.lng }])),
+    hubPoint: pointOf(HUB_AREA),
+  };
 }

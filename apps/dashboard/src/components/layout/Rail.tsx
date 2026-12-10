@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useRef, type RefObject } from 'react';
 import { usePathname } from 'next/navigation';
-import { CaretDown, CaretLeft, CaretRight, MapPin } from '@phosphor-icons/react/ssr';
+import { CaretLeft, CaretRight, MapPin } from '@phosphor-icons/react/ssr';
 import {
   NAV_COLLAPSE_LABEL,
   NAV_EXPAND_LABEL,
@@ -16,6 +16,7 @@ import {
 } from '@/config/nav';
 import { LogoMark, Wordmark } from '@/components/brand/Logo';
 import { useQuickSearch } from '@/components/overlays/QuickSearch';
+import { useAccount, useSignOut } from '@/components/session/AccountProvider';
 import { useLiveBadges } from '@/components/session/SessionProvider';
 import { ScrollArea } from '@/components/ui/ScrollArea';
 import { useTooltip } from '@/components/ui/Tooltip';
@@ -38,6 +39,8 @@ const badgeFor = (item: NavItem, badges: NavBadges) =>
 
 const RAIL_ID = 'app-rail';
 const NAV_REGION_ID = 'app-rail-nav';
+/** Room kept around the active open-rail tab when the nav scrolls it into view (fillet size). */
+const ACTIVE_EDGE = 24;
 
 /*
  * Floating black rail (step 14 structure): a fixed top block, a middle nav region that scrolls
@@ -191,6 +194,7 @@ function ClosedRail({
   refocusRef: RefObject<boolean>;
 }) {
   const openSearch = useQuickSearch();
+  const signOut = useSignOut();
 
   return (
     <>
@@ -247,8 +251,11 @@ function ClosedRail({
             </li>
           ))}
           <li className="flex h-[var(--rail-pitch)] items-center">
-            {/* TODO(auth): sign out once auth exists. */}
-            <ClosedIconButton label={NAV_SIGN_OUT.label} icon={NAV_SIGN_OUT.icon} />
+            <ClosedIconButton
+              label={NAV_SIGN_OUT.label}
+              icon={NAV_SIGN_OUT.icon}
+              onClick={signOut}
+            />
           </li>
         </ul>
       </div>
@@ -285,7 +292,25 @@ function OpenRail({
   const SearchIcon = NAV_SEARCH.icon;
   const SignOutIcon = NAV_SIGN_OUT.icon;
   const openSearch = useQuickSearch();
+  const signOut = useSignOut();
+  const { user, cityLabel } = useAccount();
   const pill = 'bg-rail-surface mr-3.5 ml-1 flex items-center rounded-full';
+
+  // When the rail opens or the route changes, scroll only the nav region (never the page) so
+  // the active tab sits fully in view, 24px clear of the edges: room for its fillets and for
+  // the 18px edge fades. Nothing happens when the region does not scroll.
+  useEffect(() => {
+    const region = document.getElementById(NAV_REGION_ID);
+    const item = region?.querySelector<HTMLElement>('a[aria-current="page"]');
+    if (!region || !item || region.scrollHeight <= region.clientHeight) return;
+    const box = region.getBoundingClientRect();
+    const tab = item.getBoundingClientRect();
+    if (tab.bottom > box.bottom - ACTIVE_EDGE) {
+      region.scrollTop += tab.bottom - (box.bottom - ACTIVE_EDGE);
+    } else if (tab.top < box.top + ACTIVE_EDGE) {
+      region.scrollTop -= box.top + ACTIVE_EDGE - tab.top;
+    }
+  }, [pathname]);
 
   return (
     <div className={cn('flex min-h-0 flex-1 flex-col', animate && 'rail-fade-in')}>
@@ -296,12 +321,14 @@ function OpenRail({
           <RailToggle open onToggle={onToggle} refocusRef={refocusRef} />
         </div>
 
-        {/* Decorative city pill: hidden up to 800px tall, the topbar keeps the city menu. */}
-        <button
-          type="button"
+        {/*
+          The current city (AccountProvider); the topbar city menu changes it. Hidden up to 800px
+          tall, where the topbar menu is enough.
+        */}
+        <div
           className={cn(
             pill,
-            'mt-2 h-[44px] shrink-0 gap-2.5 pr-3.5 pl-[11px] text-left [@media(max-height:800px)]:hidden',
+            'mt-2 h-[44px] shrink-0 gap-2.5 pr-3.5 pl-[11px] [@media(max-height:800px)]:hidden',
           )}
         >
           <MapPin
@@ -310,14 +337,15 @@ function OpenRail({
             aria-hidden
             className="shrink-0 text-rail-text-open"
           />
-          <span className="flex flex-col">
+          <span className="flex min-w-0 flex-col">
             <span className="text-[10px] leading-3 tracking-[0.06em] text-rail-label uppercase">
               City
             </span>
-            <span className="text-[14px] leading-5 font-semibold text-white">Hyderabad</span>
+            <span className="truncate text-[14px] leading-5 font-semibold text-white">
+              {cityLabel}
+            </span>
           </span>
-          <CaretDown size={16} weight="bold" aria-hidden className="ml-auto text-white" />
-        </button>
+        </div>
 
         <button
           type="button"
@@ -398,17 +426,17 @@ function OpenRail({
             aria-hidden
             className="grid size-[min(36px,calc(var(--rail-open-profile)-8px))] shrink-0 place-items-center rounded-full bg-white text-[13px] font-bold text-ink"
           >
-            AT
+            {user?.initials}
           </span>
           <span className="flex min-w-0 flex-col">
             <span className="truncate text-[13px] leading-4 font-semibold text-white">
-              Abin Tomy
+              {user?.name}
             </span>
-            <span className="text-[11px] leading-4 text-rail-label">Super admin</span>
+            <span className="text-[11px] leading-4 text-rail-label">{user?.role}</span>
           </span>
-          {/* TODO(auth): sign out once auth exists. */}
           <button
             type="button"
+            onClick={signOut}
             aria-label={NAV_SIGN_OUT.label}
             className="ml-auto grid size-8 place-items-center rounded-full text-rail-text-open hover:text-white focus-visible:outline-2 focus-visible:outline-lavender"
           >

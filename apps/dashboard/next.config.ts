@@ -5,6 +5,10 @@ const nextConfig: NextConfig = {
   partialPrefetching: false,
   // Step 14: hide the dev-only Next.js badge (dev server only; builds never show it).
   devIndicators: false,
+  // Step 18: Purchase orders became Goods received.
+  async redirects() {
+    return [{ source: '/purchase-orders', destination: '/goods-received', permanent: false }];
+  },
   turbopack: {
     rules: {
       '*.css': {

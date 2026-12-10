@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
-import { Plus, TrayArrowDown } from '@phosphor-icons/react/ssr';
+import { Plus } from '@phosphor-icons/react/ssr';
 import { ComplaintsBoard } from '@/components/complaints/ComplaintsBoard';
 import { ComplaintsFromUrl } from '@/components/complaints/ComplaintsFromUrl';
 import { PageFrame } from '@/components/layout/PageFrame';
@@ -29,10 +29,6 @@ export default async function ComplaintsPage() {
           spacing="tight"
           actions={
             <>
-              {/* TODO(export): download tickets as CSV. */}
-              <Button variant="secondary" icon={TrayArrowDown}>
-                Export
-              </Button>
               {/* TODO(complaints): the new ticket form. */}
               <Button>
                 <Plus size={16} weight="bold" aria-hidden />

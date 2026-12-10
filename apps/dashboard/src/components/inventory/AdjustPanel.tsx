@@ -38,14 +38,11 @@ export function AdjustPanel({
   lines,
   locations,
   target,
-  presetReason,
 }: {
   ref: Ref<AdjustPanelHandle>;
   lines: StockLine[];
   locations: StockLocation[];
   target: AdjustTarget | null;
-  /** Receive stock sets the reason; n changes on every press. */
-  presetReason: { reason: AdjustReason; n: number } | null;
 }) {
   const { adjustStock } = useSession();
   const { toast } = useToast();
@@ -63,13 +60,6 @@ export function AdjustPanel({
         changeRef.current?.scrollIntoView({ block: 'nearest' });
       }),
   }));
-
-  // Receive stock: preset the reason on each press (n changes), even if it was changed since.
-  const [presetSeen, setPresetSeen] = useState(0);
-  if (presetReason && presetReason.n !== presetSeen) {
-    setPresetSeen(presetReason.n);
-    setReason(presetReason.reason);
-  }
 
   // A new product or location starts a fresh change.
   const key = target ? `${target.productId}@${target.location}` : '';
@@ -194,7 +184,11 @@ export function AdjustPanel({
                 next !== null && next < 0 && 'text-status-red',
               )}
             >
-              {next === null ? '–' : formatNumber(next)}
+              {next === null ? (
+                <span className="font-normal text-muted">Not set</span>
+              ) : (
+                formatNumber(next)
+              )}
             </output>
           </div>
         </div>
@@ -204,7 +198,8 @@ export function AdjustPanel({
           </Button>
         </div>
       </form>
-      <p className="mt-[13px] text-[11px] text-muted">Every change is logged with user and time.</p>
+      {/* No change log is shown yet, so the note only says what is true: nothing is persisted. */}
+      <p className="mt-[13px] text-[11px] text-muted">Saved for this session only.</p>
     </FormSection>
   );
 }

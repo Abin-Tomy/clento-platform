@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import type { Icon } from '@phosphor-icons/react';
 import { CaretRight } from '@phosphor-icons/react/ssr';
@@ -8,27 +9,39 @@ export interface QuickStatLinkProps {
   href: string;
   icon: Icon;
   label: string;
-  value: string;
+  value: ReactNode;
+  /** Two in a row (step 19): a 40px icon circle and tighter gaps, so labels stay on one line. */
+  compact?: boolean;
 }
 
 /** 03-overview right column: 70px mist pill with a white icon circle, linking to its page. */
-export function QuickStatLink({ href, icon: IconComponent, label, value }: QuickStatLinkProps) {
+export function QuickStatLink({
+  href,
+  icon: IconComponent,
+  label,
+  value,
+  compact = false,
+}: QuickStatLinkProps) {
   return (
     <Link
       href={href}
       className={cn(
-        'flex h-[70px] items-center gap-[15px] rounded-full bg-mist pr-4 pl-3 transition-colors hover:bg-mist-strong motion-reduce:transition-none',
+        'flex h-[70px] min-w-0 items-center rounded-full bg-mist transition-colors hover:bg-mist-strong motion-reduce:transition-none',
+        compact ? 'gap-2.5 pr-3.5 pl-3' : 'gap-[15px] pr-4 pl-3',
         FOCUS_RING,
       )}
     >
       <span
         aria-hidden
-        className="grid size-[46px] shrink-0 place-items-center rounded-full bg-white"
+        className={cn(
+          'grid shrink-0 place-items-center rounded-full bg-white',
+          compact ? 'size-10' : 'size-[46px]',
+        )}
       >
         <IconComponent size={22} weight="duotone" />
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="text-[11px] leading-[14px] text-muted">{label}</span>
+        <span className="truncate text-[11px] leading-[14px] text-muted">{label}</span>
         <span className="mt-px text-[20px] leading-6 font-bold tracking-[-0.03em] tabular-nums">
           {value}
         </span>

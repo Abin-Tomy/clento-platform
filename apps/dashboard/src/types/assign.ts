@@ -19,7 +19,7 @@ export interface NeedsStaffBooking {
   service: ServiceId;
   serviceLabel: string;
   urgent: boolean;
-  /** "Today 10:00 am – 12:00 pm". */
+  /** "Today 10:00 am to 12:00 pm". */
   window: string;
   /** Booking window, HH:MM 24-hour (end = start plus the service's usual length). */
   start: string;
@@ -51,4 +51,9 @@ export interface AssignStaffData {
   bookings: NeedsStaffBooking[];
   /** Candidates per booking id, nearest first, then best rated. */
   candidates: Record<string, StaffCandidate[]>;
+  /** Everyone who can be sent, without distances: bookings made in this session rank them. */
+  people: Omit<StaffCandidate, 'distanceKm'>[];
+  /** Area centres by area name, and the hub's, for those bookings' distances. */
+  points: Record<string, { lat: number; lng: number }>;
+  hubPoint: { lat: number; lng: number };
 }

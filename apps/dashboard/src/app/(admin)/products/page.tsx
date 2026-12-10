@@ -1,9 +1,8 @@
 import type { Metadata } from 'next';
-import { ArrowUpRight, Plus, TrayArrowDown } from '@phosphor-icons/react/ssr';
+import { Plus } from '@phosphor-icons/react/ssr';
 import { PageFrame } from '@/components/layout/PageFrame';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { FilterTabs } from '@/components/list/FilterTabs';
-import { ListFilterButton } from '@/components/list/ListFilterButton';
 import { ListSearch } from '@/components/list/ListSearch';
 import { ListSelect } from '@/components/list/ListSelect';
 import { ListToolbar } from '@/components/list/ListToolbar';
@@ -99,14 +98,6 @@ export default async function ProductsPage({ searchParams }: PageProps<'/product
           spacing="tight"
           actions={
             <>
-              {/* TODO(overlays): import products from a spreadsheet. */}
-              <Button variant="secondary" icon={ArrowUpRight}>
-                Import
-              </Button>
-              {/* TODO(export): download the current list as CSV. */}
-              <Button variant="secondary" icon={TrayArrowDown}>
-                Export
-              </Button>
               <Button href="/products/new">
                 <Plus size={16} weight="bold" aria-hidden />
                 Add product
@@ -175,8 +166,6 @@ export default async function ProductsPage({ searchParams }: PageProps<'/product
               label: tab === 'all' ? 'Status' : PRODUCT_TAB_LABELS[tab],
             }))}
           />
-          {/* TODO(overlays): open the filters panel (price, stock, tags). */}
-          <ListFilterButton surface="card" label="More filters" />
           <ListSelect
             surface="card"
             param="sort"

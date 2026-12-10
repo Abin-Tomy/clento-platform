@@ -15,7 +15,10 @@ import type {
   StockAdjustment,
   StockLine,
 } from '@/types/inventory';
-import type { PackedOrder } from '@/types/order';
+import type { NewBooking } from '@/types/booking';
+import type { NewCustomer } from '@/types/customer';
+import type { NewOrder, PackedOrder } from '@/types/order';
+import type { GoodsReceipt } from '@/types/receipt';
 
 export const LOCATION_IDS: readonly LocationId[] = ['main', 'hitec'];
 
@@ -32,9 +35,24 @@ export interface SessionChanges {
   packed: Record<number, PackedOrder>;
   /** Stock adjustments in the order they were saved. */
   adjustments: StockAdjustment[];
+  /** Goods receipts recorded or changed here, by id. Receiving one also adds adjustments. */
+  receipts: Record<string, GoodsReceipt>;
+  /** Customers added here, oldest first. */
+  customers: NewCustomer[];
+  /** Bookings made here, oldest first. They start in New: no staff yet. */
+  bookings: NewBooking[];
+  /** Orders created here, oldest first. They start to pack and reserve their units. */
+  orders: NewOrder[];
 }
 
-export const NO_CHANGES: SessionChanges = { packed: {}, adjustments: [] };
+export const NO_CHANGES: SessionChanges = {
+  packed: {},
+  adjustments: [],
+  receipts: {},
+  customers: [],
+  bookings: [],
+  orders: [],
+};
 
 export const available = (s: LocationStock) => s.onHand - s.committed;
 
@@ -62,19 +80,27 @@ export function lowStockLines(lines: StockLine[]): StockLine[] {
 }
 
 /**
- * The baseline with this session's changes applied. Packing an order takes its units off the
- * shelf: on hand and committed both drop in the main warehouse, so available is unchanged.
- * An adjustment changes on-hand units at its location.
+ * The baseline with this session's changes applied. An order created here reserves its units:
+ * committed rises in the main warehouse, so available drops. Packing an order takes its units
+ * off the shelf: on hand and committed both drop in the main warehouse, so available is unchanged.
+ * An adjustment changes on-hand units at its location; units added at a location that did not
+ * stock the product make it stocked there.
  */
 export function applyChanges(lines: StockLine[], changes: SessionChanges): StockLine[] {
   const packed = Object.values(changes.packed);
-  if (packed.length === 0 && changes.adjustments.length === 0) return lines;
+  if (packed.length === 0 && changes.adjustments.length === 0 && changes.orders.length === 0)
+    return lines;
   const byId = new Map(
     lines.map((l) => [
       l.productId,
       { ...l, stock: { main: { ...l.stock.main }, hitec: { ...l.stock.hitec } } },
     ]),
   );
+  for (const order of changes.orders)
+    for (const item of order.items) {
+      const main = byId.get(item.productId)?.stock.main;
+      if (main) main.committed += item.quantity;
+    }
   for (const order of packed)
     for (const item of order.items) {
       const main = byId.get(item.productId)?.stock.main;
@@ -85,14 +111,22 @@ export function applyChanges(lines: StockLine[], changes: SessionChanges): Stock
     }
   for (const a of changes.adjustments) {
     const line = byId.get(a.productId);
-    if (line) line.stock[a.location].onHand += a.change;
+    if (!line) continue;
+    line.stock[a.location].onHand += a.change;
+    if (a.change > 0 && !line.stockedAt.includes(a.location))
+      line.stockedAt = LOCATION_IDS.filter(
+        (id) => id === a.location || line.stockedAt.includes(id),
+      );
   }
   return [...byId.values()];
 }
 
-/** To-pack count after this session's packing: only orders that were to pack count down. */
+/**
+ * To-pack count after this session: orders created here are to pack (all placed today), and
+ * only orders that were to pack count down when packed.
+ */
 export function toPackAfter(base: number, toPackIds: number[], changes: SessionChanges): number {
-  return base - toPackIds.filter((id) => changes.packed[id]).length;
+  return base + changes.orders.length - toPackIds.filter((id) => changes.packed[id]).length;
 }
 
 /** Stock value at cost over every location (on-hand units). */

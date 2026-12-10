@@ -21,7 +21,8 @@ import { TODAY, shiftDays } from './today';
  *   vehicles, other  fixed monthly amounts (mocks/finance.ts)
  *   invoices       one per order, numbered and dated as on the order and Customers timeline;
  *                  due invoiceTermsDays after sending; status is the order's payment
- *   unpaid         pending plus overdue invoices
+ *   unpaid         pending plus overdue invoices; overdue customers are those with at least one
+ *                  overdue invoice (the Customers screen's Overdue tab, same rule)
  *   methods        each order's and booking record's payment method, weighted by revenue, over
  *                  the window's records
  */
@@ -151,7 +152,11 @@ export async function getFinanceData(): Promise<FinanceData> {
     net: { amount: net, margin: revenue ? net / revenue : 0, delta: financeDeltas.netProfit },
     unpaid: {
       total: unpaidInvoices.reduce((s, i) => s + i.amount, 0),
+      count: unpaidInvoices.length,
       overdueCount: unpaidInvoices.filter((i) => i.status === 'overdue').length,
+      overdueCustomers: new Set(
+        unpaidInvoices.filter((i) => i.status === 'overdue').map((i) => i.customerId),
+      ).size,
       oldestDays: unpaidInvoices.length ? daysBetween(oldest, TODAY) : 0,
     },
     months,

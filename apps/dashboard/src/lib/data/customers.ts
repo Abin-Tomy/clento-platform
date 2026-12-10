@@ -6,16 +6,15 @@ import { sites } from '@/mocks/sites';
 import type { Booking } from '@/types/booking';
 import type {
   CustomerActivity,
+  CustomerChoice,
   CustomerDetail,
-  CustomerList,
-  CustomerListQuery,
   CustomerRow,
   CustomerTab,
 } from '@/types/customer';
 import type { Order } from '@/types/order';
 import { formatDate, formatINR } from '@/lib/format';
-import { paginate, pageSlice } from '@/lib/list';
 import { BOOKING_SERVICE_LABELS } from './bookings';
+import { CUSTOMER_TABS, CUSTOMER_TAB_LABELS, bySpent, customerCounts } from './customerRules';
 import { customerKind } from './contracts';
 import { NOW_TIME, addMinutes, formatWhen, invoiceNumber, orderTotal } from './orders';
 import { recordRevenue } from './recordRevenue';
@@ -33,13 +32,7 @@ import { TODAY } from './today';
  *               Renewing), otherwise Retail (see contracts.ts).
  */
 
-export const CUSTOMER_TABS: readonly CustomerTab[] = ['all', 'contract', 'retail', 'overdue'];
-export const CUSTOMER_TAB_LABELS: Record<CustomerTab, string> = {
-  all: 'All',
-  contract: 'Contract',
-  retail: 'Retail',
-  overdue: 'Overdue',
-};
+export { CUSTOMER_TABS, CUSTOMER_TAB_LABELS };
 
 function groupBy<T>(rows: T[], key: (row: T) => string): Map<string, T[]> {
   const map = new Map<string, T[]>();
@@ -65,22 +58,7 @@ const rows: CustomerRow[] = customers.map((c) => {
     overdue: own.some((o) => o.payment === 'overdue'),
   };
 });
-// Biggest customers first; ties by name.
-const sorted = [...rows].sort((a, b) => b.spent - a.spent || a.name.localeCompare(b.name));
-
-const IN_TAB: Record<CustomerTab, (r: CustomerRow) => boolean> = {
-  all: () => true,
-  contract: (r) => r.kind === 'contract',
-  retail: (r) => r.kind === 'retail',
-  overdue: (r) => r.overdue,
-};
-
-/** Customer name and area, case-insensitive. */
-function matches(row: CustomerRow, q: string): boolean {
-  if (!q) return true;
-  const needle = q.toLowerCase();
-  return [row.name, row.area].some((text) => text.toLowerCase().includes(needle));
-}
+const sorted = [...rows].sort(bySpent);
 
 const BOOKING_EVENT: Record<Booking['status'], string> = {
   new: 'needs staff',
@@ -148,27 +126,6 @@ function detail(row: CustomerRow): CustomerDetail {
   };
 }
 
-export async function getCustomers(query: CustomerListQuery): Promise<CustomerList> {
-  const matching = sorted.filter((r) => matches(r, query.q));
-  const counts = Object.fromEntries(
-    CUSTOMER_TABS.map((tab) => [tab, matching.filter(IN_TAB[tab]).length]),
-  ) as Record<CustomerTab, number>;
-  const inTab = matching.filter(IN_TAB[query.tab]);
-  // With ?c= and no ?page=, open the page that holds the selected customer.
-  const at = query.selected ? inTab.findIndex((r) => r.id === query.selected) : -1;
-  const page = !query.pageGiven && at >= 0 ? Math.floor(at / query.pageSize) + 1 : query.page;
-  const info = paginate(inTab.length, page, query.pageSize);
-  const pageRows = pageSlice(inTab, info);
-  const chosen = pageRows.find((r) => r.id === query.selected) ?? pageRows[0];
-  return {
-    rows: pageRows,
-    info,
-    counts,
-    total: rows.length,
-    selected: chosen ? detail(chosen) : null,
-  };
-}
-
 /** One customer with sites and recent activity, or null. */
 export async function getCustomer(id: string): Promise<CustomerDetail | null> {
   const row = rows.find((r) => r.id === id);
@@ -181,13 +138,56 @@ export function siteCustomerName(siteId: string): string | null {
   return site ? (customers.find((c) => c.id === site.customerId)?.name ?? null) : null;
 }
 
-/** Totals per tab over all customers. */
+/**
+ * Totals per tab over all customers, and how many joined this calendar month up to today (the
+ * Customers panel shows them as "Customer since" this month).
+ */
 export async function getCustomerSummary(): Promise<{
   total: number;
   counts: Record<CustomerTab, number>;
+  newThisMonth: number;
 }> {
-  const counts = Object.fromEntries(
-    CUSTOMER_TABS.map((tab) => [tab, rows.filter(IN_TAB[tab]).length]),
-  ) as Record<CustomerTab, number>;
-  return { total: rows.length, counts };
+  const counts = customerCounts(rows);
+  const month = TODAY.slice(0, 7);
+  const newThisMonth = customers.filter(
+    (c) => c.joinedOn.startsWith(month) && c.joinedOn <= TODAY,
+  ).length;
+  return { total: rows.length, counts, newThisMonth };
+}
+
+/**
+ * Everything the Customers page filters in the browser: every customer with sites and recent
+ * activity, biggest first. Customers added in this session are merged in there.
+ */
+export async function getCustomersData(): Promise<{
+  customers: CustomerDetail[];
+  /** "Dec 2026": Customer since, for customers added today. */
+  sinceToday: string;
+}> {
+  return { customers: sorted.map(detail), sinceToday: formatDate(TODAY, 'monthYear') };
+}
+
+/**
+ * What the Add customer form and the customer pickers need: localities, and every customer
+ * with contact details and sites.
+ */
+export async function getCustomerChoices(): Promise<CustomerChoice[]> {
+  return customers.map((c) => ({
+    id: c.id,
+    name: c.name,
+    area: c.area,
+    address: c.address ?? null,
+    sites: (sitesByCustomer.get(c.id) ?? []).map((s) => ({
+      id: s.id,
+      label: s.label,
+      address: s.address,
+      service: s.service,
+      staff: s.staff,
+    })),
+  }));
+}
+
+/** Hyderabad localities the customers are in, A to Z. */
+export async function getCustomerAreas(): Promise<string[]> {
+  return [...new Set(customers.map((c) => c.area))].sort((a, b) => a.localeCompare(b));
 }

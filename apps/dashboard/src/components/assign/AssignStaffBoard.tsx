@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
-import { Clock, Lightning, Star } from '@phosphor-icons/react/ssr';
+import { useMemo, useState } from 'react';
+import { Clock, Star } from '@phosphor-icons/react/ssr';
+import { useSession } from '@/components/session/SessionProvider';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { Card, CardBody, CardDark } from '@/components/ui/Card';
@@ -11,6 +12,7 @@ import { DataTable, type DataTableColumn } from '@/components/ui/DataTable';
 import { SearchInput } from '@/components/ui/SearchInput';
 import { useToast } from '@/components/ui/Toast';
 import { cn } from '@/lib/cn';
+import { withSessionBookings } from '@/lib/data/assignRules';
 import { formatNumber, formatTime } from '@/lib/format';
 import { FOCUS_RING } from '@/lib/ui';
 import type { AssignStaffData, NeedsStaffBooking, StaffCandidate } from '@/types/assign';
@@ -52,13 +54,19 @@ function statusChip(c: StaffCandidate) {
  * selected booking is mirrored in ?b= (replaceState: picking a booking is not a back step).
  */
 export function AssignStaffBoard({
-  data,
+  data: stored,
   initialId,
 }: {
   data: AssignStaffData;
   initialId: string | null;
 }) {
   const { toast } = useToast();
+  // Today's bookings made in this session (New booking) need staff too.
+  const { baseline, changes } = useSession();
+  const data = useMemo(
+    () => withSessionBookings(stored, changes.bookings, baseline.today),
+    [stored, changes.bookings, baseline.today],
+  );
   const first = data.bookings[0]?.id ?? null;
   const [selectedId, setSelectedId] = useState<string | null>(
     data.bookings.some((b) => b.id === initialId) ? initialId : first,
@@ -246,10 +254,6 @@ export function AssignStaffBoard({
                   aria-label="Find staff"
                 />
               </div>
-              {/* TODO(assign): automatic allocation is a later slice. */}
-              <Button variant="ghost" icon={Lightning} className="bg-white">
-                Auto assign
-              </Button>
             </div>
           </div>
           <DataTable

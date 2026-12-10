@@ -418,13 +418,26 @@ export function OverviewSkeleton() {
           </Card>
         </div>
         <div className="flex min-w-0 flex-col gap-[var(--ov-gap)]">
-          <div className="flex flex-col gap-[var(--ov-gap)]">
-            {range(3).map((i) => (
-              <CardSm key={i} className="flex h-[70px] items-center gap-4">
-                <Skeleton className="size-9 shrink-0 rounded-full" />
-                <Bar className="h-[9px] w-40" />
-                <Bar className="ml-auto h-5 w-10" />
+          {/* Business figures: two a row, four when the columns stack (as on the page). */}
+          <div className="grid grid-cols-2 gap-[14px] @min-[700px]:@max-[999px]:grid-cols-4">
+            {range(4).map((i) => (
+              <CardSm
+                key={i}
+                className="flex h-[87px] min-w-0 flex-col justify-between px-[17px] pt-[12px] pb-[12px]"
+              >
+                <Bar className="h-2 w-24" />
+                <Bar className="h-6 w-20" />
+                <Bar className="h-2 w-28 max-w-full" />
               </CardSm>
+            ))}
+          </div>
+          {/* Today: orders and bookings in one row. */}
+          <div className="grid grid-cols-2 gap-[14px]">
+            {range(2).map((i) => (
+              <div key={i} className="flex h-[70px] items-center gap-2.5 rounded-full bg-mist pl-3">
+                <Skeleton className="size-10 shrink-0 rounded-full bg-white" />
+                <Bar className="h-[9px] w-16" />
+              </div>
             ))}
           </div>
           <PanelSkeleton rows={2} selfStart={false} className="h-[147px] overflow-hidden" />

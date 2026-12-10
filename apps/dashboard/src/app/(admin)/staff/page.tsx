@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { FileText, Plus } from '@phosphor-icons/react/ssr';
+import { Plus } from '@phosphor-icons/react/ssr';
 import { PageFrame } from '@/components/layout/PageFrame';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { FilterTabs } from '@/components/list/FilterTabs';
@@ -78,10 +78,6 @@ export default async function StaffPage({ searchParams }: PageProps<'/staff'>) {
           spacing="tight"
           actions={
             <>
-              {/* TODO(reports): download the attendance report. */}
-              <Button variant="secondary" icon={FileText}>
-                Attendance report
-              </Button>
               {/* TODO(staff): the add staff form. */}
               <Button>
                 <Plus size={16} weight="bold" aria-hidden />

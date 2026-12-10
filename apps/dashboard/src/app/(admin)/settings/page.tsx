@@ -1,11 +1,9 @@
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
-import { FileText } from '@phosphor-icons/react/ssr';
 import { PageFrame } from '@/components/layout/PageFrame';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { SettingsBoard } from '@/components/settings/SettingsBoard';
 import { SettingsFromUrl } from '@/components/settings/SettingsFromUrl';
-import { Button } from '@/components/ui/Button';
 import { getPageMeta } from '@/config/pages';
 import { getSettingsData } from '@/lib/data/team';
 
@@ -25,12 +23,6 @@ export default async function SettingsPage() {
           title={meta.title}
           subtitle={meta.subtitle}
           spacing="tight"
-          actions={
-            // TODO(audit): the audit log of sign-ins and changes.
-            <Button variant="secondary" icon={FileText}>
-              Audit log
-            </Button>
-          }
         />
       }
     >

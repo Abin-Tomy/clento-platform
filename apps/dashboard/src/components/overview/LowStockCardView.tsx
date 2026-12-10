@@ -37,7 +37,7 @@ export function LowStockCardView({ illustration }: { illustration: ReactNode }) 
         <p className="mt-[6px] text-[11px] leading-[17px] text-muted">
           {names(items.slice(0, 2))} below reorder level.
         </p>
-        <Button href="/purchase-orders" size="sm" className="mt-[14px]">
+        <Button href="/goods-received" size="sm" className="mt-[14px]">
           Reorder now
         </Button>
       </div>

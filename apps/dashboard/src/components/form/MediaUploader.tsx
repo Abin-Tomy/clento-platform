@@ -31,8 +31,6 @@ export interface MediaUploaderProps {
   coverLabel?: string;
   maxFiles?: number;
   maxBytes?: number;
-  /** Shown when From URL is pressed; omit to hide the button. */
-  onFromUrl?: () => void;
 }
 
 const ACCEPT = ['image/jpeg', 'image/png', 'image/webp'];
@@ -56,7 +54,6 @@ export function MediaUploader({
   coverLabel = 'Main',
   maxFiles = 8,
   maxBytes = 5 * MB,
-  onFromUrl,
 }: MediaUploaderProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -146,7 +143,9 @@ export function MediaUploader({
       <p id={labelId} className="mb-1.5 text-xs font-semibold text-ink">
         {label}
       </p>
-      <div className="flex items-start gap-[13px]">
+      {/* Wraps when the cover, thumbnails and the drop area's 180px minimum do not fit on one line:
+          the drop area then takes its own full-width line instead of spilling out of the card. */}
+      <div className="flex flex-wrap items-start gap-[13px]">
         <ul
           ref={listRef}
           className="contents"
@@ -234,11 +233,6 @@ export function MediaUploader({
             <Button data-upload size="sm" onClick={openChooser} disabled={full}>
               Upload
             </Button>
-            {onFromUrl && (
-              <Button size="sm" variant="secondary" onClick={onFromUrl}>
-                From URL
-              </Button>
-            )}
           </div>
         </div>
       </div>

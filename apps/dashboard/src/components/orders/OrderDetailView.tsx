@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRef, useState } from 'react';
-import { Check, Copy, EnvelopeSimple, FileText, MapPin, Phone } from '@phosphor-icons/react/ssr';
+import { Check, EnvelopeSimple, MapPin, Phone } from '@phosphor-icons/react/ssr';
 import { FormSection } from '@/components/form/FormSection';
 import { PageFrame } from '@/components/layout/PageFrame';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -153,14 +153,6 @@ export function OrderDetailView({ order, meta }: OrderDetailViewProps) {
           spacing="tight"
           actions={
             <>
-              {/* TODO(print): open the invoice as a printable page. */}
-              <Button variant="secondary" icon={FileText}>
-                Print invoice
-              </Button>
-              {/* TODO(print): open the packing slip as a printable page. */}
-              <Button variant="secondary" icon={Copy}>
-                Print packing slip
-              </Button>
               {canPack && (
                 <Button onClick={headerPack}>
                   <Check size={16} weight="bold" aria-hidden />
@@ -310,7 +302,7 @@ export function OrderDetailView({ order, meta }: OrderDetailViewProps) {
                   <li key={label} className="flex items-start gap-2">
                     <Icon size={14} weight="duotone" aria-hidden className="shrink-0" />
                     <span className="sr-only">{label}: </span>
-                    <span className="min-w-0 break-words">{value ?? '–'}</span>
+                    <span className="min-w-0 break-words">{value ?? 'Not given'}</span>
                   </li>
                 ))}
               </ul>
