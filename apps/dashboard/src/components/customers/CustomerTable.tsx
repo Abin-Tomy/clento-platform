@@ -1,0 +1,89 @@
+'use client';
+
+import type { ReactNode } from 'react';
+import { useSelectedRow } from '@/components/list/useSelectedRow';
+import { Avatar, type AvatarTone } from '@/components/ui/Avatar';
+import { Chip } from '@/components/ui/Chip';
+import { DataTable, type DataTableColumn } from '@/components/ui/DataTable';
+import { formatINR, formatNumber } from '@/lib/format';
+import type { CustomerRow } from '@/types/customer';
+import { KIND_LABELS } from './labels';
+
+/** 14: avatar fills cycle ink, grey, light. */
+const TONES: AvatarTone[] = ['ink', 'graphite', 'mist'];
+
+/* Column widths measured in 14-customers (770px table). */
+const COLUMNS: DataTableColumn<CustomerRow>[] = [
+  {
+    key: 'name',
+    header: 'Customer',
+    render: (row) => (
+      <span className="flex items-center gap-2.5">
+        <Avatar
+          name={row.name}
+          size={32}
+          tone={TONES[Number(row.id.slice(4)) % TONES.length]}
+          aria-hidden
+        />
+        <span className="font-semibold whitespace-nowrap">{row.name}</span>
+      </span>
+    ),
+  },
+  {
+    key: 'area',
+    header: 'Area',
+    width: '17%',
+    render: (row) => <span className="whitespace-nowrap">{row.area}</span>,
+  },
+  {
+    key: 'kind',
+    header: 'Type',
+    width: '19%',
+    render: (row) => (
+      <Chip dot variant="neutral">
+        {KIND_LABELS[row.kind]}
+      </Chip>
+    ),
+  },
+  {
+    key: 'orders',
+    header: 'Orders',
+    width: '11%',
+    numeric: true,
+    render: (row) => formatNumber(row.orders),
+  },
+  {
+    key: 'spent',
+    header: 'Spent',
+    width: '11%',
+    numeric: true,
+    render: (row) => formatINR(row.spent, { compact: true }),
+  },
+];
+
+export interface CustomerTableProps {
+  rows: CustomerRow[];
+  /** The customer in the panel (from ?c=, or the first row). */
+  selectedId: string | null;
+  caption: string;
+  empty: ReactNode;
+}
+
+/** Customers list (14). Click a row or press Enter on it to show it in the panel (?c=). */
+export function CustomerTable({ rows, selectedId, caption, empty }: CustomerTableProps) {
+  const { active, select } = useSelectedRow('c', selectedId);
+  return (
+    <DataTable
+      fill
+      className="mt-[7px]"
+      columns={COLUMNS}
+      rows={rows}
+      rowSize="airy"
+      getRowId={(row) => row.id}
+      caption={caption}
+      onRowClick={(row) => select(row.id)}
+      activeId={active}
+      empty={empty}
+    />
+  );
+}

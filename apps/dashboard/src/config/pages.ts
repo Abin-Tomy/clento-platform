@@ -1,0 +1,135 @@
+import { findNavItem } from '@/config/nav';
+
+export interface PageMeta {
+  breadcrumb: string;
+  title: string;
+  subtitle: string;
+}
+
+interface PageConfig {
+  /**
+   * Shown above the title, written out per page (never derived from the path).
+   * Top-level pages (Workspace) show only their name; other pages use "Group / Page".
+   */
+  breadcrumb: string;
+  /** Placeholder one-liner until each page is built. */
+  subtitle: string;
+  /**
+   * Pages that are not rail items, or whose title differs from the rail label (05-bookings:
+   * "Service bookings"). Otherwise the title is the rail label.
+   */
+  title?: string;
+}
+
+const PAGES: Record<string, PageConfig> = {
+  // Workspace (top level)
+  '/overview': { breadcrumb: 'Overview', subtitle: 'Today across bookings, orders and staff.' },
+  // Services
+  '/bookings': {
+    breadcrumb: 'Services / Bookings',
+    title: 'Service bookings',
+    // The page shows today's live counts instead (getBookingSummary).
+    subtitle: 'Housekeeping bookings and their schedules.',
+  },
+  '/bookings/new': {
+    breadcrumb: 'Services / Bookings',
+    title: 'New booking',
+    subtitle: 'New booking · not saved yet',
+  },
+  '/assign-staff': {
+    breadcrumb: 'Services / Assign staff',
+    title: 'Assign staff',
+    subtitle: 'Pick a booking, choose people, notify them in one step',
+  },
+  '/contracts': {
+    breadcrumb: 'Services / Contracts',
+    subtitle: 'Recurring service agreements with customers. Track value, renewals and scope.',
+  },
+  // Store
+  '/orders': {
+    breadcrumb: 'Store / Orders',
+    subtitle: 'Product orders from customers. Pack, dispatch and track in one list.',
+  },
+  '/orders/new': {
+    breadcrumb: 'Store / Orders',
+    title: 'Create order',
+    subtitle: 'New order · not saved yet',
+  },
+  '/orders/[id]': {
+    breadcrumb: 'Store / Orders / {ref}',
+    title: 'Order {ref}',
+    subtitle: '{placed} · {customer} · {area}',
+  },
+  // The page puts the catalogue count in front: "32 products across 8 categories. Edit ...".
+  '/products': {
+    breadcrumb: 'Store / Products',
+    subtitle: 'Edit prices, stock and visibility from one list.',
+  },
+  // Dynamic routes: {name} is filled in by getPageMeta(href, { name }).
+  '/products/new': {
+    breadcrumb: 'Store / Products / Add product',
+    title: 'Add product',
+    subtitle: 'New product · not saved yet',
+  },
+  '/products/[id]': {
+    breadcrumb: 'Store / Products / {name}',
+    title: '{name}',
+    subtitle: 'Edit product',
+  },
+  '/inventory': {
+    breadcrumb: 'Store / Inventory',
+    subtitle: 'Track stock across warehouses. Reorder before products run out.',
+  },
+  '/goods-received': {
+    breadcrumb: 'Store / Goods received',
+    subtitle: 'Stock received from manufacturers, by warehouse.',
+  },
+  '/goods-received/new': {
+    breadcrumb: 'Store / Goods received',
+    title: 'Record receipt',
+    subtitle: 'New receipt · not saved yet',
+  },
+  // People
+  '/customers': {
+    breadcrumb: 'People / Customers',
+    subtitle: 'Business customers. See orders, sites, balances and history.',
+  },
+  '/customers/new': {
+    breadcrumb: 'People / Customers',
+    title: 'Add customer',
+    subtitle: 'New customer · not saved yet',
+  },
+  '/staff': {
+    breadcrumb: 'People / Staff',
+    // The page puts "N people across M sites." in front, from the data.
+    subtitle: 'Attendance, performance and documents.',
+  },
+  '/complaints': {
+    breadcrumb: 'People / Complaints',
+    title: 'Complaints and support',
+    subtitle: 'Resolve issues quickly. Every ticket links to the booking and staff.',
+  },
+  // Business
+  '/finance': {
+    breadcrumb: 'Business / Finance',
+    subtitle: 'Revenue, expenses, invoices and GST in one view.',
+  },
+  '/settings': {
+    breadcrumb: 'Business / Settings',
+    subtitle: 'Team members, roles and permissions, and cities.',
+  },
+};
+
+/**
+ * href is the route as written in the app folder, e.g. "/orders" or "/products/[id]".
+ * values fills {placeholders} in a dynamic route's breadcrumb, title and subtitle.
+ */
+export function getPageMeta(href: string, values: Record<string, string> = {}): PageMeta {
+  const page = PAGES[href];
+  if (!page) throw new Error(`No page config for ${href}`);
+  const title = page.title ?? findNavItem(href)?.item.label;
+  if (!title) throw new Error(`No title for ${href}: add it to the nav config or to PAGES`);
+  const fill = (text: string) =>
+    text.replace(/\{(\w+)\}/g, (match, key: string) => values[key] ?? match);
+  return { breadcrumb: fill(page.breadcrumb), title: fill(title), subtitle: fill(page.subtitle) };
+}

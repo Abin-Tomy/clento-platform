@@ -1,0 +1,35 @@
+import type { ReactNode } from 'react';
+import { cn } from '@/lib/cn';
+
+export interface ListToolbarProps {
+  /** Left side, e.g. FilterTabs. */
+  start?: ReactNode;
+  /** Right side: ListSearch, ListSelect and filter buttons, in reading order. */
+  children: ReactNode;
+  /**
+   * Let the controls take all the width next to `start` (07-orders, where the search has
+   * flex-1 and stretches). Default: the controls keep their own widths, right-aligned.
+   */
+  grow?: boolean;
+  className?: string;
+}
+
+/**
+ * One row: tabs on the left, search and filters on the right (05-bookings). When both do not
+ * fit, the controls move to their own row as a group, still right-aligned.
+ */
+export function ListToolbar({ start, children, grow = false, className }: ListToolbarProps) {
+  return (
+    <div className={cn('flex flex-wrap items-center justify-between gap-x-6 gap-y-3', className)}>
+      {start}
+      <div
+        className={cn(
+          'ml-auto flex flex-wrap items-center justify-end gap-[9px]',
+          grow && 'min-w-0 flex-1',
+        )}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,428 @@
+'use client';
+
+import { useId, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { Plus, X } from '@phosphor-icons/react/ssr';
+import { CustomerPicker, useCustomerChoices } from '@/components/form/CustomerPicker';
+import { FormSection } from '@/components/form/FormSection';
+import { focusFirstError } from '@/components/form/focusFirstError';
+import { PageFrame } from '@/components/layout/PageFrame';
+import { PageHeader } from '@/components/layout/PageHeader';
+import { useLiveAvailability, useSession } from '@/components/session/SessionProvider';
+import { Button, IconButton } from '@/components/ui/Button';
+import { Field } from '@/components/ui/Field';
+import { Input } from '@/components/ui/Input';
+import { Select } from '@/components/ui/Select';
+import { useToast } from '@/components/ui/Toast';
+import { gstIn, nextOrderId } from '@/lib/data/orderRules';
+import { parseQuantity } from '@/lib/data/receiptRules';
+import { formatINR, formatNumber } from '@/lib/format';
+import type { PageMeta } from '@/config/pages';
+import type { CustomerChoice } from '@/types/customer';
+import type { NewOrder, OrderProduct, PaymentStatus } from '@/types/order';
+
+interface LineDraft {
+  key: number;
+  productId: string;
+  variantId: string;
+  quantity: string;
+}
+
+type LineErrors = { product?: string; variant?: string; quantity?: string };
+type Errors = Partial<Record<'customer' | 'address' | 'slot' | 'lines', string>> & {
+  line?: Record<number, LineErrors>;
+};
+
+/** A new order is paid up front or invoiced (pending); it cannot be overdue yet. */
+const PAYMENTS: { value: PaymentStatus; label: string }[] = [
+  { value: 'pending', label: 'Pending: invoice to pay' },
+  { value: 'paid', label: 'Paid' },
+];
+
+const LINE_GRID =
+  'grid grid-cols-[minmax(0,1fr)_96px_40px] items-start gap-3 @min-[640px]:grid-cols-[minmax(0,1fr)_120px_96px_88px_40px]';
+
+/**
+ * Create order: customer and delivery address, product lines (variant where the product has
+ * them, quantity; price and GST from the catalogue), delivery slot and payment. Totals follow
+ * every change. Saved for the session only (SessionProvider): the order joins the Orders list
+ * and figures to pack, and its units are reserved (committed) in the main warehouse.
+ */
+export function OrderForm({
+  meta,
+  customers: storedCustomers,
+  products,
+  maxId,
+}: {
+  meta: PageMeta;
+  customers: CustomerChoice[];
+  products: OrderProduct[];
+  /** The highest stored order number. */
+  maxId: number;
+}) {
+  const router = useRouter();
+  const { toast } = useToast();
+  const { baseline, changes, addOrder } = useSession();
+  const availability = useLiveAvailability();
+  const customers = useCustomerChoices(storedCustomers);
+  const formId = useId();
+
+  const [customerId, setCustomerId] = useState('');
+  const [address, setAddress] = useState('');
+  const [lines, setLines] = useState<LineDraft[]>([
+    { key: 1, productId: '', variantId: '', quantity: '1' },
+  ]);
+  const [nextKey, setNextKey] = useState(2);
+  const [slotId, setSlotId] = useState('');
+  const [payment, setPayment] = useState<PaymentStatus>('pending');
+  const [submitted, setSubmitted] = useState(false);
+
+  const customer = customers.find((c) => c.id === customerId);
+  const addresses = customer
+    ? [
+        ...new Set(
+          [customer.address, ...customer.sites.map((s) => s.address)].filter((a): a is string =>
+            Boolean(a),
+          ),
+        ),
+      ]
+    : [];
+  const productById = new Map(products.map((p) => [p.id, p]));
+
+  /** Price per unit and GST rate of a line, from the catalogue (or the chosen variant). */
+  function priced(l: LineDraft) {
+    const product = productById.get(l.productId);
+    if (!product) return null;
+    const variant = product.variants.find((v) => v.id === l.variantId);
+    const quantity = parseQuantity(l.quantity) ?? 0;
+    const price = variant?.price ?? product.price;
+    const total = price * quantity;
+    return { product, variant, quantity, price, total, gst: gstIn(total, product.gstRate) };
+  }
+
+  const pricedLines = lines.map(priced);
+  const grandTotal = pricedLines.reduce((sum, p) => sum + (p?.total ?? 0), 0);
+  const gstTotal = pricedLines.reduce((sum, p) => sum + (p?.gst ?? 0), 0);
+  const units = pricedLines.reduce((sum, p) => sum + (p?.quantity ?? 0), 0);
+
+  function changeCustomer(id: string) {
+    setCustomerId(id);
+    const next = customers.find((c) => c.id === id);
+    setAddress(next?.address ?? next?.sites[0]?.address ?? '');
+  }
+
+  function updateLine(key: number, patch: Partial<LineDraft>) {
+    setLines((current) => current.map((l) => (l.key === key ? { ...l, ...patch } : l)));
+  }
+
+  function validate(): Errors {
+    const next: Errors = {};
+    if (!customerId) next.customer = 'Choose the customer.';
+    if (!address)
+      next.address = customerId ? 'Choose the delivery address.' : 'Choose the customer first.';
+    if (!slotId) next.slot = 'Choose a delivery slot.';
+    if (lines.length === 0) next.lines = 'Add at least one item.';
+    // Units asked for per product across lines, against what is available.
+    const asked = new Map<string, number>();
+    for (const l of lines)
+      asked.set(l.productId, (asked.get(l.productId) ?? 0) + (parseQuantity(l.quantity) ?? 0));
+    const line: NonNullable<Errors['line']> = {};
+    const seen = new Set<string>();
+    for (const l of lines) {
+      const e: LineErrors = {};
+      const product = productById.get(l.productId);
+      const key = `${l.productId}/${l.variantId}`;
+      if (!product) e.product = 'Choose a product.';
+      else if (seen.has(key)) e.product = 'This item is already on the order.';
+      seen.add(key);
+      if (product && product.variants.length > 0 && !l.variantId)
+        e.variant = `Choose the ${product.variantOption?.toLowerCase() ?? 'option'}.`;
+      const quantity = parseQuantity(l.quantity);
+      const available = availability.get(l.productId)?.available ?? 0;
+      if (quantity === null) e.quantity = 'Enter a whole number, 1 or more.';
+      else if (product && (asked.get(l.productId) ?? 0) > available)
+        e.quantity =
+          available <= 0
+            ? 'Out of stock.'
+            : `Only ${formatNumber(available)} available${lines.filter((x) => x.productId === l.productId).length > 1 ? ' across these lines' : ''}.`;
+      if (e.product || e.variant || e.quantity) line[l.key] = e;
+    }
+    if (Object.keys(line).length > 0) next.line = line;
+    return next;
+  }
+
+  const errors: Errors = submitted ? validate() : {};
+
+  function save() {
+    setSubmitted(true);
+    if (Object.keys(validate()).length > 0 || !customer) {
+      toast({
+        title: 'Check the order',
+        description: 'Some fields need attention.',
+        variant: 'error',
+      });
+      focusFirstError(formId);
+      return;
+    }
+    const id = nextOrderId(maxId, changes.orders);
+    const filled = pricedLines.filter((p) => p !== null);
+    const order: NewOrder = {
+      id,
+      customerId: customer.id,
+      date: baseline.today,
+      time: baseline.now,
+      status: 'to-pack',
+      payment,
+      items: lines.map((l) => ({
+        productId: l.productId,
+        quantity: parseQuantity(l.quantity) ?? 0,
+        ...(l.variantId ? { variantId: l.variantId } : {}),
+      })),
+      customerName: customer.name,
+      area: customer.area,
+      deliveryAddress: address,
+      slotId,
+      total: grandTotal,
+      haystack: [
+        `#${id}`,
+        customer.name,
+        ...filled.flatMap((p) => [p.product.name, p.variant?.sku ?? p.product.sku]),
+      ]
+        .join('\n')
+        .toLowerCase(),
+    };
+    addOrder(order);
+    toast({
+      title: `Order #${id} created`,
+      description: `${formatNumber(units)} ${units === 1 ? 'unit' : 'units'} reserved in the main warehouse. It is in To pack.`,
+    });
+    router.push('/orders');
+  }
+
+  return (
+    <PageFrame
+      scroll="page"
+      header={
+        <PageHeader
+          breadcrumb={meta.breadcrumb}
+          title={meta.title}
+          subtitle={meta.subtitle}
+          spacing="tight"
+          actions={
+            <>
+              <Button variant="secondary" href="/orders">
+                Cancel
+              </Button>
+              <Button type="submit" form={formId}>
+                Create order
+              </Button>
+            </>
+          }
+        />
+      }
+    >
+      <form
+        id={formId}
+        noValidate
+        aria-label="Create order"
+        onSubmit={(event) => {
+          event.preventDefault();
+          save();
+        }}
+        className="@container mt-[3px]"
+      >
+        <div className="grid items-start gap-[23px] @min-[960px]:grid-cols-[minmax(0,400fr)_minmax(0,876fr)]">
+          <div className="grid gap-[23px]">
+            <FormSection title="Customer">
+              <div className="grid gap-3">
+                <CustomerPicker
+                  customers={customers}
+                  value={customerId}
+                  onChange={changeCustomer}
+                  error={errors.customer}
+                />
+                <Field spacing="none" label="Delivery address" error={errors.address}>
+                  {(p) => (
+                    <Select
+                      {...p}
+                      tone="card"
+                      disabled={!customer}
+                      value={address}
+                      placeholder={customer ? 'Choose an address' : 'Choose the customer first'}
+                      onChange={(e) => setAddress(e.target.value)}
+                      options={addresses.map((a) => ({ value: a, label: a }))}
+                    />
+                  )}
+                </Field>
+              </div>
+            </FormSection>
+            <FormSection title="Delivery and payment">
+              <div className="grid gap-3">
+                <Field spacing="none" label="Delivery slot" error={errors.slot}>
+                  {(p) => (
+                    <Select
+                      {...p}
+                      tone="card"
+                      value={slotId}
+                      placeholder="Choose a slot"
+                      onChange={(e) => setSlotId(e.target.value)}
+                      options={baseline.slots.map((s) => ({ value: s.id, label: s.label }))}
+                    />
+                  )}
+                </Field>
+                <Field spacing="none" label="Payment status">
+                  {(p) => (
+                    <Select
+                      {...p}
+                      tone="card"
+                      value={payment}
+                      onChange={(e) => setPayment(e.target.value as PaymentStatus)}
+                      options={PAYMENTS}
+                    />
+                  )}
+                </Field>
+              </div>
+            </FormSection>
+          </div>
+
+          <FormSection
+            title="Items"
+            description="Prices and GST come from the catalogue. Prices include GST."
+            action={
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setLines((current) => [
+                    ...current,
+                    { key: nextKey, productId: '', variantId: '', quantity: '1' },
+                  ]);
+                  setNextKey((k) => k + 1);
+                }}
+              >
+                <Plus size={14} weight="bold" aria-hidden />
+                Add item
+              </Button>
+            }
+          >
+            <div aria-hidden className={`mb-1.5 text-xs font-semibold ${LINE_GRID}`}>
+              <span>Product</span>
+              <span className="hidden @min-[640px]:block">Variant</span>
+              <span>Quantity</span>
+              <span className="hidden text-right @min-[640px]:block">Line total</span>
+            </div>
+            <ul className="grid gap-3">
+              {lines.map((l, index) => {
+                const e = errors.line?.[l.key];
+                const p = pricedLines[index];
+                const product = p?.product;
+                const available = availability.get(l.productId)?.available;
+                return (
+                  <li key={l.key} className={LINE_GRID}>
+                    <Field
+                      spacing="none"
+                      label={`Product, item ${index + 1}`}
+                      hideLabel
+                      hint={
+                        product
+                          ? `${formatINR(p.price)} each · GST ${product.gstRate}% · ${formatNumber(Math.max(0, available ?? 0))} available`
+                          : undefined
+                      }
+                      error={e?.product}
+                    >
+                      {(fp) => (
+                        <Select
+                          {...fp}
+                          tone="card"
+                          value={l.productId}
+                          placeholder="Choose a product"
+                          onChange={(ev) =>
+                            updateLine(l.key, { productId: ev.target.value, variantId: '' })
+                          }
+                          options={products.map((x) => ({
+                            value: x.id,
+                            label: `${x.name} · ${x.sku}`,
+                          }))}
+                        />
+                      )}
+                    </Field>
+                    <Field
+                      spacing="none"
+                      label={`${product?.variantOption ?? 'Variant'}, item ${index + 1}`}
+                      hideLabel
+                      error={e?.variant}
+                      className="col-span-3 row-start-2 @min-[640px]:col-span-1 @min-[640px]:row-start-auto"
+                    >
+                      {(fp) => (
+                        <Select
+                          {...fp}
+                          tone="card"
+                          disabled={!product || product.variants.length === 0}
+                          value={l.variantId}
+                          placeholder={
+                            product && product.variants.length > 0
+                              ? (product.variantOption ?? 'Variant')
+                              : 'No variants'
+                          }
+                          onChange={(ev) => updateLine(l.key, { variantId: ev.target.value })}
+                          options={(product?.variants ?? []).map((v) => ({
+                            value: v.id,
+                            label: `${v.value} · ${formatINR(v.price)}`,
+                          }))}
+                        />
+                      )}
+                    </Field>
+                    <Field
+                      spacing="none"
+                      label={`Quantity, item ${index + 1}`}
+                      hideLabel
+                      error={e?.quantity}
+                    >
+                      {(fp) => (
+                        <Input
+                          {...fp}
+                          tone="card"
+                          inputMode="numeric"
+                          autoComplete="off"
+                          value={l.quantity}
+                          onChange={(ev) => updateLine(l.key, { quantity: ev.target.value })}
+                        />
+                      )}
+                    </Field>
+                    <p className="hidden h-10 items-center justify-end text-[13px] font-semibold tabular-nums @min-[640px]:flex">
+                      <span className="sr-only">Line total, item {index + 1}: </span>
+                      {formatINR(p?.total ?? 0)}
+                    </p>
+                    <IconButton
+                      icon={X}
+                      weight="bold"
+                      size="md"
+                      aria-label={`Remove item ${index + 1}`}
+                      disabled={lines.length === 1}
+                      onClick={() => setLines((current) => current.filter((x) => x.key !== l.key))}
+                    />
+                  </li>
+                );
+              })}
+            </ul>
+            {errors.lines && <p className="mt-2 text-[11px] text-status-red">{errors.lines}</p>}
+
+            <dl
+              aria-live="polite"
+              className="mt-[18px] ml-auto grid max-w-[320px] grid-cols-[1fr_auto] gap-x-6 gap-y-1.5 border-t border-line-soft pt-3 text-[13px] tabular-nums"
+            >
+              <dt className="text-muted">
+                {formatNumber(units)} {units === 1 ? 'unit' : 'units'}, before GST
+              </dt>
+              <dd className="text-right">{formatINR(grandTotal - gstTotal)}</dd>
+              <dt className="text-muted">GST</dt>
+              <dd className="text-right">{formatINR(gstTotal)}</dd>
+              <dt className="font-semibold">Grand total</dt>
+              <dd className="text-right text-[17px] font-bold">{formatINR(grandTotal)}</dd>
+            </dl>
+          </FormSection>
+        </div>
+      </form>
+    </PageFrame>
+  );
+}

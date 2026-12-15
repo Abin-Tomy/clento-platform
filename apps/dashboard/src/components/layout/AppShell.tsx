@@ -1,0 +1,82 @@
+'use client';
+
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { cn } from '@/lib/cn';
+import { setRailOpen, useRailOpen } from '@/lib/rail-state';
+import { SessionProvider } from '@/components/session/SessionProvider';
+import type { NavBadges } from '@/types/nav';
+import type { SessionBaseline } from '@/types/session';
+import { ScrollArea } from '@/components/ui/ScrollArea';
+import { Rail } from './Rail';
+
+interface AppShellProps {
+  children: ReactNode;
+  /** Rendered on the server and passed in, so it stays a server component. */
+  topbar: ReactNode;
+  /** Rail badge counts from getNavBadges(). */
+  badges: NavBadges;
+  /** Baseline for in-memory changes (packing, stock adjustments). */
+  session: SessionBaseline;
+}
+
+/*
+ * Fixed shell (step 14): the document never scrolls. The rail is fixed on the left; the content
+ * column is one ScrollArea that is exactly the viewport's height. Pages fill it with a
+ * PageFrame, so it only scrolls as a fallback when a page's fixed parts and minimum card
+ * heights do not fit (short viewports). The topbar sits inside it at the top right, over the
+ * page's breadcrumb row, so in that fallback it scrolls away with the page header instead of
+ * covering content.
+ * Left offset = rail width + inset (14px) + measured gap (18px open, 20px closed). The right
+ * padding leaves 6px for the slim scrollbar's stable gutter, so content still ends 28px from
+ * the window edge.
+ */
+export function AppShell({ children, topbar, badges, session }: AppShellProps) {
+  const open = useRailOpen();
+  const [animate, setAnimate] = useState(false);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const topbarRef = useRef<HTMLDivElement>(null);
+
+  // --topbar-w: the topbar's width, so the breadcrumb row (PageHeader) stops short of it and
+  // truncates instead of running under it. The search pill flexes and collapses, so measure.
+  useEffect(() => {
+    const content = contentRef.current;
+    const bar = topbarRef.current;
+    if (!content || !bar) return;
+    const sync = () => content.style.setProperty('--topbar-w', `${bar.offsetWidth}px`);
+    sync();
+    const observer = new ResizeObserver(sync);
+    observer.observe(bar);
+    return () => observer.disconnect();
+  }, []);
+
+  function toggle() {
+    setAnimate(true);
+    setRailOpen(!open);
+  }
+
+  return (
+    <SessionProvider baseline={session}>
+      <div className="page-glow flex h-dvh overflow-hidden">
+        <Rail badges={badges} open={open} onToggle={toggle} animate={animate} />
+        <ScrollArea
+          data-scroll-root
+          className={cn(
+            'h-full min-w-0 flex-1 pt-[var(--content-top)] pr-[calc(var(--content-right)-6px)]',
+            open
+              ? 'ml-[calc(var(--spacing-rail-open)_+_var(--rail-inset)_+_var(--content-gap-open))]'
+              : 'ml-[calc(var(--spacing-rail)_+_var(--rail-inset)_+_var(--content-gap-closed))]',
+            animate &&
+              'transition-[margin-left] duration-200 ease-out motion-reduce:transition-none',
+          )}
+        >
+          <div ref={contentRef} className="@container/content relative h-full">
+            <div ref={topbarRef} className="absolute top-0 right-0 z-10">
+              {topbar}
+            </div>
+            <main className="h-full">{children}</main>
+          </div>
+        </ScrollArea>
+      </div>
+    </SessionProvider>
+  );
+}

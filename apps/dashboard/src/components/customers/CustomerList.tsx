@@ -1,0 +1,145 @@
+'use client';
+
+import { useMemo, type ReactNode } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { FilterTabs } from '@/components/list/FilterTabs';
+import { ListEmptyState } from '@/components/list/ListEmptyState';
+import { ListSearch } from '@/components/list/ListSearch';
+import { ListToolbar } from '@/components/list/ListToolbar';
+import { Pagination } from '@/components/list/Pagination';
+import { useSession } from '@/components/session/SessionProvider';
+import { Card } from '@/components/ui/Card';
+import { BOOKING_SERVICE_LABELS } from '@/lib/data/bookingRules';
+import {
+  CUSTOMER_TABS,
+  CUSTOMER_TAB_LABELS,
+  IN_CUSTOMER_TAB,
+  bySpent,
+  customerCounts,
+  customerMatches,
+  newCustomerDetail,
+  withSessionRecords,
+} from '@/lib/data/customerRules';
+import { formatINR } from '@/lib/format';
+import { hrefWith, paginate, pageSlice, parseEnum, parsePage, parseQuery } from '@/lib/list';
+import type { CustomerDetail } from '@/types/customer';
+import { CustomerPanel } from './CustomerPanel';
+import { CustomerTable } from './CustomerTable';
+
+const PATH = '/customers';
+/** 14-customers: six rows on the card. */
+const PAGE_SIZE = 6;
+
+/** Every customer, the stored ones and this session's, with this session's orders counted in. */
+export function useLiveCustomers(base: CustomerDetail[], sinceToday: string): CustomerDetail[] {
+  const { baseline, changes } = useSession();
+  return useMemo(() => {
+    const added = changes.customers.map((c) =>
+      newCustomerDetail(c, sinceToday, BOOKING_SERVICE_LABELS[c.site.service]),
+    );
+    return withSessionRecords(
+      [...base, ...added],
+      changes.orders,
+      changes.bookings,
+      baseline.today,
+      (o) => ({
+        id: `order-${o.id}`,
+        subject: `Order #${o.id}`,
+        text: `placed · ${formatINR(o.total)}`,
+        when: baseline.packedAt,
+      }),
+    ).sort(bySpent);
+  }, [base, sinceToday, changes.customers, changes.orders, changes.bookings, baseline]);
+}
+
+/*
+ * URL state: ?type= (all; contract, retail, overdue), ?q=, ?page= (1) and ?c= (the customer in
+ * the panel). Defaults stay out of the URL. Filtering happens here, in the browser, so the list
+ * follows the customers added in this session and the page stays static. An unknown ?c= falls
+ * back to the first row; with ?c= and no ?page=, the page holding that customer opens (links
+ * from an order, and saving a new customer, land on it).
+ */
+export function CustomerList({
+  customers,
+  sinceToday,
+  noDataIllustration,
+}: {
+  customers: CustomerDetail[];
+  sinceToday: string;
+  noDataIllustration: ReactNode;
+}) {
+  const params = useSearchParams();
+  const all = useLiveCustomers(customers, sinceToday);
+  const tab = parseEnum(params.get('type') ?? undefined, CUSTOMER_TABS) ?? 'all';
+  const q = parseQuery(params.get('q') ?? undefined);
+  const wanted = params.get('c');
+
+  const matching = all.filter((r) => customerMatches(r, q));
+  const counts = customerCounts(matching);
+  const inTab = matching.filter(IN_CUSTOMER_TAB[tab]);
+  const at = wanted ? inTab.findIndex((r) => r.id === wanted) : -1;
+  const page =
+    params.get('page') === null && at >= 0
+      ? Math.floor(at / PAGE_SIZE) + 1
+      : parsePage(params.get('page') ?? undefined);
+  const info = paginate(inTab.length, page, PAGE_SIZE);
+  const rows = pageSlice(inTab, info);
+  const selected = rows.find((r) => r.id === wanted) ?? rows[0] ?? null;
+  const searchParams = Object.fromEntries(params.entries());
+
+  return (
+    <>
+      <Card fill as="section" aria-label="Customers" className="min-w-0 pb-[28px]">
+        <FilterTabs
+          param="type"
+          aria-label="Customers by type"
+          value={tab}
+          defaultValue="all"
+          items={CUSTOMER_TABS.map((t) => ({
+            value: t,
+            label: CUSTOMER_TAB_LABELS[t],
+            count: counts[t],
+          }))}
+        />
+        <ListToolbar grow className="mt-[14px]">
+          <ListSearch
+            surface="card"
+            value={q}
+            placeholder="Search customers"
+            label="Search customers"
+            className="min-w-[200px] flex-1"
+          />
+        </ListToolbar>
+        <CustomerTable
+          key={hrefWith(PATH, searchParams, { c: null })}
+          rows={rows}
+          selectedId={selected?.id ?? null}
+          caption={`Customers, ${CUSTOMER_TAB_LABELS[tab]}, page ${info.page} of ${info.pageCount}. Select a row to see it in the panel.`}
+          empty={
+            <ListEmptyState
+              noun="customers"
+              query={q}
+              clearSearch={{ href: hrefWith(PATH, searchParams, { q: null, page: null, c: null }) }}
+              filtered={tab !== 'all'}
+              clearFilters={{ href: PATH }}
+              hasData={all.length > 0}
+              noData={{
+                description: 'Customers appear here after their first order or booking.',
+                illustration: noDataIllustration,
+              }}
+            />
+          }
+        />
+        <Pagination
+          className="mt-2.5 pr-[2px]"
+          noun="customers"
+          pathname={PATH}
+          // Paging drops ?c=: the panel follows the first row of the new page.
+          searchParams={{ ...searchParams, c: undefined }}
+          info={info}
+        />
+      </Card>
+      {selected && <CustomerPanel customer={selected} />}
+    </>
+  );
+}

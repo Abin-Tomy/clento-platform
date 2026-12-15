@@ -1,0 +1,465 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens. Source of truth: apps/dashboard/design/tokens.md
+ * Rules: no rgba() and no transparent inside any gradient. No box-shadow on cards.
+ */
+
+@theme {
+  /* Plus Jakarta Sans. next/font sets --font-sans on <html>; this is only the fallback stack. */
+  --font-sans: ui-sans-serif, system-ui, sans-serif;
+
+  /* Colours: bg-ink, text-violet, border-line, etc. */
+  --color-ink: #0b0b0b;
+  --color-dark-end: #2e2c4a; /* end stop of .card-dark only, never a solid */
+  --color-graphite-2: #2a2a2e;
+  --color-lavender: #b9b4ff;
+  --color-violet: #7b6fe0;
+  --color-violet-ink: #4b3fb8;
+  --color-pale: #ece9ff;
+  --color-pale-strong: #e4e0ff;
+  --color-muted: #7a7a75;
+  --color-line: #e6e6e1;
+  --color-card-border: #f0eff8;
+  --color-mist: #f6f6f8;
+  --color-mist-strong: #ececf0; /* hover on mist fills (secondary button, icon button) */
+  --color-chip: #edede9; /* neutral chip background */
+  --color-chip-ink: #3a3a36; /* neutral chip label and dot (07) */
+  --color-violet-deep: #3b2f8f; /* accent chip label and dot (07) */
+  --color-control-border: #c9c9d2; /* unchecked checkbox border */
+  --color-line-soft: #f1f1ed; /* table row separators (07, 09) */
+  --color-toast: #16211c; /* toast surface (19) */
+  --color-toast-icon: #3a3a3a; /* toast icon circle (19) */
+  --color-login-night: #2a2553; /* login panel: top-right stop of its gradient (20) */
+  --color-pale-soft: #f0eeff; /* login decorative dots and blob highlight (20) */
+  --color-chart-grid: #ece6d6; /* chart grid lines (03) */
+  --color-chart-stripe: #e6e4ef; /* chart: vertical stripes under the revenue line (03) */
+  --color-status-red-light: #ffb4b4; /* error text and outline on the dark login panel */
+  --color-cream: #f1ecdf; /* key chips (Ctrl K, Esc) and loading skeletons (05, 09, 19) */
+  --color-cream-strong: #e4ddcd; /* count pill in a board column header (05) */
+  --color-board: #f1f1ee; /* board columns (05) */
+
+  /* Rail (dark sidebar) */
+  --color-rail-text: #8e8e98;
+  --color-rail-text-open: #9a9aa2;
+  --color-rail-label: #6c6c76;
+  --color-rail-surface: #1a1a1e;
+  --color-rail-surface-2: #1f1f23;
+  --color-rail-sep: #26262b;
+  --color-rail-kbd: #393939; /* Ctrl K chip in the open rail's search pill (03, 05, 07) */
+
+  --color-status-green: #1e8a5c;
+  --color-status-green-bg: #ddf3e7;
+  --color-status-red: #c93b3b;
+  --color-status-red-bg: #fadfdf;
+  --color-status-amber: #b7791f;
+  --color-status-amber-bg: #fbefd2;
+
+  /* Radii: rounded-card, rounded-card-sm */
+  --radius-card: 44px 44px 44px 14px;
+  --radius-card-sm: 28px;
+  --radius-tile: 34px 34px 34px 10px; /* flat overview stat tiles (03) */
+  --radius-hero: 56px 56px 56px 14px; /* overview hero card (03) */
+  --radius-board: 18px; /* board columns (05) */
+  --radius-board-card: 26px 26px 26px 8px; /* booking cards on the board (05) */
+
+  /* Sidebar rail widths: w-rail (closed), w-rail-open (open) */
+  --spacing-rail: 78px;
+  --spacing-rail-open: 262px;
+}
+
+/* Layout variables. static = always emitted, even before a component uses them. */
+@theme static {
+  --rail-inset: 14px;
+  --rail-radius: 36px;
+  --tab-radius: 26px;
+  --fillet: 24px;
+  --card-gap: 22px;
+  --card-pad-y: 26px;
+  --card-pad-x: 28px;
+  /* Content frame, measured at 1440x900 from 03, 07 (open rail) and 09 (closed rail). */
+  --content-top: 18px; /* topbar and breadcrumb row start 18px from the top */
+  --content-right: 28px; /* content and topbar end 28px from the right edge */
+  --content-gap-open: 18px; /* open rail right edge (275) to content (294) */
+  --content-gap-closed: 20px; /* closed rail right edge (91) to content (112) */
+}
+
+@layer base {
+  body {
+    color: var(--color-ink);
+    font-size: 13px;
+    letter-spacing: normal;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* In the components layer so Tailwind utilities can still override them. */
+@layer components {
+  .page-glow {
+    background: radial-gradient(
+      760px 460px at 100% -12%,
+      #e2deff 0%,
+      #eeebff 30%,
+      #f8f7ff 48%,
+      #ffffff 66%
+    );
+  }
+
+  .card-surface,
+  .card-surface-sm {
+    background: linear-gradient(165deg, #ffffff 0%, #f4f3fc 100%);
+    border: 1px solid var(--color-card-border);
+    padding: var(--card-pad-y) var(--card-pad-x);
+  }
+
+  .card-surface {
+    border-radius: var(--radius-card);
+  }
+
+  .card-surface-sm {
+    border-radius: var(--radius-card-sm);
+  }
+
+  .card-dark {
+    background: linear-gradient(135deg, var(--color-ink) 0%, var(--color-dark-end) 100%);
+    border-radius: var(--radius-card);
+    color: #ffffff;
+    padding: var(--card-pad-y) var(--card-pad-x);
+  }
+
+  /* Illustrations use currentColor for their primary colour. */
+  .illus {
+    color: #8b80f2;
+  }
+
+  .illus-login {
+    color: #6b5ce7; /* measured in screens/20-login.png */
+  }
+
+  /*
+   * Active rail tab: concave fillets above and below, drawn with inline SVG
+   * (not radial-gradient or box-shadow, which leave seams and colour fringes).
+   * Both overlap the tab by 2px on purpose so there is no gap line.
+   */
+  .rail-item[aria-current='page']::before,
+  .rail-item[aria-current='page']::after {
+    content: '';
+    position: absolute;
+    right: -2px;
+    width: 26px;
+    height: 26px;
+    background-repeat: no-repeat;
+    pointer-events: none;
+  }
+
+  .rail-item[aria-current='page']::before {
+    top: -24px;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'><path d='M26 0V26H0V24A24 24 0 0 0 24 0Z' fill='white'/></svg>");
+  }
+
+  .rail-item[aria-current='page']::after {
+    top: calc(100% - 2px);
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'><path d='M26 26V0H0V2A24 24 0 0 1 24 26Z' fill='white'/></svg>");
+  }
+
+  /* Open rail content fades in while the rail widens, so labels never spill outside it. */
+  .rail-fade-in {
+    animation: rail-fade 240ms ease-out;
+  }
+
+  /* Selected "dark" MetricCard (Analytics). Opaque stops only. */
+  .metric-dark {
+    background: linear-gradient(135deg, var(--color-ink) 0%, var(--color-graphite-2) 100%);
+  }
+
+  /*
+   * Login (screen 20). From 900px the card is 1300x760 max with a 56px radius and the dark
+   * panel's left edge is the measured S-curve (clip-path in px, panel-relative). Below
+   * 900px the card stacks and the panel is a plain rounded block. Opaque stops only.
+   */
+  /* The reference has a drop shadow; cards take no shadow here, so a 1px card border keeps the edge. */
+  .login-card {
+    border-radius: 32px;
+    background: #ffffff;
+    border: 1px solid var(--color-card-border);
+  }
+
+  .login-panel {
+    background: radial-gradient(
+      1600px 800px at 100% 0%,
+      var(--color-login-night) 0%,
+      #1e1b3f 30%,
+      #16142f 45%,
+      #111022 66%,
+      #0c0c0d 89%,
+      var(--color-ink) 100%
+    );
+  }
+
+  @media (width >= 900px) {
+    .login-card {
+      border-radius: 56px;
+    }
+
+    .login-panel {
+      clip-path: path(
+        'M 51 0 C 49.2 3.3 42.7 13.3 40 20 C 37.3 26.7 36.2 33.3 35 40 C 33.8 46.7 32.8 53.3 33 60 C 33.2 66.7 34.7 73.3 36 80 C 37.3 86.7 39 93.3 41 100 C 43 106.7 45.3 113.3 48 120 C 50.7 126.7 53.8 133.3 57 140 C 60.2 146.7 63.7 153.3 67 160 C 70.3 166.7 73.7 173.3 77 180 C 80.3 186.7 83.7 193.3 87 200 C 90.3 206.7 93.8 213.3 97 220 C 100.2 226.7 103.2 233.3 106 240 C 108.8 246.7 111.5 253.3 114 260 C 116.5 266.7 119 273.3 121 280 C 123 286.7 124.7 293.3 126 300 C 127.3 306.7 128.5 313.3 129 320 C 129.5 326.7 129.3 333.3 129 340 C 128.7 346.7 128.2 353.3 127 360 C 125.8 366.7 124.2 373.3 122 380 C 119.8 386.7 116.8 393.3 114 400 C 111.2 406.7 108.2 413.3 105 420 C 101.8 426.7 98.5 433.3 95 440 C 91.5 446.7 87.8 453.3 84 460 C 80.2 466.7 75.8 473.3 72 480 C 68.2 486.7 64.8 493.3 61 500 C 57.2 506.7 52.7 513.3 49 520 C 45.3 526.7 42.3 533.3 39 540 C 35.7 546.7 32.2 553.3 29 560 C 25.8 566.7 22.8 573.3 20 580 C 17.2 586.7 14.2 593.3 12 600 C 9.8 606.7 8.5 613.3 7 620 C 5.5 626.7 4 633.3 3 640 C 2 646.7 1.5 653.3 1 660 C 0.5 666.7 -0.2 673.3 0 680 C 0.2 686.7 1 693.3 2 700 C 3 706.7 4.5 713.3 6 720 C 7.5 726.7 9 733.3 11 740 C 13 746.7 16.8 756.7 18 760 L 2000 760 L 2000 0 Z'
+      );
+    }
+  }
+
+  /* Organic blob behind the login illustration, with a deeper inner circle. */
+  .login-blob {
+    background: linear-gradient(135deg, var(--color-pale-soft) 0%, var(--color-pale-strong) 100%);
+    border-radius: 37% 63% 61% 39% / 43% 43% 57% 57%;
+  }
+
+  .login-blob-inner {
+    background: linear-gradient(135deg, var(--color-pale-strong) 0%, #d7d0ff 100%);
+    border-radius: 50%;
+  }
+
+  .title {
+    font-weight: 700;
+    letter-spacing: -0.045em;
+    line-height: 1.05;
+  }
+}
+
+@keyframes rail-fade {
+  0%,
+  55% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* Toast enter/exit (150ms). Disabled for reduced motion. */
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* Portal tooltip (Tooltip.tsx), 150ms. */
+@keyframes tooltip-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/*
+ * Loading skeletons (Skeleton.tsx): cream blocks with a slow, soft highlight. The gradient is
+ * fixed to the viewport, so every block on screen shares one sweep instead of each block
+ * flashing on its own. Opaque colours only (the highlight is cream mixed with white). No sweep
+ * under prefers-reduced-motion: the blocks stay plain cream.
+ */
+@keyframes skeleton-sweep {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+.skeleton {
+  background-color: var(--color-cream);
+  background-image: linear-gradient(
+    100deg,
+    var(--color-cream) 35%,
+    color-mix(in srgb, var(--color-cream) 40%, var(--color-white)) 50%,
+    var(--color-cream) 65%
+  );
+  background-size: 200% 100%;
+  background-attachment: fixed;
+  animation: skeleton-sweep 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    background-image: none;
+    animation: none;
+  }
+}
+
+/* Modal open (150ms). */
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+}
+
+/* Fixed shell (step 14): the document never scrolls; scrolling lives in ScrollAreas. */
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Lock the shell's scroll regions while a modal dialog is open. */
+html:has(dialog[open]:modal) [data-scroll-root] {
+  overflow: hidden;
+}
+
+/*
+ * Slim scrollbar (ScrollArea). The thumb colour is a registered property so it can fade:
+ * shown while the area is hovered or scrolling, transparent otherwise. Chromium and Safari use
+ * the 6px ::-webkit-scrollbar rules (standard scrollbar-* properties would switch those off);
+ * Firefox gets scrollbar-width thin.
+ */
+@property --sa-thumb {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+.scroll-area {
+  --sa-thumb: transparent;
+  scrollbar-gutter: stable;
+  transition: --sa-thumb 300ms ease-out;
+}
+
+.scroll-area:hover,
+.scroll-area[data-scrolling] {
+  --sa-thumb: var(--color-control-border);
+  transition-duration: 120ms;
+}
+
+.scroll-area::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.scroll-area::-webkit-scrollbar-track,
+.scroll-area::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.scroll-area::-webkit-scrollbar-thumb {
+  background: var(--sa-thumb);
+  border-radius: 9999px;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .scroll-area {
+    scrollbar-width: thin;
+    scrollbar-color: var(--sa-thumb) transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-area {
+    transition: none;
+  }
+}
+
+/* Hidden scrollbar: rows that scroll sideways (the board) and the rail's nav region. */
+.scroll-hidden {
+  scrollbar-width: none;
+  scrollbar-gutter: auto;
+}
+
+.scroll-hidden::-webkit-scrollbar {
+  display: none;
+}
+
+/*
+ * Edge fades: a luminance mask (ink hides, white shows), so the gradient has opaque stops only.
+ * Each edge fades only while there is more content past it.
+ */
+.scroll-area[data-fade] {
+  --sa-fade-top: 0px;
+  --sa-fade-bottom: 0px;
+  mask-image: linear-gradient(
+    to bottom,
+    var(--color-ink) 0,
+    var(--color-white) var(--sa-fade-top),
+    var(--color-white) calc(100% - var(--sa-fade-bottom)),
+    var(--color-ink) 100%
+  );
+  mask-mode: luminance;
+}
+
+.scroll-area[data-fade='top'][data-more-top],
+.scroll-area[data-fade='both'][data-more-top] {
+  --sa-fade-top: 18px;
+}
+
+.scroll-area[data-fade='bottom'][data-more-bottom],
+.scroll-area[data-fade='both'][data-more-bottom] {
+  --sa-fade-bottom: 18px;
+}
+
+/*
+ * Rail sizing (step 14). Item rows step down on short viewports, never below a 36px tab, and
+ * only then does the nav region scroll. Closed: --rail-pitch rows (tab 2px shorter), --rail-sep
+ * above and below each separator. Open: --rail-open-pitch rows around a fixed 36px tab (the
+ * floor) and --rail-open-label group labels.
+ *
+ * Open rail only (step 15), up to 800px tall: the decorative city pill is hidden (the topbar
+ * keeps the city menu), rows lose their 1px gap, labels, the rail's padding (--rail-open-pad),
+ * the pill gaps (--rail-open-gap) and the profile pill (--rail-open-profile) shrink, and the nav
+ * region reaches --rail-open-overlap into the Settings row, so its 24px of fillet room below
+ * Finance costs less. Up to 740px tall the nav region may scroll (40px at most at 720px), so it
+ * no longer reaches into the Settings row (rows would show under it); the labels, padding, gaps
+ * and profile pill shrink once more instead.
+ */
+.app-rail {
+  --rail-pitch: 42px;
+  --rail-sep: 6px;
+  --rail-open-pitch: 37px;
+  --rail-open-label: 18px;
+  --rail-open-pad: 16px;
+  --rail-open-gap: 8px;
+  --rail-open-profile: 54px;
+  --rail-open-overlap: 0px;
+}
+
+@media (max-height: 890px) {
+  .app-rail {
+    --rail-pitch: 40px;
+    --rail-open-label: 16px;
+  }
+}
+
+@media (max-height: 858px) {
+  .app-rail {
+    --rail-pitch: 38px;
+    --rail-sep: 4px;
+    --rail-open-label: 14px;
+  }
+}
+
+@media (max-height: 800px) {
+  .app-rail {
+    --rail-open-pitch: 36px;
+    --rail-open-label: 12px;
+    --rail-open-pad: 10px;
+    --rail-open-gap: 6px;
+    --rail-open-profile: 44px;
+    --rail-open-overlap: 10px;
+  }
+}
+
+@media (max-height: 740px) {
+  .app-rail {
+    --rail-open-label: 10px;
+    --rail-open-pad: 8px;
+    --rail-open-gap: 4px;
+    --rail-open-profile: 40px;
+    --rail-open-overlap: 0px;
+  }
+}
