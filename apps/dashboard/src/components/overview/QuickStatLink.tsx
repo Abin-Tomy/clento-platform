@@ -26,7 +26,7 @@ export function QuickStatLink({
     <Link
       href={href}
       className={cn(
-        'flex h-[70px] min-w-0 items-center rounded-full bg-mist transition-colors hover:bg-mist-strong motion-reduce:transition-none',
+        'group flex h-[70px] min-w-0 items-center rounded-full bg-mist transition-colors duration-200 hover:bg-mist-strong motion-reduce:transition-none',
         compact ? 'gap-2.5 pr-3.5 pl-3' : 'gap-[15px] pr-4 pl-3',
         FOCUS_RING,
       )}
@@ -46,7 +46,12 @@ export function QuickStatLink({
           {value}
         </span>
       </span>
-      <CaretRight aria-hidden size={18} weight="bold" className="shrink-0" />
+      <CaretRight
+        aria-hidden
+        size={18}
+        weight="bold"
+        className="shrink-0 transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none"
+      />
     </Link>
   );
 }

@@ -22,7 +22,7 @@ const TONES: Record<AvatarTone, string> = {
   violet: 'bg-violet text-white',
   graphite: 'bg-graphite-2 text-white',
   // For counts such as "+8" on card surfaces.
-  white: 'bg-white text-ink',
+  white: 'bg-white text-ink ring-1 ring-line ring-inset',
 };
 
 export interface AvatarProps extends HTMLAttributes<HTMLSpanElement> {

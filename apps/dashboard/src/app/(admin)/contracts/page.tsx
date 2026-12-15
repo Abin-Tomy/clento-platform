@@ -135,7 +135,7 @@ export default async function ContractsPage({ searchParams }: PageProps<'/contra
             value={q}
             placeholder="Search contract, customer or scope"
             label="Search contracts"
-            className="w-[260px]"
+            className="w-[290px]"
           />
         </ListToolbar>
         <ContractTable

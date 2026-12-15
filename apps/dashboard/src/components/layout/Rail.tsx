@@ -1,8 +1,16 @@
 'use client';
 
-import { Fragment, useEffect, useRef, type RefObject } from 'react';
+import {
+  Fragment,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  type PointerEvent,
+  type RefObject,
+} from 'react';
 import { usePathname } from 'next/navigation';
-import { CaretLeft, CaretRight, MapPin } from '@phosphor-icons/react/ssr';
+import { MapPin, SidebarSimple } from '@phosphor-icons/react/ssr';
 import {
   NAV_COLLAPSE_LABEL,
   NAV_EXPAND_LABEL,
@@ -22,7 +30,7 @@ import { ScrollArea } from '@/components/ui/ScrollArea';
 import { useTooltip } from '@/components/ui/Tooltip';
 import { cn } from '@/lib/cn';
 import type { NavBadges, NavItem } from '@/types/nav';
-import { RailItem } from './RailItem';
+import { RailItem, railReveal } from './RailItem';
 
 interface RailProps {
   /** Badge counts from getNavBadges(), fetched by the admin layout on the server. */
@@ -41,6 +49,84 @@ const RAIL_ID = 'app-rail';
 const NAV_REGION_ID = 'app-rail-nav';
 /** Room kept around the active open-rail tab when the nav scrolls it into view (fillet size). */
 const ACTIVE_EDGE = 24;
+/** The pointer rests this long on the closed rail before it peeks. */
+const PEEK_DELAY_MS = 200;
+/** After the pointer leaves, the peek waits this long before closing (forgives a brief slip). */
+const PEEK_CLOSE_MS = 250;
+/** Keeps the menu open or collapses it, like clicking the logo. */
+const TOGGLE_KEY = '[';
+
+/*
+ * Peek: with a mouse, resting on the closed rail widens it over the page (the page keeps its
+ * width) and slides the labels out beside the icons, which stay where they are, so a click
+ * aimed at an icon never misses. It closes when the pointer leaves or on Escape. Not on touch,
+ * where the logo is the way in. After a pin or unpin under the pointer it waits until the
+ * pointer has left, so the rail does not pop straight back.
+ */
+function usePeek(open: boolean) {
+  const [peek, setPeek] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+  const inside = useRef(false);
+  const blocked = useRef(false);
+
+  const schedule = (next: boolean, ms: number) => {
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setPeek(next), ms);
+  };
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  const end = () => {
+    window.clearTimeout(timer.current);
+    blocked.current = inside.current;
+    setPeek(false);
+  };
+
+  const onEscape = useEffectEvent((event: KeyboardEvent) => {
+    if (event.key === 'Escape' && peek) end();
+  });
+  useEffect(() => {
+    const listener = (event: KeyboardEvent) => onEscape(event);
+    window.addEventListener('keydown', listener);
+    return () => window.removeEventListener('keydown', listener);
+  }, []);
+
+  const props = {
+    onPointerEnter: (event: PointerEvent<HTMLElement>) => {
+      inside.current = true;
+      if (event.pointerType !== 'mouse' || open || blocked.current) return;
+      if (peek) window.clearTimeout(timer.current);
+      else schedule(true, PEEK_DELAY_MS);
+    },
+    onPointerLeave: () => {
+      inside.current = false;
+      blocked.current = false;
+      if (peek) schedule(false, PEEK_CLOSE_MS);
+      else window.clearTimeout(timer.current);
+    },
+  };
+
+  return { peek: peek && !open, peekProps: props, endPeek: end };
+}
+
+/** The [ key toggles the menu, except while typing or with a modifier held. */
+function useToggleShortcut(onToggle: () => void) {
+  const onKey = useEffectEvent((event: KeyboardEvent) => {
+    if (event.key !== TOGGLE_KEY || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.defaultPrevented || event.repeat) return;
+    const target = event.target as HTMLElement | null;
+    if (target?.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]'))
+      return;
+    // A dialog (quick search, a modal) owns the keyboard while it is open.
+    if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
+    event.preventDefault();
+    onToggle();
+  });
+  useEffect(() => {
+    const listener = (event: KeyboardEvent) => onKey(event);
+    window.addEventListener('keydown', listener);
+    return () => window.removeEventListener('keydown', listener);
+  }, []);
+}
 
 /*
  * Floating black rail (step 14 structure): a fixed top block, a middle nav region that scrolls
@@ -55,28 +141,45 @@ export function Rail({ badges: serverBadges, open, onToggle, animate }: RailProp
   // Server counts, updated by this session's packing and stock adjustments.
   const badges = useLiveBadges(serverBadges);
   const pathname = usePathname();
-  // The closed and open toggles are different buttons, so after a toggle the new one takes focus.
+  // The closed and open logos are different buttons, so after a click the new one takes focus.
   const refocusToggleRef = useRef(false);
-  const toggle = () => {
-    refocusToggleRef.current = true;
+  const { peek, peekProps, endPeek } = usePeek(open);
+  // What last changed the width: a pin (the page moves too, 400ms) or a peek (the rail alone,
+  // a little quicker). Nothing yet: the first paint never animates.
+  const [motion, setMotion] = useState<'pin' | 'peek' | null>(null);
+  if (peek && motion !== 'peek') setMotion('peek');
+
+  const toggle = (refocus: boolean) => {
+    refocusToggleRef.current = refocus;
+    endPeek();
+    setMotion('pin');
     onToggle();
   };
+  useToggleShortcut(() => toggle(false));
 
   return (
     <nav
       id={RAIL_ID}
       aria-label="Main"
+      {...peekProps}
+      data-peek={peek ? '' : undefined}
       className={cn(
-        'app-rail fixed top-[var(--rail-inset)] bottom-[var(--rail-inset)] left-[var(--rail-inset)] z-20 flex flex-col rounded-[var(--rail-radius)] bg-ink pl-2',
-        open ? 'w-rail-open py-[var(--rail-open-pad)]' : 'w-rail py-[14px]',
-        animate && 'transition-[width] duration-200 ease-out motion-reduce:transition-none',
+        // The clip keeps content that is wider than the rail hidden past its edge while it
+        // widens (8px spare for the active tab's overhang and fillets).
+        'app-rail fixed top-[var(--rail-inset)] bottom-[var(--rail-inset)] left-[var(--rail-inset)] z-20 flex flex-col rounded-[var(--rail-radius)] bg-ink pl-2 [clip-path:inset(0_-8px_0_0)]',
+        open ? 'w-rail-open py-[var(--rail-open-pad)]' : 'py-[14px]',
+        open || peek ? 'w-rail-open' : 'w-rail',
+        // A pin uses the content margin's duration and curve (AppShell.tsx).
+        (animate || motion) &&
+          'transition-[width] ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none',
+        motion === 'peek' ? 'duration-300' : 'duration-[400ms]',
       )}
     >
       {open ? (
         <OpenRail
           pathname={pathname}
           badges={badges}
-          onToggle={toggle}
+          onToggle={() => toggle(true)}
           refocusRef={refocusToggleRef}
           animate={animate}
         />
@@ -84,32 +187,69 @@ export function Rail({ badges: serverBadges, open, onToggle, animate }: RailProp
         <ClosedRail
           pathname={pathname}
           badges={badges}
-          onToggle={toggle}
+          peek={peek}
+          onToggle={() => toggle(true)}
           refocusRef={refocusToggleRef}
+          animate={animate}
         />
       )}
     </nav>
   );
 }
 
-/** Collapse and expand buttons: tooltip, aria-expanded and aria-controls on both. */
-function RailToggle({
+/*
+ * When the rail mounts (opens or closes) or the route changes, scroll only the nav region
+ * (never the page) so the active tab sits fully in view, 24px clear of the edges: room for its
+ * fillets and for the 18px edge fades, which would otherwise wash out a tab at the edge (the
+ * closed rail on short screens). Nothing happens when the region does not scroll.
+ */
+function useActiveTabInView(pathname: string) {
+  useEffect(() => {
+    const region = document.getElementById(NAV_REGION_ID);
+    const item = region?.querySelector<HTMLElement>('a[aria-current="page"]');
+    if (!region || !item || region.scrollHeight <= region.clientHeight) return;
+    const box = region.getBoundingClientRect();
+    const tab = item.getBoundingClientRect();
+    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? 'auto'
+      : 'smooth';
+    if (tab.bottom > box.bottom - ACTIVE_EDGE) {
+      region.scrollBy({ top: tab.bottom - (box.bottom - ACTIVE_EDGE), behavior });
+    } else if (tab.top < box.top + ACTIVE_EDGE) {
+      region.scrollBy({ top: -(box.top + ACTIVE_EDGE - tab.top), behavior });
+    }
+  }, [pathname]);
+}
+
+/*
+ * The logo is the menu toggle (there is no separate expand or collapse button): click it, or
+ * press [, to keep the menu open (the page makes room) or to collapse it. On hover or keyboard
+ * focus the mark turns into a sidebar icon so it reads as a control. Tooltip: always in the open
+ * rail; in the closed one only on keyboard focus, since a hover there starts the peek, which
+ * shows its own hint.
+ */
+function RailLogoToggle({
   open,
   onToggle,
   refocusRef,
+  className,
 }: {
   open: boolean;
   onToggle: () => void;
   refocusRef: RefObject<boolean>;
+  className?: string;
 }) {
   const label = open ? NAV_COLLAPSE_LABEL : NAV_EXPAND_LABEL;
-  const { triggerProps, tooltip } = useTooltip(label);
+  const { triggerProps, tooltip } = useTooltip(`${label} · [`);
   const ref = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!refocusRef.current) return;
     refocusRef.current = false;
     ref.current?.focus();
   }, [refocusRef]);
+  const tooltipProps = open
+    ? triggerProps
+    : { onFocus: triggerProps.onFocus, onBlur: triggerProps.onBlur };
   return (
     <>
       <button
@@ -119,21 +259,20 @@ function RailToggle({
         aria-label={label}
         aria-expanded={open}
         aria-controls={RAIL_ID}
-        {...triggerProps}
+        aria-keyshortcuts={TOGGLE_KEY}
+        {...tooltipProps}
         className={cn(
-          'grid place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lavender',
-          open
-            ? 'ml-auto size-7 shrink-0 bg-rail-surface-2 text-white hover:bg-white hover:text-ink'
-            : // Closed: a 26px round button on the rail's right edge at the logo's height, half
-              // outside the rail, with a white ring so it reads against the page.
-              'absolute top-[23px] -right-[13px] z-10 size-[26px] border-2 border-white bg-ink text-white hover:bg-graphite-2',
+          'group/logo relative shrink-0 rounded-full transition-transform duration-200 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lavender active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100',
+          className,
         )}
       >
-        {open ? (
-          <CaretLeft size={14} weight="bold" aria-hidden />
-        ) : (
-          <CaretRight size={12} weight="bold" aria-hidden />
-        )}
+        <LogoMark />
+        <span
+          aria-hidden
+          className="absolute inset-0 grid scale-75 place-items-center rounded-full bg-white text-ink opacity-0 transition-[opacity,scale] duration-200 group-hover/logo:scale-100 group-hover/logo:opacity-100 group-focus-visible/logo:scale-100 group-focus-visible/logo:opacity-100 motion-reduce:transition-none"
+        >
+          <SidebarSimple size={20} weight={NAV_ICON_WEIGHT} />
+        </span>
       </button>
       {tooltip}
     </>
@@ -145,12 +284,15 @@ function ClosedIconButton({
   label,
   icon: Icon,
   onClick,
+  peek,
   className,
   ...rest
 }: {
   label: string;
   icon: NavItem['icon'];
   onClick?: () => void;
+  /** The rail is peeking: show the label instead of a tooltip. */
+  peek: boolean;
   className?: string;
   'aria-haspopup'?: 'dialog';
   'aria-keyshortcuts'?: string;
@@ -163,15 +305,28 @@ function ClosedIconButton({
         onClick={onClick}
         aria-label={label}
         {...rest}
-        {...triggerProps}
+        // Keyboard focus only: a mouse resting here peeks the rail and shows the label itself.
+        {...(peek ? {} : { onFocus: triggerProps.onFocus, onBlur: triggerProps.onBlur })}
         className={cn(
-          'flex h-[calc(var(--rail-pitch)-2px)] w-[72px] shrink-0 items-center rounded-l-[var(--tab-radius)] pl-5 text-rail-text hover:text-white focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-lavender',
+          // As wide as the rail plus 2px, like the closed nav tabs (RailItem.tsx).
+          'flex h-[38px] w-[calc(100%+2px)] shrink-0 items-center rounded-l-[var(--tab-radius)] pl-5 text-rail-text transition-colors duration-200 hover:text-white focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-lavender',
           className,
         )}
       >
-        <Icon size={NAV_ICON_SIZE_CLOSED} weight={NAV_ICON_WEIGHT} aria-hidden />
+        <Icon
+          size={NAV_ICON_SIZE_CLOSED}
+          weight={NAV_ICON_WEIGHT}
+          aria-hidden
+          className="shrink-0"
+        />
+        <span
+          aria-hidden
+          className={cn('ml-[14px] text-[14px] font-medium whitespace-nowrap', railReveal(peek))}
+        >
+          {label}
+        </span>
       </button>
-      {tooltip}
+      {!peek && tooltip}
     </>
   );
 }
@@ -185,50 +340,90 @@ function ClosedIconButton({
 function ClosedRail({
   pathname,
   badges,
+  peek,
   onToggle,
   refocusRef,
+  animate,
 }: {
   pathname: string;
   badges: NavBadges;
+  peek: boolean;
   onToggle: () => void;
   refocusRef: RefObject<boolean>;
+  animate: boolean;
 }) {
   const openSearch = useQuickSearch();
   const signOut = useSignOut();
+  useActiveTabInView(pathname);
 
   return (
-    <>
-      <RailToggle open={false} onToggle={onToggle} refocusRef={refocusRef} />
+    // After a collapse the closed content fades in while the rail narrows (it already fits).
+    <div className={cn('flex min-h-0 flex-1 flex-col', animate && 'rail-fade-in-fast')}>
       <div className="flex shrink-0 flex-col">
-        <LogoMark className="ml-2 shrink-0" />
+        {/* While peeking: the wordmark, and a hint that the logo (or [) keeps the menu open. */}
+        <div className="flex items-center gap-2.5 pr-3.5">
+          <RailLogoToggle
+            open={false}
+            onToggle={onToggle}
+            refocusRef={refocusRef}
+            className="ml-2"
+          />
+          <Wordmark className={cn('whitespace-nowrap', railReveal(peek))} />
+          <span
+            aria-hidden
+            className={cn(
+              'ml-auto flex items-center gap-1.5 text-[11px] whitespace-nowrap text-rail-label',
+              railReveal(peek),
+            )}
+          >
+            Keep open
+            <kbd className="rounded-full bg-rail-kbd px-[7px] font-sans text-[10px] leading-[17px] text-white/70">
+              [
+            </kbd>
+          </span>
+        </div>
         <div className="mt-1.5 flex h-[var(--rail-pitch)] items-center">
           <ClosedIconButton
             label={NAV_SEARCH.label}
             icon={NAV_SEARCH.icon}
             onClick={openSearch}
+            peek={peek}
             aria-haspopup="dialog"
             aria-keyshortcuts="Control+K Meta+K"
           />
         </div>
       </div>
 
+      {/*
+        Flexible rhythm: rows prefer 44px (at least 40px, at most 46px) and separators 19px
+        (at least 11px), so tall screens spread out and short ones tighten; below those floors
+        the region scrolls (the active tab is kept in view).
+      */}
       <ScrollArea
         id={NAV_REGION_ID}
         scrollbar="hidden"
         fade="both"
-        className="-mr-2 min-h-0 flex-1 py-6 pr-2"
+        className="-mr-2 flex min-h-0 flex-1 flex-col py-6 pr-2"
       >
         {NAV_MIDDLE_GROUPS.map((group, index) => (
           <Fragment key={group.label}>
-            {index > 0 && <Separator className="my-[var(--rail-sep)]" />}
-            <ul aria-label={group.label} className="flex flex-col">
+            {index > 0 && <FlexSeparator className="flex" />}
+            <ul
+              aria-label={group.label}
+              className="flex shrink flex-col"
+              style={{ minHeight: group.items.length * CLOSED_ROW_MIN }}
+            >
               {group.items.map((item) => (
-                <li key={item.href} className="h-[var(--rail-pitch)]">
+                <li
+                  key={item.href}
+                  className="flex max-h-[46px] min-h-10 flex-[1_1_44px] items-center"
+                >
                   <RailItem
                     item={item}
                     active={isActive(pathname, item.href)}
                     variant="closed"
                     badge={badgeFor(item, badges)}
+                    peek={peek}
                   />
                 </li>
               ))}
@@ -241,12 +436,13 @@ function ClosedRail({
         <Separator className="mb-[var(--rail-sep)]" />
         <ul aria-label="Account" className="flex flex-col">
           {NAV_FOOTER.map((item) => (
-            <li key={item.href} className="h-[var(--rail-pitch)]">
+            <li key={item.href} className="flex h-[var(--rail-pitch)] items-center">
               <RailItem
                 item={item}
                 active={isActive(pathname, item.href)}
                 variant="closed"
                 badge={badgeFor(item, badges)}
+                peek={peek}
               />
             </li>
           ))}
@@ -255,17 +451,42 @@ function ClosedRail({
               label={NAV_SIGN_OUT.label}
               icon={NAV_SIGN_OUT.icon}
               onClick={signOut}
+              peek={peek}
             />
           </li>
         </ul>
       </div>
-    </>
+    </div>
+  );
+}
+
+/** Closed-rail rows never go below this, so tabs keep air between them (the region scrolls). */
+const CLOSED_ROW_MIN = 40;
+/** Open-rail rows: the 36px tab plus a gap of up to 4px. */
+const OPEN_ROW_MIN = 36;
+
+/**
+ * A group separator whose spacing flexes with the room (closed rail; open rail on short
+ * screens). className must set its display (flex, or hidden with a variant that shows it).
+ */
+function FlexSeparator({ className }: { className: string }) {
+  return (
+    <div
+      aria-hidden
+      className={cn('max-h-[22px] min-h-[11px] flex-[1_1_19px] items-center', className)}
+    >
+      {/* z-index below the sliding tab (.rail-tab is -1), so the tab passes over the line. */}
+      <span className="relative -z-10 ml-[18px] h-px w-[30px] bg-rail-sep" />
+    </div>
   );
 }
 
 function Separator({ className }: { className?: string }) {
   return (
-    <div aria-hidden className={cn('ml-[18px] h-px w-[30px] shrink-0 bg-rail-sep', className)} />
+    <div
+      aria-hidden
+      className={cn('relative -z-10 ml-[18px] h-px w-[30px] shrink-0 bg-rail-sep', className)}
+    />
   );
 }
 
@@ -296,29 +517,21 @@ function OpenRail({
   const { user, cityLabel } = useAccount();
   const pill = 'bg-rail-surface mr-3.5 ml-1 flex items-center rounded-full';
 
-  // When the rail opens or the route changes, scroll only the nav region (never the page) so
-  // the active tab sits fully in view, 24px clear of the edges: room for its fillets and for
-  // the 18px edge fades. Nothing happens when the region does not scroll.
-  useEffect(() => {
-    const region = document.getElementById(NAV_REGION_ID);
-    const item = region?.querySelector<HTMLElement>('a[aria-current="page"]');
-    if (!region || !item || region.scrollHeight <= region.clientHeight) return;
-    const box = region.getBoundingClientRect();
-    const tab = item.getBoundingClientRect();
-    if (tab.bottom > box.bottom - ACTIVE_EDGE) {
-      region.scrollTop += tab.bottom - (box.bottom - ACTIVE_EDGE);
-    } else if (tab.top < box.top + ACTIVE_EDGE) {
-      region.scrollTop -= box.top + ACTIVE_EDGE - tab.top;
-    }
-  }, [pathname]);
+  useActiveTabInView(pathname);
 
   return (
-    <div className={cn('flex min-h-0 flex-1 flex-col', animate && 'rail-fade-in')}>
+    // Laid out at the open width from the first frame (the rail clips it while it widens), so
+    // the contents are uncovered as the rail grows instead of squeezing and popping in.
+    <div
+      className={cn(
+        'flex min-h-0 w-[calc(var(--spacing-rail-open)-8px)] flex-1 shrink-0 flex-col',
+        animate && 'rail-fade-in',
+      )}
+    >
       <div className="flex shrink-0 flex-col">
         <div className="flex items-center gap-2.5 pr-3.5">
-          <LogoMark className="ml-3" />
+          <RailLogoToggle open onToggle={onToggle} refocusRef={refocusRef} className="ml-3" />
           <Wordmark />
-          <RailToggle open onToggle={onToggle} refocusRef={refocusRef} />
         </div>
 
         {/*
@@ -328,7 +541,7 @@ function OpenRail({
         <div
           className={cn(
             pill,
-            'mt-2 h-[44px] shrink-0 gap-2.5 pr-3.5 pl-[11px] [@media(max-height:800px)]:hidden',
+            'mt-2 h-[44px] shrink-0 gap-2.5 pr-3.5 pl-[11px] [@media(max-height:860px)]:hidden',
           )}
         >
           <MapPin
@@ -366,29 +579,39 @@ function OpenRail({
       </div>
 
       {/*
-        pt-1.5: the first group label already leaves room for a fillet above Overview. pb-6 is
-        the fillet room below Finance; on short screens the region reaches into the Settings
-        row by --rail-open-overlap (that row has no fill), so less of it costs height.
+        pt-1.5: the first group label already leaves room for a fillet above Overview (pt-6 when
+        the labels give way to separators). pb-6 is the fillet room below Finance; on short
+        screens the region reaches into the Settings row by --rail-open-overlap (that row has no
+        fill), so less of it costs height.
+        Flexible rhythm: rows prefer 39px (36px tab and a gap, at most 40px, at least 36px) and
+        group labels 28px with the text sitting low, next to its group (at least 16px). Up to
+        860px tall the labels give way to thin separators, which keeps the rows from crowding;
+        each list is still named by its (hidden) label. Below the floors the region scrolls.
       */}
       <ScrollArea
         id={NAV_REGION_ID}
         scrollbar="hidden"
         fade="both"
-        className="-mr-2 mb-[calc(0px-var(--rail-open-overlap))] min-h-0 flex-1 pt-1.5 pr-2 pb-6"
+        className="-mr-2 mb-[calc(0px-var(--rail-open-overlap))] flex min-h-0 flex-1 flex-col pt-1.5 pr-2 pb-6 [@media(max-height:860px)]:pt-6"
       >
-        {NAV_MIDDLE_GROUPS.map((group) => {
+        {NAV_MIDDLE_GROUPS.map((group, index) => {
           const labelId = `rail-group-${group.label.toLowerCase()}`;
           return (
-            <div key={group.label}>
+            <Fragment key={group.label}>
               <p
                 id={labelId}
-                className="ml-[18px] flex h-[var(--rail-open-label)] items-center text-[10px] leading-3 tracking-[0.12em] text-rail-label uppercase"
+                className="ml-[18px] flex max-h-[30px] min-h-4 flex-[1_1_28px] shrink items-end pb-[5px] text-[10px] leading-3 tracking-[0.12em] text-rail-label uppercase [@media(max-height:860px)]:hidden"
               >
                 {group.label}
               </p>
-              <ul aria-labelledby={labelId}>
+              {index > 0 && <FlexSeparator className="hidden [@media(max-height:860px)]:flex" />}
+              <ul
+                aria-labelledby={labelId}
+                className="flex shrink flex-col"
+                style={{ minHeight: group.items.length * OPEN_ROW_MIN }}
+              >
                 {group.items.map((item) => (
-                  <li key={item.href}>
+                  <li key={item.href} className="flex max-h-10 min-h-9 flex-[1_1_39px] flex-col">
                     <RailItem
                       item={item}
                       active={isActive(pathname, item.href)}
@@ -398,7 +621,7 @@ function OpenRail({
                   </li>
                 ))}
               </ul>
-            </div>
+            </Fragment>
           );
         })}
       </ScrollArea>

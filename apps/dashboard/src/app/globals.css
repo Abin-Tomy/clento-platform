@@ -138,12 +138,30 @@
   }
 
   /*
-   * Active rail tab: concave fillets above and below, drawn with inline SVG
+   * Active rail tab (RailItem): a white layer behind the icon and label, in every item but shown
+   * only on the active one. z-index -1 paints it in the rail's stacking context, under every
+   * item, so while it slides from the old item to the new one it passes behind their icons.
+   */
+  .rail-tab {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--color-white);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .rail-item[aria-current='page'] > .rail-tab {
+    opacity: 1;
+  }
+
+  /*
+   * Its concave fillets above and below, drawn with inline SVG
    * (not radial-gradient or box-shadow, which leave seams and colour fringes).
    * Both overlap the tab by 2px on purpose so there is no gap line.
    */
-  .rail-item[aria-current='page']::before,
-  .rail-item[aria-current='page']::after {
+  .rail-item[aria-current='page'] > .rail-tab::before,
+  .rail-item[aria-current='page'] > .rail-tab::after {
     content: '';
     position: absolute;
     right: -2px;
@@ -153,19 +171,28 @@
     pointer-events: none;
   }
 
-  .rail-item[aria-current='page']::before {
+  .rail-item[aria-current='page'] > .rail-tab::before {
     top: -24px;
     background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'><path d='M26 0V26H0V24A24 24 0 0 0 24 0Z' fill='white'/></svg>");
   }
 
-  .rail-item[aria-current='page']::after {
+  .rail-item[aria-current='page'] > .rail-tab::after {
     top: calc(100% - 2px);
     background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'><path d='M26 26V0H0V2A24 24 0 0 1 24 26Z' fill='white'/></svg>");
   }
 
   /* Open rail content fades in while the rail widens, so labels never spill outside it. */
+  /*
+   * Open rail content after expanding: it is laid out at the open width and uncovered as the
+   * rail widens (Rail.tsx), so it only needs a soft fade.
+   */
   .rail-fade-in {
-    animation: rail-fade 240ms ease-out;
+    animation: rail-fade-fast 320ms ease-out;
+  }
+
+  /* Closed rail content after collapsing: it already fits, so it fades in at once. */
+  .rail-fade-in-fast {
+    animation: rail-fade-fast 260ms ease-out;
   }
 
   /* Selected "dark" MetricCard (Analytics). Opaque stops only. */
@@ -179,12 +206,6 @@
    * 900px the card stacks and the panel is a plain rounded block. Opaque stops only.
    */
   /* The reference has a drop shadow; cards take no shadow here, so a 1px card border keeps the edge. */
-  .login-card {
-    border-radius: 32px;
-    background: #ffffff;
-    border: 1px solid var(--color-card-border);
-  }
-
   .login-panel {
     background: radial-gradient(
       1600px 800px at 100% 0%,
@@ -198,14 +219,9 @@
   }
 
   @media (width >= 900px) {
-    .login-card {
-      border-radius: 56px;
-    }
-
     .login-panel {
-      clip-path: path(
-        'M 51 0 C 49.2 3.3 42.7 13.3 40 20 C 37.3 26.7 36.2 33.3 35 40 C 33.8 46.7 32.8 53.3 33 60 C 33.2 66.7 34.7 73.3 36 80 C 37.3 86.7 39 93.3 41 100 C 43 106.7 45.3 113.3 48 120 C 50.7 126.7 53.8 133.3 57 140 C 60.2 146.7 63.7 153.3 67 160 C 70.3 166.7 73.7 173.3 77 180 C 80.3 186.7 83.7 193.3 87 200 C 90.3 206.7 93.8 213.3 97 220 C 100.2 226.7 103.2 233.3 106 240 C 108.8 246.7 111.5 253.3 114 260 C 116.5 266.7 119 273.3 121 280 C 123 286.7 124.7 293.3 126 300 C 127.3 306.7 128.5 313.3 129 320 C 129.5 326.7 129.3 333.3 129 340 C 128.7 346.7 128.2 353.3 127 360 C 125.8 366.7 124.2 373.3 122 380 C 119.8 386.7 116.8 393.3 114 400 C 111.2 406.7 108.2 413.3 105 420 C 101.8 426.7 98.5 433.3 95 440 C 91.5 446.7 87.8 453.3 84 460 C 80.2 466.7 75.8 473.3 72 480 C 68.2 486.7 64.8 493.3 61 500 C 57.2 506.7 52.7 513.3 49 520 C 45.3 526.7 42.3 533.3 39 540 C 35.7 546.7 32.2 553.3 29 560 C 25.8 566.7 22.8 573.3 20 580 C 17.2 586.7 14.2 593.3 12 600 C 9.8 606.7 8.5 613.3 7 620 C 5.5 626.7 4 633.3 3 640 C 2 646.7 1.5 653.3 1 660 C 0.5 666.7 -0.2 673.3 0 680 C 0.2 686.7 1 693.3 2 700 C 3 706.7 4.5 713.3 6 720 C 7.5 726.7 9 733.3 11 740 C 13 746.7 16.8 756.7 18 760 L 2000 760 L 2000 0 Z'
-      );
+      /* Wave edge: <clipPath id="login-wave"> in the login page, in units of the panel box. */
+      clip-path: url(#login-wave);
     }
   }
 
@@ -227,13 +243,16 @@
   }
 }
 
-@keyframes rail-fade {
-  0%,
-  55% {
+@keyframes rail-fade-fast {
+  from {
     opacity: 0;
   }
-  100% {
-    opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rail-fade-in,
+  .rail-fade-in-fast {
+    animation: none;
   }
 }
 
@@ -290,6 +309,34 @@
 @media (prefers-reduced-motion: reduce) {
   .skeleton {
     background-image: none;
+    animation: none;
+  }
+}
+
+/*
+ * Page enter (PageFrame): each page fades in and rises 8px when it mounts, so moving between
+ * rail items reads as one flow instead of a hard swap. The transform lives only in the
+ * keyframe, so once it ends the frame has none (no containing block for fixed children).
+ */
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.page-enter {
+  animation: page-in 340ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+/* A section swapped in place on one page (Settings tabs): shorter, so it settles with the pill. */
+.pane-enter {
+  animation: page-in 280ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter,
+  .pane-enter {
     animation: none;
   }
 }
@@ -366,6 +413,83 @@ html:has(dialog[open]:modal) [data-scroll-root] {
   }
 }
 
+/*
+ * Tabs that scroll sideways (Tabs overflow="scroll"): fade the edge that has more tabs past it.
+ * Luminance mask with opaque stops only, like the ScrollArea fades.
+ */
+.tabs-scroll {
+  --tf-left: 0px;
+  --tf-right: 0px;
+  mask-image: linear-gradient(
+    to right,
+    var(--color-ink) 0,
+    var(--color-white) var(--tf-left),
+    var(--color-white) calc(100% - var(--tf-right)),
+    var(--color-ink) 100%
+  );
+  mask-mode: luminance;
+}
+
+.tabs-scroll[data-more-left] {
+  --tf-left: 28px;
+}
+
+.tabs-scroll[data-more-right] {
+  --tf-right: 28px;
+}
+
+/*
+ * Pill tabs (Tabs.tsx): one ink pill (.tab-indicator) slides to the selected tab, 320ms with the
+ * rail's curve. Layers inside the list (isolate): each tab's own fill (::before, --tab-fill) at
+ * the bottom, the sliding pill over it, the labels on top, so the pill passes over the other
+ * tabs' white or mist fills, never under them. Until the list is measured (data-ready, set by
+ * Tabs.tsx after the first layout) the selected tab paints its own ink fill, so the server HTML
+ * and the first frame already show it.
+ */
+.tab-pill {
+  position: relative;
+}
+
+.tab-pill::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  border-radius: inherit;
+  background: var(--tab-fill);
+}
+
+.tab-list:not([data-ready]) > .tab-pill[aria-selected='true']::before {
+  background: var(--color-ink);
+}
+
+.tab-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  border-radius: 9999px;
+  background: var(--color-ink);
+  pointer-events: none;
+}
+
+.tab-list:not([data-ready]) > .tab-indicator {
+  visibility: hidden;
+}
+
+.tab-list[data-slide] > .tab-indicator {
+  transition:
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab-list[data-slide] > .tab-indicator {
+    transition: none;
+  }
+}
+
 /* Hidden scrollbar: rows that scroll sideways (the board) and the rail's nav region. */
 .scroll-hidden {
   scrollbar-width: none;
@@ -404,24 +528,22 @@ html:has(dialog[open]:modal) [data-scroll-root] {
 }
 
 /*
- * Rail sizing (step 14). Item rows step down on short viewports, never below a 36px tab, and
- * only then does the nav region scroll. Closed: --rail-pitch rows (tab 2px shorter), --rail-sep
- * above and below each separator. Open: --rail-open-pitch rows around a fixed 36px tab (the
- * floor) and --rail-open-label group labels.
+ * Rail sizing (step 14). The middle nav rows and group labels or separators flex with the
+ * room (Rail.tsx: preferred sizes, floors, and a scroll below the floors). These variables size
+ * the fixed parts: --rail-pitch is the closed rail's search, Settings and sign out rows (each
+ * centring a 38px tab) and --rail-sep the gap under the footer separator.
  *
  * Open rail only (step 15), up to 800px tall: the decorative city pill is hidden (the topbar
- * keeps the city menu), rows lose their 1px gap, labels, the rail's padding (--rail-open-pad),
+ * keeps the city menu; up to 860px since the separators replace the labels there), the rail's padding (--rail-open-pad),
  * the pill gaps (--rail-open-gap) and the profile pill (--rail-open-profile) shrink, and the nav
  * region reaches --rail-open-overlap into the Settings row, so its 24px of fillet room below
  * Finance costs less. Up to 740px tall the nav region may scroll (40px at most at 720px), so it
- * no longer reaches into the Settings row (rows would show under it); the labels, padding, gaps
+ * no longer reaches into the Settings row (rows would show under it); the padding, gaps
  * and profile pill shrink once more instead.
  */
 .app-rail {
   --rail-pitch: 42px;
   --rail-sep: 6px;
-  --rail-open-pitch: 37px;
-  --rail-open-label: 18px;
   --rail-open-pad: 16px;
   --rail-open-gap: 8px;
   --rail-open-profile: 54px;
@@ -431,7 +553,6 @@ html:has(dialog[open]:modal) [data-scroll-root] {
 @media (max-height: 890px) {
   .app-rail {
     --rail-pitch: 40px;
-    --rail-open-label: 16px;
   }
 }
 
@@ -439,14 +560,11 @@ html:has(dialog[open]:modal) [data-scroll-root] {
   .app-rail {
     --rail-pitch: 38px;
     --rail-sep: 4px;
-    --rail-open-label: 14px;
   }
 }
 
 @media (max-height: 800px) {
   .app-rail {
-    --rail-open-pitch: 36px;
-    --rail-open-label: 12px;
     --rail-open-pad: 10px;
     --rail-open-gap: 6px;
     --rail-open-profile: 44px;
@@ -456,7 +574,6 @@ html:has(dialog[open]:modal) [data-scroll-root] {
 
 @media (max-height: 740px) {
   .app-rail {
-    --rail-open-label: 10px;
     --rail-open-pad: 8px;
     --rail-open-gap: 4px;
     --rail-open-profile: 40px;

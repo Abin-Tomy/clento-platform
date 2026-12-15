@@ -14,7 +14,8 @@ export interface FormSectionProps {
 
 /**
  * One card of a form (10-product-edit): optional heading row, then the fields, laid out by the
- * caller. Large card surface and padding; the heading is 17px bold, 9px above the first label.
+ * caller. Large card surface and padding; the heading is 17px bold, 14px above the first label
+ * (or 4px above its description, which then keeps 14px to the first label).
  */
 export function FormSection({ title, description, action, children, className }: FormSectionProps) {
   const headingId = useId();
@@ -25,7 +26,12 @@ export function FormSection({ title, description, action, children, className }:
       className={cn('min-w-0', className)}
     >
       {(title || action) && (
-        <div className="mb-[9px] flex items-center justify-between gap-4">
+        <div
+          className={cn(
+            'flex items-center justify-between gap-4',
+            description ? 'mb-1' : 'mb-[14px]',
+          )}
+        >
           {title && (
             <h2 id={headingId} className="text-[17px] leading-[22px] font-bold tracking-[-0.01em]">
               {title}
@@ -34,7 +40,7 @@ export function FormSection({ title, description, action, children, className }:
           {action}
         </div>
       )}
-      {description && <p className="-mt-1 mb-3 text-[11px] text-muted">{description}</p>}
+      {description && <p className="mb-[14px] text-[11px] leading-4 text-muted">{description}</p>}
       {children}
     </Card>
   );

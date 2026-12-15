@@ -52,7 +52,11 @@ export function StatCard({
       className={cn(
         'flex flex-col',
         tile
-          ? cn('rounded-tile px-5 pt-[18px] pb-4', dark ? 'bg-ink text-white' : 'bg-mist text-ink')
+          ? // Up to 840px tall the tile tightens so the Overview fits one screen.
+            cn(
+              'rounded-tile px-5 pt-[18px] pb-4 [@media(max-height:840px)]:pt-3 [@media(max-height:840px)]:pb-3',
+              dark ? 'bg-ink text-white' : 'bg-mist text-ink',
+            )
           : pill
             ? 'min-w-0 rounded-[22px] bg-white px-3 pt-[9px] pb-[9px] text-ink'
             : cn(
@@ -70,7 +74,7 @@ export function StatCard({
             aria-hidden
             className={cn(
               'grid shrink-0 place-items-center rounded-full',
-              tile ? 'size-[34px]' : '-mt-1 -mr-1 size-9',
+              tile ? 'size-[34px] [@media(max-height:840px)]:size-[30px]' : '-mt-1 -mr-1 size-9',
               dark
                 ? tile
                   ? 'bg-toast-icon text-white'
@@ -86,7 +90,7 @@ export function StatCard({
         className={cn(
           'flex justify-between gap-3',
           compact ? 'mt-px items-center' : 'items-baseline',
-          tile ? 'mt-3' : pill ? 'mt-[5px]' : !compact && 'mt-1',
+          tile ? 'mt-3 [@media(max-height:840px)]:mt-2' : pill ? 'mt-[5px]' : !compact && 'mt-1',
         )}
       >
         <p

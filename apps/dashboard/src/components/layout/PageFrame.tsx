@@ -36,7 +36,8 @@ export function PageFrame({
   children,
 }: PageFrameProps) {
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    // page-enter: a short fade and rise each time a page mounts (globals.css).
+    <div className="page-enter flex h-full min-h-0 flex-col">
       <div className="shrink-0">
         {header}
         {summary}

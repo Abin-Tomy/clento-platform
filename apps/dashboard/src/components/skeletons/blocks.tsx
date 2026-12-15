@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { PageFrame, type PageFrameProps } from '@/components/layout/PageFrame';
 import { Card, CardSm } from '@/components/ui/Card';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { OVERVIEW_FRAME } from '@/components/overview/frame';
 import { cn } from '@/lib/cn';
 
 /*
@@ -389,20 +390,20 @@ export function FormSkeleton() {
 /** Overview (03): hero, three stat tiles and the chart card; quick links and two cards. */
 export function OverviewSkeleton() {
   return (
-    <div
-      aria-hidden
-      className="@container [--ov-gap:var(--card-gap)] [--plot-h:clamp(240px,calc(100dvh-587px),500px)] [@media(max-height:800px)]:[--ov-gap:14px] [@media(max-height:800px)]:[--plot-h:clamp(240px,calc(100dvh-567px),500px)]"
-    >
+    <div aria-hidden className={OVERVIEW_FRAME}>
       <div className="grid items-start gap-[var(--ov-gap)] @min-[1000px]:grid-cols-[minmax(0,690fr)_minmax(0,406fr)]">
         <div className="flex min-w-0 flex-col gap-[var(--ov-gap)]">
-          <section className="flex h-[218px] flex-col justify-center gap-4 rounded-hero bg-mist pl-[34px]">
+          <section className="flex h-[var(--hero-h)] flex-col justify-center gap-4 rounded-hero bg-mist pl-[34px]">
             <Bar className="h-3 w-40" />
             <Bar className="h-10 w-72" />
             <Bar className="h-9 w-36" />
           </section>
           <div className="grid gap-[14px] @min-[560px]:grid-cols-3">
             {range(3).map((i) => (
-              <CardSm key={i} className="flex h-[131px] flex-col justify-between">
+              <CardSm
+                key={i}
+                className="flex h-[131px] flex-col justify-between [@media(max-height:840px)]:h-[113px]"
+              >
                 <Skeleton className="size-9 rounded-full" />
                 <Bar className="h-2 w-24" />
                 <Bar className="h-5 w-20" />

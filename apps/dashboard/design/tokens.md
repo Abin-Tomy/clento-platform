@@ -39,6 +39,7 @@
 ## Additions (v9 decisions)
 - mist #F6F6F8: small fills only (icon chips, table stripes, hovers). Large cards use the card gradient above.
 - inputs, selects, search fields: white with a 1px line border (#E6E6E1), 38px tall, full pill. Textareas use radius 22px.
+- fields and list controls inside a card (tone card, surface card): white with a 1px pale-strong (#E4E0FF) hairline, lavender on hover, so they read on the card's near-white gradient.
 - graphite-2 #2A2A2E: solid dark secondary cards. #2E2C4A is used only as the end stop of the dark gradient card (#0B0B0B to #2E2C4A, 135deg).
 - Violet gradients (#7C6FF0 to #B9A8FF) are NOT used. Lavender solids only. The only gradients in the UI are the page glow, the card surface, the dark card, the selected metric card and the login panel and blob (below).
 - screens/01-design-system.png was regenerated to match this file.
@@ -55,18 +56,19 @@
 - login-night #2A2553: top-right stop of the login panel gradient. Panel: radial-gradient(1600px 800px at 100% 0%, #2A2553 0%, #1E1B3F 30%, #16142F 45%, #111022 66%, #0C0C0D 89%, #0B0B0B 100%)
 - pale-soft #F0EEFF: login decorative dots and blob highlight. Blob: linear-gradient(135deg, #F0EEFF, #E4E0FF); inner blob: linear-gradient(135deg, #E4E0FF, #D7D0FF)
 - status-red-light #FFB4B4: error text and invalid outline on the dark login panel (status-red is too dark there)
-- login card: 1300x760 max, radius 56px (32px stacked below 900px), 1px card border instead of the reference's drop shadow; inputs on the panel 54px, white at 10%; login button lavender 56px
+- login layout: full screen, white, no card frame (the reference's 1300x760 card was dropped). From 900px wide the dark panel is clamp(560px, 55%, 820px) wide (712px at 1300px) and its wave edge stretches with the screen height; below 900px it stacks. Inputs on the panel 54px, white at 10%; login button lavender 56px
 
 ## Rail (dark sidebar)
+- spacing (supersedes the stepped row heights below): the middle nav rows flex with the room. Closed: 38px tabs in rows of 44px preferred (40 to 46px), separators 19px preferred (at least 11px), icons 22px. Open: 36px tabs in rows of 39px preferred (36 to 40px), group labels 28px preferred (at least 16px) with the text sitting low, next to its group; up to 860px tall the labels give way to thin separators and the city pill is hidden. Below the floors the nav region scrolls, keeping the active tab in view.
 - rail-text #8E8E98: icons and labels in the closed rail
 - rail-text-open #9A9AA2: text and icons in the open rail (search pill, city, sign out)
 - rail-label #6C6C76: small labels in the open rail (group headings, CITY, user role)
 - rail-surface #1A1A1E: pills inside the rail (city switcher, search)
-- rail-surface-2 #1F1F23: small round buttons in the rail (collapse caret)
+- rail-surface-2 #1F1F23: small round buttons in the rail
 - rail-kbd #393939: the Ctrl K chip in the open rail's search pill (03, 05, 07), 17px tall, 10px text at white 70%
 - rail-sep #26262B: separators between rail groups
-- closed rail (09-products): icons 24px, items 46px apart (44px since step 13, which added Assign staff from 02-navigation's menu structure; open rail items 39px to 38px), active tab 42px; search icon centre y 108, 10px from an item to the separator below and 5px from a separator to the next item; badge dot 9px (5px lavender, 2px ring); the bottom arrow (02-navigation) expands the menu, and sign out lives only in the open rail's footer
-- open rail (03, 05 and 07 agree): logo 44px at x 34 y 32; caret 28px at x 234; city pill y 86-131 and search pill y 140-175 (icons at x 40 and 38); group labels at x 40, 6px above and 2px below; items 37px tabs from x 26, 39px apart, icon centre x 52, label x 76; count badges 15px tall, 11px semibold, right edge x 245; footer pill y 814-867
+- closed rail (09-products): icons 24px, items 46px apart (44px since step 13, which added Assign staff from 02-navigation's menu structure; open rail items 39px to 38px), active tab 42px; search icon centre y 108, 10px from an item to the separator below and 5px from a separator to the next item; badge dot 9px (5px lavender, 2px ring); there is no expand button (see Rail toggle below), and sign out lives only in the open rail's footer
+- open rail (03, 05 and 07 agree): logo 44px at x 34 y 32 (also the collapse control); city pill y 86-131 and search pill y 140-175 (icons at x 40 and 38); group labels at x 40, 6px above and 2px below; items 37px tabs from x 26, 39px apart, icon centre x 52, label x 76; count badges 15px tall, 11px semibold, right edge x 245; footer pill y 814-867
 
 ## Overview (step 5, measured from screens/03-overview.png)
 - chart-grid #ECE6D6: chart grid lines and baseline, 1px, spanning only the plotted x range
@@ -90,6 +92,20 @@
 - table: header row 42px, rows 51px, 16px checkboxes, outer cells 10px from the table edge, inner cells 12px
 - chip-ink #3A3A36: neutral chip label and dot; violet-deep #3B2F8F: accent chip label and dot (Paid, Delivered); Overdue is the dark chip; status colours are not used
 - pagination: Previous / Next as 26px mist pills, 6px apart
+
+## Overview fit (step 19 follow-up)
+- the page fits one screen from about 730px tall: the chart's plot height follows the viewport (components/overview/frame.ts). Up to 840px tall the hero is 172px (title 32px), the stat tiles 113px and the gaps 14px.
+- the hero illustration stays inside the hero card: 12px from top and bottom, 40px from the right.
+
+## Motion
+- rail: the active tab is a white layer (.rail-tab) that slides from the old item to the new one on navigation, 380ms cubic-bezier(0.22, 1, 0.36, 1), behind the icons; the new item's icon turns ink 150ms in. Rail icons scale or nudge 2px on hover.
+- rail toggle (no expand or collapse button): resting the mouse on the closed rail for 200ms peeks it, widening it to the open width over the page (300ms, the page keeps its width) and sliding labels and counts out beside the icons, which stay put; it closes 250ms after the pointer leaves, or on Escape. The logo is the toggle: click it (or press [) to keep the menu open, where the page makes room (400ms), or to collapse it; on hover or focus the mark turns into a sidebar icon. While peeking, a "Keep open [" hint sits beside the wordmark. Closed-rail tooltips show on keyboard focus only.
+- pill tabs (Tabs: status, view and Weekly/Monthly tabs): one ink pill slides to the selected tab, 320ms cubic-bezier(0.22, 1, 0.36, 1), over the other tabs' fills and under their labels (.tab-indicator in globals.css); the label turns white as it arrives.
+- settings menu: 240px wide on every tab (so switching never moves the layout), rows 40px tall and 4px apart, 18px icons, labels ink at 70%; an ink pill slides to the active row, 320ms cubic-bezier(0.22, 1, 0.36, 1), and the new section fades up (.pane-enter, 280ms).
+- pages: PageFrame fades in and rises 8px on mount, 340ms, same easing.
+- rail collapse and expand: the rail's width and the content's left margin move together, 400ms, cubic-bezier(0.4, 0, 0.2, 1), so the page eases into its new width. The open rail is laid out at its full width and uncovered as the rail widens (clipped, with a 320ms fade); the closed rail's icons fade in over 260ms.
+- buttons press to 97% scale; overview figure cards lift 2px on hover and their carets nudge right.
+- every motion is off under prefers-reduced-motion.
 
 ## Token names in globals.css (for values listed above)
 - colours: cream #F1ECDF, cream-strong #E4DDCD, board #F1F1EE, rail-kbd #393939, chip-ink #3A3A36, violet-deep #3B2F8F, violet-ink #4B3FB8, pale #ECE9FF, pale-strong #E4E0FF, card-border #F0EFF8, status-green #1E8A5C / status-green-bg #DDF3E7, status-red #C93B3B / status-red-bg #FADFDF, status-amber #B7791F / status-amber-bg #FBEFD2
