@@ -31,7 +31,8 @@ four store builds: customer app and staff app, each on the Play Store and the Ap
 
 Requirements: Node 24.23.0 (see `.nvmrc`) and npm 11. `engine-strict` is on, so `npm install`
 fails on other versions. For the API, which needs the local database and Redis: Docker Desktop,
-running.
+running. The repository works the same on macOS and Windows; see
+[Setting up a machine](#setting-up-a-machine) for a new laptop.
 
 ```sh
 npm install
@@ -63,6 +64,39 @@ mobile apps add `dev:customer` and `dev:staff` when they are created
 
 Local services listen only on `127.0.0.1`: PostgreSQL on 5432 and Redis on 6379 (cache) and 6380
 (queues). If a port is taken, copy `.env.example` to `.env` and change it.
+
+## Setting up a machine
+
+The same steps on macOS (Apple silicon or Intel) and Windows. Nothing in the repository is tied
+to one system: scripts run through npm and Node, files use LF line endings (`.gitattributes`),
+and `package-lock.json` already lists the native packages for both.
+
+1. **Node 24.23.0 and npm 11.** Use a version manager that reads `.nvmrc`:
+   - macOS: install [Homebrew](https://brew.sh), then `brew install fnm` (or nvm), then
+     `fnm install` and `fnm use` in the repository folder.
+   - Windows: fnm or nvm-windows, then the same.
+   - Check with `node -v` (v24.23.0) and `npm -v` (11.x).
+2. **Docker Desktop**, for PostgreSQL and Redis. On a Mac with Apple silicon, take the Apple
+   silicon download; the images in `compose.yaml` run natively on it.
+3. **Get the code:** `git clone`, then `npm ci` from the repository root. Use `npm ci`, not
+   `npm install`, on a new machine: it installs exactly what the lockfile says.
+4. **Local settings:** `cp apps/api/.env.example apps/api/.env`. The root `.env.example` is only
+   for changing compose ports.
+5. **Start and check:** `npm run db:up`, then `npm run typecheck`, `npm run test`,
+   `npm run test:integration -w api`, and `npm run dev` or `npm run dev:api`.
+
+Notes:
+
+- **Never copy `node_modules` between machines.** It holds compiled packages for one system
+  (for example Prisma's engine and Next.js's compiler). Copy or clone the source and run
+  `npm ci` on each machine. The same goes for `dist`, `.next` and `apps/api/src/generated`.
+- **Port 5432 already in use** (common on a Mac with Postgres.app or Homebrew PostgreSQL): stop
+  that server, or set `POSTGRES_PORT` in a root `.env` and the same port in `DATABASE_URL` in
+  `apps/api/.env`. The same applies to Redis on 6379 and 6380.
+- **iOS builds** (phase 2 onwards) need Xcode from the Mac App Store, or a cloud build service
+  ([decision 9](docs/decisions/README.md)).
+- **Windows:** use Git Bash or PowerShell. The API tests handle the lower-case drive letter
+  (`c:`) that some terminals report.
 
 ## Documentation
 

@@ -208,9 +208,10 @@ short form is in [CONTRIBUTING.md](../CONTRIBUTING.md#code-rules-for-every-works
       the bigint serializer, both Redis clients, `/health`, `/health/ready`, the worker heartbeat
       and its health check command, route group prefixes. 31 tests; run and checked by hand
 - [ ] Run `npm run test:integration -w api` once Docker Desktop is running (written, not yet run)
-- [ ] Decide whether to approve Prisma's install scripts ([decision 13](decisions/README.md)), which npm 11 skipped. The command is
-      `npm install-scripts approve prisma @prisma/engines`. The Windows schema engine is present,
-      but CI and the Docker image need the Linux one; check with the first CI run
+- [ ] Approve Prisma's install scripts or not ([decision 13](decisions/README.md)). In npm
+      11.21 the check is only a warning and the scripts still run (they download the schema
+      engine for the machine: Windows, macOS or Linux). A later npm will block unapproved
+      scripts, so decide before CI. The command is `npm approve-scripts prisma @prisma/engines`
 - [ ] `apps/api/Dockerfile` (one image, two commands), with project setup step 4, once Docker can
       be run to test it
 - [x] Local PostgreSQL and Redis (two Redis instances: cache and queues), with a one-command start
@@ -285,10 +286,12 @@ Watch:   anything surprising, risky or easy to break
   routes are agreed.
 - Also: Brought every doc up to date with the starter (README, CONTRIBUTING, CLAUDE.md,
   ARCHITECTURE, PROJECT_CONTEXT, 0002 notes, decisions, a README for `packages/shared`), and
-  opened decision 13 (npm install scripts and the audit advisory).
+  opened decision 13 (npm install scripts and the audit advisory). Checked the repository for
+  macOS: the lockfile lists the macOS native packages, scripts are cross-platform, files are LF,
+  and `npm ci` accepts the lockfile. README now has "Setting up a machine" for macOS and Windows.
 - Watch: Tests go through `apps/api/scripts/vitest.mjs`, because Vitest breaks on Windows when
-  the terminal reports a lower-case drive (`c:\`). npm 11 skipped Prisma's install scripts
-  (see the checklist). `npm audit` flags `effect` through the Prisma CLI only. The Nest CLI is
+  the terminal reports a lower-case drive (`c:\`). npm 11.21 warns that Prisma's install scripts
+  are not approved, but still runs them (see the checklist and decision 13). `npm audit` flags `effect` through the Prisma CLI only. The Nest CLI is
   not installed (it brings TypeScript 6); `tsc` builds the app.
 
 **2026-12-15 (evening) · Ankith · `dev-ankith`**
