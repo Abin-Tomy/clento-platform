@@ -1,3 +1,5 @@
 package-lock.json
 .next/
 node_modules/
+apps/dashboard/next-env.d.ts
+apps/api/src/generated/

@@ -1,0 +1,35 @@
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+/** Settings for tests that use fakes instead of PostgreSQL and Redis. Nothing connects to these. */
+export function useTestEnv(): { heartbeatFile: string } {
+  const heartbeatFile = join(mkdtempSync(join(tmpdir(), 'clento-test-')), 'heartbeat');
+  Object.assign(process.env, {
+    APP_ENV: 'test',
+    LOG_LEVEL: 'silent',
+    DATABASE_URL: 'postgresql://test:test@127.0.0.1:1/test',
+    CACHE_REDIS_URL: 'redis://127.0.0.1:1',
+    QUEUE_REDIS_URL: 'redis://127.0.0.1:2',
+    WORKER_HEARTBEAT_FILE: heartbeatFile,
+  });
+  return { heartbeatFile };
+}
+
+/** Stand-ins for the database and the two Redis clients; each check can be made to fail. */
+export function fakeDependencies() {
+  const state = { postgres: true, cacheRedis: true, queueRedis: true };
+  const answer = (up: boolean) => (up ? Promise.resolve('ok') : Promise.reject(new Error('down')));
+  return {
+    state,
+    prisma: { $queryRaw: () => answer(state.postgres), $disconnect: () => Promise.resolve() },
+    cache: {
+      client: { ping: () => answer(state.cacheRedis) },
+      onModuleDestroy: () => Promise.resolve(),
+    },
+    queue: {
+      client: { ping: () => answer(state.queueRedis) },
+      onModuleDestroy: () => Promise.resolve(),
+    },
+  };
+}

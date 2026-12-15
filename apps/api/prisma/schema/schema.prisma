@@ -1,0 +1,12 @@
+// Generator and datasource for the whole API. Each module adds its own file in this folder
+// (for example bookings.prisma) with only its own models (docs/decisions/0001 and 0003).
+// The database URL is set in prisma.config.ts, not here.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
