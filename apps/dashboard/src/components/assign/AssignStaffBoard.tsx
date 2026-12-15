@@ -342,7 +342,9 @@ export function AssignStaffBoard({
               </p>
               <Button
                 variant="ghost"
-                className="mt-2 w-full bg-white"
+                // Disabled on the dark card: a translucent white pill with readable text,
+                // instead of the default 40% opacity, which turned the label grey on grey.
+                className="mt-2 w-full bg-white disabled:bg-white/15 disabled:text-white/70 disabled:opacity-100"
                 disabled={picked.length === 0 || Boolean(done)}
                 loading={sending}
                 onClick={assignAndNotify}
@@ -408,7 +410,7 @@ function BookingCard({
             <span className="block max-w-[120px] truncate">{joinNames(assignedNames)}</span>
           ) : (
             <>
-              Needs <span className="px-1 font-bold">{b.staffNeeded}</span> staff
+              Needs <span className="font-bold">{b.staffNeeded}</span> staff
             </>
           )}
         </span>

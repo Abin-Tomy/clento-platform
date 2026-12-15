@@ -1,6 +1,14 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import { cn } from '@/lib/cn';
 import { FOCUS_RING } from '@/lib/ui';
 
@@ -48,7 +56,7 @@ export interface TabsProps {
 }
 
 /**
- * Pill tabs. Arrow keys (and Home/End) move between tabs and select them; roving tabindex
+ * Pill tabs. One ink pill slides to the selected tab (.tab-indicator in globals.css). Arrow keys (and Home/End) move between tabs and select them; roving tabindex
  * keeps only the selected tab in the Tab order.
  */
 export function Tabs({
@@ -100,21 +108,79 @@ export function Tabs({
   }, [overflow, selected]);
 
   const segmented = variant === 'segmented';
+  // A scrolling row is used where the card is narrow: 10px padding and 4px gaps so the tabs
+  // usually fit. When they still do not, the row fades at the edge with more tabs past it
+  // (.tabs-scroll in globals.css), so a tab reads as scrollable rather than cut off.
+  const scroll = overflow === 'scroll';
+  const listRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const list = listRef.current;
+    if (!scroll || !list) return;
+    const sync = () => {
+      const max = list.scrollWidth - list.clientWidth;
+      list.toggleAttribute('data-more-left', list.scrollLeft > 1);
+      list.toggleAttribute('data-more-right', list.scrollLeft < max - 1);
+    };
+    sync();
+    list.addEventListener('scroll', sync, { passive: true });
+    const observer = new ResizeObserver(sync);
+    observer.observe(list);
+    return () => {
+      list.removeEventListener('scroll', sync);
+      observer.disconnect();
+    };
+  }, [scroll]);
   const pill = variant === 'pill';
+
+  // Place the sliding pill on the selected tab: on selection, and whenever the row or a tab
+  // resizes (wrapping, fonts loading). Written to the DOM directly, so no extra render.
+  const indicatorRef = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    const indicator = indicatorRef.current;
+    if (!list || !indicator) return;
+    const place = () => {
+      const tab = selected === undefined ? undefined : tabRefs.current.get(selected);
+      if (!tab) {
+        list.removeAttribute('data-ready');
+        return;
+      }
+      indicator.style.width = `${tab.offsetWidth}px`;
+      indicator.style.height = `${tab.offsetHeight}px`;
+      indicator.style.transform = `translate(${tab.offsetLeft}px, ${tab.offsetTop}px)`;
+      list.setAttribute('data-ready', '');
+    };
+    place();
+    const observer = new ResizeObserver(place);
+    observer.observe(list);
+    tabRefs.current.forEach((tab) => observer.observe(tab));
+    return () => observer.disconnect();
+  }, [selected, items]);
+
+  // Sliding starts after the first placement has painted, so the pill never flies in.
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const frame = requestAnimationFrame(() => list.setAttribute('data-slide', ''));
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   const tablist = (
     <div
+      ref={listRef}
       role="tablist"
       aria-label={ariaLabel}
       onKeyDown={onKeyDown}
       className={cn(
-        'flex items-center gap-[7px]',
-        overflow === 'scroll'
+        'tab-list relative isolate flex items-center',
+        scroll ? 'gap-1' : 'gap-[7px]',
+        scroll
           ? // 4px of padding (cancelled by the negative margin) keeps the focus ring unclipped.
-            '-m-1 [scrollbar-width:none] flex-nowrap overflow-x-auto p-1 [&::-webkit-scrollbar]:hidden'
+            'tabs-scroll -m-1 [scrollbar-width:none] flex-nowrap overflow-x-auto p-1 [&::-webkit-scrollbar]:hidden'
           : 'flex-wrap',
       )}
     >
+      <span ref={indicatorRef} aria-hidden className="tab-indicator" />
       {items.map((item) => {
         const isActive = item.id === selected;
         return (
@@ -133,23 +199,30 @@ export function Tabs({
             disabled={item.disabled}
             onClick={() => select(item.id, 'activate')}
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-full text-[13px] font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none',
+              // The fill is --tab-fill on ::before; the selected tab's ink is the sliding pill. Its
+              // label turns white as the pill arrives.
+              'tab-pill inline-flex items-center gap-1.5 rounded-full text-[13px] font-semibold whitespace-nowrap transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none',
+              isActive && 'delay-75',
               segmented
                 ? // 03-overview: 27px pill, ~10px padding; the inactive pill is white.
                   cn(
                     'h-[27px] px-2.5',
-                    isActive ? 'bg-ink text-white' : 'bg-white text-ink/70 hover:text-ink',
+                    '[--tab-fill:var(--color-white)]',
+                    isActive ? 'text-white' : 'text-ink/70 hover:text-ink',
                   )
                 : pill
                   ? // 05-bookings: 32px pill, 16px padding; the inactive pill is mist, label muted.
                     cn(
                       'h-8 px-4',
-                      isActive ? 'bg-ink text-white' : 'bg-mist text-muted hover:text-ink',
+                      '[--tab-fill:var(--color-mist)]',
+                      isActive ? 'text-white' : 'text-muted hover:text-ink',
                     )
                   : // 07-orders: 32px pill, 14px padding; the inactive pill is white on the card.
                     cn(
-                      'h-8 px-3.5',
-                      isActive ? 'bg-ink text-white' : 'bg-white text-muted hover:text-ink',
+                      'h-8',
+                      scroll ? 'px-2.5' : 'px-3.5',
+                      '[--tab-fill:var(--color-white)]',
+                      isActive ? 'text-white' : 'text-muted hover:text-ink',
                     ),
               FOCUS_RING,
             )}

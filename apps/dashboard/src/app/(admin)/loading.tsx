@@ -1,20 +1,8 @@
-import { Card } from '@/components/ui/Card';
-import { SkeletonRows } from '@/components/ui/Skeleton';
+import { RouteLoading } from '@/components/skeletons/RouteLoading';
 
 /*
- * Shown inside the admin shell (rail and topbar stay usable) while a page's data streams in
- * (19, loading state). Most pages are static, so it mostly appears on the dynamic ones.
+ * Shown inside the admin shell (rail and topbar stay usable) while a page's data or its own
+ * loading.tsx is on its way. It draws the skeleton of the page being opened (picked from the
+ * URL), the same one that page's loading.tsx shows, instead of a generic card.
  */
-export default function AdminLoading() {
-  return (
-    <div role="status" aria-live="polite" className="pt-2">
-      <span className="sr-only">Loading the page</span>
-      <Card className="max-w-[360px]">
-        <SkeletonRows />
-        <p aria-hidden className="mt-6 text-[11px] text-muted">
-          Loading
-        </p>
-      </Card>
-    </div>
-  );
-}
+export default RouteLoading;

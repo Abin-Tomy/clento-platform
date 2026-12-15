@@ -197,7 +197,7 @@ export function InventoryList({
           value={q}
           placeholder="Search product, SKU or vendor"
           label="Search inventory"
-          className="w-[230px]"
+          className="w-[260px]"
         />
       </ListToolbar>
       <DataTable

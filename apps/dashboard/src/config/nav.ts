@@ -22,8 +22,8 @@ import {
 import type { NavAction, NavGroup, NavItem } from '@/types/nav';
 
 export const NAV_ICON_SIZE = 22;
-/** Closed rail icons are larger: ~20px glyphs in 09-products.png. */
-export const NAV_ICON_SIZE_CLOSED = 24;
+/** Closed rail icons: 22px, lighter than the 24px of 09-products so the column reads less dense. */
+export const NAV_ICON_SIZE_CLOSED = 22;
 export const NAV_ICON_WEIGHT = 'duotone';
 
 /** Closed rail above the first group, and the open rail's search pill: opens quick search. */
@@ -32,7 +32,7 @@ export const NAV_SEARCH: NavAction = { label: 'Search', icon: MagnifyingGlass };
 /** Sign out (rail footer, both states): clears the mock session and opens /login. */
 export const NAV_SIGN_OUT: NavAction = { label: 'Sign out', icon: SignOut };
 
-/** Rail toggles (step 14): the open rail's header button and the closed rail's edge button. */
+/** Rail toggle (the logo in both states, or the [ key): keeps the menu open or collapses it. */
 export const NAV_COLLAPSE_LABEL = 'Collapse menu';
 export const NAV_EXPAND_LABEL = 'Expand menu';
 

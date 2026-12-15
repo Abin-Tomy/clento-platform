@@ -268,6 +268,36 @@ Next:    the next concrete step
 Watch:   anything surprising, risky or easy to break
 ```
 
+**2026-12-15 (night) · Ankith · `dev-ankith`**
+
+- Did: Login is full screen (no card; the panel's wave edge stretches with the screen height).
+  Dashboard polish pass, checked at 1536x744 (1920 wide at 125% scaling) and 1920x930: the rail's
+  active tab slides between items, pages fade in, buttons and overview figure cards have press
+  and hover motion (design/tokens.md, Motion). Fixes: the closed rail scrolls the active tab
+  into view (Finance was washed out by the edge fade on short screens); fields and list controls
+  inside cards have a hairline; form section headings have 14px to the first label; Inventory and
+  Contracts search placeholders no longer truncate; Complaints tabs fit, and scrolling tab rows
+  fade at the edge; the low stock illustration is no longer clipped by the card corner; the
+  disabled "Assign and notify" button is readable; white avatars have a hairline.
+- Left: Nothing committed.
+- Also: The Overview fits one screen from about 730px tall (hero and stat tiles tighten up to
+  840px tall, components/overview/frame.ts); the hero illustration stays inside its card.
+  Collapsing and expanding the rail eases the page to its new width (360ms, with the rail).
+- Also: Rail toggle: the page now really eases to its new width (the margin transition had
+  been overridden by the ScrollArea's own `transition`, so it jumped); 400ms ease-in-out for
+  rail and page. Rail spacing: rows and group labels flex with the screen height (Rail.tsx);
+  open rail swaps labels for separators up to 860px tall; closed icons 22px.
+- Also: Rail has no expand or collapse button now: hover peeks the closed rail over the page, the
+  logo (or the [ key) pins or collapses it (Rail.tsx usePeek, RailLogoToggle). Pill tabs (Tabs.tsx)
+  and the Settings menu slide an ink pill to the selected tab; the Settings menu keeps one width.
+- Also: The (admin) loading.tsx no longer shows a generic "Loading" card: it picks the page's own
+  skeleton from the URL (components/skeletons/RouteLoading.tsx). Keep its route table in step when
+  a route or its skeleton is added. Rail separators sit under the sliding tab.
+- Next: Check the motion on a real browser at 100% and 125% scaling.
+- Watch: `.rail-tab` relies on z-index -1 painting in the rail's stacking context. Do not make
+  `.rail-item` (or its `li`/`ul`) a stacking context (no isolate, z-index, opacity or
+  transform on them), or the tab will cover the icons.
+
 **2026-12-15 (late evening) · Ankith · `dev-ankith`**
 
 - Did: Built the `apps/api` starter (project setup step 1). NestJS 12, which is published only

@@ -23,7 +23,9 @@ export function Textarea({
       className={cn(
         'block min-h-[84px] w-full rounded-[22px] bg-white px-3 py-2.5 text-[13px] leading-relaxed text-ink placeholder:text-muted',
         resize ? 'resize-y' : 'resize-none',
-        tone === 'light' && 'border border-line',
+        tone === 'light'
+          ? 'border border-line'
+          : 'border border-pale-strong transition-colors hover:border-lavender',
         'disabled:cursor-not-allowed disabled:opacity-50',
         'aria-invalid:outline-2 aria-invalid:outline-offset-2 aria-invalid:outline-status-red',
         FOCUS_RING,

@@ -19,20 +19,26 @@ export interface FigureLinkProps {
 /**
  * One business figure on the Overview (step 19): the small card surface and the KPI card sizes
  * of 11-inventory (label, 28px value, a sub line), as a link to the screen the figure comes
- * from. A caret beside the label marks it as a link; hover darkens the border.
+ * from. A caret beside the label marks it as a link; hover darkens the border, lifts the card
+ * 2px and nudges the caret.
  */
 export function FigureLink({ href, label, value, delta, note, footnote }: FigureLinkProps) {
   return (
     <Link
       href={href}
       className={cn(
-        'card-surface-sm flex h-full min-w-0 flex-col px-[17px] pt-[8px] pb-[10px] transition-colors hover:border-line motion-reduce:transition-none',
+        'group card-surface-sm flex h-full min-w-0 flex-col px-[17px] pt-[8px] pb-[10px] transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-line motion-reduce:transition-none motion-reduce:hover:translate-y-0',
         FOCUS_RING,
       )}
     >
       <span className="flex items-center justify-between gap-2">
         <span className="truncate text-[11px] text-muted">{label}</span>
-        <CaretRight aria-hidden size={12} weight="bold" className="shrink-0 text-muted" />
+        <CaretRight
+          aria-hidden
+          size={12}
+          weight="bold"
+          className="shrink-0 text-muted transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
+        />
       </span>
       <span className="mt-px flex items-center justify-between gap-2">
         <span className="text-[28px] leading-none font-bold tracking-[-0.04em] tabular-nums">

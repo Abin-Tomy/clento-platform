@@ -42,6 +42,10 @@ const TAB_ICONS: Record<SettingsTab, Icon> = {
   general: Gear,
 };
 
+/** Menu rows: 40px tall, 4px apart. The active pill slides by one pitch per row. */
+const ROW_H = 40;
+const ROW_GAP = 4;
+
 /** Saving permissions takes about this long (mock: nothing is sent). */
 const SAVE_MS = 400;
 
@@ -88,36 +92,57 @@ export function SettingsBoard({ data, tab }: { data: SettingsData; tab: Settings
   }
 
   const team3 = tab === 'team';
+  const index = SETTINGS_TABS.indexOf(tab);
   return (
     <>
-      {/* 1440, rail closed: cards at y 141; 229px menu, 704px content, 320px cities, 23px apart. */}
+      {/*
+       * 1440, rail closed: cards at y 141; 240px menu, then 704:320 content and cities, 23px apart.
+       * The menu keeps one width on every tab, so switching tabs never moves it or the content.
+       */}
       <div className="@container mt-1">
         <div
           className={cn(
             'grid grid-cols-[minmax(0,1fr)] items-start gap-[23px]',
-            '@min-[760px]:grid-cols-[229px_minmax(0,1fr)]',
-            team3 && '@min-[1180px]:grid-cols-[minmax(0,229fr)_minmax(0,704fr)_minmax(0,320fr)]',
+            '@min-[760px]:grid-cols-[240px_minmax(0,1fr)]',
+            team3 && '@min-[1180px]:grid-cols-[240px_minmax(0,704fr)_minmax(0,320fr)]',
           )}
         >
-          <Card as="nav" aria-label="Settings sections" className="p-3">
-            <ul className="grid gap-[2px]">
+          <Card as="nav" aria-label="Settings sections" padded={false} className="p-3">
+            <ul className="relative grid" style={{ gap: ROW_GAP }}>
+              {/* Ink pill behind the active row; slides to the new row (same easing as the rail). */}
+              <span
+                aria-hidden
+                className="absolute inset-x-0 top-0 rounded-full bg-ink shadow-[0_6px_14px_-8px_var(--color-ink)] transition-transform duration-[320ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+                style={{ height: ROW_H, transform: `translateY(${index * (ROW_H + ROW_GAP)}px)` }}
+              />
               {SETTINGS_TABS.map((t) => {
                 const TabIcon = TAB_ICONS[t];
                 const active = t === tab;
                 return (
-                  <li key={t}>
+                  <li key={t} className="relative">
                     <Link
                       href={hrefFor(t)}
                       scroll={false}
                       aria-current={active ? 'page' : undefined}
+                      style={{ height: ROW_H }}
                       className={cn(
-                        'flex h-[31px] items-center gap-[13px] rounded-full px-3 text-[14px]',
-                        active ? 'bg-cream font-bold' : 'hover:bg-mist',
+                        'group flex items-center gap-3 rounded-full px-3.5 text-[14px] transition-colors duration-200',
+                        active
+                          ? 'font-semibold text-white delay-100'
+                          : 'text-ink/70 hover:bg-mist hover:text-ink',
                         FOCUS_RING,
                       )}
                     >
-                      <TabIcon size={16} weight="duotone" aria-hidden className="shrink-0" />
-                      {SETTINGS_TAB_LABELS[t]}
+                      <TabIcon
+                        size={18}
+                        weight="duotone"
+                        aria-hidden
+                        className={cn(
+                          'shrink-0 transition-transform duration-200 motion-reduce:transition-none',
+                          !active && 'group-hover:translate-x-0.5',
+                        )}
+                      />
+                      <span className="truncate">{SETTINGS_TAB_LABELS[t]}</span>
                     </Link>
                   </li>
                 );
@@ -127,21 +152,25 @@ export function SettingsBoard({ data, tab }: { data: SettingsData; tab: Settings
 
           {tab === 'team' ? (
             <>
-              <div className="grid min-w-0 gap-[23px]">
+              <div key="team" className="pane-enter grid min-w-0 gap-[23px]">
                 <TeamCard team={team} cities={data.cities} onChange={setTeam} />
                 <PermissionsCard value={draft} onToggle={toggle} />
               </div>
-              <div className="min-w-0 @min-[760px]:col-start-2 @min-[1180px]:col-start-3 @min-[1180px]:row-start-1">
+              <div className="pane-enter min-w-0 @min-[760px]:col-start-2 @min-[1180px]:col-start-3 @min-[1180px]:row-start-1">
                 <CitiesCard cities={data.cities} />
               </div>
             </>
           ) : tab === 'cities' ? (
-            <CitiesCard cities={data.cities} size="large" />
+            <div key="cities" className="pane-enter min-w-0">
+              <CitiesCard cities={data.cities} size="large" />
+            </div>
           ) : (
-            <PlannedSection
-              title={SETTINGS_TAB_LABELS[tab]}
-              description={SETTINGS_TAB_PLANS[tab]}
-            />
+            <div key={tab} className="pane-enter min-w-0">
+              <PlannedSection
+                title={SETTINGS_TAB_LABELS[tab]}
+                description={SETTINGS_TAB_PLANS[tab]}
+              />
+            </div>
           )}
         </div>
       </div>

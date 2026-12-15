@@ -261,8 +261,8 @@ export function SettingsLoading() {
     >
       <ColumnsSkeleton
         className="mt-1"
-        template="@min-[760px]:grid-cols-[229px_minmax(0,1fr)] @min-[1180px]:grid-cols-[minmax(0,229fr)_minmax(0,704fr)_minmax(0,320fr)]"
-        columns={[[255], [445, 619], [155]]}
+        template="@min-[760px]:grid-cols-[240px_minmax(0,1fr)] @min-[1180px]:grid-cols-[240px_minmax(0,704fr)_minmax(0,320fr)]"
+        columns={[[328], [445, 619], [155]]}
       />
     </SkeletonPage>
   );

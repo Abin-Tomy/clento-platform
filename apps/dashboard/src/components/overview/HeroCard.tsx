@@ -6,26 +6,34 @@ export interface HeroCardProps extends HeroLineProps {
   firstName: string;
 }
 
-/** 03-overview hero: 218px flat mist card, illustration overflowing it top and bottom. */
+/*
+ * 03-overview hero: flat mist card, --hero-h tall (218px; 172px up to 840px tall, see
+ * OVERVIEW_FRAME in frame.ts). The illustration stays inside the card: 12px from its top and
+ * bottom, 40px from the right (clear of the 56px corner), its width following its aspect ratio.
+ * The important height and width classes override the inline size from the height prop.
+ */
 export function HeroCard({ firstName, ...line }: HeroCardProps) {
   return (
     <section
       aria-labelledby="overview-hero-title"
-      className="relative h-[218px] rounded-hero bg-mist pt-[38px] pl-[34px]"
+      className="relative h-[var(--hero-h)] rounded-hero bg-mist pt-[38px] pl-[34px] [@media(max-height:840px)]:pt-[24px]"
     >
       <div className="relative z-10 max-w-[300px]">
-        <h2 id="overview-hero-title" className="title text-[36px]">
+        <h2
+          id="overview-hero-title"
+          className="title text-[36px] [@media(max-height:840px)]:text-[32px]"
+        >
           Hi {firstName},
         </h2>
         <HeroLine {...line} />
-        <Button href="/assign-staff" className="mt-[17px]">
+        <Button href="/assign-staff" className="mt-[17px] [@media(max-height:840px)]:mt-3">
           Assign staff
         </Button>
       </div>
       <Illustration
         name="clean-up"
-        height={228}
-        className="pointer-events-none absolute -top-1.5 right-2 hidden @min-[560px]:inline-block"
+        height={194}
+        className="pointer-events-none absolute top-3 right-10 hidden aspect-473/359 h-[calc(var(--hero-h)-24px)]! w-auto! @min-[560px]:inline-block"
       />
     </section>
   );

@@ -4,6 +4,7 @@ import { PageFrame } from '@/components/layout/PageFrame';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { AnalyticsCard } from '@/components/overview/AnalyticsCard';
 import { FigureLink } from '@/components/overview/FigureLink';
+import { OVERVIEW_FRAME } from '@/components/overview/frame';
 import { HeroCard } from '@/components/overview/HeroCard';
 import { LowStockCard } from '@/components/overview/LowStockCard';
 import { QuickStatLink } from '@/components/overview/QuickStatLink';
@@ -64,11 +65,12 @@ export default async function OverviewPage() {
       }
     >
       {/*
-        The chart's plot height (--plot-h) follows the viewport height, clamped to 240 to 500px;
-        on short screens (up to 800px tall) the gaps tighten to 14px. The plot never goes below
-        240px: when the screen is too short for that, the main region scrolls instead.
+        OVERVIEW_FRAME (components/overview/frame.ts) sets the gaps, the hero height and the chart's plot height
+        (--plot-h), which follows the viewport height. Up to 840px tall the gaps, hero and tiles
+        tighten so the page fits one screen down to about 730px; below that the plot keeps its
+        floor and the main region scrolls instead.
       */}
-      <div className="@container [--ov-gap:var(--card-gap)] [--plot-h:clamp(240px,calc(100dvh-587px),500px)] [@media(max-height:800px)]:[--ov-gap:14px] [@media(max-height:800px)]:[--plot-h:clamp(240px,calc(100dvh-567px),500px)]">
+      <div className={OVERVIEW_FRAME}>
         <div className="grid items-start gap-[var(--ov-gap)] @min-[1000px]:grid-cols-[minmax(0,690fr)_minmax(0,406fr)]">
           <div className="flex min-w-0 flex-col gap-[var(--ov-gap)]">
             <HeroCard

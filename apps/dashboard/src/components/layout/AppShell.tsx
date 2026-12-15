@@ -58,24 +58,35 @@ export function AppShell({ children, topbar, badges, session }: AppShellProps) {
     <SessionProvider baseline={session}>
       <div className="page-glow flex h-dvh overflow-hidden">
         <Rail badges={badges} open={open} onToggle={toggle} animate={animate} />
-        <ScrollArea
-          data-scroll-root
+        {/*
+          The left margin and its transition sit on this wrapper, not on the ScrollArea: the
+          .scroll-area rule sets its own transition (the scrollbar fade) outside Tailwind's
+          layers, which overrode the margin transition, so the page used to jump to its new
+          width. Same duration and curve as the rail's width (Rail.tsx), so the page eases into
+          its new width together with the rail.
+        */}
+        <div
           className={cn(
-            'h-full min-w-0 flex-1 pt-[var(--content-top)] pr-[calc(var(--content-right)-6px)]',
+            'h-full min-w-0 flex-1',
             open
               ? 'ml-[calc(var(--spacing-rail-open)_+_var(--rail-inset)_+_var(--content-gap-open))]'
               : 'ml-[calc(var(--spacing-rail)_+_var(--rail-inset)_+_var(--content-gap-closed))]',
             animate &&
-              'transition-[margin-left] duration-200 ease-out motion-reduce:transition-none',
+              'transition-[margin-left] duration-[400ms] ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none',
           )}
         >
-          <div ref={contentRef} className="@container/content relative h-full">
-            <div ref={topbarRef} className="absolute top-0 right-0 z-10">
-              {topbar}
+          <ScrollArea
+            data-scroll-root
+            className="h-full pt-[var(--content-top)] pr-[calc(var(--content-right)-6px)]"
+          >
+            <div ref={contentRef} className="@container/content relative h-full">
+              <div ref={topbarRef} className="absolute top-0 right-0 z-10">
+                {topbar}
+              </div>
+              <main className="h-full">{children}</main>
             </div>
-            <main className="h-full">{children}</main>
-          </div>
-        </ScrollArea>
+          </ScrollArea>
+        </div>
       </div>
     </SessionProvider>
   );
