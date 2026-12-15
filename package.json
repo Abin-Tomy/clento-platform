@@ -11,9 +11,17 @@
   },
   "scripts": {
     "dev": "npm run dev -w dashboard",
-    "build": "npm run build -w dashboard",
-    "lint": "npm run lint -w dashboard",
-    "format": "prettier --write ."
+    "dev:api": "npm run dev -w api",
+    "build": "npm run build:packages && npm run build -w api && npm run build -w dashboard",
+    "build:packages": "npm run build -w @clento/shared",
+    "lint": "npm run lint --workspaces --if-present",
+    "typecheck": "npm run build:packages && npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
+    "db:reset": "docker compose down --volumes && docker compose up -d --wait"
   },
   "devDependencies": {
     "prettier": "^3.10.2",
