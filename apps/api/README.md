@@ -11,8 +11,8 @@ The Clento backend: one NestJS application with two entry points, built into one
 ## Status
 
 Project setup step 1, the starter: config, logging, the error shape with request ids, the
-bigint serializer, Prisma, the two Redis clients and the health checks. No business module, no
-table and no migration yet. See [STATUS.md](../../docs/STATUS.md).
+bigint serializer, Prisma, the two Redis clients, the health checks and the OpenAPI export. No
+business module, no table and no migration yet. See [STATUS.md](../../docs/STATUS.md).
 
 ## Running it locally
 
@@ -41,6 +41,8 @@ Both processes start even while PostgreSQL or Redis is down; connections open on
 | `typecheck`        | Generate the Prisma client, then type-check `src` and `test`                       |
 | `test`             | Unit and end-to-end tests (Vitest). No database or Redis needed: they use fakes    |
 | `test:integration` | Tests against a real PostgreSQL. Needs `npm run db:up` and `apps/api/.env`         |
+| `openapi`          | Build, then write `openapi.json` from the controllers and DTOs. Commit the result  |
+| `openapi:check`    | Build, then fail if the committed `openapi.json` does not match the code (for CI)  |
 | `prisma:validate`  | Check the Prisma schema. Works without a database                                  |
 | `db:migrate`       | Create and apply a migration locally (`prisma migrate dev`)                        |
 | `db:deploy`        | Apply committed migrations (`prisma migrate deploy`), as staging and production do |
@@ -53,6 +55,7 @@ apps/api/
 ├── src/
 │   ├── main.ts, worker.ts       Entry points
 │   ├── worker-health.ts         ECS health check command for the worker
+│   ├── openapi.ts               Writes openapi.json (`npm run openapi`); not run in production
 │   ├── app.module.ts            API side of every module
 │   ├── worker.module.ts         Worker side of every module (never a controller or the cache Redis)
 │   ├── common/
@@ -60,6 +63,7 @@ apps/api/
 │   │   ├── errors/              ApiError, the error shape, the global filter, validation
 │   │   ├── http/                Request id, bigint JSON serializer, route groups, configureApp
 │   │   ├── logging/             JSON logs (pino) with the request id on every line
+│   │   ├── openapi/             The OpenAPI document, the error shape schema, ApiErrorResponse
 │   │   ├── redis/               CacheRedis (API only) and QueueRedis (both)
 │   │   └── health/              /health, /health/ready, the worker heartbeat
 │   ├── prisma/                  PrismaService
@@ -69,6 +73,7 @@ apps/api/
 │   ├── schema/                  schema.prisma (generator, datasource) + one file per module
 │   └── migrations/              Committed SQL, created by `db:migrate`
 ├── test/                        End-to-end tests; test/integration needs a real PostgreSQL
+├── openapi.json                 Generated, committed; @clento/api-client is generated from it
 └── prisma.config.ts             Schema and migration paths, database URL
 ```
 
@@ -87,9 +92,33 @@ The rules are in [CLAUDE.md](../../CLAUDE.md#backend-and-shared-code-rules) and
 - **Validation:** request bodies, queries and params are DTO classes with `class-validator`
   decorators. Unknown properties are refused. Failures come back as `VALIDATION_FAILED` with one
   `fields` entry per field, for example `lines[0].quantity`.
+- **Routes first:** build a module's routes from its Agreed file in
+  [docs/routes](../../docs/routes/README.md), never from a Draft; change the file before changing a
+  route.
 - **Route groups:** put every business controller under one group, using `RouteGroup` from
   `src/common/http/route-groups.ts`, for example `@Controller(`${RouteGroup.Customer}/bookings`)`.
   Role guards come with the Login and roles module.
+- **OpenAPI:** `openapi.json` is read from the decorators, and there is no Swagger compiler
+  plugin (no Nest CLI), so nothing is inferred from TypeScript types. For every route:
+  - Give every DTO property an `@ApiProperty` (or `@ApiPropertyOptional`) next to its
+    `class-validator` decorators, including `type: [LineDto]` for arrays, `type: LineDto` for
+    nested objects and `enum` for unions. A property without one would be missing from the
+    file, so `test/openapi-properties.spec.ts` fails on it. It treats a class as a DTO when it
+    is in a `dto/` folder or a `*.dto.ts` file, has `@ApiSchema`, or has any `class-validator`
+    or Swagger decorator on a property; keep response DTOs in `dto/` so they are covered.
+  - Return DTO classes, not inline types, and declare them with `@ApiOkResponse({ type })` (or
+    `@ApiCreatedResponse`). Name each schema with `@ApiSchema({ name })` when the class name
+    ends in `Dto`. Lists use `{ items, page, pageSize, total }` (0004).
+  - Document each error the route can return with `@ApiErrorResponse(status, 'CODE: when')`
+    from `src/common/openapi/error-schema.ts`; 500 is on every route already.
+  - Money: `@ApiProperty({ type: 'integer' })` for `Int` paise, and
+    `@ApiProperty({ type: 'integer', format: 'int64' })` for `BigInt` paise. Calendar days:
+    `{ type: 'string', format: 'date' }`; times: `{ type: 'string', format: 'date-time' }`.
+  - Operation ids come from the controller and method (`AdminBookingsController.list` ->
+    `adminBookingsList`), so name controllers by group and module. A test fails on duplicates.
+  - Run `npm run openapi -w api` and commit `openapi.json` with the change. `npm run test` checks
+    the document; `npm run openapi:check` checks the committed file.
+  - See `src/common/health` for a worked example.
 - **Money:** `BigInt` columns come back as `bigint`; return them as they are, and the serializer
   turns them into whole-paise JSON numbers (it refuses values above 2^53 - 1 rather than round
   them). Never mix `bigint` and `number` in arithmetic.
@@ -107,8 +136,9 @@ The rules are in [CLAUDE.md](../../CLAUDE.md#backend-and-shared-code-rules) and
   terminal reports the drive letter in lower case (`c:\`).
 - The Nest CLI is not installed: `tsc` builds the app, so the repository has one TypeScript
   version (the CLI brings its own TypeScript 6). Write module, controller and service files by
-  hand; they are short. Revisit in project setup step 2 if the OpenAPI generation needs the
-  CLI's Swagger plugin.
+  hand; they are short. Without the CLI there is no Swagger compiler plugin, so OpenAPI
+  decorators are written by hand (see OpenAPI above); the plugin is not worth a second
+  TypeScript.
 - `npm install` reports a high-severity advisory in `effect`, which only the Prisma CLI uses to
   read `prisma.config.ts`. It is not part of the running API. Recorded in STATUS.md until Prisma
   updates it.

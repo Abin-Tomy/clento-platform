@@ -124,8 +124,9 @@ business area. All business data lives in one PostgreSQL database.
 
 - Each module owns its own tables.
 - Other modules use a module only through its public functions, never by reading its tables.
-- Routes are described in an OpenAPI file. Routes of a module are written down and agreed by all
-  three developers before any screen depends on them.
+- Routes are described in an OpenAPI file. Routes of a module are written down in
+  [docs/routes/](routes/README.md) and agreed by all three developers before any screen depends
+  on them.
 - Prisma handles migrations and typed queries. Finance reports, row locks and location queries
   use parameterised raw SQL. Accepted in [0001](decisions/0001-database-access-layer.md), with
   the rules that go with it (see [Data rules](#data-rules)).
@@ -226,7 +227,9 @@ logged-in company or staff member.
 - Login is by phone OTP, with short-lived access tokens and refresh tokens. Login attempts are
   rate-limited in Redis.
 - Admins also need a password and an authenticator app, so a stolen phone number alone cannot
-  open the dashboard.
+  open the dashboard. How the admin steps fit together is being agreed in the
+  [Login and roles route list](routes/login-and-roles.md) (Draft: email and password, then an
+  authenticator code, no SMS).
 - When a user is disabled, their refresh tokens are revoked and their account status is checked
   on each request.
 - Razorpay webhooks are signature-checked and handled once.
