@@ -11,7 +11,8 @@ describe('PostgreSQL (real database)', () => {
   });
 
   afterAll(async () => {
-    await prisma.$disconnect();
+    // prisma is unset when loadConfig threw (for example, no apps/api/.env); show only that error.
+    await prisma?.$disconnect();
   });
 
   it('answers the readiness query used by /health/ready', async () => {

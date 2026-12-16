@@ -19,6 +19,8 @@
     "test": "npm run test --workspaces --if-present",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "openapi": "npm run openapi -w api",
+    "openapi:check": "npm run openapi:check -w api",
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose down",
     "db:reset": "docker compose down --volumes && docker compose up -d --wait"

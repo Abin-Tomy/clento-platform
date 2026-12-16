@@ -1,6 +1,9 @@
 import { Controller, Get, HttpStatus } from '@nestjs/common';
+import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ApiError } from '../errors/api-error.js';
-import { type Dependency, type DependencyState, HealthService } from './health.service.js';
+import { ApiErrorResponse } from '../openapi/error-schema.js';
+import { HealthLiveDto, HealthReadyDto } from './health.dto.js';
+import { type Dependency, HealthService } from './health.service.js';
 
 /**
  * Outside the route groups, with no login.
@@ -10,17 +13,23 @@ import { type Dependency, type DependencyState, HealthService } from './health.s
  * - GET /health/ready: PostgreSQL and both Redis instances answer. For deploy checks and
  *   monitoring. 503 with the shared error shape when any is down.
  */
+@ApiTags('health')
 @Controller('health')
 export class HealthController {
   constructor(private readonly health: HealthService) {}
 
   @Get()
-  live(): { status: 'ok' } {
+  @ApiOperation({ summary: 'The process is up. Checks no dependency (load balancer check).' })
+  @ApiOkResponse({ type: HealthLiveDto })
+  live(): HealthLiveDto {
     return { status: 'ok' };
   }
 
   @Get('ready')
-  async ready(): Promise<{ status: 'ok'; checks: Record<Dependency, DependencyState> }> {
+  @ApiOperation({ summary: 'PostgreSQL and both Redis instances answer (deploy checks).' })
+  @ApiOkResponse({ type: HealthReadyDto })
+  @ApiErrorResponse(HttpStatus.SERVICE_UNAVAILABLE, 'NOT_READY: a dependency is down.')
+  async ready(): Promise<HealthReadyDto> {
     const checks = await this.health.check();
     const down = (Object.keys(checks) as Dependency[]).filter((name) => checks[name] === 'down');
     if (down.length > 0) {

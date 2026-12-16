@@ -8,6 +8,7 @@ B2B commercial housekeeping platform (Hyderabad client). npm workspaces monorepo
 - docs/PROJECT_CONTEXT.md: what we build, client requirements, team, terms.
 - docs/ARCHITECTURE.md: system design, repo layout, backend modules, data rules, infrastructure.
 - docs/BUILD_PLAN.md: phases, modules, steps, and who builds, reviews and tests each.
+- docs/routes/: each backend module's route list (Draft, then Agreed by all three developers before screens depend on it). docs/routes/login-and-roles.md is the first, a Draft.
 - docs/decisions/README.md: open decisions and decisions made. CONTRIBUTING.md: branches, pull requests, code rules.
 - Read PROJECT_CONTEXT.md and ARCHITECTURE.md before working outside apps/dashboard.
 
@@ -15,14 +16,14 @@ B2B commercial housekeeping platform (Hyderabad client). npm workspaces monorepo
 
 - apps/dashboard: Next.js 16 (App Router, Turbopack), React 19, TypeScript, Tailwind CSS v4, Phosphor icons (duotone), Plus Jakarta Sans via next/font
 - apps/api: starter built, no business modules, tables or migrations yet (apps/api/README.md). NestJS 12 (TypeScript), one app with two entry points: main.ts (HTTP API) and worker.ts (queues, outbox relay, schedulers), one image, two ECS services (docs/decisions/0003-api-and-workers-layout.md). PostgreSQL with Prisma 7.10.1 and the pg adapter (docs/decisions/0001-database-access-layer.md), two Redis instances (cache, queues) with BullMQ, outbox table for events (not built yet).
-- apps/api conventions: ES modules, because NestJS 12 is published only as ESM ("type": "module"; relative imports end in .js). Built with tsc (no Nest CLI), tested with Vitest (always through the npm scripts, which use apps/api/scripts/vitest.mjs), linted with ESLint. Throw ApiError for errors the caller should see; read settings only through src/common/config/config.ts and add new ones to apps/api/.env.example; put controllers under RouteGroup (src/common/http/route-groups.ts). Raw SQL tests go in apps/api/test/integration and run with npm run test:integration -w api (needs db:up).
+- apps/api conventions: ES modules, because NestJS 12 is published only as ESM ("type": "module"; relative imports end in .js). Built with tsc (no Nest CLI), tested with Vitest (always through the npm scripts, which use apps/api/scripts/vitest.mjs), linted with ESLint. Throw ApiError for errors the caller should see; read settings only through src/common/config/config.ts and add new ones to apps/api/.env.example; put controllers under RouteGroup (src/common/http/route-groups.ts). Raw SQL tests go in apps/api/test/integration and run with npm run test:integration -w api (needs db:up). OpenAPI with @nestjs/swagger and no compiler plugin: every DTO property gets @ApiProperty, responses are DTO classes declared with @ApiOkResponse, errors with @ApiErrorResponse (src/common/openapi/error-schema.ts); after changing routes or DTOs run npm run openapi and commit apps/api/openapi.json (apps/api/README.md, OpenAPI).
 - apps/customer, apps/staff: folders with a README only, no project yet (no package.json, so they are not npm workspaces). Planned: React Native with Expo, one codebase per app for Android and iOS, created at phase 2 App starters. Each README lists that app's rules and the steps to create it or move code in from an old repository.
 - packages/shared: started (money and IST date helpers, with tests). packages/api-client (generated from the API's OpenAPI file), infra/terraform: not started. Folder and package names are fixed in docs/decisions/0002-repository-layout.md.
 - Node 24.23.0, npm 11 (engine-strict)
 
 ## Commands (run from the repo root)
 
-- `npm install`, `npm run dev`, `npm run dev:api` (API and worker; needs apps/api/.env and db:up), `npm run build` (shared packages, then API, then dashboard), `npm run build:packages`, `npm run lint`, `npm run typecheck`, `npm run test`, `npm run format`, `npm run format:check`
+- `npm install`, `npm run dev`, `npm run dev:api` (API and worker; needs apps/api/.env and db:up), `npm run build` (shared packages, then API, then dashboard), `npm run build:packages`, `npm run lint`, `npm run typecheck`, `npm run test`, `npm run format`, `npm run format:check`, `npm run openapi` (writes apps/api/openapi.json), `npm run openapi:check`
 - Local services: `npm run db:up`, `npm run db:down`, `npm run db:reset` (deletes local data; only when the developer asks). Needs Docker Desktop running.
 
 ## Rules
@@ -62,5 +63,5 @@ Accepted decisions in docs/decisions/ are rules. Read 0001, 0002, 0003 and 0004 
 - Outbox: write the event in the same transaction as the record. The relay checks the outbox every second (a setting; it rechecks at once when a batch was full) and claims rows with FOR UPDATE SKIP LOCKED; the BullMQ job id is <outbox-id>.<handler> (never ":", BullMQ rejects it; never a plain integer); a job that failed all attempts is retried with BullMQ's retry, not re-added (a failed job keeps its id, so a re-add is ignored), and after a set number of rounds the row is marked failed and an alert raised; a row is done only when its handler succeeds; handlers skip events already handled. Scheduled jobs and reminders are saved in PostgreSQL and rebuilt into BullMQ at worker start. The queue Redis is noeviction.
 - Packages: @clento/shared and @clento/api-client, "private": true, depended on by name, built to dist with tsc. @clento/shared holds no React, React Native, DOM or Node-only code. @clento/api-client is generated from the committed apps/api/openapi.json; never edit it by hand.
 - Types: API shapes come only from @clento/api-client. Apps keep their own view types; only the layer that calls the API (src/lib/data in the dashboard) imports API types, converts and maps.
-- Routes first: a module's routes are agreed by all three developers before any screen depends on them.
+- Routes first: a module's routes are written in docs/routes/<module>.md and agreed by all three developers before any screen depends on them. Build to the agreed file; change the file (and get it agreed) before changing a route. A Draft is not agreed.
 - Secrets never in the repository; commit only .env.example with placeholders.

@@ -3,9 +3,10 @@
 Where the project stands, what is half done and what comes next, so anyone can pick up where the
 last person stopped.
 
-- **Last updated:** 15 Dec 2026, by Ankith
+- **Last updated:** 16 Dec 2026, by Ankith
 - **Build phase:** 1, Foundation and dashboard (see [BUILD_PLAN.md](BUILD_PLAN.md))
-- **Code at time of writing:** `master` and `dev-ankith` at `ecc3a9a`
+- **Code at time of writing:** `master` at `f334bce` (pull requests #5 and #6 merged: docs, API
+  starter, shared code, local services, dashboard polish)
 
 ## How to keep this file useful
 
@@ -38,11 +39,11 @@ Order of work agreed for now:
 
 ## Phase 1 modules
 
-| Module                         | Owner  | Status      | Notes                                                                                                                           |
-| ------------------------------ | ------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Dashboard completion           | Abin   | Partial     | Screens built on mock data. Missing forms and every real save need the backend. See [Dashboard](#dashboard)                     |
-| Login and roles                | Nehal  | Not started | The API starter is ready to build on. SMS DLT registration needed for phone OTP (see [Blocked or waiting](#blocked-or-waiting)) |
-| Project setup and environments | Ankith | In progress | Step 1 nearly done; see [Repository and environments](#repository-and-environments)                                             |
+| Module                         | Owner  | Status      | Notes                                                                                                                                                                                                                                                                     |
+| ------------------------------ | ------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dashboard completion           | Abin   | Partial     | Screens built on mock data. Missing forms and every real save need the backend. See [Dashboard](#dashboard)                                                                                                                                                               |
+| Login and roles                | Nehal  | Not started | The API starter is on `master` and checked against real local services. Route list drafted ([docs/routes/login-and-roles.md](routes/login-and-roles.md)), waiting to be agreed. SMS DLT registration needed for phone OTP (see [Blocked or waiting](#blocked-or-waiting)) |
+| Project setup and environments | Ankith | In progress | Step 1 nearly done; see [Repository and environments](#repository-and-environments)                                                                                                                                                                                       |
 
 ### Dashboard completion steps
 
@@ -67,12 +68,12 @@ Order of work agreed for now:
 | TypeScript base config shared by workspaces      | Partial     | Root `tsconfig.base.json`; `packages/shared` and `apps/api` extend it. The dashboard does not yet (its own config passes `npm run typecheck`; switching it is a separate, tested change)                                                                                                                                              |
 | `packages/shared`                                | Partial     | `@clento/shared`: money (`rupeesToPaise`, `paiseToRupees`, `toPaiseNumber`, `MAX_INT_PAISE`) and IST time helpers (`istDateOf`, `istDayRange`, `shiftIstDate`), 10 tests passing ([README](../packages/shared/README.md)). `apps/api` depends on it; no app imports it yet                                                            |
 | `apps/api` (NestJS API and workers)              | Partial     | Starter done ([apps/api/README.md](../apps/api/README.md)): NestJS 12 (ESM), Prisma 7.10.1 with the `pg` adapter, Vitest, ESLint. No business module, table or migration. No Dockerfile yet. `npm audit` flags `effect` (high), used only by the Prisma CLI to read its config, not by the running API; leave until Prisma updates it |
-| Local PostgreSQL and Redis                       | Partial     | `compose.yaml`: PostgreSQL 17, cache Redis (LRU) and queue Redis (`noeviction`, append-only), on 127.0.0.1. Validated with `docker compose config`; not yet started on a machine                                                                                                                                                      |
+| Local PostgreSQL and Redis                       | Done        | `compose.yaml`: PostgreSQL 17, cache Redis (LRU) and queue Redis (`noeviction`, append-only), on 127.0.0.1. Started on Windows on 16 Dec 2026: all three healthy, and the API's `/health/ready` reports all three up. Each developer copies `apps/api/.env.example` to `apps/api/.env` once                                           |
 | Environment files                                | Done        | Root `.env.example` (compose ports and local database password), `apps/api/.env.example` (database and Redis URLs matching compose), `apps/dashboard/.env.example` (`NEXT_PUBLIC_DATA_SOURCE=mock`, not read by code yet)                                                                                                             |
 | CI checks on pull requests                       | Not started | No `.github/workflows`                                                                                                                                                                                                                                                                                                                |
-| Root scripts                                     | Done        | `dev` (dashboard), `dev:api` (API and worker), `build` (packages, API, dashboard), `build:packages`, `lint`, `typecheck` and `test` (every workspace), `format:check`, `db:up`, `db:down`, `db:reset`                                                                                                                                 |
-| Tests                                            | Partial     | `@clento/shared`: Node's test runner, 10 tests. `apps/api`: Vitest, 31 unit and end-to-end tests with fakes for the database and Redis; the integration tests against a real PostgreSQL are written but not yet run (Docker Desktop was not running). Dashboard: none                                                                 |
-| OpenAPI file and generated `packages/api-client` | Not started |                                                                                                                                                                                                                                                                                                                                       |
+| Root scripts                                     | Done        | `dev` (dashboard), `dev:api` (API and worker), `build` (packages, API, dashboard), `build:packages`, `lint`, `typecheck` and `test` (every workspace), `format:check`, `openapi`, `openapi:check`, `db:up`, `db:down`, `db:reset`                                                                                                     |
+| Tests                                            | Partial     | `@clento/shared`: Node's test runner, 10 tests. `apps/api`: Vitest, 31 unit and end-to-end tests with fakes for the database and Redis, and 3 integration tests against a real PostgreSQL (`npm run test:integration -w api`, passing since 16 Dec 2026). Dashboard: none                                                             |
+| OpenAPI file and generated `packages/api-client` | Partial     | `@nestjs/swagger` 12, decorators written by hand (no compiler plugin). `npm run openapi` writes the committed `apps/api/openapi.json` (health routes and the shared `ErrorBody` schema so far), `npm run openapi:check` fails when it is stale. `packages/api-client` not started                                                     |     |
 | Outbox table and relay worker                    | Not started |                                                                                                                                                                                                                                                                                                                                       |
 | Staging on AWS (Terraform)                       | Not started | Needs the client's AWS account and a price (see decisions 2 and 8)                                                                                                                                                                                                                                                                    |
 | Production on AWS                                | Not started | Phase 3B                                                                                                                                                                                                                                                                                                                              |
@@ -126,8 +127,9 @@ supplies the monthly history behind the overview and finance charts.
 
 - **Login does not match the guide.** The screen asks for email and password. The guide says
   admins sign in with a password and an authenticator app (users and staff use phone OTP). The
-  admin sign-in flow, including whether admins identify by email or phone, should be agreed in
-  the Login and roles routes before the screen is changed.
+  [route list draft](routes/login-and-roles.md) proposes email and password, then an
+  authenticator code (open question 1), and lists the new pages: authenticator step and set-up,
+  accept invite, forgot password. Change the screen once it is agreed.
 - **No session or route protection.** Any route opens without signing in. The signed-in account
   and city come from mocks (`src/lib/data/account.ts`, `AccountProvider`).
 - **Hiding screens at launch.** Overview, Finance, Contracts and Complaints must be hidden at the
@@ -207,7 +209,7 @@ short form is in [CONTRIBUTING.md](../CONTRIBUTING.md#code-rules-for-every-works
       shape with `X-Request-Id`, validation with field paths, JSON logs with the request id,
       the bigint serializer, both Redis clients, `/health`, `/health/ready`, the worker heartbeat
       and its health check command, route group prefixes. 31 tests; run and checked by hand
-- [ ] Run `npm run test:integration -w api` once Docker Desktop is running (written, not yet run)
+- [x] Run `npm run test:integration -w api` against the local services, 16 Dec 2026 (3 pass)
 - [ ] Approve Prisma's install scripts or not ([decision 13](decisions/README.md)). In npm
       11.21 the check is only a warning and the scripts still run (they download the schema
       engine for the machine: Windows, macOS or Linux). A later npm will block unapproved
@@ -215,14 +217,18 @@ short form is in [CONTRIBUTING.md](../CONTRIBUTING.md#code-rules-for-every-works
 - [ ] `apps/api/Dockerfile` (one image, two commands), with project setup step 4, once Docker can
       be run to test it
 - [x] Local PostgreSQL and Redis (two Redis instances: cache and queues), with a one-command start
-      (`npm run db:up`). Written and validated; start it once with Docker Desktop running to
-      confirm on a real machine
+      (`npm run db:up`). Started and checked on Windows, 16 Dec 2026
 - [x] `.env.example` for the root (compose), the dashboard and `apps/api`; secrets never
       committed
 - [ ] CI on every pull request: install (`npm ci`), Prettier check, lint, type-check, build,
       test, `prisma validate`, the migrations match the schema, and `apps/api/openapi.json`
       matches the code
-- [ ] OpenAPI file from the API and the generated `packages/api-client`
+- [x] Decide how the OpenAPI file is generated, 16 Dec 2026: `@nestjs/swagger` with
+      `@ApiProperty` written by hand (no Nest CLI, so no Swagger plugin). Conventions in
+      [apps/api/README.md](../apps/api/README.md#writing-code-here)
+- [x] OpenAPI file from the API: `npm run openapi` writes `apps/api/openapi.json`;
+      `npm run openapi:check` for CI
+- [ ] Generated `packages/api-client` from `apps/api/openapi.json` (choose the generator)
 - [ ] Outbox table and the relay worker
 - [ ] Write the staging Terraform and check it with `terraform fmt` and `terraform validate`
       (needs no AWS account)
@@ -231,11 +237,13 @@ short form is in [CONTRIBUTING.md](../CONTRIBUTING.md#code-rules-for-every-works
 
 ### 2. Start the backend
 
-- [ ] Agree the Login and roles routes, including the admin sign-in flow (see login note above)
-- [ ] Decide what OTP login does while the cache Redis (which holds the rate limits) is down. The
-      safe default is to refuse to send OTPs rather than send them without a limit, which would
-      let anyone run up SMS costs
-- [ ] Nehal builds Login and roles on the API starter
+- [x] Draft the Login and roles route list, 16 Dec 2026:
+      [docs/routes/login-and-roles.md](routes/login-and-roles.md) (sign-in for all three apps,
+      tokens, team, role permissions, cities, audit log, error codes, rate limits)
+- [ ] Agree it: Abin, Nehal and Ankith settle its 11 open questions, including the admin sign-in
+      flow (question 1) and OTP while the cache Redis is down (question 2; proposed: refuse to
+      send codes), then mark it Agreed
+- [ ] Nehal builds Login and roles on the API starter, from the agreed file
 - [ ] Agree the phase 2 routes (catalog and stock, customers) before those screens depend on them
 
 ### 3. Refine the dashboard
@@ -246,15 +254,15 @@ short form is in [CONTRIBUTING.md](../CONTRIBUTING.md#code-rules-for-every-works
 
 ## Blocked or waiting
 
-| What                          | Waiting on                                              | Blocks                                                |
-| ----------------------------- | ------------------------------------------------------- | ----------------------------------------------------- |
-| Phone OTP login               | SMS provider with DLT registration in the client's name | Login and roles, step 1                               |
-| Staging and production on AWS | Client's AWS account; AWS price for Mumbai              | Project setup step 4; all staging tests               |
-| Payments                      | Client's Razorpay account (test keys first)             | Orders and payments, 3A                               |
-| Push notifications, maps      | Client's Firebase and Google Maps accounts              | Phases 3A to 5                                        |
-| App Store submission          | Apple Developer account (needs a D-U-N-S number)        | Phase 3B                                              |
-| Dispatch flow and timings     | Client's written confirmation                           | Phase 5                                               |
-| First local run of services   | Docker Desktop running on a developer machine           | Confirming `npm run db:up`; the API integration tests |
+| What                          | Waiting on                                                                           | Blocks                                                  |
+| ----------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------- |
+| Phone OTP login               | SMS provider with DLT registration in the client's name                              | Login and roles, step 1                                 |
+| Invite and reset emails       | An email sender; proposed Amazon SES on the client's AWS account, out of its sandbox | Login and roles, step 3 (admin invites, password reset) |
+| Staging and production on AWS | Client's AWS account; AWS price for Mumbai                                           | Project setup step 4; all staging tests                 |
+| Payments                      | Client's Razorpay account (test keys first)                                          | Orders and payments, 3A                                 |
+| Push notifications, maps      | Client's Firebase and Google Maps accounts                                           | Phases 3A to 5                                          |
+| App Store submission          | Apple Developer account (needs a D-U-N-S number)                                     | Phase 3B                                                |
+| Dispatch flow and timings     | Client's written confirmation                                                        | Phase 5                                                 |
 
 ## Handoff log
 
@@ -267,6 +275,44 @@ Left:    what is half done, and where
 Next:    the next concrete step
 Watch:   anything surprising, risky or easy to break
 ```
+
+**2026-12-16 · Ankith · `dev-ankith`**
+
+- Did: Started the local services for the first time (`npm run db:up`, Windows): PostgreSQL and
+  both Redis instances healthy. `npm run test:integration -w api` passes (3 tests), and the API
+  started against them answers `/health/ready` with all three up. The integration test no longer
+  adds a second, misleading error (`reading '$disconnect'`) when settings are missing.
+- Also: Set up `@nestjs/swagger` (12.1.3) and the OpenAPI export. `src/openapi.ts` builds the
+  real `AppModule` with placeholder settings (nothing connects) and writes `apps/api/openapi.json`
+  (`npm run openapi`; `--check` for CI). The shared error shape is the `ErrorBody` schema, a 500
+  with it is on every route, and `@ApiErrorResponse` documents a route's other errors. Operation
+  ids are `<controller><Method>` (`adminBookingsList`). The health routes are the worked example;
+  conventions in the API README. Kept `tsc` rather than the Nest CLI (its Swagger plugin
+  brings TypeScript 6 and a generated metadata file for Vitest); instead a test fails on any DTO
+  property without `@ApiProperty`. 10 new tests (41 in all).
+- Also: Drafted the Login and roles route list for Nehal,
+  [docs/routes/login-and-roles.md](routes/login-and-roles.md), and started
+  [docs/routes/](routes/README.md) for every module's route list (Draft, then Agreed). It has 11
+  open questions, each with a proposal; the main ones are admin sign-in (email, password and an
+  authenticator code, no SMS), OTP while the cache Redis is down (refuse to send), session
+  lengths, and permissions applying at once. CONTRIBUTING, CLAUDE.md, ARCHITECTURE and the API
+  README now point at `docs/routes`.
+- Left: Nothing half done. None of today's work is committed. `packages/api-client` not started.
+  The route list is a Draft.
+- Next: Abin, Nehal and Ankith review the route list and settle its open questions in its pull
+  request, then mark it Agreed. Then Nehal starts Login and roles from it.
+- Watch: Admin invites and password resets need an email sender (route list question 7;
+  proposed SES, whose sandbox must be lifted early). The route list moves the dashboard to UUID
+  city ids with `code` for `'hyderabad'`, and to `allCities` and `cityIds` in place of `access`
+  (its Dashboard mapping section). The integration tests fail with "DATABASE_URL is required" until `apps/api/.env` exists:
+  copy it from `apps/api/.env.example` once per machine. `dev-nehal` is still at `ecc3a9a`, from
+  before the API starter; bring it up to date from `master` before starting. Real SMS is blocked
+  on DLT registration, so build OTP sending behind an interface with a fake sender for local use
+  and tests. A DTO property without `@ApiProperty` would drop out of `openapi.json` (there is no
+  compiler plugin); `test/openapi-properties.spec.ts` reads `src/` and fails on one, for every
+  class in `dto/` or `*.dto.ts`, with `@ApiSchema`, or with a validation decorator. `npm install <pkg> -w api` crashes inside npm 11.21
+  ("Cannot read properties of null (reading 'location')") without changing anything; use
+  `--workspace=apps/api` instead.
 
 **2026-12-15 (night) · Ankith · `dev-ankith`**
 

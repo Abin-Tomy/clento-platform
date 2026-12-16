@@ -54,6 +54,14 @@ The API routes of a module are written down and agreed by all three developers b
 depends on them. The API publishes an OpenAPI file, and the apps use the client generated from
 it. Never hand-edit the generated client.
 
+- Each module's route list is a file in [docs/routes/](docs/routes/README.md), named after the
+  module. It starts as a **Draft** with its open questions and proposed answers, and becomes
+  **Agreed** when all three developers approve the pull request that settles them.
+- Screens and apps depend only on Agreed routes. Changing an agreed route starts with a pull
+  request to its file.
+- Once built, `apps/api/openapi.json` is the exact contract; the route file keeps the reasons and
+  the rules OpenAPI cannot express.
+
 ## Code rules for every workspace
 
 Accepted decisions are rules. Read [0001](docs/decisions/0001-database-access-layer.md),
