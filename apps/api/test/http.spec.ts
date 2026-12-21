@@ -7,6 +7,7 @@ import { Logger } from 'nestjs-pino';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AppModule } from '../src/app.module.js';
+import { Public } from '../src/common/auth/decorators.js';
 import { ApiError } from '../src/common/errors/api-error.js';
 import { INTERNAL_ERROR_MESSAGE } from '../src/common/errors/to-error-response.js';
 import { configureApp } from '../src/common/http/configure-app.js';
@@ -32,6 +33,7 @@ class OrderDto {
 }
 
 /** Routes that exist only in this test, to exercise the shared behaviour. */
+@Public()
 @Controller(`${RouteGroup.Admin}/e2e`)
 class E2eController {
   @Post('orders')

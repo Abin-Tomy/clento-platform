@@ -1,16 +1,17 @@
 'use client';
 
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
-import { useRouter } from 'next/navigation';
+import { signOut } from '@/lib/data/actions/auth';
 import type { AccountData, CurrentUser } from '@/types/account';
-import type { City } from '@/types/team';
+import type { City, PermissionArea } from '@/types/team';
+import { clearBackGuard } from './backGuardMarker';
 import { useSession } from './SessionProvider';
 
 /*
- * The mock sign in: who is signed in and the current city, held in memory for the session.
- * The rail profile, the topbar avatar, the city switcher, the rail city pill and the Settings
+ * Who is signed in (GET /v1/admin/me through src/lib/data/account.ts, or the mock Super admin),
+ * the areas they may open and the current city, held in memory for the session. The rail
+ * profile and menu, the topbar avatar, the city switcher, the rail city pill and the Settings
  * cities list read it. Only live cities (or All cities) can be chosen.
- * TODO(auth): replace with the real session once sign in exists.
  */
 
 /** A city id, or 'all' for every live city. */
@@ -19,6 +20,8 @@ export type CityChoice = string;
 interface AccountValue {
   /** null once signed out (until the login page takes over). */
   user: CurrentUser | null;
+  /** The areas this admin may open; the rail hides the rest. */
+  permissions: PermissionArea[];
   cities: City[];
   cityId: CityChoice;
   /** "Hyderabad", or "All cities". */
@@ -38,7 +41,7 @@ export function AccountProvider({
 }) {
   const [user, setUser] = useState<CurrentUser | null>(account.user);
   const [cityId, setCityId] = useState<CityChoice>(account.cityId);
-  const { cities } = account;
+  const { cities, permissions } = account;
 
   const setCity = useCallback(
     (id: CityChoice) => {
@@ -50,6 +53,7 @@ export function AccountProvider({
   const value = useMemo<AccountValue>(
     () => ({
       user,
+      permissions,
       cities,
       cityId,
       cityLabel:
@@ -60,7 +64,7 @@ export function AccountProvider({
         setCityId(account.cityId);
       },
     }),
-    [user, cities, cityId, setCity, account.cityId],
+    [user, permissions, cities, cityId, setCity, account.cityId],
   );
   return <AccountContext.Provider value={value}>{children}</AccountContext.Provider>;
 }
@@ -71,14 +75,17 @@ export function useAccount(): AccountValue {
   return value;
 }
 
-/** Signs out: forgets the user and this session's changes, then opens the login page. */
+/**
+ * Signs out: ends the session at the API and clears its cookies (the server action, which then
+ * opens the login page), and forgets this session's changes in the browser.
+ */
 export function useSignOut(): () => void {
-  const router = useRouter();
   const account = useAccount();
   const session = useSession();
   return () => {
     account.clear();
     session.clear();
-    router.push('/login');
+    clearBackGuard();
+    void signOut();
   };
 }

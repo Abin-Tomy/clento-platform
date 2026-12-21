@@ -8,3 +8,6 @@ build/
 *.log
 .DS_Store
 Thumbs.db
+
+# Written by npm run generate -w @clento/api-client from apps/api/openapi.json.
+packages/api-client/src/generated/

@@ -14,19 +14,22 @@ import { Modal } from '@/components/ui/Modal';
 import { Select } from '@/components/ui/Select';
 import { useToast } from '@/components/ui/Toast';
 import {
+  changeMemberRole,
+  inviteMember,
+  removeMember,
+  resendInvite,
+  resetTwoFactor,
+} from '@/lib/data/actions/settings';
+import {
   ASSIGNABLE_ROLES,
   ROLE_LABELS,
   accessLabel,
   changeRoleBlockedReason,
   inviteEmailError,
-  inviteName,
   newRoleError,
   removeBlockedReason,
 } from '@/lib/data/teamRules';
 import type { AssignableRole, City, TeamAccess, TeamMember } from '@/types/team';
-
-/** Invites take about this long to "send" (mock: nothing leaves the browser). */
-const INVITE_MS = 200;
 
 /** 18: AT and VN ink, RS and DM graphite, PK light. Repeats for longer lists. */
 const AVATAR_TONES: AvatarTone[] = ['ink', 'graphite', 'mist', 'ink', 'graphite'];
@@ -38,29 +41,61 @@ interface TeamCardProps {
   onChange: Dispatch<SetStateAction<TeamMember[]>>;
 }
 
-/** Team members (18): who can sign in, their role and city access, with invite and row menus. */
+/**
+ * Team members (18): who can sign in, their role and city access, with invite and row menus.
+ * Each change goes through src/lib/data/actions/settings.ts (the API, or mock answers), and the
+ * list shows what came back. Removing someone ends their sessions, so it has no Undo: invite them
+ * again instead.
+ */
 export function TeamCard({ team, cities, onChange }: TeamCardProps) {
   const { toast } = useToast();
   const [inviteOpen, setInviteOpen] = useState(false);
   const [removing, setRemoving] = useState<TeamMember | null>(null);
+  const [resetting, setResetting] = useState<TeamMember | null>(null);
   const [changing, setChanging] = useState<TeamMember | null>(null);
+  const [busy, setBusy] = useState(false);
 
-  function remove(member: TeamMember) {
-    const at = team.findIndex((m) => m.id === member.id);
-    onChange((list) => list.filter((m) => m.id !== member.id));
+  const failed = (title: string, error: string) =>
+    toast({ title, description: error, variant: 'error' });
+
+  async function remove(member: TeamMember) {
+    if (busy) return;
+    setBusy(true);
+    const result = await removeMember(member);
+    setBusy(false);
     setRemoving(null);
+    if (!result.ok)
+      return failed(member.invited ? 'Invite not cancelled' : 'Member not removed', result.error);
+    onChange((list) => list.filter((m) => m.id !== member.id));
+    toast(
+      member.invited
+        ? {
+            title: 'Invite cancelled',
+            description: `The link sent to ${member.email} no longer works.`,
+          }
+        : { title: 'Member removed', description: `${member.name} no longer has access.` },
+    );
+  }
+
+  async function resend(member: TeamMember) {
+    const result = await resendInvite(member.id);
+    if (!result.ok) return failed('Invite not sent', result.error);
     toast({
-      title: 'Member removed',
-      description: `${member.name} no longer has access.`,
-      actionLabel: 'Undo',
-      // Back in its old place, unless it was already put back.
-      onAction: () =>
-        onChange((list) => {
-          if (list.some((m) => m.id === member.id)) return list;
-          const next = [...list];
-          next.splice(Math.min(at, next.length), 0, member);
-          return next;
-        }),
+      title: 'Invite sent again',
+      description: `${member.email} has a new link. The old one no longer works.`,
+    });
+  }
+
+  async function reset(member: TeamMember) {
+    if (busy) return;
+    setBusy(true);
+    const result = await resetTwoFactor(member.id);
+    setBusy(false);
+    setResetting(null);
+    if (!result.ok) return failed('Two-step sign-in not reset', result.error);
+    toast({
+      title: 'Two-step sign-in reset',
+      description: `${member.name} is signed out and sets up an authenticator at their next sign-in.`,
     });
   }
 
@@ -124,9 +159,21 @@ export function TeamCard({ team, cities, onChange }: TeamCardProps) {
                 disabledReason: roleBlocked ?? undefined,
                 onSelect: () => setChanging(m),
               },
+              m.invited
+                ? { id: 'resend', label: 'Resend invite', onSelect: () => void resend(m) }
+                : {
+                    id: 'reset-2fa',
+                    label: 'Reset two-step sign-in',
+                    disabled: m.role === 'super-admin',
+                    disabledReason:
+                      m.role === 'super-admin'
+                        ? "Only the seed command resets the Super admin's sign-in."
+                        : undefined,
+                    onSelect: () => setResetting(m),
+                  },
               {
                 id: 'remove',
-                label: 'Remove',
+                label: m.invited ? 'Cancel invite' : 'Remove',
                 danger: true,
                 disabled: removeBlocked !== null,
                 disabledReason: removeBlocked ?? undefined,
@@ -192,14 +239,45 @@ export function TeamCard({ team, cities, onChange }: TeamCardProps) {
       <Modal
         open={removing !== null}
         onClose={() => setRemoving(null)}
-        title={removing ? `Remove ${removing.name}?` : 'Remove member?'}
-        description="They lose access to the dashboard straight away. You can invite them again later."
+        title={
+          removing?.invited
+            ? `Cancel the invite to ${removing.email}?`
+            : removing
+              ? `Remove ${removing.name}?`
+              : 'Remove member?'
+        }
+        description={
+          removing?.invited
+            ? 'The link in their email stops working. You can invite them again later.'
+            : 'They are signed out and lose access to the dashboard straight away. You can invite them again later.'
+        }
         footer={
           <>
-            <Button variant="secondary" onClick={() => setRemoving(null)}>
+            <Button variant="secondary" onClick={() => setRemoving(null)} disabled={busy}>
+              Keep
+            </Button>
+            <Button loading={busy} onClick={() => removing && remove(removing)}>
+              {removing?.invited ? 'Cancel invite' : 'Remove'}
+            </Button>
+          </>
+        }
+      />
+
+      <Modal
+        open={resetting !== null}
+        onClose={() => setResetting(null)}
+        title={
+          resetting ? `Reset two-step sign-in for ${resetting.name}?` : 'Reset two-step sign-in?'
+        }
+        description="Use this when they lose their phone. They are signed out, their authenticator and recovery codes stop working, and they set up a new authenticator at their next sign-in."
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setResetting(null)} disabled={busy}>
               Cancel
             </Button>
-            <Button onClick={() => removing && remove(removing)}>Remove</Button>
+            <Button loading={busy} onClick={() => resetting && reset(resetting)}>
+              Reset
+            </Button>
           </>
         }
       />
@@ -209,12 +287,12 @@ export function TeamCard({ team, cities, onChange }: TeamCardProps) {
           member={changing}
           team={team}
           onClose={() => setChanging(null)}
-          onSave={(role) => {
-            onChange((list) => list.map((m) => (m.id === changing.id ? { ...m, role } : m)));
+          onSaved={(member) => {
+            onChange((list) => list.map((m) => (m.id === member.id ? member : m)));
             setChanging(null);
             toast({
               title: 'Role changed',
-              description: `${changing.name} is now ${ROLE_LABELS[role]}.`,
+              description: `${member.name} is now ${ROLE_LABELS[member.role]}.`,
             });
           }}
         />
@@ -227,17 +305,29 @@ function ChangeRoleDialog({
   member,
   team,
   onClose,
-  onSave,
+  onSaved,
 }: {
   member: TeamMember;
   team: TeamMember[];
   onClose: () => void;
-  onSave: (role: AssignableRole) => void;
+  onSaved: (member: TeamMember) => void;
 }) {
   const start = member.role === 'super-admin' ? 'owner' : member.role;
   const [role, setRole] = useState<AssignableRole>(start);
-  const error = newRoleError(member, role, team);
+  const [saving, setSaving] = useState(false);
+  const [serverError, setServerError] = useState<string | null>(null);
+  const error = newRoleError(member, role, team) ?? serverError;
   const formId = `change-role-${member.id}`;
+
+  async function save() {
+    if (saving || role === start || newRoleError(member, role, team)) return;
+    setSaving(true);
+    const result = await changeMemberRole(member, role);
+    setSaving(false);
+    if (result.ok) onSaved(result.value);
+    else setServerError(result.error);
+  }
+
   return (
     <Modal
       open
@@ -250,7 +340,12 @@ function ChangeRoleDialog({
           <Button variant="secondary" onClick={onClose}>
             Cancel
           </Button>
-          <Button type="submit" form={formId} disabled={role === start || error !== null}>
+          <Button
+            type="submit"
+            form={formId}
+            loading={saving}
+            disabled={role === start || error !== null}
+          >
             Save role
           </Button>
         </>
@@ -260,12 +355,19 @@ function ChangeRoleDialog({
         id={formId}
         onSubmit={(e) => {
           e.preventDefault();
-          if (role !== start && !error) onSave(role);
+          void save();
         }}
       >
         <Field label="Role" error={error ?? undefined} spacing="none">
           {(p) => (
-            <Select {...p} value={role} onChange={(e) => setRole(e.target.value as AssignableRole)}>
+            <Select
+              {...p}
+              value={role}
+              onChange={(e) => {
+                setRole(e.target.value as AssignableRole);
+                setServerError(null);
+              }}
+            >
               {ASSIGNABLE_ROLES.map((r) => (
                 <option key={r} value={r}>
                   {ROLE_LABELS[r]}
@@ -295,30 +397,27 @@ function InviteDialog({
   const [access, setAccess] = useState<TeamAccess>('all');
   const [submitted, setSubmitted] = useState(false);
   const [sending, setSending] = useState(false);
+  const [serverError, setServerError] = useState<string | null>(null);
   const emailRef = useRef<HTMLInputElement>(null);
-  const error = submitted ? inviteEmailError(email, team) : null;
+  const error = (submitted ? inviteEmailError(email, team) : null) ?? serverError;
 
-  function submit(event: FormEvent) {
+  async function submit(event: FormEvent) {
     event.preventDefault();
     if (sending) return;
     setSubmitted(true);
+    setServerError(null);
     if (inviteEmailError(email, team)) {
       // Email is the only field that can be invalid, so it is always the first one.
       emailRef.current?.focus();
       return;
     }
     setSending(true);
-    setTimeout(() => {
-      const clean = email.trim();
-      onInvite({
-        id: `inv-${clean.toLowerCase()}`,
-        name: inviteName(clean),
-        email: clean,
-        role,
-        access,
-        invited: true,
-      });
-    }, INVITE_MS);
+    const result = await inviteMember({ email: email.trim(), role, access });
+    setSending(false);
+    if (result.ok) return onInvite(result.value);
+    // The API's messages are safe to show; most are about the email (EMAIL_TAKEN, VALIDATION).
+    setServerError(result.fields?.email ?? result.fields?.cityIds ?? result.error);
+    emailRef.current?.focus();
   }
 
   return (
@@ -349,7 +448,10 @@ function InviteDialog({
               autoComplete="off"
               placeholder="name@company.in"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                setServerError(null);
+              }}
             />
           )}
         </Field>

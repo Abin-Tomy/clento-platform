@@ -1,11 +1,11 @@
 import 'server-only';
-import { currentAdmin } from '@/mocks/admin';
 import { bookingCounts, bookings } from '@/mocks/bookings';
 import { orders } from '@/mocks/orders';
 import { products } from '@/mocks/products';
 import type { RevenueRange, RevenueSeries } from '@/types/analytics';
 import type { BookingCount, ServiceId } from '@/types/booking';
 import type { OverviewBusiness, OverviewData, ServiceSummary } from '@/types/overview';
+import { getAccount } from './account';
 import { getContractSummary } from './contracts';
 import { getCustomerSummary } from './customers';
 import { getFinanceData } from './finance';
@@ -135,7 +135,8 @@ export async function getOverviewData(range: RevenueRange = 'weekly'): Promise<O
 
   return {
     today: TODAY,
-    adminFirstName: currentAdmin.name.split(' ')[0],
+    // The signed-in admin (GET /v1/admin/me), or the mock Super admin in mock mode.
+    adminFirstName: (await getAccount()).user.name.split(' ')[0],
     bookingsToday: todayBookings.length,
     ordersToday: todayOrders.length,
     ordersToPack: todayOrders.filter((o) => o.status === 'to-pack').length,

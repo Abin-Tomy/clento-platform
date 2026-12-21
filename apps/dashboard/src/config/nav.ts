@@ -20,6 +20,7 @@ import {
   Warehouse,
 } from '@phosphor-icons/react/ssr';
 import type { NavAction, NavGroup, NavItem } from '@/types/nav';
+import type { PermissionArea } from '@/types/team';
 
 export const NAV_ICON_SIZE = 22;
 /** Closed rail icons: 22px, lighter than the 24px of 09-products so the column reads less dense. */
@@ -29,7 +30,7 @@ export const NAV_ICON_WEIGHT = 'duotone';
 /** Closed rail above the first group, and the open rail's search pill: opens quick search. */
 export const NAV_SEARCH: NavAction = { label: 'Search', icon: MagnifyingGlass };
 
-/** Sign out (rail footer, both states): clears the mock session and opens /login. */
+/** Sign out (rail footer, both states): ends the session and opens /login. */
 export const NAV_SIGN_OUT: NavAction = { label: 'Sign out', icon: SignOut };
 
 /** Rail toggle (the logo in both states, or the [ key): keeps the menu open or collapses it. */
@@ -48,34 +49,52 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Services',
     items: [
-      { label: 'Bookings', href: '/bookings', icon: CalendarCheck, badgeKey: 'bookings' },
+      {
+        label: 'Bookings',
+        href: '/bookings',
+        icon: CalendarCheck,
+        badgeKey: 'bookings',
+        area: 'bookings',
+      },
       // 02-navigation's menu structure lists it here, although its drawn rails leave it out.
-      { label: 'Assign staff', href: '/assign-staff', icon: UserPlus },
-      { label: 'Contracts', href: '/contracts', icon: FileText },
+      { label: 'Assign staff', href: '/assign-staff', icon: UserPlus, area: 'bookings' },
+      { label: 'Contracts', href: '/contracts', icon: FileText, area: 'contracts' },
     ],
   },
   {
     label: 'Store',
     items: [
-      { label: 'Orders', href: '/orders', icon: Tray, badgeKey: 'orders' },
-      { label: 'Products', href: '/products', icon: Package },
-      { label: 'Inventory', href: '/inventory', icon: Warehouse, badgeKey: 'inventory' },
-      { label: 'Goods received', href: '/goods-received', icon: Truck },
+      { label: 'Orders', href: '/orders', icon: Tray, badgeKey: 'orders', area: 'orders' },
+      { label: 'Products', href: '/products', icon: Package, area: 'products' },
+      {
+        label: 'Inventory',
+        href: '/inventory',
+        icon: Warehouse,
+        badgeKey: 'inventory',
+        area: 'inventory',
+      },
+      { label: 'Goods received', href: '/goods-received', icon: Truck, area: 'inventory' },
     ],
   },
   {
     label: 'People',
     items: [
-      { label: 'Customers', href: '/customers', icon: UserCircle },
-      { label: 'Staff', href: '/staff', icon: UsersThree },
-      { label: 'Complaints', href: '/complaints', icon: Headset, badgeKey: 'complaints' },
+      { label: 'Customers', href: '/customers', icon: UserCircle, area: 'customers' },
+      { label: 'Staff', href: '/staff', icon: UsersThree, area: 'staff' },
+      {
+        label: 'Complaints',
+        href: '/complaints',
+        icon: Headset,
+        badgeKey: 'complaints',
+        area: 'complaints',
+      },
     ],
   },
   {
     label: 'Business',
     items: [
-      { label: 'Finance', href: '/finance', icon: Wallet },
-      { label: 'Settings', href: '/settings', icon: Gear },
+      { label: 'Finance', href: '/finance', icon: Wallet, area: 'finance' },
+      { label: 'Settings', href: '/settings', icon: Gear, area: 'settings' },
     ],
   },
 ];
@@ -107,4 +126,14 @@ export function findNavItem(href: string): { group: NavGroup; item: NavItem } | 
     if (item) return { group, item };
   }
   return undefined;
+}
+
+/** The groups with only the items these permissions open; groups left empty are dropped. */
+export function navFor(groups: NavGroup[], permissions: readonly PermissionArea[]): NavGroup[] {
+  return groups
+    .map((g) => ({
+      ...g,
+      items: g.items.filter((i) => i.area === undefined || permissions.includes(i.area)),
+    }))
+    .filter((g) => g.items.length > 0);
 }

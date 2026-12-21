@@ -13,6 +13,12 @@ dashboard shell.
 **Settle the [open questions](#open-questions) first.** Each has a proposed answer, and the
 routes below are written as if the proposals are accepted.
 
+**Built on the proposals, 16 Dec 2026 (Nehal, `dev-nehal`).** Every route below exists in
+`apps/api/src/modules/auth` and `apps/api/openapi.json`, with end-to-end tests in
+`apps/api/test/auth`. If the agreement changes an answer, the code changes before it is merged.
+The build adds the points in [Additions to agree](#additions-to-agree); settle them with the open
+questions.
+
 ## Contents
 
 - [Who signs in, and how](#who-signs-in-and-how)
@@ -27,6 +33,7 @@ routes below are written as if the proposals are accepted.
 - [What other modules get](#what-other-modules-get)
 - [Dashboard mapping](#dashboard-mapping)
 - [Open questions](#open-questions)
+- [Additions to agree](#additions-to-agree)
 - [Notes for building it](#notes-for-building-it)
 
 ## Who signs in, and how
@@ -464,8 +471,13 @@ What changes in the dashboard when `src/lib/data` switches to these routes (Abin
 | Rules in `teamRules.ts`                      | Also enforced by the API: `SUPER_ADMIN_LOCKED`, `LAST_OWNER`, `PERMISSION_LOCKED` |
 
 New dashboard pages: the authenticator step and set-up after sign-in, accept invite, forgot
-password and set new password. No route protection exists yet; the dashboard's middleware sends
-anyone without a session to `/login`.
+password and set new password. The dashboard's proxy sends anyone without a session to `/login`.
+
+**Connected, 21 Dec 2026 (Nehal, `dev-nehal`),** when the dashboard has `CLENTO_API_URL` set
+(apps/dashboard/README.md, Mock mode and API mode): every admin route in this file except
+`POST /v1/admin/me/password`, `PATCH /v1/admin/cities/{id}` and the audit log, which have no
+screen yet. Pages: `/login` (both steps and the set-up), `/forgot-password`, `/reset-password`,
+`/accept-invite`.
 
 ## Open questions
 
@@ -501,7 +513,43 @@ Settle these when agreeing this file. Each has a proposal, and the routes above 
     helps in support), and leave the screen for later; Settings, Security is where it would go.
 11. **The Super admin.** **Proposal:** exactly one, created by a seed command with an email and
     password from the environment, and set up with the authenticator at first sign-in. Moving
-    the role to someone else is a seed command too, not a route, for now.
+    the role to someone else is a seed command too, not a route, for now. Built:
+    `--replace-super-admin` archives the current Super admin, ends their sessions and creates the
+    new one from `SEED_SUPER_ADMIN_*`, audited, in one transaction (apps/api/README.md).
+
+## Additions to agree
+
+Found while building; each is in the code and has a test. Agree, change or drop each one.
+
+1. **Authenticator codes cannot be used twice.** A code is refused for a 30-second step at or
+   before the last one accepted for that person (`admin_credentials.last_totp_step`), so a code
+   seen once cannot sign anyone in again.
+2. **The admin challenge is kept in PostgreSQL** (`admin_challenges`), not in the cache Redis, so
+   admin sign-in keeps working while Redis is down (question 2).
+3. **Authenticator attempts are limited across challenges, in PostgreSQL:** 5 per challenge, and
+   10 in 15 minutes per person (then `SIGN_IN_LOCKED`). Without this, someone with the password
+   could start new challenges for unlimited guesses at the code; the password limit is reset by
+   each right password.
+4. **A valid token sent to another group's routes gets `403 FORBIDDEN`**, not `401`, so an app
+   never tries to refresh for a route that is not its own.
+5. **Staff OTP for an unknown number keeps a decoy code** nobody knows. Verifying it then fails
+   exactly like a staff number with a wrong code (`OTP_INVALID`, then `OTP_EXPIRED`), so the
+   verify route cannot tell who is staff either.
+6. **Every verify attempt counts towards the five**, right or wrong, so parallel guesses cannot
+   pass five. The sixth gets `OTP_RATE_LIMITED` and voids the code.
+7. **Admin sessions are not extended by refreshing:** 12 hours (or 7 days) from sign-in. App
+   sessions slide: 90 days from the last refresh.
+8. **Password reset while the cache Redis is down** answers `202` and sends nothing, so the route
+   cannot flood an inbox without its limit.
+9. **Archived admins free their email:** the unique rule covers admins who are not archived, so an
+   archived person can be invited again.
+10. **`AuthService.createStaffUser`** answers `PHONE_TAKEN` (409) when a staff user already has the
+    phone. For the Staff module (phase 3A).
+11. **The audit log is final in the database too:** a trigger refuses `UPDATE` and `DELETE` on
+    `audit_log`, whatever the application does.
+12. **Libraries:** `jose` for tokens and `@node-rs/argon2` for passwords (prebuilt binaries, no
+    install script, so it adds nothing to decision 13). TOTP is about 40 lines on `node:crypto`,
+    checked against the RFC 6238 test values, instead of a library.
 
 ## Notes for building it
 

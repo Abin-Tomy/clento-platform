@@ -2,9 +2,12 @@ import type { ReactNode } from 'react';
 import { AppShell } from '@/components/layout/AppShell';
 import { Topbar } from '@/components/layout/Topbar';
 import { AccountProvider } from '@/components/session/AccountProvider';
+import { TabSession } from '@/components/session/TabSession';
+import { TAB_COVER_SCRIPT } from '@/components/session/tabMarker';
 import { QuickSearchProvider } from '@/components/overlays/QuickSearch';
 import { ToastProvider } from '@/components/ui/Toast';
 import { getAccount } from '@/lib/data/account';
+import { apiBaseUrl } from '@/lib/data/api/session';
 import { getNavBadges } from '@/lib/data/nav';
 import { getNotifications } from '@/lib/data/notifications';
 import { getSearchIndex } from '@/lib/data/searchIndex';
@@ -23,8 +26,12 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     getAccount(),
     getSearchIndex(),
   ]);
+  // API mode: closing the tab signs out unless Remember me was ticked (TabSession).
+  const signedIn = apiBaseUrl() !== null;
   return (
     <ToastProvider>
+      {signedIn && <script dangerouslySetInnerHTML={{ __html: TAB_COVER_SCRIPT }} />}
+      {signedIn && <TabSession />}
       <AccountProvider account={account}>
         <QuickSearchProvider index={searchIndex}>
           <AppShell

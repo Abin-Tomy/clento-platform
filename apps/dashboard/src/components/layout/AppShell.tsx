@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 import { setRailOpen, useRailOpen } from '@/lib/rail-state';
+import { BackGuard } from '@/components/session/BackGuard';
 import { SessionProvider } from '@/components/session/SessionProvider';
 import type { NavBadges } from '@/types/nav';
 import type { SessionBaseline } from '@/types/session';
@@ -88,6 +89,7 @@ export function AppShell({ children, topbar, badges, session }: AppShellProps) {
           </ScrollArea>
         </div>
       </div>
+      <BackGuard />
     </SessionProvider>
   );
 }

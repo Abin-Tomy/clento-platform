@@ -1,43 +1,117 @@
 'use client';
 
 /*
- * MOCK SIGN-IN. Nothing is sent or stored: no request, no cookie, no localStorage.
- * The form validates locally, shows the loading state for ~600ms, then routes to /overview.
+ * Sign in (docs/routes/login-and-roles.md, Admin sign-in): email and password, then the
+ * authenticator code (or a recovery code), or the authenticator set-up the first time. The
+ * server actions keep every token in httpOnly cookies. In mock mode (no CLENTO_API_URL) the
+ * first step goes straight to the dashboard.
  */
 
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Eye, EyeSlash } from '@phosphor-icons/react/ssr';
 import { Button, IconButton } from '@/components/ui/Button';
+import { clearBackGuard } from '@/components/session/backGuardMarker';
+import { markTab } from '@/components/session/tabMarker';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { Field } from '@/components/ui/Field';
 import { Input } from '@/components/ui/Input';
 import { cn } from '@/lib/cn';
+import { signIn } from '@/lib/data/actions/auth';
+import { emailError, safeNextPath, signInPasswordError } from '@/lib/data/authRules';
 import { FOCUS_RING } from '@/lib/ui';
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const MIN_PASSWORD = 8;
-const MOCK_DELAY_MS = 600;
+import { AuthenticatorSetupStep } from './AuthenticatorSetupStep';
+import { CodeStep } from './CodeStep';
+import { FormNotice } from './FormNotice';
+import { SignInAlert, type SignInFailure } from './SignInAlert';
 
 interface Errors {
   email?: string;
   password?: string;
 }
 
-function validate(email: string, password: string): Errors {
-  const errors: Errors = {};
-  if (!email) errors.email = 'Enter your work email.';
-  else if (!EMAIL_PATTERN.test(email)) errors.email = 'Enter a valid email, like name@company.com.';
-  if (!password) errors.password = 'Enter your password.';
-  else if (password.length < MIN_PASSWORD)
-    errors.password = `Password must be at least ${MIN_PASSWORD} characters.`;
-  return errors;
+type Step = 'password' | 'totp' | 'totp-setup';
+
+/** Shown as the centred popup; every other failure stays a line on the form. */
+const POPUP_CODES = new Set(['SIGN_IN_LOCKED']);
+
+export function LoginForm({ next, expired = false }: { next?: string; expired?: boolean }) {
+  const router = useRouter();
+  const [step, setStep] = useState<Step>('password');
+  // A new sign-in marks its own first dashboard page for the Back popup (BackGuard), and this tab
+  // as signed in here, so the dashboard opens in it without asking again (TabSession).
+  useEffect(() => {
+    clearBackGuard();
+    markTab();
+  }, []);
+  const [notice, setNotice] = useState<string | null>(
+    expired ? 'Your session ended. Sign in again to carry on.' : null,
+  );
+  /** Too many attempts: the centred popup. */
+  const [alert, setAlert] = useState<SignInFailure | null>(null);
+
+  const restart = (failure: SignInFailure) => {
+    setStep('password');
+    if (POPUP_CODES.has(failure.code)) {
+      setNotice(null);
+      setAlert(failure);
+    } else {
+      setNotice(failure.message);
+    }
+  };
+
+  const popup = <SignInAlert failure={alert} onClose={() => setAlert(null)} />;
+
+  if (step === 'totp')
+    return (
+      <>
+        <CodeStep next={next} onRestart={restart} />
+        {popup}
+      </>
+    );
+  if (step === 'totp-setup')
+    return (
+      <>
+        <AuthenticatorSetupStep
+          onRestart={restart}
+          onDone={() => {
+            router.replace(safeNextPath(next));
+            router.refresh();
+          }}
+        />
+        {popup}
+      </>
+    );
+  return (
+    <>
+      <PasswordStep
+        notice={notice}
+        onLocked={setAlert}
+        onNext={(result) => {
+          setNotice(null);
+          if (result === 'done') router.push('/overview');
+          else setStep(result);
+        }}
+      />
+      {popup}
+    </>
+  );
 }
 
-export function LoginForm() {
-  const router = useRouter();
+function PasswordStep({
+  notice,
+  onNext,
+  onLocked,
+}: {
+  notice: string | null;
+  onNext: (next: 'totp' | 'totp-setup' | 'done') => void;
+  /** Too many attempts: the parent shows the popup. */
+  onLocked: (failure: SignInFailure) => void;
+}) {
   const formRef = useRef<HTMLFormElement>(null);
   const [errors, setErrors] = useState<Errors>({});
+  const [formError, setFormError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -49,27 +123,41 @@ export function LoginForm() {
     if (errors[name]) setErrors((current) => ({ ...current, [name]: undefined }));
   }
 
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (loading) return;
     const data = new FormData(event.currentTarget);
     const email = String(data.get('email') ?? '').trim();
     const password = String(data.get('password') ?? '');
-    const next = validate(email, password);
-    setErrors(next);
+    const remember = data.get('remember') !== null;
+    const found: Errors = { email: emailError(email), password: signInPasswordError(password) };
+    setErrors(found);
+    setFormError(null);
 
     // Move focus to the first invalid field.
-    if (next.email) return field('email')?.focus();
-    if (next.password) return field('password')?.focus();
+    if (found.email) return field('email')?.focus();
+    if (found.password) return field('password')?.focus();
 
     setLoading(true);
-    // TODO(auth): replace this timeout with the real sign-in API call (email, password,
-    // remember). Handle its errors here and only route on success.
-    setTimeout(() => router.push('/overview'), MOCK_DELAY_MS);
+    const result = await signIn({ email, password, remember });
+    if (result.ok) return onNext(result.value);
+    setLoading(false);
+    if (POPUP_CODES.has(result.code)) {
+      return onLocked({
+        code: result.code,
+        message: result.error,
+        retryAfterSeconds: result.retryAfterSeconds,
+      });
+    }
+    // Wrong password and every other answer: a line above the form, as before.
+    setFormError(result.error);
+    if (result.code === 'INVALID_CREDENTIALS') field('password')?.select();
   }
 
   return (
     <form ref={formRef} noValidate onSubmit={onSubmit} aria-label="Sign in">
+      {notice && <FormNotice tone="info">{notice}</FormNotice>}
+      {formError && <FormNotice>{formError}</FormNotice>}
       <div>
         <Field label="Email" tone="dark" error={errors.email}>
           {(p) => (
@@ -111,15 +199,14 @@ export function LoginForm() {
       </div>
 
       <div className="mt-1.5 flex items-center justify-between gap-4 px-1.5">
-        {/* Mock: the value is read by nothing yet and never stored. */}
+        {/* Keeps the session for 7 days instead of 12 hours. */}
         <Checkbox tone="dark" name="remember" label="Remember me" />
-        {/* TODO(auth): open the password reset flow. No route exists yet, so this does nothing. */}
-        <button
-          type="button"
+        <Link
+          href="/forgot-password"
           className={cn('rounded-full text-xs text-lavender hover:underline', FOCUS_RING)}
         >
           Forgot password?
-        </button>
+        </Link>
       </div>
 
       <Button type="submit" variant="accent" size="lg" loading={loading} className="mt-5 w-full">

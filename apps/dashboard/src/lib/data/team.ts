@@ -1,11 +1,16 @@
 import 'server-only';
+import { cache } from 'react';
 import { currentAdmin } from '@/mocks/admin';
 import { cities, rolePermissions, teamMembers } from '@/mocks/team';
 import type { City, RolePermissions, SettingsData, TeamMember } from '@/types/team';
+import { api, authed, call } from './api/client';
+import { toCity, toRolePermissions, toTeamMember } from './api/map';
+import { apiBaseUrl } from './api/session';
 
 /*
- * Settings (18). Changes on the screen stay in the browser: nothing is written back here.
- * Each member's access is "all" or a city id from the cities list.
+ * Settings (18): the team, role permissions and cities. With CLENTO_API_URL set they come from
+ * the Login and roles API (docs/routes/login-and-roles.md); without it, from src/mocks, and
+ * changes stay in the browser. Changes go through src/lib/data/actions/settings.ts.
  */
 const cityIds = new Set(cities.map((c) => c.id));
 for (const m of teamMembers) {
@@ -18,17 +23,36 @@ if (superAdmins.length !== 1) throw new Error('The team needs exactly one Super 
 if (superAdmins[0].name !== currentAdmin.name)
   throw new Error(`Super admin ${superAdmins[0].name} is not the signed-in ${currentAdmin.name}`);
 
+/** The API's largest page: the team is small, so this is usually one call. */
+const TEAM_PAGE_SIZE = 100;
+
 export async function getTeam(): Promise<TeamMember[]> {
-  return teamMembers;
+  if (!apiBaseUrl()) return teamMembers;
+  const members: TeamMember[] = [];
+  for (let page = 1; ; page++) {
+    const res = await call(
+      api().GET('/v1/admin/team', {
+        ...(await authed()),
+        params: { query: { page, pageSize: TEAM_PAGE_SIZE } },
+      }),
+    );
+    members.push(...res.items.map(toTeamMember));
+    if (res.items.length === 0 || members.length >= res.total) return members;
+  }
 }
 
 export async function getRolePermissions(): Promise<RolePermissions> {
-  return rolePermissions;
+  if (!apiBaseUrl()) return rolePermissions;
+  const res = await call(api().GET('/v1/admin/roles/permissions', await authed()));
+  return toRolePermissions(res.roles);
 }
 
-export async function getCities(): Promise<City[]> {
-  return cities;
-}
+/** Every city, live or planned. Cached per request: the shell and Settings both need it. */
+export const getCities = cache(async (): Promise<City[]> => {
+  if (!apiBaseUrl()) return cities;
+  const res = await call(api().GET('/v1/admin/cities', await authed()));
+  return res.items.map(toCity);
+});
 
 export async function getSettingsData(): Promise<SettingsData> {
   const [team, permissions, list] = await Promise.all([

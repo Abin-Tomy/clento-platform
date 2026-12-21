@@ -33,6 +33,8 @@ export interface ModalProps {
   headerAction?: ReactNode;
   /** default: the card's padding. none: children run edge to edge. */
   padding?: 'default' | 'none';
+  /** true (default): the card eases in as it opens (modal-in). false: it appears at once. */
+  animate?: boolean;
   className?: string;
 }
 
@@ -62,6 +64,7 @@ export function Modal({
   header = 'default',
   headerAction,
   padding = 'default',
+  animate = true,
   className,
 }: ModalProps) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -147,7 +150,8 @@ export function Modal({
     >
       <div
         className={cn(
-          'card-surface-sm motion-safe:animate-[modal-in_150ms_ease-out]',
+          'card-surface-sm',
+          animate && 'motion-safe:animate-[modal-in_150ms_ease-out]',
           // Floating overlays (drawer, quick search) lift off a visible page with a soft shadow.
           backdrop === 'clear' && 'shadow-2xl shadow-ink/15',
           padding === 'none' && 'p-0',

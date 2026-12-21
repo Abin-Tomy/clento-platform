@@ -12,6 +12,9 @@ export function useTestEnv(): { heartbeatFile: string } {
     CACHE_REDIS_URL: 'redis://127.0.0.1:1',
     QUEUE_REDIS_URL: 'redis://127.0.0.1:2',
     WORKER_HEARTBEAT_FILE: heartbeatFile,
+    JWT_SECRET: 'local-only-test-jwt-secret-0123456789abcdef',
+    TOKEN_HASH_KEY: 'local-only-test-token-hash-key-0123456789',
+    TOTP_ENCRYPTION_KEY: 'local-only-test-totp-key-0123456789abcdef',
   });
   return { heartbeatFile };
 }

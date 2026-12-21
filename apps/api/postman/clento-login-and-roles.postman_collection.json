@@ -1,0 +1,2032 @@
+{
+  "info": {
+    "name": "Clento: Login and roles (local)",
+    "description": "Manual checks of the Login and roles API (docs/routes/login-and-roles.md) against the local API (npm run dev:api). Run the folders top to bottom. Tokens are saved into collection variables by each request's test script.\n\nOTP codes and invite links: the local API uses fake senders, so they appear in the terminal running npm run dev:api. Paste a code into the otpCode variable.\n\nAuthenticator: with autoTotp = true the collection works out the current code from the saved secret, the same code your phone app shows. A code works once: wait 30 seconds before signing in again.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:3001"
+    },
+    {
+      "key": "phone",
+      "value": "9876543210"
+    },
+    {
+      "key": "staffPhone",
+      "value": "9000012345"
+    },
+    {
+      "key": "otpCode",
+      "value": ""
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@clento.local"
+    },
+    {
+      "key": "adminPassword",
+      "value": "local-only-password-change-me"
+    },
+    {
+      "key": "autoTotp",
+      "value": "true"
+    },
+    {
+      "key": "totpSecret",
+      "value": ""
+    },
+    {
+      "key": "totpCode",
+      "value": ""
+    },
+    {
+      "key": "recoveryCode",
+      "value": ""
+    },
+    {
+      "key": "challengeToken",
+      "value": ""
+    },
+    {
+      "key": "customerAccessToken",
+      "value": ""
+    },
+    {
+      "key": "customerRefreshToken",
+      "value": ""
+    },
+    {
+      "key": "oldCustomerRefreshToken",
+      "value": ""
+    },
+    {
+      "key": "staffAccessToken",
+      "value": ""
+    },
+    {
+      "key": "staffRefreshToken",
+      "value": ""
+    },
+    {
+      "key": "adminAccessToken",
+      "value": ""
+    },
+    {
+      "key": "adminRefreshToken",
+      "value": ""
+    },
+    {
+      "key": "inviteId",
+      "value": ""
+    },
+    {
+      "key": "cityId",
+      "value": ""
+    },
+    {
+      "key": "inviteToken",
+      "value": ""
+    },
+    {
+      "key": "resetToken",
+      "value": ""
+    },
+    {
+      "key": "lastTotpCode",
+      "value": ""
+    },
+    {
+      "key": "customerSessionEndsAt",
+      "value": ""
+    },
+    {
+      "key": "adminSessionEndsAt",
+      "value": ""
+    },
+    {
+      "key": "previousSessionEndsAt",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Health",
+      "item": [
+        {
+          "name": "API and dependencies are up",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health/ready",
+              "host": ["{{baseUrl}}"],
+              "path": ["health", "ready"]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"postgres and both Redis up\", () => pm.expect(pm.response.json().checks).to.eql({ postgres: \"up\", cacheRedis: \"up\", queueRedis: \"up\" }));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "1. Customer app (phone OTP)",
+      "item": [
+        {
+          "name": "1. Send sign-in code",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/customer/auth/otp",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "customer", "auth", "otp"]
+            },
+            "description": "202. The code is printed in the API terminal: 'Sign-in code for +91******3210: 123456'. Copy it into the otpCode variable. One send per minute per phone.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"{{phone}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 202\", () => pm.response.to.have.status(202));",
+                  "console.log(\"Now copy the 6-digit code from the npm run dev:api terminal into the otpCode variable.\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. Verify code and sign in",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/customer/auth/otp/verify",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "customer", "auth", "otp", "verify"]
+            },
+            "description": "200 with the token pair and isNewUser (true at the first sign-in).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"{{phone}}\",\n  \"code\": \"{{otpCode}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "if (body.accessToken) {",
+                  "  pm.collectionVariables.set(\"customerAccessToken\", body.accessToken);",
+                  "  pm.collectionVariables.set(\"customerRefreshToken\", body.refreshToken);",
+                  "  pm.collectionVariables.set(\"customerSessionEndsAt\", body.refreshTokenExpiresAt);",
+                  "  const ahead = (iso) => (Date.parse(iso) - Date.now()) / 1000;",
+                  "  pm.test(\"access token lasts 15 minutes\", () => pm.expect(ahead(body.accessTokenExpiresAt)).to.be.within(880, 905));",
+                  "  console.log(\"customer session ends at\", body.refreshTokenExpiresAt, \"(\" + Math.round(ahead(body.refreshTokenExpiresAt) / 3600) + \" h from now)\");",
+                  "}",
+                  "",
+                  "pm.test(\"session lasts 2160 hours from now\", () => pm.expect((Date.parse(pm.response.json().refreshTokenExpiresAt) - Date.now()) / 3600000).to.be.within(2159.95, 2160.01));",
+                  "pm.test(\"tokens returned\", () => pm.expect(body.refreshToken).to.match(/^rt_/));",
+                  "console.log(\"isNewUser:\", body.isNewUser);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3. Who am I",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/customer/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "customer", "me"]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 200\", () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4. Change name and email",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/customer/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "customer", "me"]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ravi Kumar\",\n  \"email\": \"ravi@hotelgrand.in\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"saved\", () => pm.expect(pm.response.json().name).to.eql(\"Ravi Kumar\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5. Live cities",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/customer/cities",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "customer", "cities"]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Hyderabad is live\", () => pm.expect(pm.response.json().items[0].code).to.eql(\"hyderabad\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "6. Refresh (new pair, old refresh token retired)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/customer/auth/refresh",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "customer", "auth", "refresh"]
+            },
+            "description": "App sessions slide: each refresh moves the end to 90 days from now.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{customerRefreshToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"oldCustomerRefreshToken\", pm.collectionVariables.get(\"customerRefreshToken\"));",
+                  "pm.collectionVariables.set(\"previousSessionEndsAt\", pm.collectionVariables.get(\"customerSessionEndsAt\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "if (body.accessToken) {",
+                  "  pm.collectionVariables.set(\"customerAccessToken\", body.accessToken);",
+                  "  pm.collectionVariables.set(\"customerRefreshToken\", body.refreshToken);",
+                  "  pm.collectionVariables.set(\"customerSessionEndsAt\", body.refreshTokenExpiresAt);",
+                  "  const ahead = (iso) => (Date.parse(iso) - Date.now()) / 1000;",
+                  "  pm.test(\"access token lasts 15 minutes\", () => pm.expect(ahead(body.accessTokenExpiresAt)).to.be.within(880, 905));",
+                  "  console.log(\"customer session ends at\", body.refreshTokenExpiresAt, \"(\" + Math.round(ahead(body.refreshTokenExpiresAt) / 3600) + \" h from now)\");",
+                  "}",
+                  "",
+                  "pm.test(\"session lasts 2160 hours from now\", () => pm.expect((Date.parse(pm.response.json().refreshTokenExpiresAt) - Date.now()) / 3600000).to.be.within(2159.95, 2160.01));",
+                  "pm.test(\"app session moves forward on refresh\", () => pm.expect(Date.parse(body.refreshTokenExpiresAt)).to.be.at.least(Date.parse(pm.collectionVariables.get(\"previousSessionEndsAt\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "7. SECURITY: reuse the retired refresh token -> 401, session revoked",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/customer/auth/refresh",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "customer", "auth", "refresh"]
+            },
+            "description": "Using a copied (retired) refresh token ends the whole session, so step 8 fails too.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{oldCustomerRefreshToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"error code REFRESH_INVALID\", () => pm.expect(pm.response.json().error.code).to.eql(\"REFRESH_INVALID\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "8. SECURITY: the newest tokens stopped working too -> 401",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/customer/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "customer", "me"]
+            },
+            "description": "Sign in again (steps 1 and 2, after a minute) to carry on."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"error code UNAUTHENTICATED\", () => pm.expect(pm.response.json().error.code).to.eql(\"UNAUTHENTICATED\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "9. Log out (sign in again first)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/customer/auth/logout",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "customer", "auth", "logout"]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 204\", () => pm.response.to.have.status(204));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Staff app (phone OTP)",
+      "description": "First add a test staff user: npm run db:seed -w api -- --staff 9000012345",
+      "item": [
+        {
+          "name": "1. Send sign-in code (same answer for any number)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/staff/auth/otp",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "staff", "auth", "otp"]
+            },
+            "description": "A code is only sent (printed in the API terminal) if the number is an active staff user. Any other number gets the same 202 and no code.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"{{staffPhone}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 202\", () => pm.response.to.have.status(202));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. Verify code and sign in",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/staff/auth/otp/verify",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "staff", "auth", "otp", "verify"]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"{{staffPhone}}\",\n  \"code\": \"{{otpCode}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "if (body.accessToken) {",
+                  "  pm.collectionVariables.set(\"staffAccessToken\", body.accessToken);",
+                  "  pm.collectionVariables.set(\"staffRefreshToken\", body.refreshToken);",
+                  "  pm.collectionVariables.set(\"staffSessionEndsAt\", body.refreshTokenExpiresAt);",
+                  "  const ahead = (iso) => (Date.parse(iso) - Date.now()) / 1000;",
+                  "  pm.test(\"access token lasts 15 minutes\", () => pm.expect(ahead(body.accessTokenExpiresAt)).to.be.within(880, 905));",
+                  "  console.log(\"staff session ends at\", body.refreshTokenExpiresAt, \"(\" + Math.round(ahead(body.refreshTokenExpiresAt) / 3600) + \" h from now)\");",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3. Who am I",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{staffAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/staff/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "staff", "me"]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 200\", () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Admin sign-in (password + authenticator)",
+      "item": [
+        {
+          "name": "1. Password step",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/admin/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "admin", "auth", "login"]
+            },
+            "description": "Returns next = 'totp-setup' the first time (run 2, then 3), or 'totp' after that (run 4). The challenge lasts 5 minutes.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\",\n  \"remember\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set(\"challengeToken\", body.challengeToken);",
+                  "console.log(\"next:\", body.next, body.next === \"totp-setup\" ? \"-> run 2 and 3 (first sign-in)\" : \"-> run 4\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. First sign-in only: get the authenticator secret",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/admin/auth/totp/setup",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "admin", "auth", "totp", "setup"]
+            },
+            "description": "Optional: in your phone's authenticator app choose 'Enter a setup key' and type the secret from the response (or the Postman console). The collection also saves it to work out codes itself.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"challengeToken\": \"{{challengeToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set(\"totpSecret\", body.secret);",
+                  "console.log(\"Add this key to Google Authenticator / Authy ('Enter a setup key', time based):\", body.secret);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3. First sign-in only: confirm the authenticator (gets 10 recovery codes)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/admin/auth/totp/setup/confirm",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "admin", "auth", "totp", "setup", "confirm"]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"challengeToken\": \"{{challengeToken}}\",\n  \"code\": \"{{totpCode}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "if (pm.collectionVariables.get(\"autoTotp\") !== \"true\") return;",
+                  "const secret = pm.collectionVariables.get(\"totpSecret\");",
+                  "if (!secret) { console.warn(\"No totpSecret saved yet: run the setup request first, or type totpCode yourself.\"); return; }",
+                  "const alphabet = \"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567\";",
+                  "let bits = \"\";",
+                  "for (const c of secret.replace(/=+$/, \"\").toUpperCase()) {",
+                  "  const v = alphabet.indexOf(c);",
+                  "  if (v >= 0) bits += v.toString(2).padStart(5, \"0\");",
+                  "}",
+                  "let keyHex = \"\";",
+                  "for (let i = 0; i + 8 <= bits.length; i += 8) keyHex += parseInt(bits.substr(i, 8), 2).toString(16).padStart(2, \"0\");",
+                  "const counter = Math.floor(Date.now() / 1000 / 30).toString(16).padStart(16, \"0\");",
+                  "const h = CryptoJS.HmacSHA1(CryptoJS.enc.Hex.parse(counter), CryptoJS.enc.Hex.parse(keyHex)).toString();",
+                  "const offset = parseInt(h.slice(-1), 16);",
+                  "const code = (parseInt(h.substr(offset * 2, 8), 16) & 0x7fffffff) % 1000000;",
+                  "pm.collectionVariables.set(\"totpCode\", String(code).padStart(6, \"0\"));",
+                  "})();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "if (body.accessToken) {",
+                  "  pm.collectionVariables.set(\"adminAccessToken\", body.accessToken);",
+                  "  pm.collectionVariables.set(\"adminRefreshToken\", body.refreshToken);",
+                  "  pm.collectionVariables.set(\"adminSessionEndsAt\", body.refreshTokenExpiresAt);",
+                  "  const ahead = (iso) => (Date.parse(iso) - Date.now()) / 1000;",
+                  "  pm.test(\"access token lasts 15 minutes\", () => pm.expect(ahead(body.accessTokenExpiresAt)).to.be.within(880, 905));",
+                  "  console.log(\"admin session ends at\", body.refreshTokenExpiresAt, \"(\" + Math.round(ahead(body.refreshTokenExpiresAt) / 3600) + \" h from now)\");",
+                  "}",
+                  "",
+                  "pm.test(\"session lasts 12 hours from now\", () => pm.expect((Date.parse(pm.response.json().refreshTokenExpiresAt) - Date.now()) / 3600000).to.be.within(11.95, 12.01));",
+                  "pm.collectionVariables.set(\"lastTotpCode\", pm.collectionVariables.get(\"totpCode\"));",
+                  "pm.collectionVariables.set(\"recoveryCode\", body.recoveryCodes[0]);",
+                  "pm.test(\"10 recovery codes\", () => pm.expect(body.recoveryCodes).to.have.length(10));",
+                  "console.log(\"Recovery codes (shown once):\", body.recoveryCodes.join(\", \"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4. Later sign-ins: authenticator code",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/admin/auth/totp",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "admin", "auth", "totp"]
+            },
+            "description": "Run 1 first. A code works once: if you signed in less than 30 seconds ago, wait for the next code. The session lasts 12 hours (7 days if step 1 sent remember: true; the 12-hour check then fails, which is expected).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"challengeToken\": \"{{challengeToken}}\",\n  \"code\": \"{{totpCode}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "if (pm.collectionVariables.get(\"autoTotp\") !== \"true\") return;",
+                  "const secret = pm.collectionVariables.get(\"totpSecret\");",
+                  "if (!secret) { console.warn(\"No totpSecret saved yet: run the setup request first, or type totpCode yourself.\"); return; }",
+                  "const alphabet = \"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567\";",
+                  "let bits = \"\";",
+                  "for (const c of secret.replace(/=+$/, \"\").toUpperCase()) {",
+                  "  const v = alphabet.indexOf(c);",
+                  "  if (v >= 0) bits += v.toString(2).padStart(5, \"0\");",
+                  "}",
+                  "let keyHex = \"\";",
+                  "for (let i = 0; i + 8 <= bits.length; i += 8) keyHex += parseInt(bits.substr(i, 8), 2).toString(16).padStart(2, \"0\");",
+                  "const counter = Math.floor(Date.now() / 1000 / 30).toString(16).padStart(16, \"0\");",
+                  "const h = CryptoJS.HmacSHA1(CryptoJS.enc.Hex.parse(counter), CryptoJS.enc.Hex.parse(keyHex)).toString();",
+                  "const offset = parseInt(h.slice(-1), 16);",
+                  "const code = (parseInt(h.substr(offset * 2, 8), 16) & 0x7fffffff) % 1000000;",
+                  "pm.collectionVariables.set(\"totpCode\", String(code).padStart(6, \"0\"));",
+                  "})();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "if (body.accessToken) {",
+                  "  pm.collectionVariables.set(\"adminAccessToken\", body.accessToken);",
+                  "  pm.collectionVariables.set(\"adminRefreshToken\", body.refreshToken);",
+                  "  pm.collectionVariables.set(\"adminSessionEndsAt\", body.refreshTokenExpiresAt);",
+                  "  const ahead = (iso) => (Date.parse(iso) - Date.now()) / 1000;",
+                  "  pm.test(\"access token lasts 15 minutes\", () => pm.expect(ahead(body.accessTokenExpiresAt)).to.be.within(880, 905));",
+                  "  console.log(\"admin session ends at\", body.refreshTokenExpiresAt, \"(\" + Math.round(ahead(body.refreshTokenExpiresAt) / 3600) + \" h from now)\");",
+                  "}",
+                  "",
+                  "pm.test(\"session lasts 12 hours from now\", () => pm.expect((Date.parse(pm.response.json().refreshTokenExpiresAt) - Date.now()) / 3600000).to.be.within(11.95, 12.01));",
+                  "pm.collectionVariables.set(\"lastTotpCode\", pm.collectionVariables.get(\"totpCode\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5. Or: a recovery code (each works once)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/admin/auth/totp",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "admin", "auth", "totp"]
+            },
+            "description": "Run 1 first. Uses the first recovery code saved by step 3; running it twice gives TOTP_INVALID.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"challengeToken\": \"{{challengeToken}}\",\n  \"recoveryCode\": \"{{recoveryCode}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "if (body.accessToken) {",
+                  "  pm.collectionVariables.set(\"adminAccessToken\", body.accessToken);",
+                  "  pm.collectionVariables.set(\"adminRefreshToken\", body.refreshToken);",
+                  "  pm.collectionVariables.set(\"adminSessionEndsAt\", body.refreshTokenExpiresAt);",
+                  "  const ahead = (iso) => (Date.parse(iso) - Date.now()) / 1000;",
+                  "  pm.test(\"access token lasts 15 minutes\", () => pm.expect(ahead(body.accessTokenExpiresAt)).to.be.within(880, 905));",
+                  "  console.log(\"admin session ends at\", body.refreshTokenExpiresAt, \"(\" + Math.round(ahead(body.refreshTokenExpiresAt) / 3600) + \" h from now)\");",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "6. Who am I (role, permissions, cities)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/admin/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "admin", "me"]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 200\", () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "7. Refresh (does not extend an admin session)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/admin/auth/refresh",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "admin", "auth", "refresh"]
+            },
+            "description": "Admin sessions end 12 hours (7 days with remember) after sign-in; refreshing never moves the end.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{adminRefreshToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"previousSessionEndsAt\", pm.collectionVariables.get(\"adminSessionEndsAt\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "if (body.accessToken) {",
+                  "  pm.collectionVariables.set(\"adminAccessToken\", body.accessToken);",
+                  "  pm.collectionVariables.set(\"adminRefreshToken\", body.refreshToken);",
+                  "  pm.collectionVariables.set(\"adminSessionEndsAt\", body.refreshTokenExpiresAt);",
+                  "  const ahead = (iso) => (Date.parse(iso) - Date.now()) / 1000;",
+                  "  pm.test(\"access token lasts 15 minutes\", () => pm.expect(ahead(body.accessTokenExpiresAt)).to.be.within(880, 905));",
+                  "  console.log(\"admin session ends at\", body.refreshTokenExpiresAt, \"(\" + Math.round(ahead(body.refreshTokenExpiresAt) / 3600) + \" h from now)\");",
+                  "}",
+                  "",
+                  "pm.test(\"admin session end unchanged by refresh\", () => pm.expect(body.refreshTokenExpiresAt).to.eql(pm.collectionVariables.get(\"previousSessionEndsAt\")));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Settings (admin)",
+      "item": [
+        {
+          "name": "1. Team list",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/admin/team?page=1&pageSize=25",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "admin", "team"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "25"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 200\", () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. Invite a team member",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/admin/team/invites",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "admin", "team", "invites"]
+            },
+            "description": "201. The invite email (with its link) is printed in the API terminal. Running it twice gives EMAIL_TAKEN.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"venu@clento.local\",\n  \"role\": \"store\",\n  \"allCities\": true,\n  \"cityIds\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"inviteId\", pm.response.json().id);",
+                  "console.log(\"The invite link is printed in the API terminal.\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3. Resend the invite",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/admin/team/invites/{{inviteId}}/resend",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "admin", "team", "invites", "{{inviteId}}", "resend"]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 204\", () => pm.response.to.have.status(204));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4. Cancel the invite",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/admin/team/invites/{{inviteId}}/cancel",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "admin", "team", "invites", "{{inviteId}}", "cancel"]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 204\", () => pm.response.to.have.status(204));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5. Permissions matrix",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/admin/roles/permissions",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "admin", "roles", "permissions"]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 200\", () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "6. RULE: owners must keep Settings -> 409 PERMISSION_LOCKED",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/admin/roles/permissions",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "admin", "roles", "permissions"]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roles\": \"replaced by the pre-request script\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Read the live matrix, switch owner.settings off, and send it.",
+                  "pm.sendRequest({",
+                  "  url: pm.collectionVariables.get(\"baseUrl\") + \"/v1/admin/roles/permissions\",",
+                  "  header: { Authorization: \"Bearer \" + pm.collectionVariables.get(\"adminAccessToken\") },",
+                  "}, (err, res) => {",
+                  "  const matrix = res.json();",
+                  "  matrix.roles.owner.settings = false;",
+                  "  pm.request.body.update(JSON.stringify(matrix));",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"error code PERMISSION_LOCKED\", () => pm.expect(pm.response.json().error.code).to.eql(\"PERMISSION_LOCKED\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "7. Cities",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/admin/cities",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "admin", "cities"]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 200\", () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "8. Add a planned city",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/admin/cities",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "admin", "cities"]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"bengaluru\",\n  \"name\": \"Bengaluru\",\n  \"status\": \"planned\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201, or 409 CITY_CODE_TAKEN if it exists\", () => pm.expect([201, 409]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "9. Audit log (newest first)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/admin/audit-log?page=1&pageSize=25",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "admin", "audit-log"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "25"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 200\", () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10. Log out",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/admin/auth/logout",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "admin", "auth", "logout"]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 204\", () => pm.response.to.have.status(204));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Security checks",
+      "item": [
+        {
+          "name": "No token -> 401",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/admin/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "admin", "me"]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"error code UNAUTHENTICATED\", () => pm.expect(pm.response.json().error.code).to.eql(\"UNAUTHENTICATED\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Garbage token -> 401",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/admin/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "admin", "me"]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({ key: \"Authorization\", value: \"Bearer not.a.token\" });"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 401\", () => pm.response.to.have.status(401));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Customer token on an admin route -> 403",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/admin/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "admin", "me"]
+            },
+            "description": "Needs a signed-in customer (folder 1, steps 1-2)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"error code FORBIDDEN\", () => pm.expect(pm.response.json().error.code).to.eql(\"FORBIDDEN\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown email and wrong password look the same -> 401",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/admin/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "admin", "auth", "login"]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"nobody@clento.local\",\n  \"password\": \"wrong password here\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"error code INVALID_CREDENTIALS\", () => pm.expect(pm.response.json().error.code).to.eql(\"INVALID_CREDENTIALS\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lockout: send this 6 times -> 429 SIGN_IN_LOCKED on the 6th",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/admin/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "admin", "auth", "login"]
+            },
+            "description": "Uses a made-up email so your real admin is not locked. The lock lasts 15 minutes.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"lockout-test@clento.local\",\n  \"password\": \"wrong password here\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"401, then 429 after five failures\", () => pm.expect([401, 429]).to.include(pm.response.code));",
+                  "if (pm.response.code === 429) console.log(\"Locked. Retry-After:\", pm.response.headers.get(\"Retry-After\"), \"seconds\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Weak password on reset is refused (no email needed) -> 404 for a bad link",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/admin/auth/password-reset/confirm",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "admin", "auth", "password-reset", "confirm"]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"rst_made_up\",\n  \"password\": \"short\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"refused\", () => pm.expect([400, 404]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6. Expiry and time limits",
+      "description": "Each request says what to do first: wait, or fast-forward with the local helper (npm run time-travel -w api -- <command>). Run the helper in a second terminal, never in the one running npm run dev:api. See apps/api/postman/TEST_CASES.md.",
+      "item": [
+        {
+          "name": "E1. Code lifetime: 5 minutes, resend after 60 s",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/customer/auth/otp",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "customer", "auth", "otp"]
+            },
+            "description": "If you get 429, a send in the last minute is still counting: wait a minute or run: npm run time-travel -w api -- unlock <phone>",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"{{phone}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 202\", () => pm.response.to.have.status(202));",
+                  "pm.test(\"expires in 300 s, resend after 60 s\", () => pm.expect(pm.response.json()).to.eql({ resendAfterSeconds: 60, expiresInSeconds: 300 }));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "E2. Resend at once -> 429 with Retry-After of at most 60 s",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/customer/auth/otp",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "customer", "auth", "otp"]
+            },
+            "description": "Send straight after E1.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"{{phone}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 429\", () => pm.response.to.have.status(429));",
+                  "pm.test(\"error code OTP_RATE_LIMITED\", () => pm.expect(pm.response.json().error.code).to.eql(\"OTP_RATE_LIMITED\"));",
+                  "pm.test(\"Retry-After 1..60 s\", () => pm.expect(Number(pm.response.headers.get(\"Retry-After\"))).to.be.within(1, 60));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "E3. Wait 61 s, then resend -> 202",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/customer/auth/otp",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "customer", "auth", "otp"]
+            },
+            "description": "The pre-request script waits 61 seconds, then sends. If Postman times out first, raise the request timeout in Settings, or simply wait a minute and send.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"{{phone}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["setTimeout(() => {}, 61000);"]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 202\", () => pm.response.to.have.status(202));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "E4. Code used after it expired -> 401 OTP_EXPIRED",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/customer/auth/otp/verify",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "customer", "auth", "otp", "verify"]
+            },
+            "description": "Put the code from E3 into otpCode. Then wait 5 minutes, or run: npm run time-travel -w api -- otp <phone>. Then send.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"{{phone}}\",\n  \"code\": \"{{otpCode}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"error code OTP_EXPIRED\", () => pm.expect(pm.response.json().error.code).to.eql(\"OTP_EXPIRED\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "E5. Access token after 15 minutes -> 401 UNAUTHENTICATED",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/customer/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "customer", "me"]
+            },
+            "description": "Sign in as a customer (folder 1), wait 15 minutes, then send. Faster: set ACCESS_TOKEN_TTL_SECONDS=60 in apps/api/.env, restart npm run dev:api, sign in, wait 65 s; put it back afterwards. The refresh token still works (folder 1 step 6)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"error code UNAUTHENTICATED\", () => pm.expect(pm.response.json().error.code).to.eql(\"UNAUTHENTICATED\"));",
+                  "pm.test(\"WWW-Authenticate: Bearer\", () => pm.expect(pm.response.headers.get(\"WWW-Authenticate\")).to.eql(\"Bearer\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "E6. Session at its end (90 days app, 12 h admin) -> refresh 401 REFRESH_INVALID",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/customer/auth/refresh",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "customer", "auth", "refresh"]
+            },
+            "description": "Sign in as a customer, then fast-forward the session to its end: npm run time-travel -w api -- session <phone>. See the end time first with: npm run time-travel -w api -- status <phone>",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{customerRefreshToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"error code REFRESH_INVALID\", () => pm.expect(pm.response.json().error.code).to.eql(\"REFRESH_INVALID\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "E7. Admin challenge after 5 minutes -> 401 CHALLENGE_INVALID",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/admin/auth/totp",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "admin", "auth", "totp"]
+            },
+            "description": "Run folder 3 step 1 (login), then wait 5 minutes or run: npm run time-travel -w api -- challenge admin@clento.local. Then send.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"challengeToken\": \"{{challengeToken}}\",\n  \"code\": \"{{totpCode}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "if (pm.collectionVariables.get(\"autoTotp\") !== \"true\") return;",
+                  "const secret = pm.collectionVariables.get(\"totpSecret\");",
+                  "if (!secret) { console.warn(\"No totpSecret saved yet: run the setup request first, or type totpCode yourself.\"); return; }",
+                  "const alphabet = \"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567\";",
+                  "let bits = \"\";",
+                  "for (const c of secret.replace(/=+$/, \"\").toUpperCase()) {",
+                  "  const v = alphabet.indexOf(c);",
+                  "  if (v >= 0) bits += v.toString(2).padStart(5, \"0\");",
+                  "}",
+                  "let keyHex = \"\";",
+                  "for (let i = 0; i + 8 <= bits.length; i += 8) keyHex += parseInt(bits.substr(i, 8), 2).toString(16).padStart(2, \"0\");",
+                  "const counter = Math.floor(Date.now() / 1000 / 30).toString(16).padStart(16, \"0\");",
+                  "const h = CryptoJS.HmacSHA1(CryptoJS.enc.Hex.parse(counter), CryptoJS.enc.Hex.parse(keyHex)).toString();",
+                  "const offset = parseInt(h.slice(-1), 16);",
+                  "const code = (parseInt(h.substr(offset * 2, 8), 16) & 0x7fffffff) % 1000000;",
+                  "pm.collectionVariables.set(\"totpCode\", String(code).padStart(6, \"0\"));",
+                  "})();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"error code CHALLENGE_INVALID\", () => pm.expect(pm.response.json().error.code).to.eql(\"CHALLENGE_INVALID\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "E8. Authenticator code used twice -> 401 TOTP_INVALID",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/admin/auth/totp",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "admin", "auth", "totp"]
+            },
+            "description": "Sign in with folder 3 steps 1 and 4. Within 30 seconds run step 1 again, then send this: it reuses the code that just worked.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"challengeToken\": \"{{challengeToken}}\",\n  \"code\": \"{{lastTotpCode}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"error code TOTP_INVALID\", () => pm.expect(pm.response.json().error.code).to.eql(\"TOTP_INVALID\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "E9. Invite after 7 days -> 404 INVITE_INVALID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/admin/auth/invites/{{inviteToken}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "admin", "auth", "invites", "{{inviteToken}}"]
+            },
+            "description": "Invite someone (folder 4 step 2) and copy the value after token= in the link the API prints into inviteToken. Send once (200 while valid), run: npm run time-travel -w api -- invite <their email>, and send again (404)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"error code INVITE_INVALID\", () => pm.expect(pm.response.json().error.code).to.eql(\"INVITE_INVALID\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "E10. Ask for a reset link (3 per hour per email)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/admin/auth/password-reset",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "admin", "auth", "password-reset"]
+            },
+            "description": "Always 202. The link is printed in the API terminal. A 4th request within the hour gives 429 RESET_RATE_LIMITED; clear it with: npm run time-travel -w api -- unlock <email>",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 202\", () => pm.response.to.have.status(202));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "E11. Reset link after 30 minutes -> 404 RESET_INVALID",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/admin/auth/password-reset/confirm",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "admin", "auth", "password-reset", "confirm"]
+            },
+            "description": "Copy the value after token= from E10's link into resetToken. Wait 30 minutes or run: npm run time-travel -w api -- reset admin@clento.local. Then send. (Sent while still valid, it changes the password and ends every session.)",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{resetToken}}\",\n  \"password\": \"a brand new long password\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"error code RESET_INVALID\", () => pm.expect(pm.response.json().error.code).to.eql(\"RESET_INVALID\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "E12. Lockout ends after 15 minutes -> 401 again, not 429",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/admin/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "admin", "auth", "login"]
+            },
+            "description": "After the lockout request in folder 5 gave 429, wait 15 minutes (or run: npm run time-travel -w api -- unlock lockout-test@clento.local) and send this.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"lockout-test@clento.local\",\n  \"password\": \"wrong password here\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"401, not 429: the lock has ended\", () => pm.expect(pm.response.code).to.eql(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
