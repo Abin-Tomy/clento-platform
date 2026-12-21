@@ -21,6 +21,9 @@ Object.assign(process.env, {
   DATABASE_URL: 'postgresql://openapi:openapi@127.0.0.1:1/openapi',
   CACHE_REDIS_URL: 'redis://127.0.0.1:1',
   QUEUE_REDIS_URL: 'redis://127.0.0.1:2',
+  JWT_SECRET: 'local-only-openapi-jwt-secret-000000000000',
+  TOKEN_HASH_KEY: 'local-only-openapi-token-hash-key-0000000',
+  TOTP_ENCRYPTION_KEY: 'local-only-openapi-totp-key-000000000000',
 });
 
 // dist/openapi.js -> apps/api/openapi.json

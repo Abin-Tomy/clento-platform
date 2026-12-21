@@ -26,6 +26,8 @@ const CODE_PATTERN = /^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*$/;
  * Throw this from a controller or service for an error the caller should see:
  * `throw new ApiError(HttpStatus.CONFLICT, 'STOCK_UNAVAILABLE', 'Only 4 units are available.')`.
  * Any other exception becomes a generic 500 with its details kept in the logs.
+ *
+ * `headers` are added to the response, for example `{ 'Retry-After': '60' }` on a 429.
  */
 export class ApiError extends HttpException {
   constructor(
@@ -33,6 +35,7 @@ export class ApiError extends HttpException {
     readonly code: string,
     message: string,
     readonly fields?: FieldError[],
+    readonly headers?: Readonly<Record<string, string>>,
   ) {
     super(message, status);
     if (!CODE_PATTERN.test(code)) {

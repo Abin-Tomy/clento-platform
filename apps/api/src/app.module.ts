@@ -3,6 +3,7 @@ import { ConfigModule } from './common/config/config.module.js';
 import { HealthModule } from './common/health/health.module.js';
 import { LoggingModule } from './common/logging/logging.module.js';
 import { CacheRedisModule, QueueRedisModule } from './common/redis/redis.module.js';
+import { AuthModule } from './modules/auth/auth.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 
 /**
@@ -17,7 +18,8 @@ import { PrismaModule } from './prisma/prisma.module.js';
     CacheRedisModule,
     QueueRedisModule,
     HealthModule,
-    // Business modules go here, e.g. BookingsModule.
+    // Business modules. AuthModule first: it registers the global AuthGuard.
+    AuthModule,
   ],
 })
 export class AppModule {}

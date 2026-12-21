@@ -7,6 +7,59 @@ export type AppEnv = (typeof APP_ENVS)[number];
 export const LOG_LEVELS = ['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'] as const;
 export type LogLevel = (typeof LOG_LEVELS)[number];
 
+/** How sign-in codes are sent. `fake` logs the code (local only) or keeps it for tests. */
+export const SMS_SENDERS = ['fake'] as const;
+export type SmsSenderKind = (typeof SMS_SENDERS)[number];
+
+/**
+ * How invite and password-reset emails are sent. `fake` logs the link (local only). `smtp` sends
+ * through an SMTP server: Gmail with an app password while testing, Amazon SES's SMTP endpoint
+ * later (route list, question 7).
+ */
+export const EMAIL_SENDERS = ['fake', 'smtp'] as const;
+export type EmailSenderKind = (typeof EMAIL_SENDERS)[number];
+
+/** The SMTP server for EMAIL_SENDER=smtp. */
+export interface SmtpConfig {
+  host: string;
+  port: number;
+  /** TLS from the start (port 465). Otherwise STARTTLS is required (port 587). */
+  secure: boolean;
+  user: string;
+  password: string;
+  /** The From header, such as `Clento <someone@gmail.com>`. */
+  from: string;
+}
+
+/**
+ * Placeholder secrets in .env.example start with this. They work on a developer's machine and in
+ * tests, and are refused on staging and production.
+ */
+export const LOCAL_ONLY_SECRET_PREFIX = 'local-only-';
+
+/** Login and roles settings (docs/routes/login-and-roles.md). */
+export interface AuthConfig {
+  /** Signs access tokens (HS256). At least 32 characters. */
+  jwtSecret: string;
+  /** Keys the HMAC that stores codes and tokens (OTP, refresh, invite, reset, recovery). */
+  tokenHashKey: string;
+  /** Encrypts authenticator secrets (AES-256-GCM, key derived with SHA-256). */
+  totpEncryptionKey: string;
+  accessTokenTtlSeconds: number;
+  /** Customer and staff app sessions last this long from the last refresh. */
+  appSessionDays: number;
+  /** Admin sessions last this long from sign-in... */
+  adminSessionHours: number;
+  /** ...or this long with Remember me. */
+  adminRememberDays: number;
+  smsSender: SmsSenderKind;
+  emailSender: EmailSenderKind;
+  /** Set when emailSender is `smtp`, null otherwise. */
+  smtp: SmtpConfig | null;
+  /** Base URL of the dashboard, for links in invite and reset emails. */
+  dashboardUrl: string;
+}
+
 /** Settings shared by the HTTP API (main.ts) and the workers (worker.ts). */
 export interface AppConfig {
   appEnv: AppEnv;
@@ -22,6 +75,7 @@ export interface AppConfig {
   workerHeartbeatFile: string;
   /** How often the worker touches the heartbeat file, in milliseconds. */
   workerHeartbeatIntervalMs: number;
+  auth: AuthConfig;
 }
 
 export class ConfigError extends Error {
@@ -71,8 +125,14 @@ export function loadConfig(env: Env): AppConfig {
     return Number(value);
   };
 
-  const url = (name: string, protocols: readonly string[]): string => {
+  const secret = (name: string): string => {
     const value = required(name);
+    if (value !== '' && value.length < 32) problems.push(`${name} must be at least 32 characters`);
+    return value;
+  };
+
+  const url = (name: string, protocols: readonly string[], fallback?: string): string => {
+    const value = fallback === undefined ? required(name) : (text(name) ?? fallback);
     if (value === '') return value;
     let protocol: string;
     try {
@@ -87,6 +147,30 @@ export function loadConfig(env: Env): AppConfig {
     return value;
   };
 
+  const emailSender = oneOf('EMAIL_SENDER', EMAIL_SENDERS, 'fake');
+
+  const smtp = (): SmtpConfig | null => {
+    if (emailSender !== 'smtp') return null;
+    const port = integer('SMTP_PORT', 587, 1, 65_535);
+    const secureText = text('SMTP_SECURE');
+    if (secureText !== undefined && secureText !== 'true' && secureText !== 'false') {
+      problems.push('SMTP_SECURE must be true or false');
+    }
+    const from = required('EMAIL_FROM');
+    if (from !== '' && !/[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+/.test(from)) {
+      problems.push('EMAIL_FROM must hold an email address, such as Clento <someone@gmail.com>');
+    }
+    return {
+      host: required('SMTP_HOST'),
+      port,
+      secure: secureText === undefined ? port === 465 : secureText === 'true',
+      user: required('SMTP_USER'),
+      // Gmail shows app passwords in groups of four with spaces; the spaces are not part of it.
+      password: (env.SMTP_PASSWORD ?? '').replace(/\s/g, ''),
+      from,
+    };
+  };
+
   const config: AppConfig = {
     appEnv: oneOf('APP_ENV', APP_ENVS, 'local'),
     port: integer('PORT', 3001, 1, 65_535),
@@ -96,18 +180,84 @@ export function loadConfig(env: Env): AppConfig {
     queueRedisUrl: url('QUEUE_REDIS_URL', ['redis:', 'rediss:']),
     workerHeartbeatFile: text('WORKER_HEARTBEAT_FILE') ?? join(tmpdir(), 'clento-worker-heartbeat'),
     workerHeartbeatIntervalMs: integer('WORKER_HEARTBEAT_INTERVAL_MS', 10_000, 1_000, 60_000),
+    auth: {
+      jwtSecret: secret('JWT_SECRET'),
+      tokenHashKey: secret('TOKEN_HASH_KEY'),
+      totpEncryptionKey: secret('TOTP_ENCRYPTION_KEY'),
+      accessTokenTtlSeconds: integer('ACCESS_TOKEN_TTL_SECONDS', 900, 60, 3_600),
+      appSessionDays: integer('APP_SESSION_DAYS', 90, 1, 365),
+      adminSessionHours: integer('ADMIN_SESSION_HOURS', 12, 1, 24),
+      adminRememberDays: integer('ADMIN_REMEMBER_DAYS', 7, 1, 30),
+      smsSender: oneOf('SMS_SENDER', SMS_SENDERS, 'fake'),
+      emailSender,
+      smtp: smtp(),
+      dashboardUrl: url('DASHBOARD_URL', ['http:', 'https:'], 'http://localhost:3000'),
+    },
   };
 
+  const onAws = config.appEnv === 'staging' || config.appEnv === 'production';
+  const { auth } = config;
+  const secrets: [string, string][] = [
+    ['JWT_SECRET', auth.jwtSecret],
+    ['TOKEN_HASH_KEY', auth.tokenHashKey],
+    ['TOTP_ENCRYPTION_KEY', auth.totpEncryptionKey],
+  ];
+  if (onAws) {
+    for (const [name, value] of secrets) {
+      if (value.startsWith(LOCAL_ONLY_SECRET_PREFIX)) {
+        problems.push(`${name} is the local placeholder; set a real secret`);
+      }
+    }
+  }
   if (
-    config.cacheRedisUrl !== '' &&
-    config.cacheRedisUrl === config.queueRedisUrl &&
-    (config.appEnv === 'staging' || config.appEnv === 'production')
+    new Set(secrets.map(([, v]) => v).filter((v) => v !== '')).size <
+    secrets.filter(([, v]) => v !== '').length
   ) {
+    problems.push('JWT_SECRET, TOKEN_HASH_KEY and TOTP_ENCRYPTION_KEY must all be different');
+  }
+  if (auth.smtp && auth.smtp.password === '') problems.push('SMTP_PASSWORD is required');
+
+  if (config.appEnv === 'production') {
+    if (auth.smsSender === 'fake') problems.push('SMS_SENDER=fake is not allowed in production');
+    if (auth.emailSender === 'fake')
+      problems.push('EMAIL_SENDER=fake is not allowed in production');
+  }
+
+  if (config.cacheRedisUrl !== '' && config.cacheRedisUrl === config.queueRedisUrl && onAws) {
     problems.push(
       'CACHE_REDIS_URL and QUEUE_REDIS_URL must point at different Redis instances (docs/decisions/0003, rule 6)',
     );
   }
 
+  if (problems.length > 0) throw new ConfigError(problems);
+  return config;
+}
+
+/** Settings read only by the seed command (src/seed.ts), never by the API or the workers. */
+export interface SeedConfig {
+  superAdminEmail: string;
+  superAdminName: string;
+  superAdminPassword: string;
+}
+
+export function loadSeedConfig(env: Env, appEnv: AppEnv): SeedConfig {
+  const problems: string[] = [];
+  const value = (name: string) => env[name]?.trim() ?? '';
+  const config: SeedConfig = {
+    superAdminEmail: value('SEED_SUPER_ADMIN_EMAIL').toLowerCase(),
+    superAdminName: value('SEED_SUPER_ADMIN_NAME') || 'Super Admin',
+    superAdminPassword: env.SEED_SUPER_ADMIN_PASSWORD ?? '',
+  };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(config.superAdminEmail)) {
+    problems.push('SEED_SUPER_ADMIN_EMAIL must be an email address');
+  }
+  if (config.superAdminPassword === '') problems.push('SEED_SUPER_ADMIN_PASSWORD is required');
+  if (
+    (appEnv === 'staging' || appEnv === 'production') &&
+    config.superAdminPassword.startsWith(LOCAL_ONLY_SECRET_PREFIX)
+  ) {
+    problems.push('SEED_SUPER_ADMIN_PASSWORD is the local placeholder; set a real one');
+  }
   if (problems.length > 0) throw new ConfigError(problems);
   return config;
 }

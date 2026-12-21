@@ -68,7 +68,7 @@ clento-platform/
 │   └── staff/           Staff app. Expo, builds Android and iOS                   (README only)
 ├── packages/
 │   ├── shared/          @clento/shared: money and time helpers, constants         (started)
-│   └── api-client/      @clento/api-client: generated from the OpenAPI file       (planned)
+│   └── api-client/      @clento/api-client: generated from the OpenAPI file       (started)
 ├── infra/terraform/     bootstrap, modules, envs: staging, production, recovery   (planned)
 ├── tsconfig.base.json   Strict settings every workspace extends                   (exists)
 ├── docs/                Project documents

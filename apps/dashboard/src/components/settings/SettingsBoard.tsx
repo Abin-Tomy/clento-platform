@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import type { Icon } from '@phosphor-icons/react';
 import {
   Bell,
@@ -19,6 +20,7 @@ import { Card } from '@/components/ui/Card';
 import { Modal } from '@/components/ui/Modal';
 import { useToast } from '@/components/ui/Toast';
 import { cn } from '@/lib/cn';
+import { savePermissions } from '@/lib/data/actions/settings';
 import {
   SETTINGS_TABS,
   SETTINGS_TAB_LABELS,
@@ -26,7 +28,13 @@ import {
   type SettingsTab,
 } from '@/lib/data/teamRules';
 import { FOCUS_RING } from '@/lib/ui';
-import type { AssignableRole, PermissionArea, RolePermissions, SettingsData } from '@/types/team';
+import type {
+  AssignableRole,
+  City,
+  PermissionArea,
+  RolePermissions,
+  SettingsData,
+} from '@/types/team';
 import { CitiesCard } from './CitiesCard';
 import { PermissionsCard } from './PermissionsCard';
 import { PlannedSection } from './PlannedSection';
@@ -46,9 +54,6 @@ const TAB_ICONS: Record<SettingsTab, Icon> = {
 const ROW_H = 40;
 const ROW_GAP = 4;
 
-/** Saving permissions takes about this long (mock: nothing is sent). */
-const SAVE_MS = 400;
-
 const PATH = '/settings';
 /** The default tab stays out of the URL. */
 const hrefFor = (tab: SettingsTab) => (tab === 'team' ? PATH : `${PATH}?tab=${tab}`);
@@ -64,12 +69,15 @@ function samePermissions(a: RolePermissions, b: RolePermissions): boolean {
 }
 
 /*
- * Settings (18). Team, permissions and their unsaved edits live here, above the tabs, so moving
- * between tabs keeps them. Nothing is sent anywhere: a reload restores the mock data.
+ * Settings (18). Team, permissions, cities and unsaved permission edits live here, above the
+ * tabs, so moving between tabs keeps them. Changes go through src/lib/data/actions/settings.ts:
+ * to the API with CLENTO_API_URL set; in mock mode a reload restores the mock data.
  */
 export function SettingsBoard({ data, tab }: { data: SettingsData; tab: SettingsTab }) {
   const { toast } = useToast();
+  const router = useRouter();
   const [team, setTeam] = useState(data.team);
+  const [cities, setCities] = useState(data.cities);
   const [saved, setSaved] = useState(data.permissions);
   const [draft, setDraft] = useState(data.permissions);
   const [saving, setSaving] = useState(false);
@@ -77,18 +85,32 @@ export function SettingsBoard({ data, tab }: { data: SettingsData; tab: Settings
   const dirty = !samePermissions(saved, draft);
   useBeforeUnload(dirty);
 
+  /** A new city: listed here at once; the refresh brings it to the topbar city switcher. */
+  function cityAdded(city: City) {
+    setCities((list) => [...list, city]);
+    router.refresh();
+  }
+
   function toggle(role: AssignableRole, area: PermissionArea) {
     setDraft((d) => ({ ...d, [role]: { ...d[role], [area]: !d[role][area] } }));
   }
 
-  function save() {
+  async function save() {
     if (saving || !dirty) return;
     setSaving(true);
-    setTimeout(() => {
-      setSaved(draft);
-      setSaving(false);
-      toast({ title: 'Permissions saved', description: 'New sign-ins use the updated roles.' });
-    }, SAVE_MS);
+    const result = await savePermissions(draft);
+    setSaving(false);
+    if (!result.ok) {
+      toast({ title: 'Permissions not saved', description: result.error, variant: 'error' });
+      return;
+    }
+    setSaved(result.value);
+    setDraft(result.value);
+    // Permissions are read on every request (route list, question 4), not kept in the token.
+    toast({
+      title: 'Permissions saved',
+      description: 'They apply straight away, including to people signed in now.',
+    });
   }
 
   const team3 = tab === 'team';
@@ -153,16 +175,16 @@ export function SettingsBoard({ data, tab }: { data: SettingsData; tab: Settings
           {tab === 'team' ? (
             <>
               <div key="team" className="pane-enter grid min-w-0 gap-[23px]">
-                <TeamCard team={team} cities={data.cities} onChange={setTeam} />
+                <TeamCard team={team} cities={cities} onChange={setTeam} />
                 <PermissionsCard value={draft} onToggle={toggle} />
               </div>
               <div className="pane-enter min-w-0 @min-[760px]:col-start-2 @min-[1180px]:col-start-3 @min-[1180px]:row-start-1">
-                <CitiesCard cities={data.cities} />
+                <CitiesCard cities={cities} onAdd={cityAdded} />
               </div>
             </>
           ) : tab === 'cities' ? (
             <div key="cities" className="pane-enter min-w-0">
-              <CitiesCard cities={data.cities} size="large" />
+              <CitiesCard cities={cities} size="large" onAdd={cityAdded} />
             </div>
           ) : (
             <div key={tab} className="pane-enter min-w-0">

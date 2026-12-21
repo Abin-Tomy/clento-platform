@@ -4,6 +4,7 @@ import {
   Fragment,
   useEffect,
   useEffectEvent,
+  useMemo,
   useRef,
   useState,
   type PointerEvent,
@@ -20,11 +21,13 @@ import {
   NAV_MIDDLE_GROUPS,
   NAV_SEARCH,
   NAV_SIGN_OUT,
+  navFor,
   isActive,
 } from '@/config/nav';
 import { LogoMark, Wordmark } from '@/components/brand/Logo';
 import { useQuickSearch } from '@/components/overlays/QuickSearch';
-import { useAccount, useSignOut } from '@/components/session/AccountProvider';
+import { useAccount } from '@/components/session/AccountProvider';
+import { useConfirmSignOut } from '@/components/session/SignOutConfirm';
 import { useLiveBadges } from '@/components/session/SessionProvider';
 import { ScrollArea } from '@/components/ui/ScrollArea';
 import { useTooltip } from '@/components/ui/Tooltip';
@@ -331,6 +334,20 @@ function ClosedIconButton({
   );
 }
 
+/** The rail's groups and footer items this admin may open (role permissions, Settings). */
+function useNav() {
+  const { permissions } = useAccount();
+  return useMemo(
+    () => ({
+      middle: navFor(NAV_MIDDLE_GROUPS, permissions),
+      footer: navFor([{ label: 'Account', items: NAV_FOOTER }], permissions).flatMap(
+        (g) => g.items,
+      ),
+    }),
+    [permissions],
+  );
+}
+
 /*
  * Closed rail, 1440x900: logo 44px at the top (14px in), the search row under it, then the
  * groups split by separators, then Settings and sign out pinned at the bottom. Rows are 42px
@@ -353,7 +370,8 @@ function ClosedRail({
   animate: boolean;
 }) {
   const openSearch = useQuickSearch();
-  const signOut = useSignOut();
+  const [signOut, signOutDialog] = useConfirmSignOut();
+  const nav = useNav();
   useActiveTabInView(pathname);
 
   return (
@@ -405,7 +423,7 @@ function ClosedRail({
         fade="both"
         className="-mr-2 flex min-h-0 flex-1 flex-col py-6 pr-2"
       >
-        {NAV_MIDDLE_GROUPS.map((group, index) => (
+        {nav.middle.map((group, index) => (
           <Fragment key={group.label}>
             {index > 0 && <FlexSeparator className="flex" />}
             <ul
@@ -435,7 +453,7 @@ function ClosedRail({
       <div className="flex shrink-0 flex-col">
         <Separator className="mb-[var(--rail-sep)]" />
         <ul aria-label="Account" className="flex flex-col">
-          {NAV_FOOTER.map((item) => (
+          {nav.footer.map((item) => (
             <li key={item.href} className="flex h-[var(--rail-pitch)] items-center">
               <RailItem
                 item={item}
@@ -453,6 +471,7 @@ function ClosedRail({
               onClick={signOut}
               peek={peek}
             />
+            {signOutDialog}
           </li>
         </ul>
       </div>
@@ -513,8 +532,9 @@ function OpenRail({
   const SearchIcon = NAV_SEARCH.icon;
   const SignOutIcon = NAV_SIGN_OUT.icon;
   const openSearch = useQuickSearch();
-  const signOut = useSignOut();
+  const [signOut, signOutDialog] = useConfirmSignOut();
   const { user, cityLabel } = useAccount();
+  const nav = useNav();
   const pill = 'bg-rail-surface mr-3.5 ml-1 flex items-center rounded-full';
 
   useActiveTabInView(pathname);
@@ -594,7 +614,7 @@ function OpenRail({
         fade="both"
         className="-mr-2 mb-[calc(0px-var(--rail-open-overlap))] flex min-h-0 flex-1 flex-col pt-1.5 pr-2 pb-6 [@media(max-height:860px)]:pt-6"
       >
-        {NAV_MIDDLE_GROUPS.map((group, index) => {
+        {nav.middle.map((group, index) => {
           const labelId = `rail-group-${group.label.toLowerCase()}`;
           return (
             <Fragment key={group.label}>
@@ -628,7 +648,7 @@ function OpenRail({
 
       <div className="flex shrink-0 flex-col">
         <ul aria-label="Account">
-          {NAV_FOOTER.map((item) => (
+          {nav.footer.map((item) => (
             <li key={item.href}>
               <RailItem
                 item={item}
@@ -665,6 +685,7 @@ function OpenRail({
           >
             <SignOutIcon size={20} weight={NAV_ICON_WEIGHT} aria-hidden />
           </button>
+          {signOutDialog}
         </div>
       </div>
     </div>

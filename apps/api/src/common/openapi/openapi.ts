@@ -32,7 +32,9 @@ export function buildOpenApiDocument(app: INestApplication): OpenAPIObject {
       description: `INTERNAL_ERROR: ${INTERNAL_ERROR_MESSAGE}`,
       schema: { $ref: getSchemaPath(ErrorBodySchema) },
     })
-    // The Login and roles module adds the bearer token scheme here.
+    // The access token from any sign-in route: `Authorization: Bearer <token>`. Routes that
+    // need one carry the scheme; a token works only in the route group that issued it.
+    .addBearerAuth({ type: 'http', scheme: 'bearer', bearerFormat: 'JWT' })
     .build();
 
   return SwaggerModule.createDocument(app, config, {

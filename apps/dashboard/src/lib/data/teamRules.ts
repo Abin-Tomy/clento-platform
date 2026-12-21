@@ -94,6 +94,7 @@ export const isLockedPermission = (role: AssignableRole, area: PermissionArea) =
 
 export function accessLabel(access: TeamAccess, cities: City[]): string {
   if (access === 'all') return 'All cities';
+  if (access === '') return 'No city yet';
   return cities.find((c) => c.id === access)?.name ?? access;
 }
 

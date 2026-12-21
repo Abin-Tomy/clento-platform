@@ -3,7 +3,7 @@
 Where the project stands, what is half done and what comes next, so anyone can pick up where the
 last person stopped.
 
-- **Last updated:** 16 Dec 2026, by Ankith
+- **Last updated:** 21 Dec 2026, by Nehal
 - **Build phase:** 1, Foundation and dashboard (see [BUILD_PLAN.md](BUILD_PLAN.md))
 - **Code at time of writing:** `master` at `f334bce` (pull requests #5 and #6 merged: docs, API
   starter, shared code, local services, dashboard polish)
@@ -39,11 +39,11 @@ Order of work agreed for now:
 
 ## Phase 1 modules
 
-| Module                         | Owner  | Status      | Notes                                                                                                                                                                                                                                                                     |
-| ------------------------------ | ------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Dashboard completion           | Abin   | Partial     | Screens built on mock data. Missing forms and every real save need the backend. See [Dashboard](#dashboard)                                                                                                                                                               |
-| Login and roles                | Nehal  | Not started | The API starter is on `master` and checked against real local services. Route list drafted ([docs/routes/login-and-roles.md](routes/login-and-roles.md)), waiting to be agreed. SMS DLT registration needed for phone OTP (see [Blocked or waiting](#blocked-or-waiting)) |
-| Project setup and environments | Ankith | In progress | Step 1 nearly done; see [Repository and environments](#repository-and-environments)                                                                                                                                                                                       |
+| Module                         | Owner  | Status      | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ------------------------------ | ------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dashboard completion           | Abin   | Partial     | Screens built on mock data. Missing forms and every real save need the backend. See [Dashboard](#dashboard)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| Login and roles                | Nehal  | In progress | API side built on `dev-nehal` on the Draft route list's proposals ([docs/routes/login-and-roles.md](routes/login-and-roles.md), plus its "Additions to agree"): every route, the global AuthGuard, first migration, seed command, 77 new end-to-end and unit tests. Integration tests (27) pass against the local PostgreSQL and Redis, and a run of the real API passed every sign-in journey. Dashboard connected on `dev-nehal`, 21 Dec 2026, when `CLENTO_API_URL` is set: sign-in with the authenticator step and set-up, forgot and reset password, accept invite, route protection and token refresh, the shell's account and menu by permission, Settings (team, permissions, add city); a script drove every journey against the real API. Not yet: the route list agreed, review, staging. Real SMS waits on DLT (fake sender until then). Email: fake by default, or `EMAIL_SENDER=smtp` (Gmail app password now, SES's SMTP endpoint later) |
+| Project setup and environments | Ankith | In progress | Step 1 nearly done; see [Repository and environments](#repository-and-environments)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 
 ### Dashboard completion steps
 
@@ -57,67 +57,71 @@ Order of work agreed for now:
 
 ## Repository and environments
 
-| Item                                             | Status      | Notes                                                                                                                                                                                                                                                                                                                                 |
-| ------------------------------------------------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| npm workspaces (`apps/*`, `packages/*`)          | Done        | Root `package.json`. Workspaces: `apps/dashboard`, `apps/api`, `packages/shared`. `apps/customer` and `apps/staff` have no `package.json` yet                                                                                                                                                                                         |
-| Node 24.23.0 and npm 11 pinned                   | Done        | `.nvmrc`, `engines`, `engine-strict=true` in `.npmrc`                                                                                                                                                                                                                                                                                 |
-| Prettier                                         | Partial     | Root `.prettierrc`; `npm run format` and `npm run format:check`. Three of the dashboard's tracked files fail the check (`design/README.md`, `design/tokens.md`, `eslint.config.mjs`); format them in one small pull request before CI enforces it                                                                                     |
-| ESLint                                           | Partial     | Dashboard (`apps/dashboard/eslint.config.mjs`) and API (`apps/api/eslint.config.js`: type-aware, no floating promises, bans `$queryRawUnsafe` and `$executeRawUnsafe`). Root `npm run lint` runs both. None for `packages/shared` yet                                                                                                 |
-| Line endings                                     | Done        | `.gitattributes`: `* text=auto eol=lf`                                                                                                                                                                                                                                                                                                |
-| Project docs                                     | Done        | README, CONTRIBUTING, `docs/`                                                                                                                                                                                                                                                                                                         |
-| TypeScript base config shared by workspaces      | Partial     | Root `tsconfig.base.json`; `packages/shared` and `apps/api` extend it. The dashboard does not yet (its own config passes `npm run typecheck`; switching it is a separate, tested change)                                                                                                                                              |
-| `packages/shared`                                | Partial     | `@clento/shared`: money (`rupeesToPaise`, `paiseToRupees`, `toPaiseNumber`, `MAX_INT_PAISE`) and IST time helpers (`istDateOf`, `istDayRange`, `shiftIstDate`), 10 tests passing ([README](../packages/shared/README.md)). `apps/api` depends on it; no app imports it yet                                                            |
-| `apps/api` (NestJS API and workers)              | Partial     | Starter done ([apps/api/README.md](../apps/api/README.md)): NestJS 12 (ESM), Prisma 7.10.1 with the `pg` adapter, Vitest, ESLint. No business module, table or migration. No Dockerfile yet. `npm audit` flags `effect` (high), used only by the Prisma CLI to read its config, not by the running API; leave until Prisma updates it |
-| Local PostgreSQL and Redis                       | Done        | `compose.yaml`: PostgreSQL 17, cache Redis (LRU) and queue Redis (`noeviction`, append-only), on 127.0.0.1. Started on Windows on 16 Dec 2026: all three healthy, and the API's `/health/ready` reports all three up. Each developer copies `apps/api/.env.example` to `apps/api/.env` once                                           |
-| Environment files                                | Done        | Root `.env.example` (compose ports and local database password), `apps/api/.env.example` (database and Redis URLs matching compose), `apps/dashboard/.env.example` (`NEXT_PUBLIC_DATA_SOURCE=mock`, not read by code yet)                                                                                                             |
-| CI checks on pull requests                       | Not started | No `.github/workflows`                                                                                                                                                                                                                                                                                                                |
-| Root scripts                                     | Done        | `dev` (dashboard), `dev:api` (API and worker), `build` (packages, API, dashboard), `build:packages`, `lint`, `typecheck` and `test` (every workspace), `format:check`, `openapi`, `openapi:check`, `db:up`, `db:down`, `db:reset`                                                                                                     |
-| Tests                                            | Partial     | `@clento/shared`: Node's test runner, 10 tests. `apps/api`: Vitest, 31 unit and end-to-end tests with fakes for the database and Redis, and 3 integration tests against a real PostgreSQL (`npm run test:integration -w api`, passing since 16 Dec 2026). Dashboard: none                                                             |
-| OpenAPI file and generated `packages/api-client` | Partial     | `@nestjs/swagger` 12, decorators written by hand (no compiler plugin). `npm run openapi` writes the committed `apps/api/openapi.json` (health routes and the shared `ErrorBody` schema so far), `npm run openapi:check` fails when it is stale. `packages/api-client` not started                                                     |     |
-| Outbox table and relay worker                    | Not started |                                                                                                                                                                                                                                                                                                                                       |
-| Staging on AWS (Terraform)                       | Not started | Needs the client's AWS account and a price (see decisions 2 and 8)                                                                                                                                                                                                                                                                    |
-| Production on AWS                                | Not started | Phase 3B                                                                                                                                                                                                                                                                                                                              |
-| Customer and staff apps (Expo)                   | Not started | Folders `apps/customer` and `apps/staff` hold a README each (features by phase, rules, how to create the project or move code in from an old repository). No `package.json`, so npm does not see them yet. Phase 2. Build and submission approach is open (decision 9)                                                                |
+| Item                                             | Status      | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| ------------------------------------------------ | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| npm workspaces (`apps/*`, `packages/*`)          | Done        | Root `package.json`. Workspaces: `apps/dashboard`, `apps/api`, `packages/shared`, `packages/api-client`. `apps/customer` and `apps/staff` have no `package.json` yet                                                                                                                                                                                                                                                                                             |
+| Node 24.23.0 and npm 11 pinned                   | Done        | `.nvmrc`, `engines`, `engine-strict=true` in `.npmrc`                                                                                                                                                                                                                                                                                                                                                                                                            |
+| Prettier                                         | Partial     | Root `.prettierrc`; `npm run format` and `npm run format:check`. Three of the dashboard's tracked files fail the check (`design/README.md`, `design/tokens.md`, `eslint.config.mjs`); format them in one small pull request before CI enforces it                                                                                                                                                                                                                |
+| ESLint                                           | Partial     | Dashboard (`apps/dashboard/eslint.config.mjs`) and API (`apps/api/eslint.config.js`: type-aware, no floating promises, bans `$queryRawUnsafe` and `$executeRawUnsafe`). Root `npm run lint` runs both. None for `packages/shared` yet                                                                                                                                                                                                                            |
+| Line endings                                     | Done        | `.gitattributes`: `* text=auto eol=lf`                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Project docs                                     | Done        | README, CONTRIBUTING, `docs/`                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| TypeScript base config shared by workspaces      | Partial     | Root `tsconfig.base.json`; `packages/shared` and `apps/api` extend it. The dashboard does not yet (its own config passes `npm run typecheck`; switching it is a separate, tested change)                                                                                                                                                                                                                                                                         |
+| `packages/shared`                                | Partial     | `@clento/shared`: money (`rupeesToPaise`, `paiseToRupees`, `toPaiseNumber`, `MAX_INT_PAISE`) and IST time helpers (`istDateOf`, `istDayRange`, `shiftIstDate`), 10 tests passing ([README](../packages/shared/README.md)). `apps/api` depends on it; no app imports it yet                                                                                                                                                                                       |
+| `apps/api` (NestJS API and workers)              | Partial     | Starter done ([apps/api/README.md](../apps/api/README.md)): NestJS 12 (ESM), Prisma 7.10.1 with the `pg` adapter, Vitest, ESLint. Login and roles module and the first migration on `dev-nehal` (see Phase 1 modules). No Dockerfile yet. `npm audit` flags `effect` (high), used only by the Prisma CLI to read its config, not by the running API; leave until Prisma updates it                                                                               |
+| Local PostgreSQL and Redis                       | Done        | `compose.yaml`: PostgreSQL 17, cache Redis (LRU) and queue Redis (`noeviction`, append-only), on 127.0.0.1. Started on Windows on 16 Dec 2026: all three healthy, and the API's `/health/ready` reports all three up. Each developer copies `apps/api/.env.example` to `apps/api/.env` once                                                                                                                                                                      |
+| Environment files                                | Done        | Root `.env.example` (compose ports and local database password), `apps/api/.env.example` (database and Redis URLs matching compose), `apps/dashboard/.env.example` (`CLENTO_API_URL`: unset for mock mode, set to use the Login and roles API)                                                                                                                                                                                                                   |
+| CI checks on pull requests                       | Not started | No `.github/workflows`                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Root scripts                                     | Done        | `dev` (dashboard), `dev:api` (API and worker), `build` (packages, API, dashboard), `build:packages` (`@clento/shared`, then `@clento/api-client`), `lint`, `typecheck` and `test` (every workspace), `format:check`, `openapi`, `openapi:check`, `db:up`, `db:down`, `db:reset`                                                                                                                                                                                  |
+| Tests                                            | Partial     | `@clento/shared`: Node's test runner, 10 tests. `apps/api`: Vitest, 31 unit and end-to-end tests with fakes for the database and Redis, and 3 integration tests against a real PostgreSQL (`npm run test:integration -w api`, passing since 16 Dec 2026). Dashboard: none                                                                                                                                                                                        |
+| OpenAPI file and generated `packages/api-client` | Partial     | `@nestjs/swagger` 12, decorators written by hand (no compiler plugin). `npm run openapi` writes the committed `apps/api/openapi.json` (health routes and the shared `ErrorBody` schema so far), `npm run openapi:check` fails when it is stale. `packages/api-client` started 21 Dec 2026 (Nehal): types from `openapi-typescript` and a client from `openapi-fetch`, generated into `src/generated` at every build (not committed). Ankith to review the choice |     |
+| Outbox table and relay worker                    | Not started |                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| Staging on AWS (Terraform)                       | Not started | Needs the client's AWS account and a price (see decisions 2 and 8)                                                                                                                                                                                                                                                                                                                                                                                               |
+| Production on AWS                                | Not started | Phase 3B                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| Customer and staff apps (Expo)                   | Not started | Folders `apps/customer` and `apps/staff` hold a README each (features by phase, rules, how to create the project or move code in from an old repository). No `package.json`, so npm does not see them yet. Phase 2. Build and submission approach is open (decision 9)                                                                                                                                                                                           |
 
 ## Dashboard
 
 Next.js 16 app in `apps/dashboard`. Every screen reads from `src/lib/data`, which reads typed
 literals in `src/mocks`. The mock "today" is fixed at 2026-12-04 (`src/lib/data/today.ts`).
+With `CLENTO_API_URL` set (API mode, [apps/dashboard/README.md](../apps/dashboard/README.md)),
+sign-in, the shell's account and Settings use the Login and roles API instead; the rest stays
+on mocks.
 
-**How saves behave today.** Nothing is persisted and nothing leaves the browser.
+**How saves behave today** (in API mode, Settings changes are saved by the API; everything else
+is as below). Nothing is persisted and nothing leaves the browser.
 
 - **Session memory:** packing an order, stock adjustments, goods received, and new customers,
   bookings and orders are kept in `SessionProvider` (`src/components/session`). Every figure that
   depends on them (orders list, overview, inventory, products, rail badges) is recomputed so the
   screens agree. A reload restores the mock data.
-- **Screen-local state:** assign staff, complaint actions and settings changes live in that
-  screen's React state and are lost on navigation.
-- **Mock only:** the product form and sign-in show a short loading state and a toast, then do
-  nothing.
+- **Screen-local state:** assign staff, complaint actions and (in mock mode) settings changes
+  live in that screen's React state and are lost on navigation.
+- **Mock only:** the product form shows a short loading state and a toast, then does nothing. In
+  mock mode, sign-in goes straight to the dashboard.
 
 ### Screens
 
-| Route                                    | What works on mock data                                              | Saves to            | Missing UI                                                    | Needs from the backend (module, phase)                                 |
-| ---------------------------------------- | -------------------------------------------------------------------- | ------------------- | ------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `/login`                                 | Email and password form with validation, routes to `/overview`       | Nothing             | Authenticator step; password reset (link does nothing)        | Login and roles, 1. See note on login below                            |
-| `/overview`                              | Business figures, revenue and orders chart, low stock, staff on duty | Reads session       | —                                                             | Overview, 6. Hidden at first release                                   |
-| `/bookings`                              | Board and list views, filters and search in the URL, today's counts  | Reads session       | Booking detail overlay (cards and rows are not clickable yet) | Services and bookings, 3A                                              |
-| `/bookings/new`                          | New booking form                                                     | Session memory      | —                                                             | Services and bookings, 3A                                              |
-| `/assign-staff`                          | Pick a booking, ranked candidates, assign and notify                 | Screen state        | Real map (placeholder), "open in Google Maps"                 | Simple job assignment 3A; Job assignment 4; Staff location 4           |
-| `/contracts`                             | Contract list and summary                                            | Nothing             | New contract form                                             | Contracts and daily records, 4. Hidden at first release                |
-| `/orders`                                | List with status tabs, filters, search, pagination, figures          | Reads session       | —                                                             | Orders and payments, 3A                                                |
-| `/orders/[id]`                           | Order detail, pack and dispatch                                      | Session memory      | —                                                             | Orders and payments, 3A; Delivery updates, 3A                          |
-| `/orders/new`                            | Create order form                                                    | Session memory      | —                                                             | Orders and payments, 3A                                                |
-| `/products`                              | Product list and summary, available stock                            | Reads session       | —                                                             | Catalog and stock, 2                                                   |
-| `/products/[id]`, `/products/new`        | Product form with media uploader                                     | Nothing (mock save) | Real product photos (placeholders; three reuse another photo) | Catalog and stock, 2; S3 uploads                                       |
-| `/inventory`                             | Stock by location, low stock, adjust stock                           | Session memory      | —                                                             | Catalog and stock, 2 (adjustments logged with who and when)            |
-| `/goods-received`, `/goods-received/new` | Receipts list and new receipt (`/purchase-orders` redirects here)    | Session memory      | —                                                             | Catalog and stock, 2                                                   |
-| `/customers`, `/customers/new`           | Customer list, summary, add customer                                 | Session memory      | —                                                             | Customers, 2                                                           |
-| `/staff`                                 | Staff list and summary                                               | Nothing             | Add staff form                                                | Staff and notifications, 3A                                            |
-| `/complaints`                            | Ticket board, reply, resolve, assign to me                           | Screen state        | New ticket form                                               | Complaints and support, 5. Hidden at first release                     |
-| `/finance`                               | Figures, revenue, short invoice list                                 | Nothing             | Create invoice, full invoice list, year picker                | Invoices and payments, 6; Business reports, 6. Hidden at first release |
-| `/settings`                              | Team (invite, change role, remove), role permissions, cities         | Screen state        | Add city form                                                 | Login and roles, 1                                                     |
-| `/dev/components`, `/dev/skeletons`      | Developer galleries of components and loading states                 | —                   | —                                                             | Remove or block before production                                      |
+| Route                                    | What works on mock data                                                                                                              | Saves to                            | Missing UI                                                    | Needs from the backend (module, phase)                                                       |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------- | ------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `/login`                                 | API mode: email and password, then the authenticator code (or a recovery code), or its set-up with recovery codes. Mock: straight in | Session cookies (API)               | —                                                             | Login and roles, 1 (connected). Also `/forgot-password`, `/reset-password`, `/accept-invite` |
+| `/overview`                              | Business figures, revenue and orders chart, low stock, staff on duty                                                                 | Reads session                       | —                                                             | Overview, 6. Hidden at first release                                                         |
+| `/bookings`                              | Board and list views, filters and search in the URL, today's counts                                                                  | Reads session                       | Booking detail overlay (cards and rows are not clickable yet) | Services and bookings, 3A                                                                    |
+| `/bookings/new`                          | New booking form                                                                                                                     | Session memory                      | —                                                             | Services and bookings, 3A                                                                    |
+| `/assign-staff`                          | Pick a booking, ranked candidates, assign and notify                                                                                 | Screen state                        | Real map (placeholder), "open in Google Maps"                 | Simple job assignment 3A; Job assignment 4; Staff location 4                                 |
+| `/contracts`                             | Contract list and summary                                                                                                            | Nothing                             | New contract form                                             | Contracts and daily records, 4. Hidden at first release                                      |
+| `/orders`                                | List with status tabs, filters, search, pagination, figures                                                                          | Reads session                       | —                                                             | Orders and payments, 3A                                                                      |
+| `/orders/[id]`                           | Order detail, pack and dispatch                                                                                                      | Session memory                      | —                                                             | Orders and payments, 3A; Delivery updates, 3A                                                |
+| `/orders/new`                            | Create order form                                                                                                                    | Session memory                      | —                                                             | Orders and payments, 3A                                                                      |
+| `/products`                              | Product list and summary, available stock                                                                                            | Reads session                       | —                                                             | Catalog and stock, 2                                                                         |
+| `/products/[id]`, `/products/new`        | Product form with media uploader                                                                                                     | Nothing (mock save)                 | Real product photos (placeholders; three reuse another photo) | Catalog and stock, 2; S3 uploads                                                             |
+| `/inventory`                             | Stock by location, low stock, adjust stock                                                                                           | Session memory                      | —                                                             | Catalog and stock, 2 (adjustments logged with who and when)                                  |
+| `/goods-received`, `/goods-received/new` | Receipts list and new receipt (`/purchase-orders` redirects here)                                                                    | Session memory                      | —                                                             | Catalog and stock, 2                                                                         |
+| `/customers`, `/customers/new`           | Customer list, summary, add customer                                                                                                 | Session memory                      | —                                                             | Customers, 2                                                                                 |
+| `/staff`                                 | Staff list and summary                                                                                                               | Nothing                             | Add staff form                                                | Staff and notifications, 3A                                                                  |
+| `/complaints`                            | Ticket board, reply, resolve, assign to me                                                                                           | Screen state                        | New ticket form                                               | Complaints and support, 5. Hidden at first release                                           |
+| `/finance`                               | Figures, revenue, short invoice list                                                                                                 | Nothing                             | Create invoice, full invoice list, year picker                | Invoices and payments, 6; Business reports, 6. Hidden at first release                       |
+| `/settings`                              | Team (invite, change role, resend or cancel invite, reset two-step sign-in, remove), role permissions, cities (add city)             | API (API mode); screen state (mock) | Rename a city or change its status (route exists)             | Login and roles, 1 (connected)                                                               |
+| `/dev/components`, `/dev/skeletons`      | Developer galleries of components and loading states                                                                                 | —                                   | —                                                             | Remove or block before production                                                            |
 
 Every admin route also has a loading skeleton, and the admin group has `error.tsx` and
 `not-found.tsx`. Analytics is not in the menu until phase 7; `src/mocks/analytics.ts` still
@@ -125,13 +129,13 @@ supplies the monthly history behind the overview and finance charts.
 
 ### Cross-cutting dashboard gaps
 
-- **Login does not match the guide.** The screen asks for email and password. The guide says
-  admins sign in with a password and an authenticator app (users and staff use phone OTP). The
-  [route list draft](routes/login-and-roles.md) proposes email and password, then an
-  authenticator code (open question 1), and lists the new pages: authenticator step and set-up,
-  accept invite, forgot password. Change the screen once it is agreed.
-- **No session or route protection.** Any route opens without signing in. The signed-in account
-  and city come from mocks (`src/lib/data/account.ts`, `AccountProvider`).
+- **Sign-in follows the Draft route list.** Email and password, then an authenticator code
+  (open question 1's proposal), with the authenticator set-up, accept invite, forgot and reset
+  password pages. If the agreement changes the flow, the screens change with it.
+- **Session and route protection exist only in API mode.** `src/proxy.ts` sends anyone without a
+  session to `/login` and refreshes tokens; in mock mode every route opens as before. Screens
+  other than Settings still show mock data to every role, though the rail hides the items a
+  role may not open.
 - **Hiding screens at launch.** Overview, Finance, Contracts and Complaints must be hidden at the
   first release (phase 3B). No mechanism for this exists yet.
 - **Multi-city.** The city switcher exists, but screens are not filtered by city.
@@ -228,7 +232,8 @@ short form is in [CONTRIBUTING.md](../CONTRIBUTING.md#code-rules-for-every-works
       [apps/api/README.md](../apps/api/README.md#writing-code-here)
 - [x] OpenAPI file from the API: `npm run openapi` writes `apps/api/openapi.json`;
       `npm run openapi:check` for CI
-- [ ] Generated `packages/api-client` from `apps/api/openapi.json` (choose the generator)
+- [x] Generated `packages/api-client` from `apps/api/openapi.json`, 21 Dec 2026 (Nehal, needed for
+      the dashboard sign-in): `openapi-typescript` and `openapi-fetch`. Ankith reviews the choice
 - [ ] Outbox table and the relay worker
 - [ ] Write the staging Terraform and check it with `terraform fmt` and `terraform validate`
       (needs no AWS account)
@@ -243,7 +248,12 @@ short form is in [CONTRIBUTING.md](../CONTRIBUTING.md#code-rules-for-every-works
 - [ ] Agree it: Abin, Nehal and Ankith settle its 11 open questions, including the admin sign-in
       flow (question 1) and OTP while the cache Redis is down (question 2; proposed: refuse to
       send codes), then mark it Agreed
-- [ ] Nehal builds Login and roles on the API starter, from the agreed file
+- [x] Nehal builds Login and roles on the API starter, on the Draft's proposals, 16 Dec 2026
+      (`dev-nehal`; adjust before merging if the agreement changes an answer)
+- [x] Run its integration tests against the local services, 16 Dec 2026 (27 pass)
+- [ ] Review (Ankith) and security check (Abin), then merge in small pull requests
+- [x] Connect the dashboard: sign-in with the authenticator step, route protection, Settings,
+      21 Dec 2026 (`dev-nehal`, on the Draft route list; see the handoff log)
 - [ ] Agree the phase 2 routes (catalog and stock, customers) before those screens depend on them
 
 ### 3. Refine the dashboard
@@ -275,6 +285,106 @@ Left:    what is half done, and where
 Next:    the next concrete step
 Watch:   anything surprising, risky or easy to break
 ```
+
+**2026-12-21 · Nehal · `dev-nehal`** (Super admin hand-over)
+
+- Did: `npm run db:seed -w api -- --replace-super-admin` (`seed-auth.ts`): archives the current
+  Super admin, ends their sessions and creates a new one from `SEED_SUPER_ADMIN_*` in one
+  transaction, audited as `seed.super_admin_replaced` and `seed.super_admin_created` (with
+  `replaces`). Refuses the same email, an email an active admin or a pending invite has, and
+  combining it with `--reset-*`. Creating the Super admin now also refuses an email with a
+  pending invite. Two new tests in `test/auth/seed.spec.ts` (126 pass); tried against a scratch
+  PostgreSQL. README and route list question 11 updated.
+- Did: `/login` does not remember the email: the field starts empty every time.
+- Did: without Remember me, closing the browser signs out: `clento_rt` has no expiry (the browser
+  drops it on close) and the proxy sends anyone without it to `/login`, even with a leftover
+  access cookie. With Remember me, `clento_rt` and the new `clento_keep` marker last the session
+  (7 days), and the proxy keeps that choice when it refreshes.
+- Did: closing the dashboard tab signs out unless Remember me was ticked
+  (`src/components/session/TabSession.tsx`, `tabMarker.ts`): a tab that did not come through a
+  sign-in page asks the other open dashboard tabs (BroadcastChannel); if none answers and the
+  session is not remembered, it signs out (session revoked at the API) and opens `/login`. The
+  page stays hidden until that is decided. A link opened in a new tab keeps working while another
+  dashboard tab is open. In `next dev` only, re-running the dev server asks for sign-in again
+  (`clento_dev_run` cookie checked by the proxy); production restarts and deploys sign nobody out.
+  Checked in headless Chrome against a scratch API and database (7 checks).
+- Did: the browser's Back button from the first dashboard page of a sign-in asks "You'll be
+  signed out" (`src/components/session/BackGuard.tsx`): Stay signed in goes forward again,
+  Continue signs out. Back between dashboard pages, links and in-app buttons are unchanged.
+  Sign-out now replaces the page in history (`redirect('/login', RedirectType.replace)`), so Back
+  does not return to it. Checked in headless Chrome against a mock-mode build.
+- Next: agree question 11 with the route list.
+
+**2026-12-21 · Nehal · `dev-nehal`**
+
+- Did: Connected the dashboard to Login and roles. `packages/api-client` (`@clento/api-client`):
+  types generated by `openapi-typescript` from `apps/api/openapi.json` into `src/generated` at
+  every build (gitignored), and an `openapi-fetch` client; `build:packages` builds it. In the
+  dashboard, `CLENTO_API_URL` switches between mock mode (unset: as before, no sign-in) and API
+  mode. API mode: tokens in httpOnly cookies on the Next server (`src/lib/data/api`);
+  `src/proxy.ts` sends anyone without a session to `/login?next=` and refreshes expired access
+  tokens; server actions in `src/lib/data/actions` for every sign-in step and Settings change;
+  `account.ts` and `team.ts` read `/v1/admin/me`, team, permissions and cities. New pages:
+  authenticator step and set-up (QR code via `qrcode`, ten recovery codes), `/forgot-password`,
+  `/reset-password`, `/accept-invite`, and `/session-ended` (clears cookies when the API ends a
+  session mid-render). Settings: invite, change role, resend and cancel invites, reset two-step
+  sign-in, remove (no Undo now: removal ends sessions), save permissions, add city. The rail
+  hides items by permission (`area` in `src/config/nav.ts`); Settings shows a notice without
+  `settings`.
+- Tested: typecheck, lint and both builds (mock: pages static as before; API mode: admin pages
+  dynamic). A script drove the built dashboard against the real API on a scratch database
+  (dropped afterwards): sign-in, set-up, code and recovery-code sign-in, `?next` (and `//`
+  refused), refresh in the proxy (four parallel requests on one refresh token), every Settings
+  action and its API refusals, invite acceptance, a revoked session mid-render, password reset,
+  sign-out revoking the session. All passed. Not yet looked at in a browser.
+- Left: Nothing committed. Renaming a city or changing its status has a route but no UI yet.
+  Members with several cities show the first (the screen offers one or all, question 9).
+- Also: `EMAIL_SENDER=smtp` sends real invite and reset emails through any SMTP server
+  (`SmtpEmailSender` with `nodemailer`, settings `SMTP_*` and `EMAIL_FROM` in
+  `apps/api/.env.example`), so invites can go out through Gmail with an app password. Fake stays
+  the default. The route list's SES plan still fits: SES has an SMTP endpoint. Six new tests.
+- Also: Sign-in failures (wrong password or code, too many attempts with the wait from
+  `Retry-After`, account disabled, server not reachable) open a centred popup
+  (`SignInAlert.tsx`, on the shared `Modal`); form mistakes stay under the field.
+- Next: Look over the new screens in a browser; Ankith reviews the api-client generator choice.
+- Watch: Set `CLENTO_API_URL` at build time and run time (Next decides static pages at build).
+  Refreshes for one token share one call within one server process (`refresh.ts`), because the
+  API revokes a session on refresh-token reuse; several dashboard servers will need sticky
+  sessions or a shared store. Passwords now need 12 characters on the sign-in form too.
+
+**2026-12-16 · Nehal · `dev-nehal`**
+
+- Did: Built Login and roles in `apps/api/src/modules/auth` on the Draft route list's proposals.
+  Phone OTP for the customer and staff apps; admin email and password then an authenticator code,
+  with set-up, ten recovery codes, invites and password reset; sessions with 15-minute access
+  tokens and rotating refresh tokens (a reused one revokes the session); the global `AuthGuard` in
+  `src/common/auth` (deny by default, `@RequirePermission`, `@AnyAdmin`, `@OwnerOrSuperAdmin`,
+  `@CurrentUser`); team, role permissions, cities and the audit log routes; `AuthService` and
+  `AuditService` for other modules. Rate limits in the cache Redis; OTP refused while it is down.
+  helmet, `Cache-Control: no-store` on `/v1`, tokens kept out of logged URLs. First migration
+  (`prisma/migrations/20261216120000_auth_init`): the auth tables, Hyderabad live, the default
+  permissions, a trigger that makes the audit log final. `npm run db:seed -w api` creates the
+  Super admin. `openapi.json` regenerated (37 new routes). Tests: 118 pass (77 new end-to-end and
+  unit tests with in-memory fakes in `test/fakes`); integration tests written in
+  `test/integration/auth.spec.ts`.
+- Left: Nothing committed. The route list is still a Draft; the build's extra choices are listed
+  in its "Additions to agree".
+- Also: Docker installed; `db:up`, the migration and the seed ran. Integration tests: 27 pass. The
+  first run caught two gaps in the in-memory fake (it threw where Prisma rejects; a test mixed two
+  clocks), both fixed. `prisma migrate dev` reports the schema and migration in sync, after writing
+  the admin email index's predicate the way PostgreSQL stores it. A run of the real API passed
+  every journey (customer OTP, refresh reuse, Super admin set-up, Settings reads).
+- Next: Open the agreement pull request for the route list. Then split the code into small pull requests
+  (schema and seed; crypto, config and guard; phone sign-in; admin sign-in; settings routes).
+- Watch: Prisma's `partialIndexes` preview feature is on (`schema.prisma`) for the admin email and
+  pending invite rules. `config.ts` now requires `JWT_SECRET`, `TOKEN_HASH_KEY` and
+  `TOTP_ENCRYPTION_KEY` (32+ characters, all different) for the API and the worker: copy the new
+  lines from `apps/api/.env.example` into your `apps/api/.env`. Staging and production refuse the
+  `local-only-` placeholders, and production refuses the fake SMS and email senders. Every route
+  is now closed unless marked: a new controller needs `@Public()` or an admin rule. Integration
+  tests use a separate `clento_test` database that `test/integration/global-setup.ts` creates and
+  migrates. Invite and reset emails are sent from the request for now; move them to the outbox
+  when it exists.
 
 **2026-12-16 · Ankith · `dev-ankith`**
 

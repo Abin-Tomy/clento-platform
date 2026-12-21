@@ -1,6 +1,8 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
+import helmet from 'helmet';
 import { AllExceptionsFilter } from '../errors/all-exceptions.filter.js';
 import { createValidationPipe } from '../errors/validation.js';
+import type { NextFunction, Request, Response } from 'express';
 import { bigintJsonReplacer } from './bigint-json.js';
 import { requestIdMiddleware } from './request-id.js';
 
@@ -15,6 +17,22 @@ export function configureApp(app: NestExpressApplication): void {
   // Behind the AWS load balancer: take the client address from X-Forwarded-For (one hop).
   app.set('trust proxy', 1);
   app.disable('x-powered-by');
+
+  // Security headers (nosniff, HSTS, no framing, no referrer). The API serves only JSON, so
+  // the strictest Content-Security-Policy costs nothing. CORS stays off: the dashboard calls the
+  // API from its server, and the mobile apps are not browsers.
+  app.use(
+    helmet({
+      contentSecurityPolicy: { directives: { defaultSrc: ["'none'"], frameAncestors: ["'none'"] } },
+      crossOriginResourcePolicy: { policy: 'same-origin' },
+    }),
+  );
+  // API answers are private and change often: no browser or proxy keeps a copy, and a token
+  // pair never lands in a cache.
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    if (req.path.startsWith('/v1/')) res.setHeader('Cache-Control', 'no-store');
+    next();
+  });
   app.set('json replacer', bigintJsonReplacer);
 
   app.useGlobalPipes(createValidationPipe());

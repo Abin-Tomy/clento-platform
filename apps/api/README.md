@@ -11,8 +11,15 @@ The Clento backend: one NestJS application with two entry points, built into one
 ## Status
 
 Project setup step 1, the starter: config, logging, the error shape with request ids, the
-bigint serializer, Prisma, the two Redis clients, the health checks and the OpenAPI export. No
-business module, no table and no migration yet. See [STATUS.md](../../docs/STATUS.md).
+bigint serializer, Prisma, the two Redis clients, the health checks and the OpenAPI export.
+
+Login and roles (`src/modules/auth`), built on the Draft route list
+[docs/routes/login-and-roles.md](../../docs/routes/login-and-roles.md): phone OTP sign-in for
+the customer and staff apps, admin sign-in with a password and an authenticator app, sessions
+with rotating refresh tokens, the global `AuthGuard`, invites, password reset, team, role
+permissions, cities and the audit log. The first migration (`prisma/migrations`) creates its
+tables, Hyderabad as live and the default permissions. SMS and email go through fake senders
+until the SMS DLT registration and Amazon SES are ready. See [STATUS.md](../../docs/STATUS.md).
 
 ## Running it locally
 
@@ -21,8 +28,33 @@ From the repository root, with Docker Desktop running:
 ```sh
 cp apps/api/.env.example apps/api/.env   # once; the values match compose.yaml
 npm run db:up                            # PostgreSQL and the two Redis instances
+npm run db:migrate -w api                # apply the migrations (tables, Hyderabad, permissions)
+npm run db:seed -w api                   # the Super admin from SEED_SUPER_ADMIN_* in .env
 npm run dev:api                          # API on http://127.0.0.1:3001 and the worker, rebuilt on save
 ```
+
+Signing in locally (`SMS_SENDER=fake`, `EMAIL_SENDER=fake`): the API log shows each sign-in code
+and each invite or reset link. Admins: sign in with the seeded email and password, then set up
+an authenticator app (Google Authenticator, Microsoft Authenticator, Authy) from the
+`otpauthUrl`. Staff: `npm run db:seed -w api -- --staff 9000012345` adds a test staff user.
+
+The Super admin's name follows `SEED_SUPER_ADMIN_NAME`: change it and run `npm run db:seed -w api`
+again (same email); the run is audited as `seed.super_admin_renamed`.
+
+Changing the Super admin (there is exactly one, and no route changes it): put the new person's
+email, name and a password in `SEED_SUPER_ADMIN_*`, then run
+`npm run db:seed -w api -- --replace-super-admin` (on AWS, `node dist/seed.js --replace-super-admin`
+as a one-off task). In one transaction it archives the current Super admin, ends their sessions,
+creates the new one and writes both steps to the audit log; the new person sets up the
+authenticator at first sign-in. It refuses an email that an active team member or a pending
+invite already has (remove or cancel it in Settings first). To give the same person new sign-in
+details instead, use `--reset-password` and `--reset-two-factor`. Restart `npm run dev:api`
+after any seed: the seed rebuilds `dist`.
+
+Real invite and reset emails: set `EMAIL_SENDER=smtp` and the `SMTP_*` and `EMAIL_FROM` lines
+from `.env.example` (Gmail with an app password for now; Amazon SES's SMTP endpoint later), then
+restart the API. A failed send is logged (`Invite email not sent`) and the request still
+succeeds, so the Owner can resend from Settings.
 
 `npm run dev:api` builds once, then runs `tsc --watch` and restarts each process when its output
 changes. To run only one of them: `npm run dev:main -w api` or `npm run dev:worker -w api`.
@@ -32,21 +64,23 @@ Both processes start even while PostgreSQL or Redis is down; connections open on
 
 ## Scripts (`npm run <script> -w api`)
 
-| Script             | What it does                                                                       |
-| ------------------ | ---------------------------------------------------------------------------------- |
-| `build`            | Generate the Prisma client, then compile `src` to `dist`                           |
-| `dev`              | Build, then watch and run the API and the worker together                          |
-| `start`            | Run the built API (`dist/main.js`); `start:worker` runs the worker                 |
-| `lint`             | ESLint, with type-aware rules                                                      |
-| `typecheck`        | Generate the Prisma client, then type-check `src` and `test`                       |
-| `test`             | Unit and end-to-end tests (Vitest). No database or Redis needed: they use fakes    |
-| `test:integration` | Tests against a real PostgreSQL. Needs `npm run db:up` and `apps/api/.env`         |
-| `openapi`          | Build, then write `openapi.json` from the controllers and DTOs. Commit the result  |
-| `openapi:check`    | Build, then fail if the committed `openapi.json` does not match the code (for CI)  |
-| `prisma:validate`  | Check the Prisma schema. Works without a database                                  |
-| `db:migrate`       | Create and apply a migration locally (`prisma migrate dev`)                        |
-| `db:deploy`        | Apply committed migrations (`prisma migrate deploy`), as staging and production do |
-| `db:status`        | Show which migrations are applied                                                  |
+| Script             | What it does                                                                                                                |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| `build`            | Generate the Prisma client, then compile `src` to `dist`                                                                    |
+| `dev`              | Build, then watch and run the API and the worker together                                                                   |
+| `start`            | Run the built API (`dist/main.js`); `start:worker` runs the worker                                                          |
+| `lint`             | ESLint, with type-aware rules                                                                                               |
+| `typecheck`        | Generate the Prisma client, then type-check `src` and `test`                                                                |
+| `test`             | Unit and end-to-end tests (Vitest). No database or Redis needed: they use fakes                                             |
+| `test:integration` | Tests against a real PostgreSQL. Needs `npm run db:up` and `apps/api/.env`                                                  |
+| `openapi`          | Build, then write `openapi.json` from the controllers and DTOs. Commit the result                                           |
+| `openapi:check`    | Build, then fail if the committed `openapi.json` does not match the code (for CI)                                           |
+| `prisma:validate`  | Check the Prisma schema. Works without a database                                                                           |
+| `db:migrate`       | Create and apply a migration locally (`prisma migrate dev`)                                                                 |
+| `db:deploy`        | Apply committed migrations (`prisma migrate deploy`), as staging and production do                                          |
+| `db:status`        | Show which migrations are applied                                                                                           |
+| `db:seed`          | The one Super admin; `--staff <phone>` (local), `--reset-two-factor`, `--reset-password`, `--replace-super-admin`           |
+| `time-travel`      | Local only: show or fast-forward expiry of codes, sessions, invites and resets ([manual test cases](postman/TEST_CASES.md)) |
 
 ## Layout
 
@@ -64,15 +98,18 @@ apps/api/
 │   │   ├── http/                Request id, bigint JSON serializer, route groups, configureApp
 │   │   ├── logging/             JSON logs (pino) with the request id on every line
 │   │   ├── openapi/             The OpenAPI document, the error shape schema, ApiErrorResponse
+│   │   ├── auth/                AuthGuard (deny by default), @Public, @RequirePermission, @CurrentUser
 │   │   ├── redis/               CacheRedis (API only) and QueueRedis (both)
 │   │   └── health/              /health, /health/ready, the worker heartbeat
 │   ├── prisma/                  PrismaService
 │   ├── generated/prisma/        Prisma client, generated on build (git-ignored, never edit)
-│   └── modules/<module>/        Business modules, added from phase 1 (Login and roles first)
+│   ├── seed.ts                  The seed command (`npm run db:seed`)
+│   └── modules/<module>/        Business modules: auth (Login and roles) so far
 ├── prisma/
 │   ├── schema/                  schema.prisma (generator, datasource) + one file per module
 │   └── migrations/              Committed SQL, created by `db:migrate`
-├── test/                        End-to-end tests; test/integration needs a real PostgreSQL
+├── test/                        End-to-end tests with fakes (test/auth, test/fakes); test/integration
+│                                needs a real PostgreSQL and Redis (it migrates a clento_test database)
 ├── openapi.json                 Generated, committed; @clento/api-client is generated from it
 └── prisma.config.ts             Schema and migration paths, database URL
 ```
@@ -97,7 +134,12 @@ The rules are in [CLAUDE.md](../../CLAUDE.md#backend-and-shared-code-rules) and
   route.
 - **Route groups:** put every business controller under one group, using `RouteGroup` from
   `src/common/http/route-groups.ts`, for example `@Controller(`${RouteGroup.Customer}/bookings`)`.
-  Role guards come with the Login and roles module.
+- **Access:** the global `AuthGuard` closes every route. A customer or staff route needs a token
+  of its group; an admin route also needs `@RequirePermission('orders')`, `@AnyAdmin()` or
+  `@OwnerOrSuperAdmin()` (`test/auth/settings.spec.ts` fails on an admin route without one); only
+  sign-in routes and `/health` are `@Public()`. Read the caller with `@CurrentUser()`, limit admin
+  queries with `AuthService.cityScope(caller)`, and record admin actions with
+  `AuditService.record(entry, tx)` in the same transaction as the change.
 - **OpenAPI:** `openapi.json` is read from the decorators, and there is no Swagger compiler
   plugin (no Nest CLI), so nothing is inferred from TypeScript types. For every route:
   - Give every DTO property an `@ApiProperty` (or `@ApiPropertyOptional`) next to its

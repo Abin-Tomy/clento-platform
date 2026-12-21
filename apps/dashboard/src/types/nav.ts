@@ -1,9 +1,15 @@
 import type { Icon } from '@phosphor-icons/react';
+import type { PermissionArea } from './team';
 
 export interface NavItem {
   label: string;
   href: string;
   icon: Icon;
+  /**
+   * The permission area the page belongs to (Settings, role permissions). The rail hides the
+   * item from admins without it. No area: every admin sees it.
+   */
+  area?: PermissionArea;
   /** Which data-layer count to show as the badge (getNavBadges). */
   badgeKey?: NavBadgeKey;
   /**

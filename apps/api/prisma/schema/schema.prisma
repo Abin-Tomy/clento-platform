@@ -5,6 +5,9 @@
 generator client {
   provider = "prisma-client"
   output   = "../../src/generated/prisma"
+  // partialIndexes: unique indexes with a WHERE clause, for example an admin email that is
+  // unique only among admins who are not archived (auth.prisma).
+  previewFeatures = ["partialIndexes"]
 }
 
 datasource db {

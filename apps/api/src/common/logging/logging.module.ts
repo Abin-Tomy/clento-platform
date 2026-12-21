@@ -5,6 +5,13 @@ import { APP_CONFIG } from '../config/config.module.js';
 import type { AppConfig } from '../config/config.js';
 import { pickRequestId } from '../http/request-id.js';
 
+/** `/v1/admin/auth/invites/inv_abc/accept` -> `/v1/admin/auth/invites/[removed]/accept`. */
+export function hideTokens(url: string | undefined): string | undefined {
+  return url
+    ?.replace(/(\/auth\/invites\/)[^/?#]+/, '$1[removed]')
+    .replace(/([?&]token=)[^&#]*/g, '$1[removed]');
+}
+
 /**
  * JSON logs through pino, for CloudWatch. Inside a request every line carries `requestId`, the
  * same value as the X-Request-Id header and the error body (docs/decisions/0004, rule 11).
@@ -41,6 +48,11 @@ export class LoggingModule {
                   : res.statusCode >= 400
                     ? 'warn'
                     : 'info',
+              // Invite tokens travel in the path (/v1/admin/auth/invites/<token>): keep them out
+              // of the logs, like the secret headers below.
+              serializers: {
+                req: (req: { url?: string }) => ({ ...req, url: hideTokens(req.url) }),
+              },
               redact: {
                 paths: [
                   'req.headers.authorization',
