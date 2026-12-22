@@ -12,10 +12,24 @@ import {
 } from 'react';
 import { useRouter } from 'next/navigation';
 import type { Icon } from '@phosphor-icons/react';
-import { CalendarCheck, MagnifyingGlass, Plus, Tray } from '@phosphor-icons/react/ssr';
+import {
+  CalendarCheck,
+  FileText,
+  Headset,
+  MagnifyingGlass,
+  Package,
+  Tray,
+  Truck,
+  UserCircle,
+  UsersThree,
+  Wallet,
+} from '@phosphor-icons/react/ssr';
+import { useLiveAvailability, useSession } from '@/components/session/SessionProvider';
 import { Modal } from '@/components/ui/Modal';
+import { ModalPresence } from '@/components/ui/Presence';
 import { cn } from '@/lib/cn';
-import { SEARCH_GROUP_LABELS, searchIndex } from '@/lib/data/search';
+import { FOCUS_RING } from '@/lib/ui';
+import { SEARCH_GROUP_LABELS, searchIndex, withSessionSearch } from '@/lib/data/search';
 import type { SearchGroup, SearchIndex, SearchResult } from '@/types/search';
 
 const QuickSearchContext = createContext<(() => void) | null>(null);
@@ -57,14 +71,24 @@ export function QuickSearchProvider({
   return (
     <QuickSearchContext.Provider value={() => setOpen(true)}>
       {children}
-      {open && <QuickSearchDialog index={index} onClose={() => setOpen(false)} />}
+      <ModalPresence open={open}>
+        <QuickSearchDialog index={index} onClose={() => setOpen(false)} />
+      </ModalPresence>
     </QuickSearchContext.Provider>
   );
 }
 
+/** Each action carries its section's icon from the rail. */
 const ACTION_ICONS: Record<string, Icon> = {
-  'action-create-product': Plus,
-  'action-new-booking': CalendarCheck,
+  'action-booking': CalendarCheck,
+  'action-order': Tray,
+  'action-customer': UserCircle,
+  'action-product': Package,
+  'action-contract': FileText,
+  'action-ticket': Headset,
+  'action-staff': UsersThree,
+  'action-invoice': Wallet,
+  'action-receipt': Truck,
 };
 
 function QuickSearchDialog({ index, onClose }: { index: SearchIndex; onClose: () => void }) {
@@ -72,26 +96,28 @@ function QuickSearchDialog({ index, onClose }: { index: SearchIndex; onClose: ()
   const baseId = useId();
   const listboxId = `${baseId}-listbox`;
   const [query, setQuery] = useState('');
-  const results = useMemo(() => searchIndex(index, query), [index, query]);
-  const selectable = results.filter((r) => !r.disabled);
+  const { changes } = useSession();
+  const stock = useLiveAvailability();
+  const live = useMemo(() => withSessionSearch(index, changes, stock), [index, changes, stock]);
+  const results = useMemo(() => searchIndex(live, query), [live, query]);
   const [activeId, setActiveId] = useState<string | null>(null);
   // The first result is active until the user moves; a stale id (query changed) falls back too.
-  const active = selectable.find((r) => r.id === activeId) ?? selectable[0];
+  const active = results.find((r) => r.id === activeId) ?? results[0];
   const optionId = (r: SearchResult) => `${baseId}-opt-${r.id}`;
 
   function go(result: SearchResult | undefined) {
-    if (!result || result.disabled || !result.href) return;
+    if (!result) return;
     onClose();
     router.push(result.href);
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-    const at = active ? selectable.indexOf(active) : -1;
+    const at = active ? results.indexOf(active) : -1;
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
-      if (selectable.length === 0) return;
+      if (results.length === 0) return;
       const step = event.key === 'ArrowDown' ? 1 : -1;
-      const next = selectable[(at + step + selectable.length) % selectable.length];
+      const next = results[(at + step + results.length) % results.length];
       setActiveId(next.id);
       document.getElementById(optionId(next))?.scrollIntoView({ block: 'nearest' });
     } else if (event.key === 'Enter') {
@@ -122,7 +148,7 @@ function QuickSearchDialog({ index, onClose }: { index: SearchIndex; onClose: ()
       className="overflow-hidden"
     >
       {/* 19: 48px input row, 28px inset, 18px text, Esc key chip. */}
-      <div className="flex h-12 items-center gap-2.5 border-b border-line px-7">
+      <div className="flex h-12 items-center gap-2.5 border-b border-line px-7 phone:h-14 phone:px-4">
         <MagnifyingGlass size={20} weight="duotone" aria-hidden className="shrink-0" />
         <input
           autoFocus
@@ -142,15 +168,25 @@ function QuickSearchDialog({ index, onClose }: { index: SearchIndex; onClose: ()
           onKeyDown={onKeyDown}
           className="h-full min-w-0 flex-1 bg-transparent text-[18px] outline-none placeholder:text-muted"
         />
-        <kbd className="rounded-full bg-cream px-[7px] font-sans text-[11px] leading-[17px] text-muted">
+        <kbd className="rounded-full bg-cream px-[7px] font-sans text-[11px] leading-[17px] text-muted phone:hidden">
           Esc
         </kbd>
+        <button
+          type="button"
+          onClick={onClose}
+          className={cn(
+            'hidden h-11 shrink-0 rounded-full px-2 text-[14px] font-semibold phone:block',
+            FOCUS_RING,
+          )}
+        >
+          Cancel
+        </button>
       </div>
       <div
         id={listboxId}
         role="listbox"
         aria-label="Results"
-        className="max-h-[min(440px,calc(100vh-24vh-48px))] overflow-y-auto px-2 pb-3.5"
+        className="max-h-[min(440px,calc(100vh-24vh-48px))] overflow-y-auto px-2 pb-3.5 phone:max-h-[calc(100dvh-80px)] phone:overscroll-contain"
       >
         {noMatches && (
           <p role="presentation" className="px-2.5 pt-3.5 text-xs text-muted">
@@ -177,23 +213,16 @@ function QuickSearchDialog({ index, onClose }: { index: SearchIndex; onClose: ()
                     id={optionId(r)}
                     role="option"
                     aria-selected={isActive}
-                    aria-disabled={r.disabled || undefined}
-                    onMouseMove={() => !r.disabled && setActiveId(r.id)}
+                    onMouseMove={() => setActiveId(r.id)}
                     onClick={() => go(r)}
                     className={cn(
-                      'flex items-center gap-3 rounded-2xl px-2.5',
-                      group === 'actions' ? 'h-8' : 'h-14',
+                      'flex cursor-pointer items-center gap-3 rounded-2xl px-2.5',
+                      group === 'actions' ? 'h-9 phone:h-12' : 'h-14',
                       isActive && 'bg-chip',
-                      r.disabled ? 'cursor-not-allowed text-muted' : 'cursor-pointer',
                     )}
                   >
                     {ActionIcon ? (
-                      <ActionIcon
-                        size={18}
-                        weight={ActionIcon === Plus ? 'bold' : 'duotone'}
-                        aria-hidden
-                        className="shrink-0"
-                      />
+                      <ActionIcon size={18} weight="duotone" aria-hidden className="shrink-0" />
                     ) : r.initials !== undefined ? (
                       <span
                         aria-hidden
@@ -210,7 +239,6 @@ function QuickSearchDialog({ index, onClose }: { index: SearchIndex; onClose: ()
                         )}
                       >
                         {r.label}
-                        {r.disabled && <span className="sr-only"> (not available yet)</span>}
                       </span>
                       {r.detail && (
                         <span className="block truncate text-[11px] text-muted">{r.detail}</span>

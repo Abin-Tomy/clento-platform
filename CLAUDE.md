@@ -44,6 +44,7 @@ B2B commercial housekeeping platform (Hyderabad client). npm workspaces monorepo
   - Card fill (the default) sizes to its content, up to the height left in the page. At that cap its body (CardBody or DataTable fill) scrolls inside the card, the table header stays sticky and pagination stays pinned at the bottom. Side-by-side cards in one grid row stay equal in height.
   - Card fill="stretch" always takes the full height. Only the Bookings list, Orders and Products use it.
   - Pick fill for lists and panels that can be short (few rows, side panels) so no empty card space shows. Pick stretch only for a page's single main list that nearly always fills the page, where a card that changes height between pages or filters would jump.
+- Phones (apps/dashboard/design/tokens.md, Phones): every dashboard page must work from 320px wide. Use the phone: variant (isPhone() in handlers) and leave desktop classes alone. Give every DataTable column a phone place, put side panels in SidePanel, and set phoneActions="bar" on form headers.
 - Icons: @phosphor-icons/react, weight duotone by default; bold for caret, plus, check, x, dots; fill for star. In server components import from @phosphor-icons/react/ssr.
 - This Next.js version differs from older ones: read apps/dashboard/AGENTS.md and node_modules/next/dist/docs before writing Next code.
 

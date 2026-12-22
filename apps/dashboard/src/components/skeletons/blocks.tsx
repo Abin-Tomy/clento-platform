@@ -61,22 +61,25 @@ export function PageHeaderSkeleton({
   spacing = 'tight',
 }: PageHeaderSkeletonProps) {
   return (
-    <header aria-hidden className={spacing === 'tight' ? 'mb-2' : 'mb-[var(--card-gap)]'}>
-      <div className="flex h-10 items-center">
+    <header
+      aria-hidden
+      className={cn(spacing === 'tight' ? 'mb-2' : 'mb-[var(--card-gap)]', 'phone:mb-3')}
+    >
+      <div className="flex h-10 items-center phone:hidden">
         <Bar className="h-2 w-[110px]" />
       </div>
       {!breadcrumbOnly && (
-        <div className="mt-1.5 flex items-end justify-between gap-6">
-          <div className="min-w-0">
-            <div className="flex h-[46px] items-center">
-              <Bar className={cn('h-[30px]', titleWidth)} />
+        <div className="mt-1.5 flex items-end justify-between gap-6 phone:mt-0">
+          <div className="min-w-0 phone:flex-1">
+            <div className="flex h-[46px] items-center phone:h-[29px]">
+              <Bar className={cn('h-[30px] phone:h-5 phone:max-w-[60%]', titleWidth)} />
             </div>
             <div className="mt-[3px] flex h-4 items-center">
-              <Bar className="h-2 w-[280px]" />
+              <Bar className="h-2 w-[280px] max-w-full" />
             </div>
           </div>
           {actions > 0 && (
-            <div className="flex shrink-0 items-center gap-[9px]">
+            <div className="flex shrink-0 items-center gap-[9px] phone:hidden">
               {range(actions).map((i) => (
                 <Bar key={i} className="h-10 w-[118px]" />
               ))}
@@ -99,7 +102,10 @@ export interface KpiRowSkeletonProps {
 /** The KPI row: StatCard-sized small cards, 23px apart, four across from lg. */
 export function KpiRowSkeleton({ count = 4, shape = 'default', className }: KpiRowSkeletonProps) {
   return (
-    <div aria-hidden className={cn('grid grid-cols-2 gap-[23px] lg:grid-cols-4', className)}>
+    <div
+      aria-hidden
+      className={cn('grid grid-cols-2 gap-[23px] lg:grid-cols-4 phone:gap-3.5', className)}
+    >
       {range(count).map((i) => (
         <CardSm
           key={i}
@@ -133,13 +139,16 @@ function TableRows({ rows, columns }: { rows: number; columns: number }) {
   const widths = ['w-16', 'w-24', 'w-36', 'w-14', 'w-20', 'w-16', 'w-12'];
   return (
     <div className="mt-3 min-h-0 flex-1 overflow-hidden">
-      <div className="flex h-[42px] items-center gap-6 border-b border-line">
+      <div className="flex h-[42px] items-center gap-6 border-b border-line phone:hidden">
         {range(columns).map((c) => (
           <Bar key={c} className={cn('h-[7px] flex-1', c === 0 ? 'max-w-12' : 'max-w-20')} />
         ))}
       </div>
       {range(rows).map((r) => (
-        <div key={r} className="flex h-[51px] items-center gap-6 border-b border-line">
+        <div
+          key={r}
+          className="flex h-[51px] items-center gap-6 border-b border-line phone:h-[78px] phone:[&>*:nth-child(n+4)]:hidden"
+        >
           {range(columns).map((c) => (
             <Bar
               key={c}
@@ -180,8 +189,13 @@ export function ListCardSkeleton({
   return (
     <Card fill={fill} aria-hidden className={cn('pb-[28px]', className)}>
       {tabs && <Pills widths={['w-[74px]', 'w-[92px]', 'w-[120px]', 'w-[96px]', 'w-[80px]']} />}
-      <div className={cn('flex items-center justify-between gap-4', tabs && 'mt-3')}>
-        <Bar className="h-9 w-[280px]" />
+      <div
+        className={cn(
+          'flex items-center justify-between gap-4 phone:flex-wrap phone:gap-2.5 phone:overflow-hidden',
+          tabs && 'mt-3',
+        )}
+      >
+        <Bar className="h-9 w-[280px] phone:h-11 phone:w-full" />
         <Pills widths={range(controls).map((i) => (i % 2 ? 'w-[96px]' : 'w-[132px]'))} />
       </div>
       <TableRows rows={rows} columns={columns} />
@@ -211,7 +225,8 @@ export function PanelSkeleton({
     <Card
       fill={fill}
       aria-hidden
-      className={cn('min-w-0', selfStart && '@min-[960px]:self-start', className)}
+      // Side panels are sheets on phones, so nothing stands in for them.
+      className={cn('min-w-0', selfStart && '@min-[960px]:self-start phone:hidden', className)}
     >
       <Bar className="h-3 w-32" />
       <Bar className="mt-2 h-2 w-44" />
@@ -243,7 +258,7 @@ export interface SplitSkeletonProps {
 /** The split layouts (list plus panel, three columns): the real page's container and grid. */
 export function SplitSkeleton({
   template,
-  gap = 'gap-[23px]',
+  gap = 'gap-[23px] phone:gap-3.5',
   className = 'mt-[3px]',
   children,
 }: SplitSkeletonProps) {
@@ -275,7 +290,7 @@ export function BoardSkeleton({ columns = 4 }: { columns?: number }) {
   return (
     <div aria-hidden className="mt-2.5 flex min-h-0 flex-1 flex-col">
       <div className="scroll-hidden flex min-h-0 flex-1 overflow-x-auto overflow-y-hidden pb-1">
-        <div className="grid min-h-0 min-w-[1000px] flex-1 grid-cols-4 grid-rows-[minmax(0,1fr)] gap-[23px]">
+        <div className="grid min-h-0 min-w-[1000px] flex-1 grid-cols-4 grid-rows-[minmax(0,1fr)] gap-[23px] phone:min-w-0 phone:auto-cols-[min(84vw,340px)] phone:grid-flow-col phone:grid-cols-none phone:gap-3">
           {range(columns).map((c) => (
             <section
               key={c}
@@ -301,7 +316,10 @@ export function BoardSkeleton({ columns = 4 }: { columns?: number }) {
 /** View tabs and toolbar row above the board (bookings summary slot). */
 export function ToolbarRowSkeleton() {
   return (
-    <div aria-hidden className="flex h-[39px] items-center justify-between gap-6">
+    <div
+      aria-hidden
+      className="flex h-[39px] items-center justify-between gap-6 phone:h-auto phone:flex-wrap phone:gap-2.5 phone:overflow-hidden"
+    >
       <Pills widths={['w-[86px]', 'w-[70px]', 'w-[90px]']} />
       <Pills widths={['w-[220px]', 'w-[110px]', 'w-[120px]']} />
     </div>
@@ -343,7 +361,7 @@ export function ColumnsSkeleton({
   template,
   columns,
   className = 'mt-[3px]',
-  gap = 'gap-[23px]',
+  gap = 'gap-[23px] phone:gap-3.5',
 }: ColumnsSkeletonProps) {
   return (
     <div aria-hidden className={cn('@container', className)}>
@@ -391,14 +409,14 @@ export function FormSkeleton() {
 export function OverviewSkeleton() {
   return (
     <div aria-hidden className={OVERVIEW_FRAME}>
-      <div className="grid items-start gap-[var(--ov-gap)] @min-[1000px]:grid-cols-[minmax(0,690fr)_minmax(0,406fr)]">
+      <div className="grid gap-[var(--ov-gap)] @min-[1000px]:grid-cols-[minmax(0,690fr)_minmax(0,406fr)]">
         <div className="flex min-w-0 flex-col gap-[var(--ov-gap)]">
-          <section className="flex h-[var(--hero-h)] flex-col justify-center gap-4 rounded-hero bg-mist pl-[34px]">
+          <section className="flex h-[var(--hero-h)] flex-col justify-center gap-4 rounded-hero bg-mist pl-[34px] phone:h-[170px] phone:pl-5">
             <Bar className="h-3 w-40" />
-            <Bar className="h-10 w-72" />
+            <Bar className="h-10 w-72 max-w-[85%]" />
             <Bar className="h-9 w-36" />
           </section>
-          <div className="grid gap-[14px] @min-[560px]:grid-cols-3">
+          <div className="grid gap-[14px] @min-[560px]:grid-cols-3 phone:grid-cols-3 phone:gap-2">
             {range(3).map((i) => (
               <CardSm
                 key={i}
@@ -410,7 +428,7 @@ export function OverviewSkeleton() {
               </CardSm>
             ))}
           </div>
-          <Card className="flex h-[calc(var(--plot-h)+110px)] flex-col">
+          <Card className="flex min-h-[calc(var(--plot-h)+110px)] flex-1 flex-col">
             <div className="flex items-center justify-between">
               <Bar className="h-3 w-32" />
               <Bar className="h-8 w-40" />
@@ -442,7 +460,11 @@ export function OverviewSkeleton() {
             ))}
           </div>
           <PanelSkeleton rows={2} selfStart={false} className="h-[147px] overflow-hidden" />
-          <PanelSkeleton rows={2} selfStart={false} className="h-[189px] overflow-hidden" />
+          <PanelSkeleton
+            rows={2}
+            selfStart={false}
+            className="min-h-[189px] flex-1 overflow-hidden"
+          />
         </div>
       </div>
     </div>

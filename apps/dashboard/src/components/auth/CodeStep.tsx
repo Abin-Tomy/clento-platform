@@ -90,7 +90,10 @@ export function CodeStep({
             setRecovery((v) => !v);
             setError(undefined);
           }}
-          className={cn('rounded-full text-xs text-lavender hover:underline', FOCUS_RING)}
+          className={cn(
+            'touch-area rounded-full text-xs text-lavender hover:underline',
+            FOCUS_RING,
+          )}
         >
           {recovery ? 'Use the authenticator app' : 'Use a recovery code'}
         </button>

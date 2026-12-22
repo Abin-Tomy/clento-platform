@@ -1,27 +1,24 @@
+'use client';
+
 import type { ReactNode } from 'react';
-import { Chip, type ChipVariant } from '@/components/ui/Chip';
+import { useSession } from '@/components/session/SessionProvider';
+import { Chip } from '@/components/ui/Chip';
 import { DataTable, type DataTableColumn } from '@/components/ui/DataTable';
 import { formatINR, formatTime } from '@/lib/format';
-import type { BookingRow, BookingStatus } from '@/types/booking';
+import type { BookingRow } from '@/types/booking';
 import { BookingStaff } from './BookingStaff';
-import { CHECK_IN_LABELS, DAY_LABELS } from './labels';
-
-/* Same chip language as 07-orders: dark for what needs action, accent for done. */
-const STATUS_CHIP: Record<BookingStatus, { variant: ChipVariant; label: string }> = {
-  new: { variant: 'dark', label: 'New' },
-  assigned: { variant: 'neutral', label: 'Assigned' },
-  'in-progress': { variant: 'neutral', label: 'In progress' },
-  completed: { variant: 'accent', label: 'Completed' },
-};
+import { CHECK_IN_LABELS, DAY_LABELS, STATUS_CHIP } from './labels';
 
 const COLUMNS: DataTableColumn<BookingRow>[] = [
   {
     key: 'ref',
+    phone: 'plain',
     header: 'Booking',
     render: (row) => <span className="font-semibold whitespace-nowrap">{row.ref}</span>,
   },
   {
     key: 'customer',
+    phone: 'title',
     header: 'Customer',
     render: (row) => (
       <span className="flex min-w-0 flex-col">
@@ -30,9 +27,10 @@ const COLUMNS: DataTableColumn<BookingRow>[] = [
       </span>
     ),
   },
-  { key: 'service', header: 'Service', render: (row) => row.serviceLabel },
+  { key: 'service', phone: 'plain', header: 'Service', render: (row) => row.serviceLabel },
   {
     key: 'time',
+    phone: 'plain',
     header: 'Time',
     render: (row) => (
       <span className="whitespace-nowrap">{`${DAY_LABELS[row.day]}, ${formatTime(row.startTime)}`}</span>
@@ -40,6 +38,7 @@ const COLUMNS: DataTableColumn<BookingRow>[] = [
   },
   {
     key: 'staff',
+    phone: 'field',
     header: 'Staff',
     render: (row) =>
       row.staff.length > 0 ? (
@@ -50,6 +49,7 @@ const COLUMNS: DataTableColumn<BookingRow>[] = [
   },
   {
     key: 'status',
+    phone: 'plain',
     header: 'Status',
     render: (row) => {
       const chip = STATUS_CHIP[row.status];
@@ -67,7 +67,13 @@ const COLUMNS: DataTableColumn<BookingRow>[] = [
       );
     },
   },
-  { key: 'amount', header: 'Amount', numeric: true, render: (row) => formatINR(row.amount) },
+  {
+    key: 'amount',
+    phone: 'aside',
+    header: 'Amount',
+    numeric: true,
+    render: (row) => formatINR(row.amount),
+  },
 ];
 
 interface BookingTableProps {
@@ -75,19 +81,23 @@ interface BookingTableProps {
   caption: string;
   /** Shown in place of the rows when there are none (an EmptyState). */
   empty: ReactNode;
+  onOpen: (id: string) => void;
 }
 
 /*
  * List view table. Presentational: paging and filters come from the URL via the page.
- * TODO(overlays): open the booking detail overlay on row click once it exists.
+ * Click a row or press Enter on it to open the booking's details.
  */
-export function BookingTable({ rows, caption, empty }: BookingTableProps) {
+export function BookingTable({ rows, caption, empty, onOpen }: BookingTableProps) {
+  const { freshId } = useSession();
   return (
     <DataTable
       fill
       columns={COLUMNS}
       rows={rows}
       getRowId={(row) => row.id}
+      freshId={freshId}
+      onRowClick={(row) => onOpen(row.id)}
       caption={caption}
       empty={empty}
     />

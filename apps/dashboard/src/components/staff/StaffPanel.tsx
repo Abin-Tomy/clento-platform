@@ -13,10 +13,13 @@ const SQUARE: Record<WeekState, string> = {
   present: 'bg-ink',
   absent: 'border border-control-border bg-white',
   off: 'bg-chip',
+  before: 'border border-dashed border-control-border bg-transparent',
   future: 'bg-cream',
 };
 
-/** The selected person (15, right panel). Server-rendered from ?s=. No salary row (no payroll). */
+const LEGEND: WeekState[] = ['present', 'absent', 'off', 'before', 'future'];
+
+/** The selected person (15, right panel). No salary row (no payroll). */
 export function StaffPanel({ person: p }: { person: StaffDetail }) {
   const week: WeekState[] = DAYS.map((_, i) => p.week[i] ?? 'future');
   return (
@@ -26,7 +29,8 @@ export function StaffPanel({ person: p }: { person: StaffDetail }) {
       aria-labelledby="staff-panel-name"
       className="min-w-0 pt-[26px] pb-[26px] @min-[960px]:max-h-full @min-[960px]:self-start"
     >
-      <CardBody>
+      {/* Keyed by person: the next person's details fade in instead of swapping letter by letter. */}
+      <CardBody key={p.id} className="pane-enter">
         <div className="flex items-center gap-3">
           <Avatar name={p.name} size={52} tone="ink" aria-hidden />
           <div className="min-w-0">
@@ -42,9 +46,13 @@ export function StaffPanel({ person: p }: { person: StaffDetail }) {
           </div>
         </div>
 
-        <div className="mt-[14px] grid grid-cols-3 gap-[22px]">
-          <StatCard shape="pill" label="Attendance" value={`${p.attendance}%`} />
-          <StatCard shape="pill" label="Rating" value={p.rating.toFixed(1)} />
+        <div className="mt-[14px] grid grid-cols-3 gap-[22px] phone:gap-2">
+          <StatCard
+            shape="pill"
+            label="Attendance"
+            value={p.attendance === null ? 'Not yet' : `${p.attendance}%`}
+          />
+          <StatCard shape="pill" label="Rating" value={p.rating?.toFixed(1) ?? 'Not yet'} />
           <StatCard shape="pill" label="Jobs, 30 days" value={formatNumber(p.jobs30)} />
         </div>
 
@@ -64,7 +72,7 @@ export function StaffPanel({ person: p }: { person: StaffDetail }) {
           className="mt-2.5 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted"
           aria-label="Legend"
         >
-          {(['present', 'absent', 'off', 'future'] as WeekState[]).map((state) => (
+          {LEGEND.filter((state) => state !== 'before' || week.includes(state)).map((state) => (
             <li key={state} className="flex items-center gap-1.5">
               <span aria-hidden className={cn('size-2.5 rounded-[3px]', SQUARE[state])} />
               {WEEK_LABELS[state]}

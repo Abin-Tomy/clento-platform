@@ -27,7 +27,7 @@ export interface SelectionBarProps {
 /* 09-products: 42px board-coloured bar, 30px mist pills with 12px labels, 12px apart and 12px
    inside its edges. */
 const PILL =
-  'h-[30px] shrink-0 rounded-full bg-mist px-3 text-[12px] font-semibold whitespace-nowrap text-ink';
+  'h-[30px] phone:h-9 shrink-0 rounded-full bg-mist px-3 text-[12px] font-semibold whitespace-nowrap text-ink';
 
 /**
  * Bulk-selection bar above a table: a select-all box, the count and actions on the selection.
@@ -49,11 +49,11 @@ export function SelectionBar({
       role="group"
       aria-label="Bulk actions"
       className={cn(
-        'flex h-[42px] items-center gap-3 overflow-x-auto rounded-[14px] bg-board px-3',
+        'flex h-[42px] items-center gap-3 overflow-x-auto rounded-[14px] bg-board px-3 phone:h-[52px]',
         className,
       )}
     >
-      <span className="flex shrink-0">
+      <label className="flex shrink-0 phone:-ml-3 phone:h-11 phone:items-center phone:pr-2 phone:pl-3">
         <Checkbox
           size="sm"
           aria-label={toggleLabel}
@@ -62,7 +62,7 @@ export function SelectionBar({
           onChange={onToggleAll}
           disabled={total === 0}
         />
-      </span>
+      </label>
       <span
         aria-live="polite"
         className="shrink-0 text-[13px] font-semibold whitespace-nowrap text-ink tabular-nums"

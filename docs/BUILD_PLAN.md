@@ -53,7 +53,8 @@ backend, so it continues after project setup and the first backend modules (see
 - [ ] 5. Review the changes, then test locally
 
 The full invoice list, the create invoice form and the year picker moved to phase 6 (Ankith, 22 Dec
-2026): Finance is hidden at the first release.
+2026): Finance is hidden at the first release. Their screens were then built early, on sample data
+only (23 Dec 2026, see [STATUS.md](STATUS.md)); phase 6 still connects them and issues invoices.
 
 **Login and roles**
 

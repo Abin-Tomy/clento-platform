@@ -68,10 +68,12 @@ export default async function OverviewPage() {
         OVERVIEW_FRAME (components/overview/frame.ts) sets the gaps, the hero height and the chart's plot height
         (--plot-h), which follows the viewport height. Up to 840px tall the gaps, hero and tiles
         tighten so the page fits one screen down to about 730px; below that the plot keeps its
-        floor and the main region scrolls instead.
+        floor and the main region scrolls instead. Side by side, both columns end on the same
+        line: the chart card and the low stock card take up any difference.
+        pb-[18px]: the page's bottom gap when it scrolls (it falls in the body's own when it fits).
       */}
       <div className={OVERVIEW_FRAME}>
-        <div className="grid items-start gap-[var(--ov-gap)] @min-[1000px]:grid-cols-[minmax(0,690fr)_minmax(0,406fr)]">
+        <div className="grid gap-[var(--ov-gap)] @min-[1000px]:grid-cols-[minmax(0,690fr)_minmax(0,406fr)]">
           <div className="flex min-w-0 flex-col gap-[var(--ov-gap)]">
             <HeroCard
               firstName={data.adminFirstName}
@@ -81,7 +83,7 @@ export default async function OverviewPage() {
             />
             <ul
               aria-label="Bookings by service"
-              className="grid gap-[14px] @min-[560px]:grid-cols-3"
+              className="grid gap-[14px] @min-[560px]:grid-cols-3 phone:grid-cols-3 phone:gap-2"
             >
               {data.services.map((s) => (
                 <li key={s.service}>
@@ -96,7 +98,7 @@ export default async function OverviewPage() {
                 </li>
               ))}
             </ul>
-            <AnalyticsCard weekly={data.revenue} monthly={monthly} />
+            <AnalyticsCard className="flex-1" weekly={data.revenue} monthly={monthly} />
           </div>
 
           <div className="flex min-w-0 flex-col gap-[var(--ov-gap)]">
@@ -157,7 +159,7 @@ export default async function OverviewPage() {
               />
             </nav>
             <StaffOnDutyCard staff={data.staffOnDuty} />
-            <LowStockCard />
+            <LowStockCard className="flex-1" />
           </div>
         </div>
       </div>

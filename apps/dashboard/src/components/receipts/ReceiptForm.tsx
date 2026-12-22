@@ -13,6 +13,7 @@ import { Field } from '@/components/ui/Field';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { useToast } from '@/components/ui/Toast';
+import { cn } from '@/lib/cn';
 import { nextReceiptId, parseQuantity, unitsOf } from '@/lib/data/receiptRules';
 import { formatNumber } from '@/lib/format';
 import type { PageMeta } from '@/config/pages';
@@ -151,6 +152,7 @@ export function ReceiptForm({ meta, data }: { meta: PageMeta; data: GoodsReceive
           title={meta.title}
           subtitle={meta.subtitle}
           spacing="tight"
+          phoneActions="bar"
           actions={
             <>
               <Button variant="secondary" href="/goods-received">
@@ -177,7 +179,7 @@ export function ReceiptForm({ meta, data }: { meta: PageMeta; data: GoodsReceive
         }}
         className="@container mt-[3px]"
       >
-        <div className="grid items-start gap-[23px] @min-[900px]:grid-cols-[minmax(0,420fr)_minmax(0,856fr)]">
+        <div className="grid items-start gap-[23px] @min-[900px]:grid-cols-[minmax(0,420fr)_minmax(0,856fr)] phone:gap-3.5">
           <FormSection title="Receipt">
             <div className="grid gap-3">
               <Field spacing="none" label="Supplier" error={errors.supplier}>
@@ -258,7 +260,7 @@ export function ReceiptForm({ meta, data }: { meta: PageMeta; data: GoodsReceive
           >
             <div
               aria-hidden
-              className="mb-1.5 grid grid-cols-[minmax(0,1fr)_120px_40px] gap-3 text-xs font-semibold"
+              className="mb-1.5 grid grid-cols-[minmax(0,1fr)_120px_40px] gap-3 text-xs font-semibold @max-[480px]:hidden"
             >
               <span>Product</span>
               <span>Quantity received</span>
@@ -270,13 +272,19 @@ export function ReceiptForm({ meta, data }: { meta: PageMeta; data: GoodsReceive
                 return (
                   <li
                     key={l.key}
-                    className="grid grid-cols-[minmax(0,1fr)_120px_40px] items-start gap-3"
+                    className={cn(
+                      'grid grid-cols-[minmax(0,1fr)_120px_40px] items-start gap-3',
+                      // Narrow: the product takes its own line and each field shows its own label.
+                      '@max-[480px]:grid-cols-[minmax(0,1fr)_40px] @max-[480px]:[&>div>label]:not-sr-only',
+                      index > 0 && 'reveal',
+                    )}
                   >
                     <Field
                       spacing="none"
                       label={`Product, line ${index + 1}`}
                       hideLabel
                       error={lineErrors?.product}
+                      className="@max-[480px]:col-span-2"
                     >
                       {(p) => (
                         <Select
@@ -315,6 +323,7 @@ export function ReceiptForm({ meta, data }: { meta: PageMeta; data: GoodsReceive
                       icon={X}
                       weight="bold"
                       size="md"
+                      className="@max-[480px]:mt-[22px]"
                       aria-label={`Remove line ${index + 1}`}
                       disabled={lines.length === 1}
                       onClick={() => setLines((current) => current.filter((x) => x.key !== l.key))}
@@ -323,7 +332,9 @@ export function ReceiptForm({ meta, data }: { meta: PageMeta; data: GoodsReceive
                 );
               })}
             </ul>
-            {errors.lines && <p className="mt-2 text-[11px] text-status-red">{errors.lines}</p>}
+            {errors.lines && (
+              <p className="reveal mt-2 text-[11px] text-status-red">{errors.lines}</p>
+            )}
           </FormSection>
         </div>
       </form>

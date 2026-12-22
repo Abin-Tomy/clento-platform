@@ -5,6 +5,7 @@
  */
 import { paginate, pageSlice } from '@/lib/list';
 import type {
+  AssignedPerson,
   BookingBoard,
   BookingDay,
   BookingFilter,
@@ -53,6 +54,10 @@ export type DayDates = Record<BookingDay, string>;
 
 /** Display reference: "#BK-3406". */
 export const bookingRef = (id: string) => `#BK-${id.replace('bkg-', '')}`;
+
+/** The Bookings page on a booking's day with its details open. */
+export const bookingHref = (id: string, day: BookingDay) =>
+  `/bookings?${new URLSearchParams({ ...(day === 'today' ? {} : { day }), b: id })}`;
 
 export function countByStatus(rows: BookingRow[]): BookingStatusCounts {
   const counts = { new: 0, assigned: 0, 'in-progress': 0, completed: 0 };
@@ -133,8 +138,10 @@ export function newBookingRow(b: NewBooking, dayDates: DayDates): BookingRow {
     id: b.id,
     date: b.date,
     ref: bookingRef(b.id),
+    customerId: b.customerId,
     customerName: b.customerName,
     area: b.area,
+    address: b.address,
     service: b.service,
     serviceLabel: BOOKING_SERVICE_LABELS[b.service],
     day: day ?? 'today',
@@ -147,20 +154,30 @@ export function newBookingRow(b: NewBooking, dayDates: DayDates): BookingRow {
     startedAt: null,
     doneAt: null,
     rating: null,
+    staffNeeded: b.staffNeeded ?? null,
+    notes: b.notes ?? null,
   };
 }
 
-/** Stored rows and this session's, merged (session bookings only on days the page covers). */
+/**
+ * Stored rows and this session's, merged (session bookings only on days the page covers). A
+ * booking given staff in this session moves from New to Assigned.
+ */
 export function mergeBookingRows(
   rows: BookingRow[],
   session: NewBooking[],
+  assignments: Record<string, AssignedPerson[]>,
   dayDates: DayDates,
 ): BookingRow[] {
   const dates = new Set(Object.values(dayDates));
   return [
     ...rows,
     ...session.filter((b) => dates.has(b.date)).map((b) => newBookingRow(b, dayDates)),
-  ];
+  ].map((row) =>
+    row.status === 'new' && assignments[row.id]
+      ? { ...row, status: 'assigned' as const, staff: assignments[row.id], urgent: false }
+      : row,
+  );
 }
 
 // ---- New booking ----

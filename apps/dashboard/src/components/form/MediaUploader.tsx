@@ -14,7 +14,7 @@ export interface MediaItem {
   src: string;
   /** File name, used in labels ("Remove floor-cleaner.jpg"). */
   name: string;
-  /** True when src is an object URL this uploader created and must revoke. */
+  /** True when src is an object URL this uploader must revoke: picked here and not saved. */
   local?: boolean;
 }
 
@@ -37,7 +37,7 @@ const ACCEPT = ['image/jpeg', 'image/png', 'image/webp'];
 const MB = 1024 * 1024;
 /** 10-product-edit shows clean tiles: image buttons appear on hover and on keyboard focus. */
 const REVEAL =
-  'opacity-0 group-hover:opacity-100 focus-visible:opacity-100 group-focus-within:opacity-100';
+  'opacity-0 group-hover:opacity-100 focus-visible:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100';
 
 /**
  * Image picker (10-product-edit): the first image is large with a cover marker, the rest are
@@ -174,7 +174,7 @@ export function MediaUploader({
                       aria-label={`Make ${item.name} the main photo`}
                       title="Make main photo"
                       className={cn(
-                        'absolute -bottom-1.5 -left-1.5 grid size-5 place-items-center rounded-full bg-white text-ink hover:bg-pale',
+                        'absolute -bottom-1.5 -left-1.5 grid size-5 place-items-center rounded-full bg-white text-ink hover:bg-pale phone:after:absolute phone:after:-inset-2.5',
                         REVEAL,
                         FOCUS_RING,
                       )}
@@ -225,7 +225,11 @@ export function MediaUploader({
               {illustration}
             </span>
           )}
-          <p className="pointer-events-none text-[13px] font-semibold text-ink">Drop images here</p>
+          <p className="pointer-events-none text-[13px] font-semibold text-ink">
+            {/* Nothing to drag on a phone. */}
+            <span className="phone:hidden">Drop images here</span>
+            <span className="hidden phone:inline">Add photos</span>
+          </p>
           <p className="pointer-events-none mt-0.5 text-[11px] text-muted">
             PNG, JPG or WebP, up to {maxBytes / MB} MB
           </p>
@@ -285,7 +289,7 @@ function Thumb({
       width={size}
       height={size}
       // Object URLs only exist in this tab, so the image optimiser cannot fetch them.
-      unoptimized={item.local}
+      unoptimized={item.src.startsWith('blob:')}
       loading={eager ? 'eager' : undefined}
       className={cn('size-full object-cover', className)}
     />
@@ -310,6 +314,7 @@ function RemoveButton({
       className={cn(
         'absolute grid place-items-center rounded-full bg-white text-ink hover:bg-status-red-bg hover:text-status-red',
         small ? '-top-1.5 -right-1.5 size-5' : 'top-2.5 right-2.5 size-6',
+        'phone:after:absolute phone:after:-inset-2.5',
         REVEAL,
         FOCUS_RING,
       )}

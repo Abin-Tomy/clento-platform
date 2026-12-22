@@ -1,7 +1,7 @@
 'use client';
 
-import { useMemo, type ReactNode } from 'react';
-import { useLiveAvailability } from '@/components/session/SessionProvider';
+import type { ReactNode } from 'react';
+import { useSession } from '@/components/session/SessionProvider';
 import { Chip, type ChipVariant } from '@/components/ui/Chip';
 import { DataTable, type DataTableColumn } from '@/components/ui/DataTable';
 import { TableCell } from '@/components/ui/TableCell';
@@ -25,7 +25,7 @@ const COLUMNS: DataTableColumn<ProductRow>[] = [
     header: <span className="pl-[13px]">Product</span>,
     width: '28.6%',
     render: (row) => (
-      <span className="block pl-[13px]">
+      <span className="block pl-[13px] phone:pl-0">
         <TableCell.Product
           title={row.name}
           subtitle={row.detail}
@@ -37,6 +37,7 @@ const COLUMNS: DataTableColumn<ProductRow>[] = [
   },
   {
     key: 'status',
+    phone: 'plain',
     header: 'Status',
     width: '12.3%',
     render: (row) => (
@@ -47,6 +48,7 @@ const COLUMNS: DataTableColumn<ProductRow>[] = [
   },
   {
     key: 'inventory',
+    phone: 'plain',
     header: 'Inventory',
     width: '12.8%',
     // 09 keeps this column left-aligned; low stock is in the muted colour.
@@ -59,18 +61,21 @@ const COLUMNS: DataTableColumn<ProductRow>[] = [
   },
   {
     key: 'category',
+    phone: 'plain',
     header: 'Category',
     width: '14.3%',
     render: (row) => <span className="whitespace-nowrap">{row.category}</span>,
   },
   {
     key: 'vendor',
+    phone: 'hide',
     header: 'Vendor',
     width: '19%',
     render: (row) => <span className="whitespace-nowrap">{row.vendor}</span>,
   },
   {
     key: 'price',
+    phone: 'aside',
     header: 'Price',
     numeric: true,
     render: (row) => formatINR(row.price),
@@ -84,27 +89,19 @@ export interface ProductTableProps {
   empty: ReactNode;
 }
 
-/** The products list. Stock follows adjustments made in this session (Inventory page). */
+/** The products list. Rows already carry this session's changes. */
 export function ProductTable({ rows, caption, empty }: ProductTableProps) {
-  const availability = useLiveAvailability();
-  const live = useMemo(
-    () =>
-      rows.map((row) => {
-        const now = availability.get(row.id);
-        return now ? { ...row, stock: now.available, low: now.low } : row;
-      }),
-    [rows, availability],
-  );
-
+  const { freshId } = useSession();
   return (
     <DataTable
       fill
       className="mt-2.5"
       columns={COLUMNS}
-      rows={live}
+      rows={rows}
       rowSize="media"
       getRowId={(row) => row.id}
       getRowLabel={(row) => row.name}
+      freshId={freshId}
       caption={caption}
       empty={empty}
     />

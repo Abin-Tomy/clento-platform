@@ -13,6 +13,7 @@ import type { Icon } from '@phosphor-icons/react';
 import { Check } from '@phosphor-icons/react/ssr';
 import { cn } from '@/lib/cn';
 import { FOCUS_RING } from '@/lib/ui';
+import { usePresence } from './Presence';
 
 export interface MenuItem {
   id: string;
@@ -77,6 +78,8 @@ export function Menu({
   const triggerId = `${baseId}-trigger`;
   const menuId = `${baseId}-menu`;
   const rootRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const mounted = usePresence(open, menuRef);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -151,8 +154,12 @@ export function Menu({
         onClick: () => (open ? close(false) : openAt(0)),
         onKeyDown: onTriggerKeyDown,
       })}
-      {open && (
+      {mounted && (
         <div
+          ref={menuRef}
+          data-state={open ? 'open' : 'closed'}
+          data-align={align}
+          inert={!open}
           id={menuId}
           role="menu"
           aria-label={label}
@@ -160,8 +167,7 @@ export function Menu({
           style={{ width }}
           // 19-overlays-states: 28px radius, 10px inset, a soft drop shadow so it floats.
           className={cn(
-            'absolute top-[calc(100%+8px)] z-40 rounded-[28px] border border-card-border bg-white p-2.5 text-[13px] text-ink shadow-xl shadow-ink/10',
-            'motion-safe:animate-[modal-in_120ms_ease-out]',
+            'popup absolute top-[calc(100%+8px)] z-40 rounded-[28px] border border-card-border bg-white p-2.5 text-[13px] text-ink shadow-xl shadow-ink/10',
             align === 'end' ? 'right-0' : 'left-0',
           )}
         >
@@ -189,7 +195,7 @@ export function Menu({
                   onClick={() => pick(item)}
                   onMouseEnter={() => setActive(index)}
                   className={cn(
-                    'flex h-9 w-full items-center gap-2.5 rounded-2xl px-2.5 text-left font-medium',
+                    'flex h-9 w-full items-center gap-2.5 rounded-2xl px-2.5 text-left font-medium phone:h-11',
                     item.checked ? 'bg-chip font-bold' : 'hover:bg-mist',
                     item.disabled && 'cursor-not-allowed text-muted hover:bg-transparent',
                     item.danger && !item.disabled && 'text-status-red',

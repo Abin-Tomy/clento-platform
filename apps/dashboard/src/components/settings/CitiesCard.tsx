@@ -9,6 +9,7 @@ import { Chip } from '@/components/ui/Chip';
 import { Field } from '@/components/ui/Field';
 import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
+import { ModalPresence } from '@/components/ui/Presence';
 import { Select } from '@/components/ui/Select';
 import { useToast } from '@/components/ui/Toast';
 import { cn } from '@/lib/cn';
@@ -50,7 +51,7 @@ export function CitiesCard({
           type="button"
           onClick={() => setAdding(true)}
           className={cn(
-            'shrink-0 rounded-full text-xs font-semibold text-ink hover:underline',
+            'touch-area shrink-0 rounded-full text-xs font-semibold text-ink hover:underline',
             FOCUS_RING,
           )}
         >
@@ -83,7 +84,7 @@ export function CitiesCard({
           </li>
         ))}
       </ul>
-      {adding && (
+      <ModalPresence open={adding}>
         <AddCityDialog
           cities={cities}
           onClose={() => setAdding(false)}
@@ -92,7 +93,7 @@ export function CitiesCard({
             setAdding(false);
           }}
         />
-      )}
+      </ModalPresence>
     </Card>
   );
 }

@@ -93,18 +93,21 @@ export function InventoryList({
     },
     {
       key: 'sku',
+      phone: 'plain',
       header: 'SKU',
       width: '13%',
       render: ({ line }) => <span className="whitespace-nowrap">{line.sku}</span>,
     },
     {
       key: 'vendor',
+      phone: 'plain',
       header: 'Vendor',
       width: '17%',
       render: ({ line }) => <span className="whitespace-nowrap">{line.vendor}</span>,
     },
     {
       key: 'onHand',
+      phone: 'field',
       header: 'On hand',
       width: '9%',
       numeric: true,
@@ -112,6 +115,7 @@ export function InventoryList({
     },
     {
       key: 'committed',
+      phone: 'field',
       header: 'Committed',
       width: '11%',
       numeric: true,
@@ -119,6 +123,7 @@ export function InventoryList({
     },
     {
       key: 'available',
+      phone: 'field',
       header: 'Available',
       width: '10%',
       numeric: true,
@@ -126,6 +131,7 @@ export function InventoryList({
     },
     {
       key: 'level',
+      phone: 'hide',
       header: 'Level',
       width: '12%',
       render: ({ line, low }) => {
@@ -147,6 +153,7 @@ export function InventoryList({
     },
     {
       key: 'adjust',
+      phone: 'aside',
       // The relative wrapper keeps the hidden label inside the table's scroll area.
       header: (
         <span className="relative">
@@ -164,7 +171,7 @@ export function InventoryList({
           }}
           aria-label={`Adjust ${line.name}, ${locationName(adjustAt)}`}
           className={cn(
-            'h-[30px] rounded-full bg-mist px-3 text-[13px] font-semibold hover:bg-mist-strong',
+            'h-[30px] rounded-full bg-mist px-3 text-[13px] font-semibold hover:bg-mist-strong phone:h-11 phone:px-4',
             FOCUS_RING,
           )}
         >
@@ -191,15 +198,16 @@ export function InventoryList({
             ]}
           />
         }
-      >
-        <ListSearch
-          surface="card"
-          value={q}
-          placeholder="Search product, SKU or vendor"
-          label="Search inventory"
-          className="w-[260px]"
-        />
-      </ListToolbar>
+        search={
+          <ListSearch
+            surface="card"
+            value={q}
+            placeholder="Search product, SKU or vendor"
+            label="Search inventory"
+            className="w-[260px] phone:w-full"
+          />
+        }
+      />
       <DataTable
         fill
         className="mt-[13px]"

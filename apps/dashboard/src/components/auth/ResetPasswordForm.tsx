@@ -11,7 +11,7 @@ import { FOCUS_RING } from '@/lib/ui';
 import { FormNotice } from './FormNotice';
 import { PasswordInput } from './PasswordInput';
 
-const LINK = cn('rounded-full text-xs text-lavender hover:underline', FOCUS_RING);
+const LINK = cn('touch-area rounded-full text-xs text-lavender hover:underline', FOCUS_RING);
 
 interface Errors {
   password?: string;

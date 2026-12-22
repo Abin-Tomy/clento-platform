@@ -27,6 +27,7 @@ export interface PageFrameProps {
  * Margins: a summary sits in the header's block, so its top margin still collapses with the
  * header's 8px (mt-[11px] gives 11px). The body does not: its first child's top margin adds to
  * the 8px, so pages use 8px less there (mt-[3px] for the step 13 gap of 11px, mt-1 for 12px).
+ * Phones: both kinds are natural height and the document scrolls.
  */
 export function PageFrame({
   header,
@@ -37,7 +38,7 @@ export function PageFrame({
 }: PageFrameProps) {
   return (
     // page-enter: a short fade and rise each time a page mounts (globals.css).
-    <div className="page-enter flex h-full min-h-0 flex-col">
+    <div className="page-enter flex h-full min-h-0 flex-col phone:block phone:h-auto phone:pt-4">
       <div className="shrink-0">
         {header}
         {summary}
@@ -45,7 +46,10 @@ export function PageFrame({
       {scroll === 'inside' ? (
         <div
           data-page-body="inside"
-          className={cn('flex min-h-[360px] flex-1 flex-col pb-[18px]', bodyClassName)}
+          className={cn(
+            'flex min-h-[360px] flex-1 flex-col pb-[18px] phone:min-h-0',
+            bodyClassName,
+          )}
         >
           {children}
         </div>
@@ -54,8 +58,8 @@ export function PageFrame({
           data-page-body="page"
           fade="top"
           className={cn(
-            'min-h-0 flex-1',
-            '-mr-[calc(var(--content-right)-6px)] pr-[calc(var(--content-right)-12px)] pb-8',
+            'min-h-0 flex-1 phone:overflow-visible',
+            '-mr-[calc(var(--content-right)-6px)] pr-[calc(var(--content-right)-12px)] pb-8 phone:mr-0 phone:pr-0 phone:pb-0',
             bodyClassName,
           )}
         >

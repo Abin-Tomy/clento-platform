@@ -10,18 +10,19 @@ export interface HeroCardProps extends HeroLineProps {
  * 03-overview hero: flat mist card, --hero-h tall (218px; 172px up to 840px tall, see
  * OVERVIEW_FRAME in frame.ts). The illustration stays inside the card: 12px from its top and
  * bottom, 40px from the right (clear of the 56px corner), its width following its aspect ratio.
+ * Phones: the card is as tall as its text, with a small illustration beside the button.
  * The important height and width classes override the inline size from the height prop.
  */
 export function HeroCard({ firstName, ...line }: HeroCardProps) {
   return (
     <section
       aria-labelledby="overview-hero-title"
-      className="relative h-[var(--hero-h)] rounded-hero bg-mist pt-[38px] pl-[34px] [@media(max-height:840px)]:pt-[24px]"
+      className="relative h-[var(--hero-h)] rounded-hero bg-mist pt-[38px] pl-[34px] phone:h-auto phone:p-5! [@media(max-height:840px)]:pt-[24px]"
     >
-      <div className="relative z-10 max-w-[300px]">
+      <div className="relative z-10 max-w-[300px] phone:max-w-none">
         <h2
           id="overview-hero-title"
-          className="title text-[36px] [@media(max-height:840px)]:text-[32px]"
+          className="title text-[36px] phone:text-[28px]! [@media(max-height:840px)]:text-[32px]"
         >
           Hi {firstName},
         </h2>
@@ -33,7 +34,7 @@ export function HeroCard({ firstName, ...line }: HeroCardProps) {
       <Illustration
         name="clean-up"
         height={194}
-        className="pointer-events-none absolute top-3 right-10 hidden aspect-473/359 h-[calc(var(--hero-h)-24px)]! w-auto! @min-[560px]:inline-block"
+        className="pointer-events-none absolute top-3 right-10 hidden aspect-473/359 h-[calc(var(--hero-h)-24px)]! w-auto! @min-[560px]:inline-block phone:top-auto phone:right-4 phone:bottom-2.5 phone:inline-block phone:h-[64px]!"
       />
     </section>
   );

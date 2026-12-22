@@ -18,13 +18,21 @@ const DOT: Record<BookingStatus, string> = {
  * Four status columns, 23px apart (05-bookings). The columns fill the page body's height; each
  * keeps its header and scrolls its cards inside (step 14). Below ~1000px of content width the
  * board scrolls sideways with a hidden scrollbar and snaps to columns, so the page never
- * overflows.
+ * overflows. Phones: columns as wide as most of the screen, so the next one shows at the edge;
+ * swipe between them.
  */
-export function BookingBoard({ board }: { board: Board }) {
+export function BookingBoard({
+  board,
+  onOpen,
+}: {
+  board: Board;
+  /** Opens a booking's details from its card. */
+  onOpen: (id: string, card: HTMLElement) => void;
+}) {
   return (
     // relative: keeps absolutely positioned sr-only text inside the scroller (else it widens the page).
-    <div className="scroll-hidden relative -mx-1 flex min-h-0 flex-1 snap-x snap-mandatory overflow-x-auto overflow-y-hidden px-1 pb-1">
-      <div className="grid min-h-0 min-w-[1000px] flex-1 grid-cols-4 grid-rows-[minmax(0,1fr)] gap-[23px]">
+    <div className="scroll-hidden relative -mx-1 flex min-h-0 flex-1 snap-x snap-mandatory overflow-x-auto overflow-y-hidden px-1 pb-1 phone:-mx-4 phone:scroll-px-4 phone:px-4">
+      <div className="grid min-h-0 min-w-[1000px] flex-1 grid-cols-4 grid-rows-[minmax(0,1fr)] gap-[23px] phone:min-w-0 phone:auto-cols-[min(84vw,340px)] phone:grid-flow-col phone:grid-cols-none phone:grid-rows-none phone:items-start phone:gap-3 phone:pr-4">
         {board.columns.map((column) => {
           const headingId = `board-${column.status}`;
           return (
@@ -51,7 +59,7 @@ export function BookingBoard({ board }: { board: Board }) {
                   href={`/bookings/new?status=${column.status}`}
                   aria-label={`New booking in ${column.label}`}
                   className={cn(
-                    'ml-auto grid size-6 place-items-center rounded-full hover:bg-white',
+                    'ml-auto grid size-6 place-items-center rounded-full hover:bg-white phone:-my-2 phone:size-11',
                     FOCUS_RING,
                   )}
                 >
@@ -70,7 +78,7 @@ export function BookingBoard({ board }: { board: Board }) {
                   <ul className="flex flex-col gap-[9px]">
                     {column.rows.map((row) => (
                       <li key={row.id}>
-                        <BookingCard row={row} />
+                        <BookingCard row={row} onOpen={onOpen} />
                       </li>
                     ))}
                   </ul>

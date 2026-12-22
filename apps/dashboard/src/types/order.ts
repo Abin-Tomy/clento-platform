@@ -82,8 +82,6 @@ export interface OrderRow {
   status: OrderStatus;
   /** Rupees, the sum of its lines at current product prices. */
   total: number;
-  /** Created in this session: there is no order page for it yet. */
-  session?: boolean;
 }
 
 export type OrderTabCounts = Record<OrderTab, number>;
@@ -171,8 +169,8 @@ export interface OrderDetail {
   subtotal: number;
   delivery: number;
   gst: number;
-  /** GST rate in percent. */
-  gstRate: number;
+  /** GST rate in percent; null when the lines have different rates. */
+  gstRate: number | null;
   total: number;
   /** Rupees received. */
   paid: number;

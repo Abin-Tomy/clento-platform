@@ -20,5 +20,6 @@ export const WEEK_LABELS: Record<WeekState, string> = {
   present: 'Present',
   absent: 'Absent',
   off: 'Off day',
+  before: 'Not joined yet',
   future: 'Still to come',
 };

@@ -2,6 +2,7 @@ import { LineChart, type LineChartProps } from '@/components/charts/LineChart';
 import { niceTicks } from '@/components/charts/scale';
 import { Card } from '@/components/ui/Card';
 import { Tabs } from '@/components/ui/Tabs';
+import { cn } from '@/lib/cn';
 import { formatDate, formatINR, formatNumber } from '@/lib/format';
 import type { RevenueSeries } from '@/types/analytics';
 
@@ -77,12 +78,18 @@ function chartProps(series: RevenueSeries): LineChartProps {
 export function AnalyticsCard({
   weekly,
   monthly,
+  className,
 }: {
   weekly: RevenueSeries;
   monthly: RevenueSeries;
+  className?: string;
 }) {
   return (
-    <Card as="section" aria-labelledby="analytics-title" className="px-[25px] pt-[19px] pb-[14px]">
+    <Card
+      as="section"
+      aria-labelledby="analytics-title"
+      className={cn('px-[25px] pt-[19px] pb-[14px] phone:px-4', className)}
+    >
       <Tabs
         aria-label="Analytics range"
         variant="segmented"

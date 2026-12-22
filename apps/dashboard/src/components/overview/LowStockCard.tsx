@@ -6,9 +6,10 @@ import { LowStockCardView } from './LowStockCardView';
  * inset 20px and 16px so the card's 44px corner no longer clips the cart and the frame.
  * The illustration is read on the server; the counts follow the session (LowStockCardView).
  */
-export function LowStockCard() {
+export function LowStockCard({ className }: { className?: string }) {
   return (
     <LowStockCardView
+      className={className}
       illustration={
         <Illustration
           name="add-to-cart"

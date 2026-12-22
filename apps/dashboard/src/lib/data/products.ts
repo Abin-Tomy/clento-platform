@@ -1,85 +1,32 @@
 import 'server-only';
 import { orders } from '@/mocks/orders';
 import { products } from '@/mocks/products';
-import { paginate, pageSlice } from '@/lib/list';
 import type {
+  IndexedProduct,
   Product,
   ProductDetail,
   ProductFormOptions,
-  ProductList,
-  ProductListQuery,
-  ProductRow,
-  ProductSort,
   ProductSummary,
-  ProductTab,
-  ProductTabCounts,
 } from '@/types/product';
+import { daysBetween } from '@/lib/dates';
 import { getLocations, locationName, stockLineFor } from './inventory';
+import { productHaystack, productSummary } from './productRules';
 import { TODAY } from './today';
 
 /*
- * Products page data. Low stock uses the same rule as Overview (stock below the reorder level),
- * so the Low stock tab, Overview's list and the Inventory badge agree.
+ * Products page data. The list's tabs, sorts and filters are in productRules.ts, so the page
+ * applies them to products added or edited in this session too.
  */
 
-export const PRODUCT_TABS: readonly ProductTab[] = [
-  'all',
-  'active',
-  'draft',
-  'low-stock',
-  'archived',
-];
-
-export const PRODUCT_TAB_LABELS: Record<ProductTab, string> = {
-  all: 'All',
-  active: 'Active',
-  draft: 'Draft',
-  'low-stock': 'Low stock',
-  archived: 'Archived',
-};
-
-export const PRODUCT_SORTS: readonly ProductSort[] = [
-  'best-selling',
-  'name',
-  'price-desc',
-  'price-asc',
-  'stock-asc',
-];
-
 const isLow = (p: Product) => p.stock < p.reorderLevel;
-
-/** All, Active, Draft and Archived are statuses (they add up to All); Low stock cuts across them. */
-const IN_TAB: Record<ProductTab, (p: ProductRow) => boolean> = {
-  all: () => true,
-  active: (p) => p.status === 'active',
-  draft: (p) => p.status === 'draft',
-  'low-stock': (p) => p.low,
-  archived: (p) => p.status === 'archived',
-};
-
-/** Whole days from an ISO date to TODAY, from the date text (no clock, no time zone). */
-function daysBefore(iso: string): number {
-  const day = (d: string) => {
-    const [y, m, dd] = d.split('-').map(Number);
-    return Date.UTC(y, m - 1, dd) / 86_400_000;
-  };
-  return day(TODAY) - day(iso);
-}
 
 /** Units ordered in the 30 days ending today, per product: the Best selling sort. */
 const unitsSold = new Map<string, number>();
 for (const order of orders) {
-  const ago = daysBefore(order.date);
+  const ago = daysBetween(order.date, TODAY);
   if (ago < 0 || ago >= 30) continue;
   for (const item of order.items)
     unitsSold.set(item.productId, (unitsSold.get(item.productId) ?? 0) + item.quantity);
-}
-
-interface IndexedProduct {
-  row: ProductRow;
-  /** Lower-case text the search matches: name, SKU and vendor. */
-  haystack: string;
-  sold: number;
 }
 
 const indexed: IndexedProduct[] = products.map((p) => ({
@@ -96,47 +43,19 @@ const indexed: IndexedProduct[] = products.map((p) => ({
     vendor: p.vendor,
     price: p.price,
   },
-  haystack: [p.name, p.sku, p.vendor].join('\n').toLowerCase(),
+  haystack: productHaystack(p),
   sold: unitsSold.get(p.id) ?? 0,
+  unit: p.unit,
 }));
 
-const byName = (a: IndexedProduct, b: IndexedProduct) => a.row.name.localeCompare(b.row.name);
-
-const SORTS: Record<ProductSort, (a: IndexedProduct, b: IndexedProduct) => number> = {
-  'best-selling': (a, b) => b.sold - a.sold || byName(a, b),
-  name: byName,
-  'price-desc': (a, b) => b.row.price - a.row.price || byName(a, b),
-  'price-asc': (a, b) => a.row.price - b.row.price || byName(a, b),
-  'stock-asc': (a, b) => a.row.stock - b.row.stock || byName(a, b),
-};
-
-/** One page of matching products plus per-tab counts. */
-export async function getProducts(query: ProductListQuery): Promise<ProductList> {
-  const needle = query.q.toLowerCase();
-  const matching = indexed.filter(
-    ({ row, haystack }) =>
-      (query.category === null || row.category === query.category) &&
-      (query.vendor === null || row.vendor === query.vendor) &&
-      (needle === '' || haystack.includes(needle)),
-  );
-  const counts = Object.fromEntries(
-    PRODUCT_TABS.map((tab) => [tab, matching.filter(({ row }) => IN_TAB[tab](row)).length]),
-  ) as ProductTabCounts;
-  const inTab = matching.filter(({ row }) => IN_TAB[query.tab](row)).sort(SORTS[query.sort]);
-  const info = paginate(inTab.length, query.page, query.pageSize);
-  return { rows: pageSlice(inTab, info).map(({ row }) => row), info, counts };
+/** Every product with what the list's search and sorts need, for the Products page. */
+export async function getProductsData(): Promise<IndexedProduct[]> {
+  return indexed;
 }
 
-const distinct = (values: string[]) => [...new Set(values)].sort((a, b) => a.localeCompare(b));
-
-/** Catalogue figures for the header and the filter options. They ignore the list's filters. */
+/** Catalogue figures: the Inventory badge reads the low stock count. */
 export async function getProductSummary(): Promise<ProductSummary> {
-  return {
-    total: products.length,
-    categories: distinct(products.map((p) => p.category)),
-    vendors: distinct(products.map((p) => p.vendor)),
-    lowStock: products.filter(isLow).length,
-  };
+  return productSummary(indexed);
 }
 
 const PRODUCT_STATUSES = ['active', 'draft', 'archived'] as const;
@@ -186,9 +105,10 @@ export async function getProduct(id: string): Promise<ProductDetail | null> {
 
 /** Suggestions for the form, from the products that exist. */
 export async function getProductFormOptions(): Promise<ProductFormOptions> {
+  const { categories, vendors } = productSummary(indexed);
   return {
-    categories: distinct(products.map((p) => p.category)),
-    vendors: distinct(products.map((p) => p.vendor)),
+    categories,
+    vendors,
     statuses: [...PRODUCT_STATUSES],
     locations: (await getLocations()).map((l) => l.name),
   };

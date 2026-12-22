@@ -22,6 +22,8 @@ function Product({ title, subtitle, imageSrc, href }: TableCellProductProps) {
           alt=""
           width={46}
           height={46}
+          // A photo picked in this session only exists in this tab: no optimiser for it.
+          unoptimized={imageSrc.startsWith('blob:')}
           className="size-[46px] shrink-0 rounded-[14px] object-cover"
         />
       ) : (

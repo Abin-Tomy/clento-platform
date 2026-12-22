@@ -177,6 +177,7 @@ export function BookingForm({
           title={meta.title}
           subtitle={meta.subtitle}
           spacing="tight"
+          phoneActions="bar"
           actions={
             <>
               <Button variant="secondary" href="/bookings">
@@ -200,7 +201,7 @@ export function BookingForm({
         }}
         className="@container mt-[3px]"
       >
-        <div className="grid items-start gap-[23px] @min-[900px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <div className="grid items-start gap-[23px] @min-[900px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] phone:gap-3.5">
           <FormSection title="Customer and site">
             <div className="grid gap-3">
               <CustomerPicker

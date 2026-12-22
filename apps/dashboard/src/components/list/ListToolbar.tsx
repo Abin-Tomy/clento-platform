@@ -4,8 +4,10 @@ import { cn } from '@/lib/cn';
 export interface ListToolbarProps {
   /** Left side, e.g. FilterTabs. */
   start?: ReactNode;
-  /** Right side: ListSearch, ListSelect and filter buttons, in reading order. */
-  children: ReactNode;
+  /** Right side: the ListSearch. On phones it takes a line of its own. */
+  search?: ReactNode;
+  /** After the search: the ListSelects. On phones they are one line that scrolls sideways. */
+  children?: ReactNode;
   /**
    * Let the controls take all the width next to `start` (07-orders, where the search has
    * flex-1 and stretches). Default: the controls keep their own widths, right-aligned.
@@ -18,17 +20,30 @@ export interface ListToolbarProps {
  * One row: tabs on the left, search and filters on the right (05-bookings). When both do not
  * fit, the controls move to their own row as a group, still right-aligned.
  */
-export function ListToolbar({ start, children, grow = false, className }: ListToolbarProps) {
+export function ListToolbar({
+  start,
+  children,
+  search,
+  grow = false,
+  className,
+}: ListToolbarProps) {
   return (
-    <div className={cn('flex flex-wrap items-center justify-between gap-x-6 gap-y-3', className)}>
+    <div
+      className={cn(
+        'flex flex-wrap items-center justify-between gap-x-6 gap-y-3 phone:block phone:space-y-2.5',
+        className,
+      )}
+    >
       {start}
       <div
         className={cn(
           'ml-auto flex flex-wrap items-center justify-end gap-[9px]',
           grow && 'min-w-0 flex-1',
+          'phone:ml-0 phone:block phone:space-y-2',
         )}
       >
-        {children}
+        {search}
+        {children && <div className="phone-row contents">{children}</div>}
       </div>
     </div>
   );

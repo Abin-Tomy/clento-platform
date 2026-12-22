@@ -44,17 +44,18 @@ export function BarChart({
   return (
     <figure className={cn('relative', className)}>
       <div role="img" aria-label={summary} className="relative" style={{ height }}>
-        <div aria-hidden className="absolute inset-0 flex items-end gap-[23px]">
-          {points.map((p) => (
+        <div aria-hidden className="absolute inset-0 flex items-end gap-[23px] phone:gap-2">
+          {/* Keyed by place, so another period's figures grow or shrink the same bars. */}
+          {points.map((p, i) => (
             <span
-              key={p.key}
-              className="min-w-0 flex-1 rounded-[9px] bg-ink"
+              key={i}
+              className="glide min-w-0 flex-1 rounded-[9px] bg-ink"
               style={{ height: `${(p.value / max) * 100}%` }}
             />
           ))}
         </div>
       </div>
-      <div aria-hidden className="mt-[5px] flex gap-[23px] text-[11px] text-muted">
+      <div aria-hidden className="mt-[5px] flex gap-[23px] text-[11px] text-muted phone:gap-2">
         {points.map((p) => (
           <span key={p.key} className="min-w-0 flex-1 text-center">
             {p.label}

@@ -1,4 +1,7 @@
+'use client';
+
 import type { ReactNode } from 'react';
+import { useSession } from '@/components/session/SessionProvider';
 import { Chip, type ChipVariant } from '@/components/ui/Chip';
 import { DataTable, type DataTableColumn } from '@/components/ui/DataTable';
 import { formatDate, formatINR } from '@/lib/format';
@@ -21,25 +24,29 @@ const COLUMNS: DataTableColumn<ContractRow>[] = [
   },
   {
     key: 'customer',
+    phone: 'plain',
     header: 'Customer',
     width: '17%',
     render: (row) => <span className="whitespace-nowrap">{row.customerName}</span>,
   },
-  { key: 'scope', header: 'Scope', render: (row) => row.scope },
+  { key: 'scope', phone: 'plain', header: 'Scope', render: (row) => row.scope },
   {
     key: 'start',
+    phone: 'field',
     header: 'Start',
     width: '10.5%',
     render: (row) => <span className="whitespace-nowrap">{formatDate(row.start)}</span>,
   },
   {
     key: 'end',
+    phone: 'field',
     header: 'End',
     width: '11%',
     render: (row) => <span className="whitespace-nowrap">{formatDate(row.end)}</span>,
   },
   {
     key: 'status',
+    phone: 'end',
     header: 'Status',
     width: '13%',
     render: (row) => (
@@ -50,6 +57,7 @@ const COLUMNS: DataTableColumn<ContractRow>[] = [
   },
   {
     key: 'monthly',
+    phone: 'aside',
     header: 'Monthly value',
     width: '12%',
     numeric: true,
@@ -67,6 +75,7 @@ export function ContractTable({
   caption: string;
   empty: ReactNode;
 }) {
+  const { freshId } = useSession();
   return (
     <DataTable
       fill
@@ -75,6 +84,7 @@ export function ContractTable({
       rows={rows}
       rowSize="tight"
       getRowId={(row) => row.id}
+      freshId={freshId}
       caption={caption}
       empty={empty}
     />

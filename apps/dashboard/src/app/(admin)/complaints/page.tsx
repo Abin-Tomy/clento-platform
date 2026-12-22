@@ -29,8 +29,7 @@ export default async function ComplaintsPage() {
           spacing="tight"
           actions={
             <>
-              {/* TODO(complaints): the new ticket form. */}
-              <Button>
+              <Button href="/complaints/new">
                 <Plus size={16} weight="bold" aria-hidden />
                 New ticket
               </Button>

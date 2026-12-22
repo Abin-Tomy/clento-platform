@@ -45,7 +45,7 @@ interface RailProps {
 }
 
 /** A data-fed badge, or the item's fixed placeholder count. */
-const badgeFor = (item: NavItem, badges: NavBadges) =>
+export const badgeFor = (item: NavItem, badges: NavBadges) =>
   item.badgeKey ? badges[item.badgeKey] : item.badge;
 
 const RAIL_ID = 'app-rail';
@@ -169,12 +169,11 @@ export function Rail({ badges: serverBadges, open, onToggle, animate }: RailProp
       className={cn(
         // The clip keeps content that is wider than the rail hidden past its edge while it
         // widens (8px spare for the active tab's overhang and fillets).
-        'app-rail fixed top-[var(--rail-inset)] bottom-[var(--rail-inset)] left-[var(--rail-inset)] z-20 flex flex-col rounded-[var(--rail-radius)] bg-ink pl-2 [clip-path:inset(0_-8px_0_0)]',
-        open ? 'w-rail-open py-[var(--rail-open-pad)]' : 'py-[14px]',
+        'app-rail fixed top-[var(--rail-inset)] bottom-[var(--rail-inset)] left-[var(--rail-inset)] z-20 flex flex-col rounded-[var(--rail-radius)] bg-ink pl-2 [clip-path:inset(0_-8px_0_0)] phone:hidden',
+        open ? 'w-rail-open py-[var(--rail-open-pad)]' : 'py-[var(--rail-pad)]',
         open || peek ? 'w-rail-open' : 'w-rail',
         // A pin uses the content margin's duration and curve (AppShell.tsx).
-        (animate || motion) &&
-          'transition-[width] ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none',
+        (animate || motion) && 'transition-[width] ease-glide motion-reduce:transition-none',
         motion === 'peek' ? 'duration-300' : 'duration-[400ms]',
       )}
     >
@@ -312,7 +311,7 @@ function ClosedIconButton({
         {...(peek ? {} : { onFocus: triggerProps.onFocus, onBlur: triggerProps.onBlur })}
         className={cn(
           // As wide as the rail plus 2px, like the closed nav tabs (RailItem.tsx).
-          'flex h-[38px] w-[calc(100%+2px)] shrink-0 items-center rounded-l-[var(--tab-radius)] pl-5 text-rail-text transition-colors duration-200 hover:text-white focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-lavender',
+          'flex h-(--rail-tab) w-[calc(100%+2px)] shrink-0 items-center rounded-l-[var(--tab-radius)] pl-5 text-rail-text transition-colors duration-200 hover:text-white focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-lavender',
           className,
         )}
       >
@@ -335,7 +334,7 @@ function ClosedIconButton({
 }
 
 /** The rail's groups and footer items this admin may open (role permissions, Settings). */
-function useNav() {
+export function useNav() {
   const { permissions } = useAccount();
   return useMemo(
     () => ({
@@ -352,7 +351,9 @@ function useNav() {
  * Closed rail, 1440x900: logo 44px at the top (14px in), the search row under it, then the
  * groups split by separators, then Settings and sign out pinned at the bottom. Rows are 42px
  * apart at 900px and taller (09-products drew 46px; steps 13 and 14 tightened them to fit
- * Assign staff and the pinned footer), 40px up to 890px tall and 38px up to 858px tall.
+ * Assign staff and the pinned footer), 40px up to 890px tall and 38px up to 858px tall. Below 800px
+ * the tabs themselves shrink in steps (.app-rail in globals.css), so the whole menu shows down to
+ * 600px tall.
  */
 function ClosedRail({
   pathname,
@@ -413,15 +414,15 @@ function ClosedRail({
       </div>
 
       {/*
-        Flexible rhythm: rows prefer 44px (at least 40px, at most 46px) and separators 19px
-        (at least 11px), so tall screens spread out and short ones tighten; below those floors
+        Flexible rhythm: rows prefer 44px (at least --rail-row, at most 46px) and separators 19px
+        (at least --rail-sep-min), so tall screens spread out and short ones tighten; below those floors
         the region scrolls (the active tab is kept in view).
       */}
       <ScrollArea
         id={NAV_REGION_ID}
         scrollbar="hidden"
         fade="both"
-        className="-mr-2 flex min-h-0 flex-1 flex-col py-6 pr-2"
+        className="-mr-2 flex min-h-0 flex-1 flex-col py-(--rail-fillet) pr-2"
       >
         {nav.middle.map((group, index) => (
           <Fragment key={group.label}>
@@ -429,12 +430,12 @@ function ClosedRail({
             <ul
               aria-label={group.label}
               className="flex shrink flex-col"
-              style={{ minHeight: group.items.length * CLOSED_ROW_MIN }}
+              style={{ minHeight: `calc(${group.items.length} * var(--rail-row))` }}
             >
               {group.items.map((item) => (
                 <li
                   key={item.href}
-                  className="flex max-h-[46px] min-h-10 flex-[1_1_44px] items-center"
+                  className="flex max-h-[46px] min-h-(--rail-row) flex-[1_1_44px] items-center"
                 >
                   <RailItem
                     item={item}
@@ -479,11 +480,6 @@ function ClosedRail({
   );
 }
 
-/** Closed-rail rows never go below this, so tabs keep air between them (the region scrolls). */
-const CLOSED_ROW_MIN = 40;
-/** Open-rail rows: the 36px tab plus a gap of up to 4px. */
-const OPEN_ROW_MIN = 36;
-
 /**
  * A group separator whose spacing flexes with the room (closed rail; open rail on short
  * screens). className must set its display (flex, or hidden with a variant that shows it).
@@ -492,7 +488,7 @@ function FlexSeparator({ className }: { className: string }) {
   return (
     <div
       aria-hidden
-      className={cn('max-h-[22px] min-h-[11px] flex-[1_1_19px] items-center', className)}
+      className={cn('max-h-[22px] min-h-(--rail-sep-min) flex-[1_1_19px] items-center', className)}
     >
       {/* z-index below the sliding tab (.rail-tab is -1), so the tab passes over the line. */}
       <span className="relative -z-10 ml-[18px] h-px w-[30px] bg-rail-sep" />
@@ -612,7 +608,7 @@ function OpenRail({
         id={NAV_REGION_ID}
         scrollbar="hidden"
         fade="both"
-        className="-mr-2 mb-[calc(0px-var(--rail-open-overlap))] flex min-h-0 flex-1 flex-col pt-1.5 pr-2 pb-6 [@media(max-height:860px)]:pt-6"
+        className="-mr-2 mb-[calc(0px-var(--rail-open-overlap))] flex min-h-0 flex-1 flex-col pt-1.5 pr-2 pb-(--rail-fillet) [@media(max-height:860px)]:pt-(--rail-fillet)"
       >
         {nav.middle.map((group, index) => {
           const labelId = `rail-group-${group.label.toLowerCase()}`;
@@ -628,10 +624,13 @@ function OpenRail({
               <ul
                 aria-labelledby={labelId}
                 className="flex shrink flex-col"
-                style={{ minHeight: group.items.length * OPEN_ROW_MIN }}
+                style={{ minHeight: `calc(${group.items.length} * var(--rail-open-tab))` }}
               >
                 {group.items.map((item) => (
-                  <li key={item.href} className="flex max-h-10 min-h-9 flex-[1_1_39px] flex-col">
+                  <li
+                    key={item.href}
+                    className="flex max-h-10 min-h-(--rail-open-tab) flex-[1_1_39px] flex-col"
+                  >
                     <RailItem
                       item={item}
                       active={isActive(pathname, item.href)}

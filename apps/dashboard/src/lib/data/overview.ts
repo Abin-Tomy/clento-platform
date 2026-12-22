@@ -140,14 +140,7 @@ export async function getOverviewData(range: RevenueRange = 'weekly'): Promise<O
     bookingsToday: todayBookings.length,
     ordersToday: todayOrders.length,
     ordersToPack: todayOrders.filter((o) => o.status === 'to-pack').length,
-    unassigned: {
-      count: unassigned.length,
-      latestStart:
-        unassigned
-          .map((b) => b.startTime)
-          .sort()
-          .at(-1) ?? null,
-    },
+    unassigned: unassigned.map(({ id, startTime }) => ({ id, startTime })),
     business: await getBusiness(),
     services,
     // The Staff page's On duty tab: same list, same rule.

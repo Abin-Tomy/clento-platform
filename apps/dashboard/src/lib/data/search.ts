@@ -1,5 +1,6 @@
 import { formatINR, formatNumber } from '@/lib/format';
 import type { SearchGroup, SearchIndex, SearchResult } from '@/types/search';
+import type { SessionChanges } from './rules';
 
 /*
  * Quick search (19). Pure, so the dialog runs it in the browser on every keystroke against the
@@ -8,7 +9,8 @@ import type { SearchGroup, SearchIndex, SearchResult } from '@/types/search';
  *   customers  name contains the query
  *   orders     the order number starts with the digits typed ("#12", "1248")
  * Within a group: names that start with the query first, then a word that starts with it, then
- * the rest, keeping the index order. At most three per group. Actions are always listed.
+ * the rest, keeping the index order. At most three per group. Actions: all of them before
+ * anything is typed, then the ones whose name matches, or all again when nothing else does.
  */
 
 export const SEARCH_GROUP_LABELS: Record<SearchGroup, string> = {
@@ -20,11 +22,24 @@ export const SEARCH_GROUP_LABELS: Record<SearchGroup, string> = {
 
 export const MAX_PER_GROUP = 3;
 
-/** Actions offered for any query. New booking has no form yet. */
+const action = (id: string, label: string, href: string): SearchResult => ({
+  id: `action-${id}`,
+  group: 'actions',
+  label,
+  href,
+});
+
+/** Every record that can be created, most used first. */
 export const SEARCH_ACTIONS: SearchResult[] = [
-  { id: 'action-create-product', group: 'actions', label: 'Create product', href: '/products/new' },
-  // TODO(bookings): the new booking form.
-  { id: 'action-new-booking', group: 'actions', label: 'New booking', disabled: true },
+  action('booking', 'New booking', '/bookings/new'),
+  action('order', 'Create order', '/orders/new'),
+  action('customer', 'Add customer', '/customers/new'),
+  action('product', 'Add product', '/products/new'),
+  action('contract', 'New contract', '/contracts/new'),
+  action('ticket', 'New ticket', '/complaints/new'),
+  action('staff', 'Add staff', '/staff/new'),
+  action('invoice', 'Create invoice', '/finance/invoices/new'),
+  action('receipt', 'Record receipt', '/goods-received/new'),
 ];
 
 function rank(name: string, needle: string): number {
@@ -50,6 +65,42 @@ const initials = (name: string) =>
     .slice(0, 2)
     .map((w) => w[0].toUpperCase())
     .join('');
+
+/** The index with this session's records: new customers, orders and products, and live stock. */
+export function withSessionSearch(
+  index: SearchIndex,
+  changes: Pick<SessionChanges, 'customers' | 'orders' | 'products'>,
+  stock: Map<string, { available: number }>,
+): SearchIndex {
+  const saved = changes.products;
+  return {
+    products: [
+      ...index.products
+        // An edited product is listed from its saved values, sizes included.
+        .filter((p) => !saved[p.productId])
+        .map((p) =>
+          p.id === p.productId ? { ...p, stock: stock.get(p.id)?.available ?? p.stock } : p,
+        ),
+      ...Object.values(saved).map((p) => ({
+        id: p.id,
+        productId: p.id,
+        name: p.name,
+        sku: p.sku,
+        stock: stock.get(p.id)?.available ?? 0,
+      })),
+    ],
+    customers: [
+      ...index.customers,
+      ...changes.customers.map((c) => ({ id: c.id, name: c.name, area: c.area })),
+    ],
+    orders: [
+      ...[...changes.orders]
+        .reverse()
+        .map((o) => ({ id: o.id, customerName: o.customerName, total: o.total })),
+      ...index.orders,
+    ],
+  };
+}
 
 /** Results in display order: Products, Customers, Orders, then Actions. */
 export function searchIndex(index: SearchIndex, query: string): SearchResult[] {
@@ -91,5 +142,7 @@ export function searchIndex(index: SearchIndex, query: string): SearchResult[] {
       )
     : [];
 
-  return [...products, ...customers, ...orders, ...SEARCH_ACTIONS];
+  const records = [...products, ...customers, ...orders];
+  const actions = SEARCH_ACTIONS.filter((a) => rank(a.label, needle) >= 0);
+  return [...records, ...(records.length + actions.length > 0 ? actions : SEARCH_ACTIONS)];
 }

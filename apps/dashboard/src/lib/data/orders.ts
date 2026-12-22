@@ -7,6 +7,7 @@ import type {
   Driver,
   Order,
   OrderBaselines,
+  OrderCustomer,
   OrderDetail,
   OrderLine,
   OrderStatus,
@@ -24,6 +25,7 @@ import {
   orderSummary,
   type IndexedOrder,
 } from './orderRules';
+import { invoiceNumber } from './invoiceRules';
 import { getDrivers } from './staff';
 import { TODAY } from './today';
 
@@ -183,9 +185,6 @@ export function formatWhen(date: string, time: string): string {
   return `${day}, ${clock}`;
 }
 
-/** Invoice numbers run alongside order numbers (08: order #1046, INV-20481). */
-export const invoiceNumber = (id: number) => `INV-${19435 + id}`;
-
 /**
  * Steps that have happened. Placed and invoiced (a minute later) come from the record; later
  * steps have no recorded times in the mock, so they use fixed offsets after placing: packed
@@ -279,6 +278,20 @@ export async function getOrder(id: number): Promise<OrderDetail | null> {
     paid: o.payment === 'paid' ? total : 0,
     events: orderEvents(o, row.customerName),
   };
+}
+
+/** Every customer as an order page shows them, for the pages of orders created in this session. */
+export async function getOrderCustomers(): Promise<OrderCustomer[]> {
+  return customers.map((c) => ({
+    id: c.id,
+    name: c.name,
+    kind: customerKind(c.id),
+    email: c.email ?? null,
+    phone: c.phone ?? null,
+    address: c.address ?? null,
+    area: c.area,
+    orderCount: ordersPerCustomer.get(c.id) ?? 0,
+  }));
 }
 
 /** Slots still open at the mock clock (2:10 pm). The first is the default. */

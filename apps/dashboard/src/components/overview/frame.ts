@@ -6,7 +6,7 @@
  * below its floor the main region scrolls instead.
  */
 export const OVERVIEW_FRAME = [
-  '@container',
+  '@container pb-[18px]',
   '[--ov-gap:var(--card-gap)] [--hero-h:218px] [--plot-h:clamp(240px,calc(100dvh-587px),500px)]',
   '[@media(max-height:840px)]:[--ov-gap:14px]',
   '[@media(max-height:840px)]:[--hero-h:172px]',

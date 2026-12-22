@@ -47,13 +47,16 @@ export interface TabsProps {
   /**
    * wrap (default): tabs wrap onto a new line when the row is too narrow. scroll: one line that
    * scrolls sideways, the selected tab kept in view (16-complaints, where the card is narrower
-   * than its three tabs).
+   * than its three tabs). On phones every row of tabs is one line that scrolls.
    */
   overflow?: 'wrap' | 'scroll';
   /** Classes for the tab panel. Defaults to a 16px top margin. */
   panelClassName?: string;
   className?: string;
 }
+
+/** Room kept beside the selected tab when its row scrolls: past the edge fade. */
+const EDGE_ROOM = 32;
 
 /**
  * Pill tabs. One ink pill slides to the selected tab (.tab-indicator in globals.css). Arrow keys (and Home/End) move between tabs and select them; roving tabindex
@@ -76,6 +79,7 @@ export function Tabs({
   const [internal, setInternal] = useState(defaultValue ?? firstEnabled);
   const selected = value ?? internal;
   const tabRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const listRef = useRef<HTMLDivElement>(null);
 
   function select(id: string, source: TabChangeSource) {
     if (value === undefined) setInternal(id);
@@ -103,19 +107,24 @@ export function Tabs({
 
   // Scrolling row: bring the selected tab into view when it changes (clicks, arrows, the URL).
   useEffect(() => {
-    if (overflow !== 'scroll' || selected === undefined) return;
-    tabRefs.current.get(selected)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  }, [overflow, selected]);
+    const list = listRef.current;
+    const tab = selected === undefined ? undefined : tabRefs.current.get(selected);
+    if (!list || !tab || list.scrollWidth <= list.clientWidth) return;
+    // The row only, never the page around it.
+    const left = tab.offsetLeft - EDGE_ROOM;
+    const right = tab.offsetLeft + tab.offsetWidth + EDGE_ROOM - list.clientWidth;
+    if (left < list.scrollLeft) list.scrollTo({ left });
+    else if (right > list.scrollLeft) list.scrollTo({ left: right });
+  }, [selected]);
 
   const segmented = variant === 'segmented';
   // A scrolling row is used where the card is narrow: 10px padding and 4px gaps so the tabs
   // usually fit. When they still do not, the row fades at the edge with more tabs past it
   // (.tabs-scroll in globals.css), so a tab reads as scrollable rather than cut off.
   const scroll = overflow === 'scroll';
-  const listRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const list = listRef.current;
-    if (!scroll || !list) return;
+    if (!list) return;
     const sync = () => {
       const max = list.scrollWidth - list.clientWidth;
       list.toggleAttribute('data-more-left', list.scrollLeft > 1);
@@ -129,7 +138,7 @@ export function Tabs({
       list.removeEventListener('scroll', sync);
       observer.disconnect();
     };
-  }, [scroll]);
+  }, []);
   const pill = variant === 'pill';
 
   // Place the sliding pill on the selected tab: on selection, and whenever the row or a tab
@@ -177,7 +186,7 @@ export function Tabs({
         scroll
           ? // 4px of padding (cancelled by the negative margin) keeps the focus ring unclipped.
             'tabs-scroll -m-1 [scrollbar-width:none] flex-nowrap overflow-x-auto p-1 [&::-webkit-scrollbar]:hidden'
-          : 'flex-wrap',
+          : 'flex-wrap phone:-m-1 phone:[scrollbar-width:none] phone:flex-nowrap phone:overflow-x-auto phone:p-1 phone:[&::-webkit-scrollbar]:hidden',
       )}
     >
       <span ref={indicatorRef} aria-hidden className="tab-indicator" />
@@ -201,25 +210,25 @@ export function Tabs({
             className={cn(
               // The fill is --tab-fill on ::before; the selected tab's ink is the sliding pill. Its
               // label turns white as the pill arrives.
-              'tab-pill inline-flex items-center gap-1.5 rounded-full text-[13px] font-semibold whitespace-nowrap transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none',
+              'tab-pill inline-flex shrink-0 items-center gap-1.5 rounded-full text-[13px] font-semibold whitespace-nowrap transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none',
               isActive && 'delay-75',
               segmented
                 ? // 03-overview: 27px pill, ~10px padding; the inactive pill is white.
                   cn(
-                    'h-[27px] px-2.5',
+                    'h-[27px] px-2.5 phone:h-9 phone:px-4',
                     '[--tab-fill:var(--color-white)]',
                     isActive ? 'text-white' : 'text-ink/70 hover:text-ink',
                   )
                 : pill
                   ? // 05-bookings: 32px pill, 16px padding; the inactive pill is mist, label muted.
                     cn(
-                      'h-8 px-4',
+                      'h-8 px-4 phone:h-10',
                       '[--tab-fill:var(--color-mist)]',
                       isActive ? 'text-white' : 'text-muted hover:text-ink',
                     )
                   : // 07-orders: 32px pill, 14px padding; the inactive pill is white on the card.
                     cn(
-                      'h-8',
+                      'h-8 phone:h-10',
                       scroll ? 'px-2.5' : 'px-3.5',
                       '[--tab-fill:var(--color-white)]',
                       isActive ? 'text-white' : 'text-muted hover:text-ink',

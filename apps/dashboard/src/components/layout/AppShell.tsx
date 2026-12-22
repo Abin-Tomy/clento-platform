@@ -4,10 +4,9 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 import { setRailOpen, useRailOpen } from '@/lib/rail-state';
 import { BackGuard } from '@/components/session/BackGuard';
-import { SessionProvider } from '@/components/session/SessionProvider';
 import type { NavBadges } from '@/types/nav';
-import type { SessionBaseline } from '@/types/session';
 import { ScrollArea } from '@/components/ui/ScrollArea';
+import { MobileNav } from './MobileNav';
 import { Rail } from './Rail';
 
 interface AppShellProps {
@@ -16,8 +15,6 @@ interface AppShellProps {
   topbar: ReactNode;
   /** Rail badge counts from getNavBadges(). */
   badges: NavBadges;
-  /** Baseline for in-memory changes (packing, stock adjustments). */
-  session: SessionBaseline;
 }
 
 /*
@@ -30,8 +27,11 @@ interface AppShellProps {
  * Left offset = rail width + inset (14px) + measured gap (18px open, 20px closed). The right
  * padding leaves 6px for the slim scrollbar's stable gutter, so content still ends 28px from
  * the window edge.
+ *
+ * Phones (the phone: variant): no rail and no inner scrolling. The document scrolls, the topbar
+ * sticks to the top with the menu button in it (MobileNav), and every height below is natural.
  */
-export function AppShell({ children, topbar, badges, session }: AppShellProps) {
+export function AppShell({ children, topbar, badges }: AppShellProps) {
   const open = useRailOpen();
   const [animate, setAnimate] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -56,8 +56,8 @@ export function AppShell({ children, topbar, badges, session }: AppShellProps) {
   }
 
   return (
-    <SessionProvider baseline={session}>
-      <div className="page-glow flex h-dvh overflow-hidden">
+    <>
+      <div className="page-glow flex h-dvh overflow-hidden phone:block phone:h-auto phone:min-h-dvh phone:overflow-visible phone:bg-white phone:bg-none">
         <Rail badges={badges} open={open} onToggle={toggle} animate={animate} />
         {/*
           The left margin and its transition sit on this wrapper, not on the ScrollArea: the
@@ -68,28 +68,32 @@ export function AppShell({ children, topbar, badges, session }: AppShellProps) {
         */}
         <div
           className={cn(
-            'h-full min-w-0 flex-1',
+            'h-full min-w-0 flex-1 phone:ml-0 phone:h-auto',
             open
               ? 'ml-[calc(var(--spacing-rail-open)_+_var(--rail-inset)_+_var(--content-gap-open))]'
               : 'ml-[calc(var(--spacing-rail)_+_var(--rail-inset)_+_var(--content-gap-closed))]',
             animate &&
-              'transition-[margin-left] duration-[400ms] ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none',
+              'transition-[margin-left] duration-[400ms] ease-glide motion-reduce:transition-none',
           )}
         >
           <ScrollArea
             data-scroll-root
-            className="h-full pt-[var(--content-top)] pr-[calc(var(--content-right)-6px)]"
+            className="h-full pt-[var(--content-top)] pr-[calc(var(--content-right)-6px)] phone:h-auto phone:overflow-visible phone:pr-[max(16px,env(safe-area-inset-right))] phone:pb-[max(24px,env(safe-area-inset-bottom))] phone:pl-[max(16px,env(safe-area-inset-left))]"
           >
             <div ref={contentRef} className="@container/content relative h-full">
-              <div ref={topbarRef} className="absolute top-0 right-0 z-10">
+              <div
+                ref={topbarRef}
+                className="absolute top-0 right-0 z-10 phone:sticky phone:z-20 phone:-mx-4 phone:flex phone:items-center phone:justify-between phone:border-b phone:border-line-soft phone:bg-white phone:px-4 phone:pt-[calc(8px+env(safe-area-inset-top))] phone:pb-2"
+              >
+                <MobileNav badges={badges} />
                 {topbar}
               </div>
-              <main className="h-full">{children}</main>
+              <main className="h-full phone:h-auto">{children}</main>
             </div>
           </ScrollArea>
         </div>
       </div>
       <BackGuard />
-    </SessionProvider>
+    </>
   );
 }

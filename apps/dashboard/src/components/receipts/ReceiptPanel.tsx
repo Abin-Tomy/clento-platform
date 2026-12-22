@@ -19,10 +19,13 @@ export function ReceiptPanel({
   receipt: r,
   productNames,
   locationNames,
+  onReceived,
 }: {
   receipt: GoodsReceipt;
   productNames: Record<string, { name: string; sku: string; unit: string }>;
   locationNames: Record<string, string>;
+  /** After Mark received: closes the panel's sheet on phones. */
+  onReceived: () => void;
 }) {
   const { saveReceipt } = useSession();
   const { user } = useAccount();
@@ -30,6 +33,7 @@ export function ReceiptPanel({
 
   function receive() {
     saveReceipt({ ...r, status: 'received', receivedBy: user?.name ?? null });
+    onReceived();
     toast({
       title: `${r.id} received`,
       description: `${formatNumber(r.units)} units added to ${locationNames[r.location] ?? r.location}.`,

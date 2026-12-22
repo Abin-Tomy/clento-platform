@@ -163,7 +163,7 @@ export function OrdersView({
           {/* 07-orders: four 75px cards 23px apart at y 140, the list card 10px below. */}
           <section
             aria-label="Order figures"
-            className="grid grid-cols-2 gap-[23px] pt-[3px] lg:grid-cols-4"
+            className="grid grid-cols-2 gap-[23px] pt-[3px] lg:grid-cols-4 phone:gap-3.5"
           >
             <StatCard
               shape="compact"
@@ -201,7 +201,7 @@ export function OrdersView({
         fill="stretch"
         as="section"
         aria-label="Orders"
-        className="mt-[10px] px-[28px] pt-[26px] pb-[28px]"
+        className="mt-[10px] px-[28px] pt-[26px] pb-[28px] phone:p-4"
       >
         <FilterTabs
           param="status"
@@ -214,14 +214,19 @@ export function OrdersView({
             count: list.counts[t],
           }))}
         />
-        <ListToolbar grow className="mt-3.5">
-          <ListSearch
-            surface="card"
-            value={filter.q}
-            placeholder="Search by order, customer or SKU"
-            label="Search orders"
-            className="min-w-[200px] flex-1"
-          />
+        <ListToolbar
+          grow
+          className="mt-3.5"
+          search={
+            <ListSearch
+              surface="card"
+              value={filter.q}
+              placeholder="Search by order, customer or SKU"
+              label="Search orders"
+              className="min-w-[200px] flex-1"
+            />
+          }
+        >
           <ListSelect
             surface="card"
             param="range"

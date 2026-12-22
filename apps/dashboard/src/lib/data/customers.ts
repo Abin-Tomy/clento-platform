@@ -16,7 +16,8 @@ import { formatDate, formatINR } from '@/lib/format';
 import { BOOKING_SERVICE_LABELS } from './bookings';
 import { CUSTOMER_TABS, CUSTOMER_TAB_LABELS, bySpent, customerCounts } from './customerRules';
 import { customerKind } from './contracts';
-import { NOW_TIME, addMinutes, formatWhen, invoiceNumber, orderTotal } from './orders';
+import { invoiceNumber } from './invoiceRules';
+import { NOW_TIME, addMinutes, formatWhen, orderTotal } from './orders';
 import { recordRevenue } from './recordRevenue';
 import { TODAY } from './today';
 

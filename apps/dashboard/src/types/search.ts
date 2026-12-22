@@ -16,7 +16,5 @@ export interface SearchResult {
   detail?: string;
   /** Avatar initials for products and customers. */
   initials?: string;
-  href?: string;
-  /** Shown but not selectable (an action that is not built yet). */
-  disabled?: boolean;
+  href: string;
 }

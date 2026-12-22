@@ -13,9 +13,10 @@ import {
   type CandidateBase,
 } from './assignRules';
 import { bookingRef } from './bookingRules';
-import { BOOKING_SERVICE_LABELS } from './bookings';
+import { BOOKING_SERVICE_LABELS, customerAddress } from './bookings';
 import { NOW_TIME } from './orders';
-import { DRIVER_ROLE, getStaff } from './staff';
+import { getStaff } from './staff';
+import { NON_CLEANING_ROLES } from './staffRules';
 import { TODAY } from './today';
 
 /*
@@ -28,8 +29,6 @@ import { TODAY } from './today';
  *             otherwise free
  *   order     nearest first, then best rated, then name
  */
-
-const NON_CLEANING_ROLES = [DRIVER_ROLE, 'Store packer'];
 
 const pointByArea = new Map(areaPoints.map((p) => [p.area, p]));
 const customerById = new Map(customers.map((c) => [c.id, c]));
@@ -69,10 +68,7 @@ function needsStaff(): NeedsStaffBooking[] {
         customerId: customer.id,
         customerName: customer.name,
         area: customer.area,
-        address:
-          customer.address ??
-          sites.find((x) => x.customerId === customer.id)?.address ??
-          `${customer.area}, Hyderabad`,
+        address: customerAddress(customer.id),
         service: b.service,
         serviceLabel: BOOKING_SERVICE_LABELS[b.service],
         urgent: b.urgent ?? false,
@@ -114,5 +110,6 @@ export async function getAssignStaffData(): Promise<AssignStaffData> {
     people,
     points: Object.fromEntries(areaPoints.map((p) => [p.area, { lat: p.lat, lng: p.lng }])),
     hubPoint: pointOf(HUB_AREA),
+    hubArea: HUB_AREA,
   };
 }

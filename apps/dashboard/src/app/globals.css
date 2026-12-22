@@ -1,6 +1,16 @@
 @import 'tailwindcss';
 
 /*
+ * phone: narrow screens, and phones held sideways (very short). The page scrolls as a whole, the
+ * rail is a drawer, tables are cards and side panels are sheets. Same query as lib/use-phone.ts.
+ */
+@custom-variant phone {
+  @media (width < 48rem), (height < 30rem) {
+    @slot;
+  }
+}
+
+/*
  * Design tokens. Source of truth: apps/dashboard/design/tokens.md
  * Rules: no rgba() and no transparent inside any gradient. No box-shadow on cards.
  */
@@ -63,6 +73,13 @@
   --radius-board: 18px; /* board columns (05) */
   --radius-board-card: 26px 26px 26px 8px; /* booking cards on the board (05) */
 
+  /*
+   * Motion (design/tokens.md, Motion). ease-settle: things that arrive or slide into place.
+   * ease-glide: things that leave, resize or cross-fade.
+   */
+  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-glide: cubic-bezier(0.4, 0, 0.2, 1);
+
   /* Sidebar rail widths: w-rail (closed), w-rail-open (open) */
   --spacing-rail: 78px;
   --spacing-rail-open: 262px;
@@ -77,6 +94,10 @@
   --card-gap: 22px;
   --card-pad-y: 26px;
   --card-pad-x: 28px;
+  /* Motion: leaving, arriving, and moving across the page. */
+  --speed-out: 110ms;
+  --speed-in: 180ms;
+  --speed-move: 320ms;
   /* Content frame, measured at 1440x900 from 03, 07 (open rail) and 09 (closed rail). */
   --content-top: 18px; /* topbar and breadcrumb row start 18px from the top */
   --content-right: 28px; /* content and topbar end 28px from the right edge */
@@ -165,14 +186,15 @@
     content: '';
     position: absolute;
     right: -2px;
-    width: 26px;
-    height: 26px;
+    width: calc(var(--rail-fillet) + 2px);
+    height: calc(var(--rail-fillet) + 2px);
+    background-size: 100%;
     background-repeat: no-repeat;
     pointer-events: none;
   }
 
   .rail-item[aria-current='page'] > .rail-tab::before {
-    top: -24px;
+    top: calc(0px - var(--rail-fillet));
     background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'><path d='M26 0V26H0V24A24 24 0 0 0 24 0Z' fill='white'/></svg>");
   }
 
@@ -256,21 +278,6 @@
   }
 }
 
-/* Toast enter/exit (150ms). Disabled for reduced motion. */
-@keyframes toast-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-}
-
-@keyframes toast-out {
-  to {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-}
-
 /* Portal tooltip (Tooltip.tsx), 150ms. */
 @keyframes tooltip-in {
   from {
@@ -314,38 +321,314 @@
 }
 
 /*
- * Page enter (PageFrame): each page fades in and rises 8px when it mounts, so moving between
- * rail items reads as one flow instead of a hard swap. The transform lives only in the
- * keyframe, so once it ends the frame has none (no containing block for fixed children).
+ * Motion (design/tokens.md, Motion). Rules:
+ * - Only what a person's action changed moves; a page at rest does not.
+ * - Leaving is quicker than arriving, and nothing waits for an animation to finish.
+ * - Movement and scaling sit under prefers-reduced-motion: no-preference. With reduced motion,
+ *   things still fade, so a change is never a hard cut.
+ * - Elements that leave are kept in the page by components/ui/Presence.tsx until their transition
+ *   here has ended.
  */
-@keyframes page-in {
+
+/* A page, or a panel's content, taking the place of the last one: a short fade, no movement. */
+@keyframes fade-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
   }
 }
 
-.page-enter {
-  animation: page-in 340ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+.page-enter,
+.pane-enter {
+  animation: fade-in var(--speed-in) var(--ease-glide) backwards;
 }
 
-/* A section swapped in place on one page (Settings tabs): shorter, so it settles with the pill. */
-.pane-enter {
-  animation: page-in 280ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+/*
+ * Modal. The dialog closes at once for the page behind it and fades out in the top layer (overlay
+ * and display change late). Browsers without the overlay property skip the exit.
+ * position, inset and max-height repeat what the browser gives an open modal, because those
+ * styles go the moment it closes and the dialog would jump while it fades.
+ */
+.modal {
+  position: fixed;
+  inset: 0;
+  max-height: calc(100% - 32px);
+}
+
+.modal:not([open]) {
+  pointer-events: none;
+}
+
+.modal[data-animate],
+.modal[data-animate]::backdrop {
+  opacity: 0;
+  transition-property: opacity;
+  transition-duration: var(--speed-out);
+  transition-timing-function: var(--ease-glide);
+}
+
+.modal[data-animate][open],
+.modal[data-animate][open]::backdrop {
+  opacity: 1;
+  transition-duration: var(--speed-in);
+}
+
+@starting-style {
+  .modal[data-animate][open],
+  .modal[data-animate][open]::backdrop {
+    opacity: 0;
+  }
+}
+
+@supports (overlay: auto) {
+  .modal[data-animate],
+  .modal[data-animate]::backdrop {
+    transition-property: opacity, translate, scale, overlay, display;
+    transition-behavior: allow-discrete;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .modal[data-animate] {
+    scale: 0.985;
+  }
+
+  .modal[data-animate][open] {
+    scale: 1;
+    transition-timing-function: var(--ease-glide), var(--ease-settle), var(--ease-settle);
+    transition-duration: var(--speed-in), 260ms, 260ms;
+  }
+
+  @starting-style {
+    .modal[data-animate][open] {
+      scale: 0.97;
+      translate: 0 8px;
+    }
+  }
+}
+
+/*
+ * Menu and Dropdown lists: they grow out of the edge that touches their button (data-side,
+ * data-align) and fade away in place.
+ */
+.popup {
+  transform-origin: top left;
+  transition-property: opacity, scale;
+  transition-duration: 130ms, 200ms;
+  transition-timing-function: var(--ease-glide), var(--ease-settle);
+}
+
+.popup[data-align='end'] {
+  transform-origin: top right;
+}
+
+.popup[data-side='top'] {
+  transform-origin: bottom left;
+}
+
+.popup[data-state='closed'] {
+  opacity: 0;
+  pointer-events: none;
+  transition-duration: 90ms;
+}
+
+@starting-style {
+  .popup {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @starting-style {
+    .popup {
+      scale: 0.94;
+    }
+  }
+}
+
+/* The form's action bar: up from the edge it sits on, and back down. */
+.action-bar {
+  transition-property: opacity, translate;
+  transition-duration: var(--speed-in), 260ms;
+  transition-timing-function: var(--ease-glide), var(--ease-settle);
+}
+
+.action-bar[data-state='closed'] {
+  opacity: 0;
+  pointer-events: none;
+  transition-duration: var(--speed-out);
+  transition-timing-function: var(--ease-glide);
+}
+
+@starting-style {
+  .action-bar {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .action-bar[data-state='closed'] {
+    translate: 0 12px;
+  }
+
+  @starting-style {
+    .action-bar {
+      translate: 0 20px;
+    }
+  }
+}
+
+/*
+ * Toasts: each sits in a grid row that opens and closes, so the ones above glide up to make room
+ * and down again when one goes.
+ */
+.toast-row {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition-property: opacity, grid-template-rows;
+  transition-duration: var(--speed-in), 260ms;
+  transition-timing-function: var(--ease-glide), var(--ease-settle);
+}
+
+.toast-row > * {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.toast-row[data-state='closed'] {
+  opacity: 0;
+  grid-template-rows: 0fr;
+  transition-duration: var(--speed-out), 220ms;
+}
+
+@starting-style {
+  .toast-row {
+    opacity: 0;
+    grid-template-rows: 0fr;
+  }
+}
+
+/* Moves up above an open action bar (Toast.tsx). */
+.toasts {
+  transition: bottom 260ms var(--ease-settle);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .page-enter,
-  .pane-enter {
-    animation: none;
+  .toasts,
+  .toast-row {
+    transition-property: opacity;
   }
 }
 
-/* Modal open (150ms). */
-@keyframes modal-in {
-  from {
+/*
+ * Something added inside a form or thread: an error under its field, a new line, a sent message.
+ * Its height opens, so what is below slides down instead of jumping.
+ */
+.reveal {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  overflow-clip-margin: 4px;
+  transition-property: opacity, height;
+  transition-duration: var(--speed-in), 220ms;
+  transition-timing-function: var(--ease-glide), var(--ease-settle);
+}
+
+@starting-style {
+  .reveal {
+    height: 0;
     opacity: 0;
-    transform: translateY(6px) scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    transition-property: opacity;
+  }
+}
+
+/* Table rows and board cards that were not there a moment ago (a filter, a page, a new record). */
+.row-enter {
+  transition-property: opacity, background-color, color, border-color;
+  transition-duration: 150ms;
+  transition-timing-function: var(--ease-glide);
+}
+
+@starting-style {
+  .row-enter {
+    opacity: 0;
+  }
+}
+
+/* The record a person just added: tinted until they have had time to find it. */
+@keyframes fresh-row {
+  from,
+  45% {
+    background-color: var(--color-pale);
+  }
+}
+
+@keyframes fresh-card {
+  from,
+  45% {
+    outline-color: var(--color-violet);
+  }
+  to {
+    outline-color: transparent;
+  }
+}
+
+tr[data-fresh] {
+  animation: fresh-row 3.2s var(--ease-glide);
+}
+
+.booking-card[data-fresh] {
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+  animation: fresh-card 3.2s var(--ease-glide);
+}
+
+/* Bars and pins that take a new value or place. */
+.glide {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .glide {
+    transition-property: height, transform;
+    transition-duration: 420ms;
+    transition-timing-function: var(--ease-settle);
+  }
+}
+
+/*
+ * A board card growing into its details and back (BookingDetail.tsx). One white sheet changes
+ * size; the card's text gives way to the dialog's, each kept at its own size.
+ */
+::view-transition-group(booking) {
+  overflow: clip;
+  border-radius: 28px;
+  background: var(--color-white);
+  animation-duration: 300ms;
+  animation-timing-function: var(--ease-settle);
+}
+
+::view-transition-old(booking),
+::view-transition-new(booking) {
+  width: auto;
+  height: auto;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(booking) {
+  animation: 90ms var(--ease-glide) both fade-out;
+}
+
+::view-transition-new(booking) {
+  animation: 180ms var(--ease-glide) 50ms both fade-in;
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
   }
 }
 
@@ -354,6 +637,28 @@ html,
 body {
   height: 100%;
   overflow: hidden;
+}
+
+/* Phones: the document scrolls, so the browser's own bars can tuck away. */
+@variant phone {
+  html,
+  body {
+    height: auto;
+    overflow: visible;
+  }
+
+  html {
+    /* Keeps a focused field clear of the top bar and of a bar at the bottom. */
+    scroll-padding: 76px 0 24px;
+  }
+
+  html:has([data-phone-bar]) {
+    scroll-padding-bottom: calc(92px + env(safe-area-inset-bottom));
+  }
+
+  html:has(dialog[open]:modal) {
+    overflow: hidden;
+  }
 }
 
 /* Lock the shell's scroll regions while a modal dialog is open. */
@@ -479,9 +784,9 @@ html:has(dialog[open]:modal) [data-scroll-root] {
 
 .tab-list[data-slide] > .tab-indicator {
   transition:
-    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
-    width 320ms cubic-bezier(0.22, 1, 0.36, 1),
-    height 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    transform var(--speed-move) var(--ease-settle),
+    width var(--speed-move) var(--ease-settle),
+    height var(--speed-move) var(--ease-settle);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -530,20 +835,28 @@ html:has(dialog[open]:modal) [data-scroll-root] {
 /*
  * Rail sizing (step 14). The middle nav rows and group labels or separators flex with the
  * room (Rail.tsx: preferred sizes, floors, and a scroll below the floors). These variables size
- * the fixed parts: --rail-pitch is the closed rail's search, Settings and sign out rows (each
- * centring a 38px tab) and --rail-sep the gap under the footer separator.
+ * the rest:
+ * - closed rail: --rail-tab is the tab, --rail-row the least height of its row, --rail-pitch the
+ *   search, Settings and sign out rows, --rail-pad the rail's own padding.
+ * - open rail: --rail-open-tab is the tab and its row's least height, then the padding, the pill
+ *   gaps and the profile pill. The decorative city pill goes at 860px (Rail.tsx).
+ *   --rail-open-overlap lets the nav region reach into the Settings row.
+ * - both: --rail-fillet is the active tab's curve and the room for it above the first item and
+ *   below the last; --rail-sep-min is the least height of a separator, --rail-sep the gap under
+ *   the footer's.
  *
- * Open rail only (step 15), up to 800px tall: the decorative city pill is hidden (the topbar
- * keeps the city menu; up to 860px since the separators replace the labels there), the rail's padding (--rail-open-pad),
- * the pill gaps (--rail-open-gap) and the profile pill (--rail-open-profile) shrink, and the nav
- * region reaches --rail-open-overlap into the Settings row, so its 24px of fillet room below
- * Finance costs less. Up to 740px tall the nav region may scroll (40px at most at 720px), so it
- * no longer reaches into the Settings row (rows would show under it); the padding, gaps
- * and profile pill shrink once more instead.
+ * Each step down keeps the whole menu in view without scrolling, to 600px tall. Tabs stay at
+ * least 28px tall.
  */
 .app-rail {
+  --rail-pad: 14px;
+  --rail-tab: 38px;
+  --rail-row: 40px;
   --rail-pitch: 42px;
+  --rail-fillet: 24px;
   --rail-sep: 6px;
+  --rail-sep-min: 11px;
+  --rail-open-tab: 36px;
   --rail-open-pad: 16px;
   --rail-open-gap: 8px;
   --rail-open-profile: 54px;
@@ -565,6 +878,12 @@ html:has(dialog[open]:modal) [data-scroll-root] {
 
 @media (max-height: 800px) {
   .app-rail {
+    --rail-pad: 12px;
+    --rail-tab: 34px;
+    --rail-row: 35px;
+    --rail-pitch: 36px;
+    --rail-fillet: 20px;
+    --rail-sep-min: 9px;
     --rail-open-pad: 10px;
     --rail-open-gap: 6px;
     --rail-open-profile: 44px;
@@ -574,9 +893,383 @@ html:has(dialog[open]:modal) [data-scroll-root] {
 
 @media (max-height: 740px) {
   .app-rail {
+    --rail-pad: 10px;
+    --rail-tab: 30px;
+    --rail-row: 31px;
+    --rail-pitch: 32px;
+    --rail-fillet: 16px;
+    --rail-sep-min: 7px;
+    --rail-open-tab: 32px;
     --rail-open-pad: 8px;
     --rail-open-gap: 4px;
     --rail-open-profile: 40px;
     --rail-open-overlap: 0px;
+  }
+}
+
+@media (max-height: 660px) {
+  .app-rail {
+    --rail-tab: 28px;
+    --rail-row: 28px;
+    --rail-pitch: 30px;
+    --rail-open-tab: 28px;
+    --rail-open-profile: 36px;
+  }
+}
+
+/*
+ * Phones (design/tokens.md, Phones).
+ */
+@variant phone {
+  :root {
+    --card-gap: 14px;
+    --card-pad-y: 18px;
+    --card-pad-x: 16px;
+    --content-top: 0px;
+    --content-right: 16px;
+    --radius-card: 28px 28px 28px 12px;
+    --radius-card-sm: 22px;
+    --radius-tile: 24px 24px 24px 10px;
+    --radius-hero: 32px 32px 32px 12px;
+  }
+
+  /* 16px, or iOS zooms the page in when the field takes focus. */
+  input,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+@variant phone {
+  /* Small text links: the area to tap is larger than the words. */
+  .touch-area {
+    position: relative;
+  }
+
+  .touch-area::after {
+    content: '';
+    position: absolute;
+    inset: -14px -10px;
+  }
+}
+
+/* The menu drawer (MobileNav.tsx): two scroll stops, the sheet and an empty screen beside it. */
+.nav-drawer {
+  --drawer-shown: 0;
+  inset: 0;
+  width: auto;
+  max-width: none;
+  height: auto;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  background: none;
+}
+
+.nav-drawer::backdrop {
+  background: var(--color-ink);
+  opacity: calc(var(--drawer-shown) * 0.5);
+}
+
+.nav-drawer-scroller {
+  display: grid;
+  grid-template-columns: min(320px, 84vw) 100%;
+  height: 100%;
+  overflow-x: scroll;
+  overflow-y: hidden;
+  overscroll-behavior: none;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+}
+
+.nav-drawer-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.nav-drawer-scroller::after {
+  content: '';
+  scroll-snap-align: end;
+}
+
+.nav-drawer-sheet {
+  display: flex;
+  flex-direction: column;
+  height: 100svh;
+  padding: calc(14px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom))
+    calc(12px + env(safe-area-inset-left));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-snap-align: start;
+  background: var(--color-ink);
+  border-radius: 0 32px 32px 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nav-drawer-scroller {
+    scroll-behavior: smooth;
+  }
+}
+
+/* A page's main action on phones (PhoneBar.tsx). */
+.phone-bar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px max(16px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
+  background: var(--color-white);
+  border-top: 1px solid var(--color-line);
+}
+
+.phone-bar > a,
+.phone-bar > button {
+  flex: 1 1 0;
+  min-width: max-content;
+  padding-inline: 12px;
+}
+
+@variant phone {
+  body:has([data-phone-bar]) [data-scroll-root] {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+
+  /* Every row of tabs is one line that scrolls, so it takes the fading edges of .tabs-scroll. */
+  .tab-list {
+    --tf-left: 0px;
+    --tf-right: 0px;
+    mask-image: linear-gradient(
+      to right,
+      var(--color-ink) 0,
+      var(--color-white) var(--tf-left),
+      var(--color-white) calc(100% - var(--tf-right)),
+      var(--color-ink) 100%
+    );
+    mask-mode: luminance;
+  }
+
+  .tab-list[data-more-left] {
+    --tf-left: 28px;
+  }
+
+  .tab-list[data-more-right] {
+    --tf-right: 28px;
+  }
+
+  /* A row of controls on one line that scrolls sideways, out to the card's edges. */
+  .phone-row {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 8px;
+    width: auto;
+    margin-inline: calc(var(--row-bleed, 16px) * -1);
+    padding: 3px var(--row-bleed, 16px);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .phone-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .phone-row > * {
+    flex-shrink: 0;
+  }
+
+  /* Every dialog is a sheet from the bottom edge; .modal-top (quick search) drops from the top. */
+  .modal {
+    width: 100%;
+    max-width: none !important;
+    max-height: none;
+    margin: auto 0 0;
+  }
+
+  .modal.modal-top {
+    margin: 0 0 auto;
+  }
+
+  .modal-card {
+    max-height: calc(100dvh - 24px - env(safe-area-inset-top));
+    padding-bottom: calc(18px + env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 28px 28px 0 0;
+  }
+
+  .modal-top .modal-card {
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: 0;
+    border-radius: 0 0 28px 28px;
+  }
+
+  /* A page's own panel inside a sheet (SidePanel.tsx): the sheet is the card. */
+  .sheet-body .card-surface {
+    padding: 0 16px 16px;
+    background: none;
+    border: 0;
+    border-radius: 0;
+  }
+
+  /*
+   * Tables (DataTable.tsx): each row is a card. First line: the title and, at its end, the aside.
+   * Below: the other cells in a wrapping line, with their column's name where it helps.
+   */
+  .data-table,
+  .data-table > tbody {
+    display: block;
+    min-width: 0;
+  }
+
+  .data-table > thead {
+    display: none;
+  }
+
+  .data-table > tbody > tr {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    height: auto;
+    padding: 12px 4px;
+    gap: 3px 12px;
+  }
+
+  .data-table > tbody > tr[data-selectable] {
+    padding-left: 36px;
+  }
+
+  .data-table > tbody > tr:last-child {
+    border-bottom: 0;
+  }
+
+  .data-table > tbody > tr::before {
+    content: '';
+    order: 3;
+    flex-basis: 100%;
+  }
+
+  .data-table > tbody > tr > td {
+    order: 4;
+    padding: 0;
+    font-size: 12px;
+    line-height: 18px;
+    text-align: left;
+  }
+
+  .data-table > tbody > tr > td[data-label]::before {
+    content: attr(data-label) ' ';
+    color: var(--color-muted);
+  }
+
+  .data-table > tbody > tr > td[data-phone='title'] {
+    order: 1;
+    flex: 1 1 0;
+    min-width: 55%;
+    font-size: 14px;
+  }
+
+  .data-table > tbody > tr > td[data-phone='title'] .whitespace-nowrap {
+    white-space: normal;
+  }
+
+  .data-table > tbody > tr > td[data-phone='aside'] {
+    order: 2;
+    margin-left: auto;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .data-table > tbody > tr > td[data-phone='end'] {
+    order: 5;
+    margin-left: auto;
+  }
+
+  .data-table > tbody > tr > td[data-phone='hide'] {
+    display: none;
+  }
+
+  .data-table > tbody > tr > td[data-phone='select'] {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    order: 0;
+    width: 36px;
+    height: 100%;
+  }
+
+  .data-table > tbody > tr > td[data-phone='select'] > label {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: start center;
+    padding-top: 14px;
+  }
+
+  /* Rows whose only action is to be picked: a tap anywhere picks them. */
+  .data-table > tbody > tr[data-selectable='row'] > td[data-phone='select'] {
+    width: 100%;
+  }
+
+  .data-table > tbody > tr[data-selectable='row'] > td[data-phone='select'] > label {
+    justify-items: start;
+    padding-left: 10px;
+  }
+
+  .data-table > tbody > tr > td[data-phone='empty'] {
+    flex: 1;
+    order: 0;
+    padding: 24px 0;
+    text-align: center;
+  }
+
+  /* The title's link covers its whole card, so anywhere on it opens the record. */
+  .data-table > tbody > tr > td[data-phone='title'] :is(a, button)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .data-table > tbody > tr > td:not([data-phone='title']) :is(a, button) {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @variant phone {
+    .modal[data-animate] {
+      scale: 1;
+      translate: 0 48px;
+    }
+
+    .modal[data-animate][open] {
+      translate: 0 0;
+      transition-duration: var(--speed-in), 320ms, 320ms;
+    }
+
+    .modal.modal-top[data-animate] {
+      translate: 0 -24px;
+    }
+
+    .modal.modal-top[data-animate][open] {
+      translate: 0 0;
+    }
+
+    @starting-style {
+      .modal[data-animate][open] {
+        scale: 1;
+        translate: 0 40%;
+      }
+
+      .modal.modal-top[data-animate][open] {
+        translate: 0 -24px;
+      }
+    }
   }
 }

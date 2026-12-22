@@ -161,6 +161,23 @@ export interface ProductDetail {
   updatedAt: string | null;
 }
 
+/** A product added or edited in this session. Its stock lives in the stock lines, not here. */
+export interface SavedProduct extends ProductDetail {
+  /** Added here, so it has no stored record. */
+  isNew: boolean;
+}
+
+/** One product with what the list's search and Best selling sort need. */
+export interface IndexedProduct {
+  row: ProductRow;
+  /** Lower-case text the search matches: name, SKU and vendor. */
+  haystack: string;
+  /** Units ordered in the last 30 days. */
+  sold: number;
+  /** Selling unit, e.g. "Can". */
+  unit: string;
+}
+
 /** Choices for the form's suggestion lists, from the products that exist. */
 export interface ProductFormOptions {
   categories: string[];

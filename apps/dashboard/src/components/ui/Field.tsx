@@ -77,6 +77,7 @@ export function Field({
         <p
           id={errorId}
           className={cn(
+            'reveal',
             dark ? 'pl-1.5 text-xs text-status-red-light' : 'text-[11px] text-status-red',
           )}
         >

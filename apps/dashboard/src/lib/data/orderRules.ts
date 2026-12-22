@@ -4,11 +4,15 @@
  * functions over plain records: no mock imports and no 'server-only'.
  */
 import { paginate, pageSlice } from '@/lib/list';
+import { invoiceNumber } from './invoiceRules';
 import type {
   NewOrder,
   OrderBaselines,
+  OrderCustomer,
+  OrderDetail,
   OrderFilter,
   OrderList,
+  OrderProduct,
   OrderRange,
   OrderRow,
   OrderSort,
@@ -142,7 +146,7 @@ export function orderSummary(orders: IndexedOrder[], baselines: OrderBaselines):
   };
 }
 
-/** A session order as a list row (placed today, to pack, no order page yet). */
+/** A session order as a list row (placed today, to pack). */
 export function newOrderIndexed(o: NewOrder): IndexedOrder {
   return {
     row: {
@@ -157,9 +161,62 @@ export function newOrderIndexed(o: NewOrder): IndexedOrder {
       payment: o.payment,
       status: o.status,
       total: o.total,
-      session: true,
     },
     haystack: o.haystack,
+  };
+}
+
+/** The parts of an order page that do not depend on the order itself. */
+export interface OrderContext {
+  /** The product catalogue by id. */
+  products: Map<string, OrderProduct>;
+  customer: OrderCustomer;
+  /** When it was placed, as the timeline shows it. */
+  placedAt: string;
+}
+
+/** An order created in this session, as its own page shows it. */
+export function newOrderDetail(o: NewOrder, context: OrderContext): OrderDetail {
+  const priced = o.items.map((item) => {
+    const product = context.products.get(item.productId);
+    const variant = product?.variants.find((v) => v.id === item.variantId);
+    const price = variant?.price ?? product?.price ?? 0;
+    return {
+      gstRate: product?.gstRate ?? GST_RATE,
+      line: {
+        productId: item.productId,
+        name: product?.name ?? 'Unknown product',
+        unit: variant?.value ?? product?.unit ?? '',
+        sku: variant?.sku ?? product?.sku ?? '',
+        quantity: item.quantity,
+        price,
+        total: price * item.quantity,
+      },
+    };
+  });
+  const gst = priced.reduce((sum, p) => sum + gstIn(p.line.total, p.gstRate), 0);
+  const rates = new Set(priced.map((p) => p.gstRate));
+  return {
+    id: o.id,
+    ref: `#${o.id}`,
+    date: o.date,
+    time: o.time,
+    daysAgo: 0,
+    status: o.status,
+    payment: o.payment,
+    customer: { ...context.customer, address: o.deliveryAddress },
+    lines: priced.map((p) => p.line),
+    units: o.items.reduce((sum, i) => sum + i.quantity, 0),
+    subtotal: o.total - gst,
+    delivery: 0,
+    gst,
+    gstRate: rates.size === 1 ? [...rates][0] : null,
+    total: o.total,
+    paid: o.payment === 'paid' ? o.total : 0,
+    events: {
+      placed: { at: context.placedAt, detail: `by ${o.customerName}` },
+      invoiced: { at: context.placedAt, detail: invoiceNumber(o.id) },
+    },
   };
 }
 

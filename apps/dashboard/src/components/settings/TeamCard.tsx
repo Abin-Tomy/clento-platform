@@ -11,6 +11,7 @@ import { Field } from '@/components/ui/Field';
 import { Input } from '@/components/ui/Input';
 import { Menu } from '@/components/ui/Menu';
 import { Modal } from '@/components/ui/Modal';
+import { ModalPresence } from '@/components/ui/Presence';
 import { Select } from '@/components/ui/Select';
 import { useToast } from '@/components/ui/Toast';
 import {
@@ -125,9 +126,10 @@ export function TeamCard({ team, cities, managesOwners, onChange }: TeamCardProp
         </span>
       ),
     },
-    { key: 'email', header: 'Email', width: '21.6%' },
+    { key: 'email', phone: 'plain', header: 'Email', width: '21.6%' },
     {
       key: 'role',
+      phone: 'plain',
       header: 'Role',
       width: '25.6%',
       render: (m) => (
@@ -138,12 +140,14 @@ export function TeamCard({ team, cities, managesOwners, onChange }: TeamCardProp
     },
     {
       key: 'access',
+      phone: 'plain',
       header: 'Access',
       width: '16%',
       render: (m) => accessLabel(m.access, cities),
     },
     {
       key: 'actions',
+      phone: 'aside',
       header: <span className="sr-only">Actions</span>,
       align: 'right',
       render: (m) => {
@@ -231,7 +235,7 @@ export function TeamCard({ team, cities, managesOwners, onChange }: TeamCardProp
         minWidth="min-w-[640px]"
       />
 
-      {inviteOpen && (
+      <ModalPresence open={inviteOpen}>
         <InviteDialog
           team={team}
           cities={cities}
@@ -246,7 +250,7 @@ export function TeamCard({ team, cities, managesOwners, onChange }: TeamCardProp
             });
           }}
         />
-      )}
+      </ModalPresence>
 
       <Modal
         open={removing !== null}
@@ -294,22 +298,24 @@ export function TeamCard({ team, cities, managesOwners, onChange }: TeamCardProp
         }
       />
 
-      {changing && (
-        <ChangeRoleDialog
-          member={changing}
-          team={team}
-          roles={rolesToGive(managesOwners)}
-          onClose={() => setChanging(null)}
-          onSaved={(member) => {
-            onChange((list) => list.map((m) => (m.id === member.id ? member : m)));
-            setChanging(null);
-            toast({
-              title: 'Role changed',
-              description: `${member.name} is now ${ROLE_LABELS[member.role]}.`,
-            });
-          }}
-        />
-      )}
+      <ModalPresence open={changing !== null}>
+        {changing && (
+          <ChangeRoleDialog
+            member={changing}
+            team={team}
+            roles={rolesToGive(managesOwners)}
+            onClose={() => setChanging(null)}
+            onSaved={(member) => {
+              onChange((list) => list.map((m) => (m.id === member.id ? member : m)));
+              setChanging(null);
+              toast({
+                title: 'Role changed',
+                description: `${member.name} is now ${ROLE_LABELS[member.role]}.`,
+              });
+            }}
+          />
+        )}
+      </ModalPresence>
     </Card>
   );
 }

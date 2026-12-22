@@ -1,5 +1,3 @@
-import type { PageInfo } from './list';
-
 /** As stored: status is worked out from the dates (see src/lib/data/contracts.ts). */
 export interface ContractRecord {
   /** Display id, e.g. "CT-118". */
@@ -24,6 +22,8 @@ export interface ContractRow {
   id: string;
   customerId: string;
   customerName: string;
+  /** The customer's sites it covers. */
+  siteIds: string[];
   scope: string;
   start: string;
   end: string;
@@ -32,13 +32,6 @@ export interface ContractRow {
   monthly: number;
   /** Sites covered on daily housekeeping. */
   dailySites: number;
-}
-
-export interface ContractListQuery {
-  status: ContractStatus;
-  q: string;
-  page: number;
-  pageSize: number;
 }
 
 export interface ContractSummary {
@@ -50,10 +43,4 @@ export interface ContractSummary {
   monthlyRecurring: number;
   /** Monthly value of contracts renewing in 30 days. */
   renewingValue: number;
-}
-
-export interface ContractList {
-  rows: ContractRow[];
-  info: PageInfo;
-  counts: Record<ContractStatus, number>;
 }

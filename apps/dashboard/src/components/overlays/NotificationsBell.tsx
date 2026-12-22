@@ -34,7 +34,10 @@ export function NotificationsBell({ notifications }: { notifications: AppNotific
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => setOpen(true)}
-        className={cn('relative grid size-10 place-items-center rounded-full bg-mist', FOCUS_RING)}
+        className={cn(
+          'relative grid size-10 place-items-center rounded-full bg-mist phone:size-11',
+          FOCUS_RING,
+        )}
       >
         <Bell size={20} weight="duotone" aria-hidden />
         {unread > 0 && (
@@ -45,81 +48,76 @@ export function NotificationsBell({ notifications }: { notifications: AppNotific
         )}
       </button>
 
-      {open && (
-        <Modal
-          open
-          onClose={() => setOpen(false)}
-          title="Notifications"
-          placement="top-end"
-          backdrop="clear"
-          maxWidth={398}
-          // 19: 36px radius, 28px inset; the list scrolls when it is taller than the window.
-          className="rounded-[36px] pb-4"
-          headerAction={
-            <button
-              type="button"
-              onClick={() => setAllRead(true)}
-              aria-disabled={unread === 0 || undefined}
-              className={cn(
-                'mt-1 shrink-0 rounded-full text-[13px] font-semibold text-violet-ink underline underline-offset-[3px]',
-                unread === 0 && 'opacity-60',
-                FOCUS_RING,
-              )}
-            >
-              Mark all read
-            </button>
-          }
-        >
-          {notifications.length === 0 ? (
-            <p className="py-4 text-xs text-muted">Nothing new. Alerts show up here.</p>
-          ) : (
-            <ul
-              aria-label="Latest alerts"
-              className="-mx-2 -mt-1.5 max-h-[calc(100vh-200px)] overflow-y-auto px-2"
-            >
-              {notifications.map((n) => {
-                const KindIcon = KIND_ICONS[n.kind];
-                const dot = isUnread(n);
-                return (
-                  <li key={n.id} className="border-b border-line-soft last:border-b-0">
-                    <Link
-                      href={n.href}
-                      onClick={() => setOpen(false)}
-                      className={cn(
-                        'flex min-h-[53px] items-center gap-3 rounded-2xl py-2 hover:bg-mist/70',
-                        FOCUS_RING,
-                        'focus-visible:-outline-offset-2',
-                      )}
+      <Modal
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Notifications"
+        placement="top-end"
+        backdrop="clear"
+        maxWidth={398}
+        // 19: 36px radius, 28px inset; the list scrolls when it is taller than the window.
+        className="rounded-[36px] pb-4"
+        headerAction={
+          <button
+            type="button"
+            onClick={() => setAllRead(true)}
+            aria-disabled={unread === 0 || undefined}
+            className={cn(
+              'mt-1 shrink-0 rounded-full text-[13px] font-semibold text-violet-ink underline underline-offset-[3px]',
+              unread === 0 && 'opacity-60',
+              FOCUS_RING,
+            )}
+          >
+            Mark all read
+          </button>
+        }
+      >
+        {notifications.length === 0 ? (
+          <p className="py-4 text-xs text-muted">Nothing new. Alerts show up here.</p>
+        ) : (
+          <ul
+            aria-label="Latest alerts"
+            className="-mx-2 -mt-1.5 max-h-[calc(100vh-200px)] overflow-y-auto px-2 phone:max-h-none"
+          >
+            {notifications.map((n) => {
+              const KindIcon = KIND_ICONS[n.kind];
+              const dot = isUnread(n);
+              return (
+                <li key={n.id} className="border-b border-line-soft last:border-b-0">
+                  <Link
+                    href={n.href}
+                    onClick={() => setOpen(false)}
+                    className={cn(
+                      'flex min-h-[53px] items-center gap-3 rounded-2xl py-2 hover:bg-mist/70 phone:min-h-[60px]',
+                      FOCUS_RING,
+                      'focus-visible:-outline-offset-2',
+                    )}
+                  >
+                    <span
+                      aria-hidden
+                      className="grid size-[34px] shrink-0 place-items-center rounded-[10px] bg-cream"
                     >
-                      <span
-                        aria-hidden
-                        className="grid size-[34px] shrink-0 place-items-center rounded-[10px] bg-cream"
-                      >
-                        <KindIcon size={18} weight="duotone" />
+                      <KindIcon size={18} weight="duotone" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[13px] font-semibold">{n.title}</span>
+                      <span className="block truncate text-[11px] text-muted">
+                        {n.ago} · {n.context}
                       </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[13px] font-semibold">{n.title}</span>
-                        <span className="block truncate text-[11px] text-muted">
-                          {n.ago} · {n.context}
-                        </span>
-                      </span>
-                      {dot && (
-                        <>
-                          <span
-                            aria-hidden
-                            className="mr-2 size-2 shrink-0 rounded-full bg-muted"
-                          />
-                          <span className="sr-only">, unread</span>
-                        </>
-                      )}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </Modal>
-      )}
+                    </span>
+                    {dot && (
+                      <>
+                        <span aria-hidden className="mr-2 size-2 shrink-0 rounded-full bg-muted" />
+                        <span className="sr-only">, unread</span>
+                      </>
+                    )}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </Modal>
     </>
   );
 }

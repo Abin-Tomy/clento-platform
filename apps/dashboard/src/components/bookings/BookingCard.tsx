@@ -1,3 +1,6 @@
+'use client';
+
+import { useSession } from '@/components/session/SessionProvider';
 import { Clock } from '@phosphor-icons/react/ssr';
 import { Chip } from '@/components/ui/Chip';
 import type { BookingRow } from '@/types/booking';
@@ -7,14 +10,23 @@ import { CHECK_IN_LABELS, bookingTimeLabel } from './labels';
 /*
  * One booking on the board (05-bookings): reference and urgency, customer, service and area,
  * then time on the left and staff or state on the right. 106px tall (05-bookings).
- * TODO(overlays): open the booking detail overlay on click once it exists. Not interactive yet.
+ * The customer's name is the button; it covers the whole card, which opens into the details.
  */
-export function BookingCard({ row }: { row: BookingRow }) {
+export function BookingCard({
+  row,
+  onOpen,
+}: {
+  row: BookingRow;
+  onOpen: (id: string, card: HTMLElement) => void;
+}) {
+  const { freshId } = useSession();
   return (
     <article
       aria-label={`${row.ref}, ${row.customerName}`}
+      data-booking={row.id}
+      data-fresh={freshId === row.id || undefined}
       // 1px border + 11px = the 12px inset measured in 05-bookings.
-      className="card-surface-sm rounded-board-card px-[11px] pt-[11px] pb-2"
+      className="booking-card row-enter card-surface-sm relative rounded-board-card px-[11px] pt-[11px] pb-2"
     >
       <div className="flex h-[19px] items-center justify-between gap-2">
         <p className="text-[11px] leading-4 text-muted">{row.ref}</p>
@@ -24,8 +36,15 @@ export function BookingCard({ row }: { row: BookingRow }) {
           </Chip>
         )}
       </div>
-      <h3 className="mt-[3px] truncate text-[14px] leading-[18px] font-semibold">
-        {row.customerName}
+      <h3 className="mt-[3px] text-[14px] leading-[18px] font-semibold">
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          onClick={(e) => onOpen(row.id, e.currentTarget.closest('article')!)}
+          className="block w-full cursor-pointer truncate text-left outline-none after:absolute after:-inset-px after:rounded-board-card focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-violet"
+        >
+          {row.customerName}
+        </button>
       </h3>
       <p className="mt-[2px] truncate text-[12px] leading-4 text-muted">
         {row.serviceLabel}

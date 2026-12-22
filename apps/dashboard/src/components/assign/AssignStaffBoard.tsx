@@ -1,8 +1,9 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Clock, Star } from '@phosphor-icons/react/ssr';
 import { useSession } from '@/components/session/SessionProvider';
+import { PhoneBar } from '@/components/layout/PhoneBar';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { Card, CardBody, CardDark } from '@/components/ui/Card';
@@ -12,9 +13,12 @@ import { DataTable, type DataTableColumn } from '@/components/ui/DataTable';
 import { SearchInput } from '@/components/ui/SearchInput';
 import { useToast } from '@/components/ui/Toast';
 import { cn } from '@/lib/cn';
-import { withSessionBookings } from '@/lib/data/assignRules';
+import { withSessionBookings, withSessionStaff } from '@/lib/data/assignRules';
 import { formatNumber, formatTime } from '@/lib/format';
+import { scrollBehavior } from '@/lib/motion';
 import { FOCUS_RING } from '@/lib/ui';
+import { setUrlParams } from '@/lib/url';
+import { isPhone } from '@/lib/use-phone';
 import type { AssignStaffData, NeedsStaffBooking, StaffCandidate } from '@/types/assign';
 import { StaffMap } from './StaffMap';
 
@@ -27,6 +31,13 @@ function joinNames(names: string[]): string {
   if (names.length <= 1) return names.join('');
   return `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
 }
+
+/** The job's address in Google Maps. */
+const mapsUrl = (address: string) =>
+  `https://www.google.com/maps/search/?${new URLSearchParams({
+    api: '1',
+    query: address.includes('Hyderabad') ? address : `${address}, Hyderabad`,
+  })}`;
 
 function statusChip(c: StaffCandidate) {
   if (c.status === 'on-leave')
@@ -50,8 +61,8 @@ function statusChip(c: StaffCandidate) {
 
 /**
  * Assign staff (06). Pick a booking on the left, tick people in the middle, then Assign and
- * notify. Assignments live in this screen's state only: a reload restores the data. The
- * selected booking is mirrored in ?b= (replaceState: picking a booking is not a back step).
+ * notify. Assignments are kept for the session (SessionProvider), so the booking moves to
+ * Assigned on the Bookings page and leaves Overview's count. The selected booking is mirrored in ?b= (replaceState: picking a booking is not a back step).
  */
 export function AssignStaffBoard({
   data: stored,
@@ -61,21 +72,27 @@ export function AssignStaffBoard({
   initialId: string | null;
 }) {
   const { toast } = useToast();
-  // Today's bookings made in this session (New booking) need staff too.
-  const { baseline, changes } = useSession();
+  // Today's bookings made in this session need staff too, and people added in it can be sent.
+  const { baseline, changes, assignStaff } = useSession();
+  const assigned = changes.assignments;
   const data = useMemo(
-    () => withSessionBookings(stored, changes.bookings, baseline.today),
-    [stored, changes.bookings, baseline.today],
+    () =>
+      withSessionBookings(
+        withSessionStaff(stored, changes.staff, stored.hubArea),
+        changes.bookings,
+        baseline.today,
+      ),
+    [stored, changes.staff, changes.bookings, baseline.today],
   );
-  const first = data.bookings[0]?.id ?? null;
+  const first = (data.bookings.find((b) => !assigned[b.id]) ?? data.bookings[0])?.id ?? null;
   const [selectedId, setSelectedId] = useState<string | null>(
     data.bookings.some((b) => b.id === initialId) ? initialId : first,
   );
   const [picks, setPicks] = useState<Record<string, string[]>>({});
-  const [assigned, setAssigned] = useState<Record<string, string[]>>({});
   const [query, setQuery] = useState('');
   const [sending, setSending] = useState(false);
   const [showAll, setShowAll] = useState(false);
+  const staffRef = useRef<HTMLDivElement>(null);
 
   const booking = data.bookings.find((b) => b.id === selectedId) ?? null;
   const remaining = data.bookings.filter((b) => !assigned[b.id]).length;
@@ -84,15 +101,9 @@ export function AssignStaffBoard({
     setSelectedId(id);
     setQuery('');
     setShowAll(false);
-    const params = new URLSearchParams(window.location.search);
-    if (id === first) params.delete('b');
-    else params.set('b', id);
-    const search = params.toString();
-    window.history.replaceState(
-      null,
-      '',
-      `${window.location.pathname}${search ? `?${search}` : ''}`,
-    );
+    setUrlParams({ b: id });
+    // Phones: the staff to pick from are below the bookings.
+    if (isPhone()) staffRef.current?.scrollIntoView({ block: 'start', behavior: scrollBehavior() });
   }
 
   if (!booking) {
@@ -103,11 +114,11 @@ export function AssignStaffBoard({
     );
   }
 
-  // People assigned on this screen are on that job until it ends.
+  // People assigned in this session are on that job until it ends.
   const busyHere = new Map<string, string>();
   for (const [id, people] of Object.entries(assigned)) {
     const b = data.bookings.find((x) => x.id === id);
-    if (b) for (const p of people) busyHere.set(p, b.end);
+    if (b) for (const p of people) busyHere.set(p.id, b.end);
   }
   const candidates = (data.candidates[booking.id] ?? []).map((c) =>
     busyHere.has(c.id) && c.status !== 'on-leave'
@@ -120,7 +131,7 @@ export function AssignStaffBoard({
     : candidates;
 
   const done = assigned[booking.id];
-  const picked = done ?? picks[booking.id] ?? [];
+  const picked = done?.map((p) => p.id) ?? picks[booking.id] ?? [];
   const pickedPeople = picked
     .map((id) => candidates.find((c) => c.id === id))
     .filter((c): c is StaffCandidate => c !== undefined);
@@ -142,10 +153,11 @@ export function AssignStaffBoard({
   function assignAndNotify() {
     if (!booking || picked.length === 0 || done) return;
     setSending(true);
-    const names = pickedPeople.map((p) => p.name);
+    const people = pickedPeople.map(({ id, name }) => ({ id, name }));
+    const names = people.map((p) => p.name);
     const current = booking;
     setTimeout(() => {
-      setAssigned((a) => ({ ...a, [current.id]: picked }));
+      assignStaff(current.id, people);
       setSending(false);
       toast({
         title: 'Staff notified',
@@ -181,6 +193,7 @@ export function AssignStaffBoard({
     },
     {
       key: 'distance',
+      phone: 'plain',
       header: 'Distance',
       render: (c) => (
         <span className="tabular-nums" title={`From ${c.fromArea}`}>
@@ -190,20 +203,24 @@ export function AssignStaffBoard({
     },
     {
       key: 'rating',
+      phone: 'plain',
       header: 'Rating',
-      render: (c) => (
-        <span className="inline-flex items-center gap-1 tabular-nums">
-          <Star size={13} weight="fill" aria-hidden className="text-status-amber" />
-          {c.rating.toFixed(1)}
-        </span>
-      ),
+      render: (c) =>
+        c.rating === null ? (
+          <span className="text-muted">Not yet</span>
+        ) : (
+          <span className="inline-flex items-center gap-1 tabular-nums">
+            <Star size={13} weight="fill" aria-hidden className="text-status-amber" />
+            {c.rating.toFixed(1)}
+          </span>
+        ),
     },
-    { key: 'status', header: 'Status', render: statusChip },
+    { key: 'status', phone: 'end', header: 'Status', render: statusChip },
   ];
 
   return (
     <div className="@container mt-[3px] flex min-h-0 flex-1 flex-col">
-      <div className="grid min-h-0 flex-[0_1_auto] grid-cols-[minmax(0,1fr)] gap-6 @min-[1100px]:grid-cols-[minmax(0,288fr)_minmax(0,674fr)_minmax(0,288fr)] @min-[1100px]:grid-rows-[minmax(0,1fr)]">
+      <div className="grid min-h-0 flex-[0_1_auto] grid-cols-[minmax(0,1fr)] gap-6 @max-[1100px]:shrink-0 @max-[1100px]:pb-[18px] @min-[1100px]:grid-cols-[minmax(0,288fr)_minmax(0,674fr)_minmax(0,288fr)] @min-[1100px]:grid-rows-[minmax(0,1fr)] phone:gap-3.5">
         {/* Needs staff */}
         <Card fill as="section" aria-labelledby="needs-staff-title" className="min-w-0 pb-[36px]">
           <div className="flex items-center justify-between gap-3">
@@ -222,9 +239,7 @@ export function AssignStaffBoard({
                   <BookingCard
                     booking={b}
                     selected={b.id === booking.id}
-                    assignedNames={(assigned[b.id] ?? []).map(
-                      (id) => data.candidates[b.id]?.find((c) => c.id === id)?.name ?? id,
-                    )}
+                    assignedNames={(assigned[b.id] ?? []).map((p) => p.name)}
                     onSelect={() => select(b.id)}
                   />
                 </li>
@@ -234,53 +249,56 @@ export function AssignStaffBoard({
         </Card>
 
         {/* Available staff */}
-        <Card fill as="section" aria-labelledby="available-title" className="min-w-0 pb-[30px]">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="min-w-0">
-              <h2 id="available-title" className="text-[15px] leading-tight font-bold">
-                Available staff near {booking.area}
-              </h2>
-              <p className="mt-[3px] text-[11px] text-muted">
-                Sorted by distance, skills and rating
-              </p>
-            </div>
-            <div className="flex items-center gap-2.5">
-              <div className="w-[156px]">
-                <SearchInput
-                  tone="card"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Find staff"
-                  aria-label="Find staff"
-                />
+        <div ref={staffRef} className="contents phone:block">
+          <Card fill as="section" aria-labelledby="available-title" className="min-w-0 pb-[30px]">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h2 id="available-title" className="text-[15px] leading-tight font-bold">
+                  Available staff near {booking.area}
+                </h2>
+                <p className="mt-[3px] text-[11px] text-muted">
+                  Sorted by distance, skills and rating
+                </p>
+              </div>
+              <div className="flex items-center gap-2.5 phone:w-full">
+                <div className="w-[156px] phone:w-full">
+                  <SearchInput
+                    tone="card"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder="Find staff"
+                    aria-label="Find staff"
+                  />
+                </div>
               </div>
             </div>
-          </div>
-          <DataTable
-            fill
-            className="mt-[14px]"
-            columns={columns}
-            rows={shown}
-            getRowId={(c) => c.id}
-            getRowLabel={(c) => c.name}
-            caption={`Staff for ${booking.ref} at ${booking.customerName}, nearest first. Tick up to ${need}.`}
-            selectable
-            selectAll="outside"
-            selectedIds={picked}
-            onSelectionChange={onSelectionChange}
-            isRowDisabled={(c) =>
-              c.status === 'on-leave' || Boolean(done) || (full && !picked.includes(c.id))
-            }
-            rowSize="airy"
-            minWidth="min-w-[520px]"
-            empty={needle ? `No staff match "${query.trim()}".` : 'No staff to show.'}
-          />
-          {hidden > 0 && (
-            <Button variant="ghost" size="sm" className="mt-2.5" onClick={() => setShowAll(true)}>
-              Show all {formatNumber(matching.length)} staff
-            </Button>
-          )}
-        </Card>
+            <DataTable
+              fill
+              className="mt-[14px]"
+              columns={columns}
+              rows={shown}
+              getRowId={(c) => c.id}
+              getRowLabel={(c) => c.name}
+              caption={`Staff for ${booking.ref} at ${booking.customerName}, nearest first. Tick up to ${need}.`}
+              selectable
+              selectByRow
+              selectAll="outside"
+              selectedIds={picked}
+              onSelectionChange={onSelectionChange}
+              isRowDisabled={(c) =>
+                c.status === 'on-leave' || Boolean(done) || (full && !picked.includes(c.id))
+              }
+              rowSize="airy"
+              minWidth="min-w-[520px]"
+              empty={needle ? `No staff match "${query.trim()}".` : 'No staff to show.'}
+            />
+            {hidden > 0 && (
+              <Button variant="ghost" size="sm" className="mt-2.5" onClick={() => setShowAll(true)}>
+                Show all {formatNumber(matching.length)} staff
+              </Button>
+            )}
+          </Card>
+        </div>
 
         {/* Location and selection */}
         <ScrollArea
@@ -288,19 +306,27 @@ export function AssignStaffBoard({
           aria-label="Location and selection"
           className="-mr-2 min-w-0 pr-0.5 @min-[1100px]:max-h-full @min-[1100px]:self-start"
         >
-          <div className="grid min-w-0 gap-6">
+          <div className="grid min-w-0 gap-6 phone:gap-3.5">
             <Card as="section" aria-labelledby="location-title" className="min-w-0 pr-[6px]">
               <div className="flex items-center justify-between gap-3 pr-[22px]">
                 <h2 id="location-title" className="text-[15px] leading-tight font-bold">
                   Location
                 </h2>
-                {/* TODO(maps): open the job in Google Maps. */}
-                <span
-                  aria-disabled="true"
-                  className="text-xs font-semibold text-violet-ink underline underline-offset-[3px] opacity-60"
+                <a
+                  href={mapsUrl(booking.address)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={cn(
+                    'touch-area rounded-sm text-xs font-semibold text-violet-ink underline underline-offset-[3px] hover:text-ink',
+                    FOCUS_RING,
+                  )}
                 >
                   Open map
-                </span>
+                  <span className="sr-only">
+                    {' '}
+                    of {booking.customerName} in Google Maps, new tab
+                  </span>
+                </a>
               </div>
               <StaffMap
                 className="mt-[17px]"
@@ -319,7 +345,12 @@ export function AssignStaffBoard({
               </p>
             </Card>
 
-            <CardDark as="section" aria-labelledby="selected-title" className="min-w-0">
+            {/* Phones: the bar at the bottom of the screen has the count and the button. */}
+            <CardDark
+              as="section"
+              aria-labelledby="selected-title"
+              className="min-w-0 phone:hidden"
+            >
               <p className="text-[11px] text-white/60">{done ? 'Assigned' : 'Selected'}</p>
               <h2
                 id="selected-title"
@@ -355,6 +386,21 @@ export function AssignStaffBoard({
           </div>
         </ScrollArea>
       </div>
+      <PhoneBar label="Selected staff">
+        <p className="min-w-0 flex-1 text-[13px] leading-[18px]" aria-live="polite">
+          <span className="block font-bold">
+            {formatNumber(picked.length)} of {formatNumber(need)} staff
+          </span>
+          <span className="block truncate text-[12px] text-muted">{booking.customerName}</span>
+        </p>
+        <Button
+          disabled={picked.length === 0 || Boolean(done)}
+          loading={sending}
+          onClick={assignAndNotify}
+        >
+          {done ? 'Assigned' : 'Assign and notify'}
+        </Button>
+      </PhoneBar>
     </div>
   );
 }

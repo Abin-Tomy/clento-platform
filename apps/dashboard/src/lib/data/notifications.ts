@@ -6,6 +6,7 @@ import { orders } from '@/mocks/orders';
 import { products } from '@/mocks/products';
 import type { AppNotification } from '@/types/notification';
 import { formatINR } from '@/lib/format';
+import { bookingHref } from './bookingRules';
 import { PRIORITY_LABELS, minutesOf } from './complaintRules';
 import { NOW_TIME, orderTotal } from './orders';
 import { TODAY } from './today';
@@ -57,7 +58,7 @@ function build(): AppNotification[] {
       title: `Booking #${ref} has no staff`,
       ago: ago(date, time),
       context: customerName.get(b.customerId) ?? 'Unknown customer',
-      href: `/bookings?${new URLSearchParams({ view: 'list', q: ref })}`,
+      href: bookingHref(b.id, 'today'),
       unread: date === TODAY,
       at: minutesOf(date, time),
     });

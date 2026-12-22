@@ -1,9 +1,7 @@
-import type { PageInfo } from './list';
-
 /** Where a person is at 14:10 today (15-staff). */
 export type StaffStatus = 'on-duty' | 'on-the-way' | 'available' | 'on-leave';
-/** One day of attendance: Mon to Fri so far this week. */
-export type AttendanceDay = 'present' | 'absent' | 'off';
+/** One day of attendance: Mon to Fri so far this week. before: they had not joined yet. */
+export type AttendanceDay = 'present' | 'absent' | 'off' | 'before';
 export type StaffDocument = 'id' | 'police';
 
 export interface StaffMember {
@@ -36,17 +34,6 @@ export interface StaffMember {
 /** Staff page tabs (15). */
 export type StaffTab = 'all' | 'on-duty' | 'on-leave' | 'supervisors' | 'drivers';
 
-export interface StaffListQuery {
-  tab: StaffTab;
-  q: string;
-  role: string | null;
-  site: string | null;
-  page: number;
-  pageSize: number;
-  selected: string | null;
-  pageGiven: boolean;
-}
-
 export interface StaffRow {
   id: string;
   name: string;
@@ -58,8 +45,10 @@ export interface StaffRow {
   siteId: string | null;
   /** Customer name of the site, or "Unassigned". */
   siteName: string;
-  attendance: number;
-  rating: number;
+  /** null: joined too recently to have a figure. */
+  attendance: number | null;
+  /** null: no ratings yet. */
+  rating: number | null;
   /** Completed bookings this person was assigned to, in the bookings data (last 30 days). */
   jobs30: number;
 }
@@ -71,13 +60,6 @@ export interface StaffDetail extends StaffRow {
   skills: string[];
   documents: StaffDocument[];
   week: AttendanceDay[];
-}
-
-export interface StaffList {
-  rows: StaffRow[];
-  info: PageInfo;
-  counts: Record<StaffTab, number>;
-  selected: StaffDetail | null;
 }
 
 export interface StaffSummary {
