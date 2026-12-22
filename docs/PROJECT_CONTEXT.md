@@ -96,7 +96,7 @@ these documents.
 | Ankith    | `dev-ankith`   | Project setup and environments |
 
 Each module has one developer who builds it, a second who reviews it and a third who tests it on
-staging. Abin also checks payments, security and the phase demos. Each developer posts a daily
+their own machine (there is no staging). Abin also checks payments, security and the phase demos. Each developer posts a daily
 status of three lines: done, next, blocked. See [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## Current status
@@ -104,11 +104,11 @@ status of three lines: done, next, blocked. See [CONTRIBUTING.md](../CONTRIBUTIN
 The detailed, kept-up-to-date status is in [STATUS.md](STATUS.md): every module and step, every
 dashboard screen, what is half done, what comes next and a handoff log.
 
-In short (15 Dec 2026): phase 1. The admin dashboard is **partially** complete, as screens on
+In short (22 Dec 2026): phase 1. The admin dashboard is **partially** complete, as screens on
 mock data; most of what is left needs the backend. Project setup is under way: the shared package,
-local PostgreSQL and Redis, and the API starter exist; CI, the generated API client, the outbox
-and AWS environments do not. No business module or mobile app project yet. Next: finish project
-setup, then the backend, then dashboard refinement.
+local PostgreSQL and Redis, the API starter, CI, the generated API client and the outbox exist;
+there is no staging, and production comes in phase 3B. Login and roles is built and reviewed. No other business module and no
+mobile app project yet. Next: the phase 2 modules, then dashboard refinement.
 
 ## Before the build depends on them
 

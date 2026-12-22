@@ -45,4 +45,6 @@ export interface SettingsData {
   team: TeamMember[];
   permissions: RolePermissions;
   cities: City[];
+  /** The Super admin and Owners: may manage Owners and change role permissions. */
+  managesOwners: boolean;
 }

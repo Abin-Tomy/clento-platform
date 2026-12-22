@@ -21,13 +21,14 @@ import {
   resetTwoFactor,
 } from '@/lib/data/actions/settings';
 import {
-  ASSIGNABLE_ROLES,
+  OWNERS_ONLY,
   ROLE_LABELS,
   accessLabel,
   changeRoleBlockedReason,
   inviteEmailError,
   newRoleError,
   removeBlockedReason,
+  rolesToGive,
 } from '@/lib/data/teamRules';
 import type { AssignableRole, City, TeamAccess, TeamMember } from '@/types/team';
 
@@ -37,6 +38,8 @@ const AVATAR_TONES: AvatarTone[] = ['ink', 'graphite', 'mist', 'ink', 'graphite'
 interface TeamCardProps {
   team: TeamMember[];
   cities: City[];
+  /** The Super admin and Owners: may invite, change and remove Owners. */
+  managesOwners: boolean;
   /** The parent's state setter, so Undo can work on the latest list. */
   onChange: Dispatch<SetStateAction<TeamMember[]>>;
 }
@@ -47,7 +50,7 @@ interface TeamCardProps {
  * list shows what came back. Removing someone ends their sessions, so it has no Undo: invite them
  * again instead.
  */
-export function TeamCard({ team, cities, onChange }: TeamCardProps) {
+export function TeamCard({ team, cities, managesOwners, onChange }: TeamCardProps) {
   const { toast } = useToast();
   const [inviteOpen, setInviteOpen] = useState(false);
   const [removing, setRemoving] = useState<TeamMember | null>(null);
@@ -144,8 +147,13 @@ export function TeamCard({ team, cities, onChange }: TeamCardProps) {
       header: <span className="sr-only">Actions</span>,
       align: 'right',
       render: (m) => {
-        const roleBlocked = changeRoleBlockedReason(m);
-        const removeBlocked = removeBlockedReason(m, team);
+        const ownerBlocked = m.role === 'owner' && !managesOwners ? OWNERS_ONLY : null;
+        const roleBlocked = ownerBlocked ?? changeRoleBlockedReason(m);
+        const removeBlocked = ownerBlocked ?? removeBlockedReason(m, team);
+        const resetBlocked =
+          m.role === 'super-admin'
+            ? "Only the seed command resets the Super admin's sign-in."
+            : ownerBlocked;
         return (
           <Menu
             label={`Actions for ${m.name}`}
@@ -160,15 +168,18 @@ export function TeamCard({ team, cities, onChange }: TeamCardProps) {
                 onSelect: () => setChanging(m),
               },
               m.invited
-                ? { id: 'resend', label: 'Resend invite', onSelect: () => void resend(m) }
+                ? {
+                    id: 'resend',
+                    label: 'Resend invite',
+                    disabled: ownerBlocked !== null,
+                    disabledReason: ownerBlocked ?? undefined,
+                    onSelect: () => void resend(m),
+                  }
                 : {
                     id: 'reset-2fa',
                     label: 'Reset two-step sign-in',
-                    disabled: m.role === 'super-admin',
-                    disabledReason:
-                      m.role === 'super-admin'
-                        ? "Only the seed command resets the Super admin's sign-in."
-                        : undefined,
+                    disabled: resetBlocked !== null,
+                    disabledReason: resetBlocked ?? undefined,
                     onSelect: () => setResetting(m),
                   },
               {
@@ -224,6 +235,7 @@ export function TeamCard({ team, cities, onChange }: TeamCardProps) {
         <InviteDialog
           team={team}
           cities={cities}
+          roles={rolesToGive(managesOwners)}
           onClose={() => setInviteOpen(false)}
           onInvite={(member) => {
             onChange((list) => [...list, member]);
@@ -286,6 +298,7 @@ export function TeamCard({ team, cities, onChange }: TeamCardProps) {
         <ChangeRoleDialog
           member={changing}
           team={team}
+          roles={rolesToGive(managesOwners)}
           onClose={() => setChanging(null)}
           onSaved={(member) => {
             onChange((list) => list.map((m) => (m.id === member.id ? member : m)));
@@ -304,11 +317,13 @@ export function TeamCard({ team, cities, onChange }: TeamCardProps) {
 function ChangeRoleDialog({
   member,
   team,
+  roles,
   onClose,
   onSaved,
 }: {
   member: TeamMember;
   team: TeamMember[];
+  roles: readonly AssignableRole[];
   onClose: () => void;
   onSaved: (member: TeamMember) => void;
 }) {
@@ -368,7 +383,7 @@ function ChangeRoleDialog({
                 setServerError(null);
               }}
             >
-              {ASSIGNABLE_ROLES.map((r) => (
+              {roles.map((r) => (
                 <option key={r} value={r}>
                   {ROLE_LABELS[r]}
                 </option>
@@ -384,11 +399,13 @@ function ChangeRoleDialog({
 function InviteDialog({
   team,
   cities,
+  roles,
   onClose,
   onInvite,
 }: {
   team: TeamMember[];
   cities: City[];
+  roles: readonly AssignableRole[];
   onClose: () => void;
   onInvite: (member: TeamMember) => void;
 }) {
@@ -463,7 +480,7 @@ function InviteDialog({
                 value={role}
                 onChange={(e) => setRole(e.target.value as AssignableRole)}
               >
-                {ASSIGNABLE_ROLES.map((r) => (
+                {roles.map((r) => (
                   <option key={r} value={r}>
                     {ROLE_LABELS[r]}
                   </option>

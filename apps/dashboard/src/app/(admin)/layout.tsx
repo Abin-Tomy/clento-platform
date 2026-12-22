@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { AppShell } from '@/components/layout/AppShell';
 import { Topbar } from '@/components/layout/Topbar';
 import { AccountProvider } from '@/components/session/AccountProvider';
+import { InlineScript } from '@/components/session/InlineScript';
 import { TabSession } from '@/components/session/TabSession';
 import { TAB_COVER_SCRIPT } from '@/components/session/tabMarker';
 import { QuickSearchProvider } from '@/components/overlays/QuickSearch';
@@ -30,7 +31,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   const signedIn = apiBaseUrl() !== null;
   return (
     <ToastProvider>
-      {signedIn && <script dangerouslySetInnerHTML={{ __html: TAB_COVER_SCRIPT }} />}
+      {signedIn && <InlineScript html={TAB_COVER_SCRIPT} />}
       {signedIn && <TabSession />}
       <AccountProvider account={account}>
         <QuickSearchProvider index={searchIndex}>

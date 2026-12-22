@@ -74,6 +74,10 @@ export class AdminMeController {
   @ApiNoContentResponse()
   @ApiErrorResponse(HttpStatus.UNAUTHORIZED, 'INVALID_CREDENTIALS: the current password is wrong.')
   @ApiErrorResponse(HttpStatus.BAD_REQUEST, 'PASSWORD_TOO_WEAK: too short, too long or too common.')
+  @ApiErrorResponse(
+    HttpStatus.TOO_MANY_REQUESTS,
+    'SIGN_IN_LOCKED: too many wrong passwords; see Retry-After.',
+  )
   async changePassword(
     @CurrentUser() caller: AdminCaller,
     @Body() body: ChangePasswordDto,
@@ -110,7 +114,10 @@ export class AdminTeamController {
     'EMAIL_TAKEN: a member or a pending invite has this email.',
   )
   @ApiErrorResponse(HttpStatus.BAD_REQUEST, 'CITY_NOT_FOUND: a cityIds entry is not a city.')
-  @ApiErrorResponse(HttpStatus.FORBIDDEN, 'FORBIDDEN: needs the settings permission.')
+  @ApiErrorResponse(
+    HttpStatus.FORBIDDEN,
+    'FORBIDDEN: needs the settings permission. OWNER_ONLY: only an Owner or the Super admin may do this to an Owner.',
+  )
   invite(
     @CurrentUser() caller: AdminCaller,
     @Body() body: InviteDto,
@@ -125,7 +132,10 @@ export class AdminTeamController {
   @ApiOperation({ summary: 'Send the invite email again, with a new link.' })
   @ApiNoContentResponse()
   @ApiErrorResponse(HttpStatus.NOT_FOUND, 'NOT_FOUND: no pending invite with this id.')
-  @ApiErrorResponse(HttpStatus.FORBIDDEN, 'FORBIDDEN: needs the settings permission.')
+  @ApiErrorResponse(
+    HttpStatus.FORBIDDEN,
+    'FORBIDDEN: needs the settings permission. OWNER_ONLY: only an Owner or the Super admin may do this to an Owner.',
+  )
   async resendInvite(
     @CurrentUser() caller: AdminCaller,
     @Param() params: IdParamDto,
@@ -140,7 +150,10 @@ export class AdminTeamController {
   @ApiOperation({ summary: 'Cancel a pending invite.' })
   @ApiNoContentResponse()
   @ApiErrorResponse(HttpStatus.NOT_FOUND, 'NOT_FOUND: no pending invite with this id.')
-  @ApiErrorResponse(HttpStatus.FORBIDDEN, 'FORBIDDEN: needs the settings permission.')
+  @ApiErrorResponse(
+    HttpStatus.FORBIDDEN,
+    'FORBIDDEN: needs the settings permission. OWNER_ONLY: only an Owner or the Super admin may do this to an Owner.',
+  )
   async cancelInvite(
     @CurrentUser() caller: AdminCaller,
     @Param() params: IdParamDto,
@@ -159,7 +172,10 @@ export class AdminTeamController {
     'SUPER_ADMIN_LOCKED: the Super admin cannot be changed. LAST_OWNER: the only Owner cannot change role.',
   )
   @ApiErrorResponse(HttpStatus.BAD_REQUEST, 'CITY_NOT_FOUND: a cityIds entry is not a city.')
-  @ApiErrorResponse(HttpStatus.FORBIDDEN, 'FORBIDDEN: needs the settings permission.')
+  @ApiErrorResponse(
+    HttpStatus.FORBIDDEN,
+    'FORBIDDEN: needs the settings permission. OWNER_ONLY: only an Owner or the Super admin may do this to an Owner.',
+  )
   update(
     @CurrentUser() caller: AdminCaller,
     @Param() params: IdParamDto,
@@ -179,7 +195,10 @@ export class AdminTeamController {
     HttpStatus.CONFLICT,
     'SUPER_ADMIN_LOCKED, LAST_OWNER, CANNOT_ARCHIVE_SELF: this member cannot be removed.',
   )
-  @ApiErrorResponse(HttpStatus.FORBIDDEN, 'FORBIDDEN: needs the settings permission.')
+  @ApiErrorResponse(
+    HttpStatus.FORBIDDEN,
+    'FORBIDDEN: needs the settings permission. OWNER_ONLY: only an Owner or the Super admin may do this to an Owner.',
+  )
   async archive(
     @CurrentUser() caller: AdminCaller,
     @Param() params: IdParamDto,
@@ -198,7 +217,10 @@ export class AdminTeamController {
     HttpStatus.CONFLICT,
     'SUPER_ADMIN_LOCKED: only the seed command resets the Super admin.',
   )
-  @ApiErrorResponse(HttpStatus.FORBIDDEN, 'FORBIDDEN: needs the settings permission.')
+  @ApiErrorResponse(
+    HttpStatus.FORBIDDEN,
+    'FORBIDDEN: needs the settings permission. OWNER_ONLY: only an Owner or the Super admin may do this to an Owner.',
+  )
   async resetTwoFactor(
     @CurrentUser() caller: AdminCaller,
     @Param() params: IdParamDto,
@@ -223,12 +245,12 @@ export class AdminRolesController {
     return { roles: await this.settings.matrix() };
   }
 
-  @RequirePermission('settings')
+  @OwnerOrSuperAdmin()
   @Put('permissions')
   @ApiOperation({ summary: 'Save the whole matrix. Applies to the next request of each person.' })
   @ApiOkResponse({ type: PermissionMatrixDto })
   @ApiErrorResponse(HttpStatus.CONFLICT, 'PERMISSION_LOCKED: owner.settings must stay on.')
-  @ApiErrorResponse(HttpStatus.FORBIDDEN, 'FORBIDDEN: needs the settings permission.')
+  @ApiErrorResponse(HttpStatus.FORBIDDEN, 'FORBIDDEN: only for the Super admin and Owners.')
   async save(
     @CurrentUser() caller: AdminCaller,
     @Body() body: PermissionMatrixDto,

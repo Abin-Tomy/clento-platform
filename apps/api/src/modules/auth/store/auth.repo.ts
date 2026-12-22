@@ -27,7 +27,7 @@ import type {
  *
  * Methods that settle a race are one conditional write and return whether they won
  * (docs/decisions/0001): rotateRefresh, consumeChallenge, useRecoveryCode, advanceTotpStep,
- * reserveChallengeAttempt, cancelInvite, acceptInvite, useReset.
+ * reserveChallengeAttempt, updateInvite, cancelInvite, acceptInvite, useReset.
  */
 
 export type {
@@ -159,6 +159,8 @@ export interface AuthRepo {
   updateUser(id: string, data: UpdateUserData): Promise<User>;
   /** Locks the rows of the active Owners until the transaction ends, and returns their ids. */
   lockActiveOwnerIds(): Promise<string[]>;
+  /** Locks this user's row until the transaction ends, so work on one person runs in turn. */
+  lockUser(id: string): Promise<void>;
 
   // Admin sign-in data
   findCredential(userId: string): Promise<AdminCredential | null>;
@@ -206,6 +208,8 @@ export interface AuthRepo {
   setChallengeSecret(id: string, pendingSecretEnc: string): Promise<void>;
   /** Marks the challenge used; false when it was used already. */
   consumeChallenge(id: string, now: Date): Promise<boolean>;
+  /** Marks every unused challenge of the user used, so none can finish a sign-in or a set-up. */
+  voidChallenges(userId: string, now: Date): Promise<void>;
 
   // Invites
   createInvite(data: CreateInviteData): Promise<Invite>;
@@ -216,7 +220,8 @@ export interface AuthRepo {
   listPendingInvites(): Promise<Invite[]>;
   /** The accepted invites of these users (for "invited on" in the team list). */
   listInvitesAcceptedBy(userIds: string[]): Promise<Invite[]>;
-  updateInvite(id: string, data: UpdateInviteData): Promise<Invite>;
+  /** Changes a pending invite; null when it was accepted or cancelled in the meantime. */
+  updateInvite(id: string, data: UpdateInviteData): Promise<Invite | null>;
   cancelInvite(id: string, now: Date): Promise<boolean>;
   acceptInvite(id: string, userId: string, now: Date): Promise<boolean>;
 
@@ -224,6 +229,8 @@ export interface AuthRepo {
   createReset(userId: string, tokenHash: string, expiresAt: Date): Promise<PasswordReset>;
   findResetByHash(tokenHash: string): Promise<PasswordReset | null>;
   useReset(id: string, now: Date): Promise<boolean>;
+  /** Marks every unused reset link of the user used. */
+  voidResets(userId: string, now: Date): Promise<void>;
 
   // Audit log
   insertAudit(entry: AuditEntryData): Promise<void>;
@@ -237,6 +244,11 @@ export interface AuthRepo {
 /** AuthRepo outside a transaction, plus a way to run several calls in one. */
 export abstract class AuthStore {
   abstract readonly repo: AuthRepo;
-  /** Runs `fn` in one database transaction: every write in it is saved, or none. */
-  abstract transaction<T>(fn: (tx: AuthRepo) => Promise<T>): Promise<T>;
+  /**
+   * Runs `fn` in one database transaction: every write in it is saved, or none. `db` is the same
+   * transaction for other modules' services, such as OutboxService.add().
+   */
+  abstract transaction<T>(
+    fn: (tx: AuthRepo, db: Prisma.TransactionClient) => Promise<T>,
+  ): Promise<T>;
 }

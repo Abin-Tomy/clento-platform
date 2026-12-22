@@ -1,8 +1,9 @@
 import 'server-only';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { createApiClient, type ApiClient, type ApiErrorBody } from '@clento/api-client';
-import { ACCESS_COOKIE, SESSION_COOKIE_NAMES, apiBaseUrl } from './session';
+import { clientAddressHeaders } from './clientAddress';
+import { ACCESS_COOKIE, REFRESH_COOKIE, SESSION_COOKIE_NAMES, apiBaseUrl } from './session';
 
 /*
  * The API, called from the dashboard server (src/lib/data only). Pages and components never
@@ -37,13 +38,30 @@ let client: { baseUrl: string; api: ApiClient } | null = null;
 export function api(): ApiClient {
   const baseUrl = apiBaseUrl();
   if (!baseUrl) throw new Error('CLENTO_API_URL is not set: the dashboard is in mock mode');
-  if (client?.baseUrl !== baseUrl) client = { baseUrl, api: createApiClient({ baseUrl }) };
+  if (client?.baseUrl !== baseUrl) {
+    client = { baseUrl, api: createApiClient({ baseUrl }) };
+    // Read per request: the client is shared, the person is not.
+    client.api.use({
+      async onRequest({ request }) {
+        const extra = clientAddressHeaders((await headers()).get('x-forwarded-for'));
+        for (const [name, value] of Object.entries(extra)) request.headers.set(name, value);
+        return request;
+      },
+    });
+  }
   return client.api;
 }
 
-/** Headers for an admin route: the signed-in admin's bearer token, and never a cached answer. */
+/**
+ * Headers for an admin route: the signed-in admin's bearer token, and never a cached answer.
+ * Throws API_UNREACHABLE when the session is there but its access token is not: the proxy could
+ * not reach the API to refresh it. Calling without a token would answer UNAUTHENTICATED and sign
+ * the person out over a short outage.
+ */
 export async function authed(): Promise<{ headers: Record<string, string>; cache: 'no-store' }> {
-  const token = (await cookies()).get(ACCESS_COOKIE)?.value;
+  const jar = await cookies();
+  const token = jar.get(ACCESS_COOKIE)?.value;
+  if (!token && jar.has(REFRESH_COOKIE)) throw UNREACHABLE;
   return { headers: token ? { Authorization: `Bearer ${token}` } : {}, cache: 'no-store' };
 }
 

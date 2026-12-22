@@ -1,7 +1,9 @@
+import { Logger } from '@nestjs/common';
 import { ModulesContainer } from '@nestjs/core';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ADMIN_RULE, IS_PUBLIC } from '../../src/common/auth/decorators.js';
 import { hideTokens } from '../../src/common/logging/logging.module.js';
+import { PermissionsService } from '../../src/modules/auth/permissions.service.js';
 import { type AuthApp, createAuthApp, type Tokens } from './harness.js';
 
 /* Team, role permissions, cities, audit log and the guard (docs/routes/login-and-roles.md). */
@@ -100,6 +102,20 @@ describe('Settings and access control', () => {
       expect(hideTokens('/reset-password?token=rst_x&next=1')).toBe(
         '/reset-password?token=[removed]&next=1',
       );
+    });
+
+    it('keeps the invite token out of the line for a request refused before the request logger', async () => {
+      const warn = vi.spyOn(Logger.prototype, 'warn');
+      await t
+        .http()
+        .post('/v1/admin/auth/invites/inv_secret/accept')
+        .set('Content-Type', 'application/json')
+        .send('{"name":')
+        .expect(400);
+      const lines = JSON.stringify(warn.mock.calls);
+      warn.mockRestore();
+      expect(lines).toContain('/v1/admin/auth/invites/[removed]/accept');
+      expect(lines).not.toContain('inv_secret');
     });
 
     it('sends security headers', async () => {
@@ -207,15 +223,17 @@ describe('Settings and access control', () => {
         .set(t.bearer(owner))
         .send({ email, role: 'store', allCities: true, cityIds: [] })
         .expect(201);
-      const firstLink = t.email.sent.at(-1)!.text;
+      await t.runOutbox();
+      const oldToken = t.lastLinkToken();
       await t
         .http()
         .post(`/v1/admin/team/invites/${created.body.id}/resend`)
         .set(t.bearer(owner))
         .expect(204);
-      expect(t.email.sent.at(-1)!.text).not.toBe(firstLink);
-      const oldToken = decodeURIComponent(/token=([^\s]+)/.exec(firstLink)![1]!);
+      // At once, before the new email is sent.
       await t.http().get(`/v1/admin/auth/invites/${oldToken}`).expect(404);
+      await t.runOutbox();
+      await t.http().get(`/v1/admin/auth/invites/${t.lastLinkToken()}`).expect(200);
 
       await t
         .http()
@@ -345,6 +363,70 @@ describe('Settings and access control', () => {
     });
   });
 
+  describe('managing Owners (question 12)', () => {
+    it('lets a role with settings manage the team, but never an Owner or the permissions', async () => {
+      const repo = t.store.repo;
+      const grant = (allowed: boolean) =>
+        repo.setRolePermissions([{ role: 'operations', area: 'settings', allowed }]);
+      await grant(true);
+      await t.app.get(PermissionsService).forgetMatrix();
+      try {
+        const email = nextEmail();
+        const { user, secret } = await t.createAdmin({ email, role: 'operations' });
+        const ops = t.bearer(await t.signInAdmin(email, secret));
+        const { user: other } = await t.createAdmin({ email: nextEmail(), role: 'store' });
+        const invite = (body: object, who: { Authorization: string }) =>
+          t
+            .http()
+            .post('/v1/admin/team/invites')
+            .set(who)
+            .send({ allCities: true, cityIds: [], ...body });
+        const ownerInvite = await invite(
+          { email: nextEmail(), role: 'owner' },
+          t.bearer(owner),
+        ).expect(201);
+        const storeInvite = await invite({ email: nextEmail(), role: 'store' }, ops).expect(201);
+
+        const team = '/v1/admin/team';
+        const refused = [
+          invite({ email: nextEmail(), role: 'owner' }, ops),
+          t.http().patch(`${team}/${user.id}`).set(ops).send({ role: 'owner' }),
+          t.http().patch(`${team}/${other.id}`).set(ops).send({ role: 'owner' }),
+          t.http().patch(`${team}/${ownerId}`).set(ops).send({ allCities: true }),
+          t.http().patch(`${team}/${storeInvite.body.id}`).set(ops).send({ role: 'owner' }),
+          t.http().patch(`${team}/${ownerInvite.body.id}`).set(ops).send({ role: 'store' }),
+          t.http().post(`${team}/invites/${ownerInvite.body.id}/resend`).set(ops),
+          t.http().post(`${team}/invites/${ownerInvite.body.id}/cancel`).set(ops),
+          t.http().post(`${team}/${ownerId}/archive`).set(ops),
+          t.http().post(`${team}/${ownerId}/reset-two-factor`).set(ops),
+        ];
+        for (const request of refused) {
+          const res = await request;
+          expect([res.status, res.body.error?.code]).toEqual([403, 'OWNER_ONLY']);
+        }
+        expect((await repo.findUser(user.id))?.role).toBe('operations');
+        expect((await repo.findUser(ownerId))?.archivedAt).toBeNull();
+
+        const matrix = await t.http().get('/v1/admin/roles/permissions').set(ops).expect(200);
+        const save = (who: { Authorization: string }) =>
+          t.http().put('/v1/admin/roles/permissions').set(who).send(matrix.body);
+        expect((await save(ops)).body.error.code).toBe('FORBIDDEN');
+        await save(t.bearer(owner)).expect(200);
+
+        await t.http().patch(`${team}/${other.id}`).set(ops).send({ role: 'finance' }).expect(200);
+        await t.http().post(`${team}/${other.id}/archive`).set(ops).expect(204);
+        await t
+          .http()
+          .post(`${team}/invites/${ownerInvite.body.id}/cancel`)
+          .set(t.bearer(superAdmin))
+          .expect(204);
+      } finally {
+        await grant(false);
+        await t.app.get(PermissionsService).forgetMatrix();
+      }
+    });
+  });
+
   describe('role permissions', () => {
     it('reads and saves the matrix; changes apply at once; owner.settings stays on', async () => {
       const current = await t
@@ -396,6 +478,21 @@ describe('Settings and access control', () => {
         .set(t.bearer(owner))
         .send(partial)
         .expect(400);
+    });
+
+    it('does not keep an old matrix that was read before a change and cached after it', async () => {
+      const permissions = t.app.get(PermissionsService);
+      t.cache.clear();
+      const read = vi.spyOn(t.store.repo, 'listRolePermissions');
+      const old = await t.store.repo.listRolePermissions();
+      // A request reads the old rows; the change is saved and announced; then the request caches.
+      read.mockImplementationOnce(async () => {
+        await permissions.forgetMatrix();
+        return old.map((p) => ({ ...p, allowed: false }));
+      });
+      expect((await permissions.matrix()).operations.orders).toBe(false);
+      expect((await permissions.matrix()).operations.orders).toBe(true);
+      read.mockRestore();
     });
 
     it('reads permissions from the database while the cache Redis is down', async () => {
@@ -451,6 +548,16 @@ describe('Settings and access control', () => {
         .set(t.bearer(owner))
         .send({ name: 'X' })
         .expect(404);
+
+      for (const body of [{ name: null }, { status: null }]) {
+        const res = await t
+          .http()
+          .patch(`/v1/admin/cities/${created.body.id}`)
+          .set(t.bearer(owner))
+          .send(body)
+          .expect(400);
+        expect(res.body.error.code).toBe('VALIDATION_FAILED');
+      }
     });
   });
 

@@ -2,9 +2,9 @@
 # Start with `npm run db:up`, stop with `npm run db:down`. Data stays in named volumes until
 # `npm run db:reset`. Ports are bound to 127.0.0.1, so nothing outside this machine can reach them.
 #
-# The password below is a local throwaway default, not a secret: staging and production take
-# theirs from AWS Secrets Manager. Override any value in a root .env file (ignored by git).
-# Keep the image majors in step with what staging runs on RDS and ElastiCache.
+# The password below is a local throwaway default, not a secret: production takes
+# its own from AWS Secrets Manager. Override any value in a root .env file (ignored by git).
+# Keep the image majors in step with what production runs on RDS and ElastiCache.
 
 name: clento
 

@@ -67,6 +67,13 @@ describe('phone sign-in (customer and staff apps)', () => {
         .send({ email: null })
         .expect(200);
       expect(cleared.body.email).toBeNull();
+      const noName = await t
+        .http()
+        .patch('/v1/customer/me')
+        .set(t.bearer(tokens))
+        .send({ name: null })
+        .expect(400);
+      expect(noName.body.error.fields[0].field).toBe('name');
     });
 
     it('lists only live cities', async () => {

@@ -12,7 +12,7 @@ import type {
 import { api, authed, call } from '../api/client';
 import { accessToApi, toCity, toRolePermissions, toTeamMember } from '../api/map';
 import { apiBaseUrl } from '../api/session';
-import { inviteName } from '../teamRules';
+import { ASSIGNABLE_ROLES, PERMISSION_AREAS, inviteName } from '../teamRules';
 import { failed, ok, text } from './result';
 
 /*
@@ -118,16 +118,26 @@ export async function resetTwoFactor(id: string): Promise<ActionResult> {
   });
 }
 
+/**
+ * Saves the cells that differ between `opened` (the matrix the screen started from) and `matrix`.
+ * The API takes the whole matrix, so they go onto the matrix as it is now: a change another admin
+ * saved while this screen was open stays.
+ */
 export async function savePermissions(
   matrix: RolePermissions,
+  opened: RolePermissions,
 ): Promise<ActionResult<RolePermissions>> {
   if (!apiBaseUrl()) return ok(matrix);
   return attempt(async () => {
+    const current = await call(api().GET('/v1/admin/roles/permissions', await authed()));
+    const roles = toRolePermissions(current.roles);
+    for (const role of ASSIGNABLE_ROLES) {
+      for (const area of PERMISSION_AREAS) {
+        if (matrix[role][area] !== opened[role][area]) roles[role][area] = matrix[role][area];
+      }
+    }
     const res = await call(
-      api().PUT('/v1/admin/roles/permissions', {
-        ...(await authed()),
-        body: { roles: matrix },
-      }),
+      api().PUT('/v1/admin/roles/permissions', { ...(await authed()), body: { roles } }),
     );
     return toRolePermissions(res.roles);
   });

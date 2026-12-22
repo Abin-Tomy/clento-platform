@@ -155,7 +155,9 @@ function PasswordStep({
   }
 
   return (
-    <form ref={formRef} noValidate onSubmit={onSubmit} aria-label="Sign in">
+    // post: sent before the page is interactive, the browser submits the form itself, and a GET
+    // would put the password in the address, the history and the server logs.
+    <form method="post" ref={formRef} noValidate onSubmit={onSubmit} aria-label="Sign in">
       {notice && <FormNotice tone="info">{notice}</FormNotice>}
       {formError && <FormNotice>{formError}</FormNotice>}
       <div>

@@ -93,6 +93,8 @@ export async function seedAuth(
           passwordHash: await hashPassword(seed.superAdminPassword),
           passwordChangedAt: now,
         });
+        await tx.voidResets(existing.id, now);
+        await tx.voidChallenges(existing.id, now);
         await tx.revokeUserSessions(existing.id, 'seed-password-reset', now);
         await audit(tx, 'seed.super_admin_password_reset', existing.id);
         log('Reset the Super admin password and ended their sessions.');
@@ -104,6 +106,7 @@ export async function seedAuth(
           lastTotpStep: null,
         });
         await tx.deleteRecoveryCodes(existing.id);
+        await tx.voidChallenges(existing.id, now);
         await tx.revokeUserSessions(existing.id, 'seed-two-factor-reset', now);
         await audit(tx, 'seed.super_admin_two_factor_reset', existing.id);
         log('Reset the Super admin authenticator; they set it up again at their next sign-in.');

@@ -117,6 +117,17 @@ export function inviteEmailError(raw: string, team: TeamMember[]): string | null
   return null;
 }
 
+/**
+ * Only the Super admin and Owners manage Owners and permissions (route list, question 12). The
+ * API refuses it too.
+ */
+export const managesOwners = (role: TeamRole) => role === 'super-admin' || role === 'owner';
+export const OWNERS_ONLY = 'Only an Owner can do this.';
+
+/** The roles this person may give in an invite or a role change. */
+export const rolesToGive = (canManageOwners: boolean) =>
+  canManageOwners ? ASSIGNABLE_ROLES : ASSIGNABLE_ROLES.filter((r) => r !== 'owner');
+
 /** Why a member cannot be removed, or null if they can. */
 export function removeBlockedReason(member: TeamMember, team: TeamMember[]): string | null {
   if (member.role === 'super-admin') return 'The Super admin cannot be removed.';

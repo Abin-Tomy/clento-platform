@@ -214,7 +214,8 @@ use) that only the second step accepts:
   `CHALLENGE_INVALID`.
 
 **Invites.** An Owner invites someone by email from Settings ([Team](#team-v1adminteam)). The
-email holds a link to the dashboard with a one-time token, valid 7 days.
+email holds a link to the dashboard with a one-time token, valid 7 days. The worker sends it just
+after the answer (the outbox), and tries again if the email provider is down.
 
 - **GET `/v1/admin/auth/invites/{token}`** → `200`
   `{ "email", "role", "invitedBy": { "name" }, "expiresAt" }`. Errors: `INVITE_INVALID` (404,
@@ -226,7 +227,7 @@ email holds a link to the dashboard with a one-time token, valid 7 days.
 **Password reset.** A reset never skips the authenticator: the next sign-in still asks for it.
 
 - **POST `/v1/admin/auth/password-reset`** `{ "email" }` → `202`, whether or not the email
-  belongs to anyone. Sends a link valid 30 minutes. Errors: `RESET_RATE_LIMITED` (429).
+  belongs to anyone. The worker emails a link valid 30 minutes from the request. Errors: `RESET_RATE_LIMITED` (429).
 - **POST `/v1/admin/auth/password-reset/confirm`** `{ "token", "password" }` → `204`. Revokes
   every session of that person. Errors: `RESET_INVALID` (404), `PASSWORD_TOO_WEAK` (400).
 
@@ -270,12 +271,15 @@ Used by the dashboard shell: rail profile, topbar avatar, city switcher, which m
 hides menu items and screens outside it; the API refuses them anyway.
 
 **POST `/v1/admin/me/password`** `{ "currentPassword", "newPassword" }` → `204`. Revokes their
-other sessions. Errors: `INVALID_CREDENTIALS` (401), `PASSWORD_TOO_WEAK` (400).
+other sessions. Errors: `INVALID_CREDENTIALS` (401), `PASSWORD_TOO_WEAK` (400),
+`SIGN_IN_LOCKED` (429; wrong current passwords count towards the account's sign-in limit).
 
 ### Team (`/v1/admin/team`)
 
 The Team and roles tab of Settings (`/settings`, `SettingsBoard.tsx`; rules in
-`src/lib/data/teamRules.ts`). Area: `settings` for every route.
+`src/lib/data/teamRules.ts`). Area: `settings` for every route. Only the Super admin and Owners may
+invite someone as Owner, make someone Owner, or change, resend, cancel, remove or reset an Owner;
+anyone else gets `OWNER_ONLY` (403).
 
 | Method | Path                                   | Purpose                                                        |
 | ------ | -------------------------------------- | -------------------------------------------------------------- |
@@ -350,7 +354,8 @@ Body of both (PUT sends it, both return it):
 }
 ```
 
-Every role and every area must be present. The Super admin is not in the matrix. Errors:
+PUT is only for the Super admin and Owners (`FORBIDDEN` for anyone else). Every role and every area
+must be present. The Super admin is not in the matrix. Errors:
 `PERMISSION_LOCKED` (409, `owner.settings` must stay `true`). Saving writes one audit entry
 with the cells that changed.
 
@@ -411,6 +416,7 @@ Codes this module adds to the shared error shape. The apps switch on `code`.
 | `PASSWORD_TOO_WEAK`   | 400    | Too short, too long or too common (with `fields`)                  |
 | `EMAIL_TAKEN`         | 409    | A member or pending invite already uses the email                  |
 | `SUPER_ADMIN_LOCKED`  | 409    | The Super admin cannot be changed, archived or reset here          |
+| `OWNER_ONLY`          | 403    | Only the Super admin and Owners may do this to an Owner            |
 | `LAST_OWNER`          | 409    | The team must keep at least one Owner                              |
 | `CANNOT_ARCHIVE_SELF` | 409    | Nobody removes themselves                                          |
 | `PERMISSION_LOCKED`   | 409    | `owner.settings` must stay on                                      |
@@ -421,7 +427,7 @@ Codes this module adds to the shared error shape. The apps switch on `code`.
 ## Rate limits
 
 Kept in the cache Redis ([0003](../decisions/0003-api-and-workers-layout.md) rule 6). Numbers are
-proposals to tune on staging.
+proposals to tune once there is real use.
 
 | What                        | Limit                                                 |
 | --------------------------- | ----------------------------------------------------- |
@@ -519,6 +525,17 @@ Settle these when agreeing this file. Each has a proposal, and the routes above 
     the role to someone else is a seed command too, not a route, for now. Built:
     `--replace-super-admin` archives the current Super admin, ends their sessions and creates the
     new one from `SEED_SUPER_ADMIN_*`, audited, in one transaction (apps/api/README.md).
+12. **Who may manage Owners.** Found in the review, 22 Dec 2026. As first built, any role given
+    `settings` can invite an Owner, make itself Owner, remove an Owner and change every
+    permission. By default only Owners have it. **Proposal:** only the Super admin and Owners may
+    invite, change or remove an Owner, or change role permissions. Built, 22 Dec 2026
+    (`OWNER_ONLY`).
+13. **The client's address behind the dashboard.** Found in the review, 22 Dec 2026. The dashboard
+    server makes every admin sign-in call, so the API saw one address for the whole office and
+    50 wrong passwords from anyone blocked every admin for up to an hour. Sessions stored that
+    address too. **Proposal:** the dashboard sends the person's address in a header together with a
+    secret both apps share (`DASHBOARD_PROXY_SECRET`), and the API trusts it only with that
+    secret. Built, 22 Dec 2026. Staging and production do not start without the secret.
 
 ## Additions to agree
 

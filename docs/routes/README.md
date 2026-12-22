@@ -4,9 +4,11 @@ Each backend module's routes are written down here and agreed by all three devel
 screen or app depends on them ([CONTRIBUTING.md](../../CONTRIBUTING.md#routes-first)). One file
 per module, named after it: `login-and-roles.md`, `catalog-and-stock.md`.
 
-| Module                                | Builds | Status                                   | Phase |
-| ------------------------------------- | ------ | ---------------------------------------- | ----- |
-| [Login and roles](login-and-roles.md) | Nehal  | Draft (built on the proposals, to agree) | 1     |
+| Module                                    | Builds | Status                                   | Phase |
+| ----------------------------------------- | ------ | ---------------------------------------- | ----- |
+| [Login and roles](login-and-roles.md)     | Nehal  | Draft (built on the proposals, to agree) | 1     |
+| [Catalog and stock](catalog-and-stock.md) | Abin   | Draft                                    | 2     |
+| [Customers](customers.md)                 | Nehal  | Draft                                    | 2     |
 
 ## How a route list moves
 

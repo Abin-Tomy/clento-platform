@@ -102,6 +102,10 @@ export class PrismaAuthRepo implements AuthRepo {
     return rows.map((row) => row.id);
   }
 
+  async lockUser(id: string): Promise<void> {
+    await this.db.$queryRaw`SELECT id FROM users WHERE id = ${id}::uuid FOR UPDATE`;
+  }
+
   // Admin sign-in data
 
   findCredential(userId: string) {
@@ -273,6 +277,13 @@ export class PrismaAuthRepo implements AuthRepo {
     return count === 1;
   }
 
+  async voidChallenges(userId: string, now: Date): Promise<void> {
+    await this.db.adminChallenge.updateMany({
+      where: { userId, usedAt: null },
+      data: { usedAt: now },
+    });
+  }
+
   // Invites
 
   createInvite(data: CreateInviteData) {
@@ -302,8 +313,12 @@ export class PrismaAuthRepo implements AuthRepo {
     return this.db.invite.findMany({ where: { acceptedUserId: { in: userIds } } });
   }
 
-  updateInvite(id: string, data: UpdateInviteData) {
-    return this.db.invite.update({ where: { id }, data });
+  async updateInvite(id: string, data: UpdateInviteData) {
+    const [invite] = await this.db.invite.updateManyAndReturn({
+      where: { id, acceptedAt: null, cancelledAt: null },
+      data,
+    });
+    return invite ?? null;
   }
 
   async cancelInvite(id: string, now: Date): Promise<boolean> {
@@ -338,6 +353,13 @@ export class PrismaAuthRepo implements AuthRepo {
       data: { usedAt: now },
     });
     return count === 1;
+  }
+
+  async voidResets(userId: string, now: Date): Promise<void> {
+    await this.db.passwordReset.updateMany({
+      where: { userId, usedAt: null },
+      data: { usedAt: now },
+    });
   }
 
   // Audit log
@@ -382,7 +404,7 @@ export class PrismaAuthStore extends AuthStore {
     this.repo = new PrismaAuthRepo(prisma);
   }
 
-  transaction<T>(fn: (tx: AuthRepo) => Promise<T>): Promise<T> {
-    return this.prisma.$transaction((tx) => fn(new PrismaAuthRepo(tx)));
+  transaction<T>(fn: (tx: AuthRepo, db: Prisma.TransactionClient) => Promise<T>): Promise<T> {
+    return this.prisma.$transaction((db) => fn(new PrismaAuthRepo(db), db));
   }
 }

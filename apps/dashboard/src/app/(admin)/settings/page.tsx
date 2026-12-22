@@ -22,7 +22,9 @@ export const metadata: Metadata = { title: meta.title };
 export default async function SettingsPage() {
   const account = await getAccount();
   const allowed = account.permissions.includes('settings');
-  const data = allowed ? await getSettingsData() : null;
+  const data = allowed
+    ? { ...(await getSettingsData()), managesOwners: account.managesOwners }
+    : null;
   return (
     <PageFrame
       scroll="page"

@@ -38,10 +38,16 @@ export const TOTP_WINDOW_MS = 15 * 60_000;
 export const TOTP_MAX_ATTEMPTS_IN_WINDOW = 10;
 export const RECOVERY_CODE_COUNT = 10;
 
-export const passwordFailureRules = (email: string, ip: string): RateRule[] => [
-  { key: `auth:admin:fail:account:${email}`, limit: 5, windowSeconds: 900 },
-  { key: `auth:admin:fail:ip:${ip}`, limit: 50, windowSeconds: 3_600 },
-];
+export const accountFailureRule = (email: string): RateRule => ({
+  key: `auth:admin:fail:account:${email}`,
+  limit: 5,
+  windowSeconds: 900,
+});
+export const ipFailureRule = (ip: string): RateRule => ({
+  key: `auth:admin:fail:ip:${ip}`,
+  limit: 50,
+  windowSeconds: 3_600,
+});
 
 export interface ChallengeStart {
   challengeToken: string;
@@ -74,8 +80,13 @@ export class AdminSignInService {
     meta: RequestMeta,
   ): Promise<ChallengeStart> {
     const email = rawEmail.trim().toLowerCase();
-    const rules = passwordFailureRules(email, meta.ip);
-    const limit = await this.limits(() => this.cache.check(rules));
+    const accountRule = accountFailureRule(email);
+    const ipRule = ipFailureRule(meta.ip);
+    const ipLimit = await this.limits(() => this.cache.check([ipRule]));
+    if (ipLimit && !ipLimit.allowed) throw AuthErrors.signInLocked(ipLimit.retryAfterSeconds);
+    // Counted before the password is checked, so guesses sent at once cannot get past five. The
+    // right password clears the count below.
+    const limit = await this.limits(() => this.cache.consume([accountRule]));
     if (limit && !limit.allowed) throw AuthErrors.signInLocked(limit.retryAfterSeconds);
 
     const repo = this.store.repo;
@@ -87,13 +98,13 @@ export class AdminSignInService {
         : await verifyDummyPassword(password);
 
     if (!ok || !user || !credential) {
-      await this.limits(() => this.cache.consume(rules));
+      await this.limits(() => this.cache.consume([ipRule]));
       this.logger.warn({ ip: meta.ip }, 'Admin sign-in: wrong email or password');
       throw AuthErrors.invalidCredentials();
     }
+    await this.limits(() => this.cache.delete(accountRule.key));
     // Only after the right password, so a disabled account is not revealed to a guesser.
     if (user.status !== 'active') throw AuthErrors.accountDisabled();
-    await this.limits(() => this.cache.delete(rules[0]!.key));
 
     const purpose: ChallengePurpose = credential.totpConfirmedAt ? 'totp' : 'totpSetup';
     const challengeToken = await this.startChallenge(user.id, purpose, remember, repo);
@@ -193,6 +204,8 @@ export class AdminSignInService {
     const recoveryCodes = Array.from({ length: RECOVERY_CODE_COUNT }, newRecoveryCode);
     return this.store.transaction(async (tx) => {
       if (!(await tx.consumeChallenge(challenge.id, now))) throw AuthErrors.challengeInvalid();
+      // Any other set-up in progress ends: it could replace this authenticator with its own.
+      await tx.voidChallenges(user.id, now);
       await tx.updateCredential(user.id, {
         totpSecretEnc: this.box.seal(secret, user.id),
         totpConfirmedAt: now,
@@ -245,23 +258,26 @@ export class AdminSignInService {
   }
 
   private async takeAttempt(challenge: AdminChallenge): Promise<void> {
-    const repo = this.store.repo;
-    const now = this.clock.now();
-    const recent = await repo.countRecentChallengeAttempts(
-      challenge.userId,
-      new Date(now.getTime() - TOTP_WINDOW_MS),
-    );
-    if (recent >= TOTP_MAX_ATTEMPTS_IN_WINDOW) {
+    const since = new Date(this.clock.now().getTime() - TOTP_WINDOW_MS);
+    // Counting and taking the attempt happen with the person's row locked, so guesses sent at
+    // once on many challenges cannot all pass the count before any of them is added to it.
+    const outcome = await this.store.transaction(async (tx) => {
+      await tx.lockUser(challenge.userId);
+      const recent = await tx.countRecentChallengeAttempts(challenge.userId, since);
+      if (recent >= TOTP_MAX_ATTEMPTS_IN_WINDOW) return 'locked';
+      return (await tx.reserveChallengeAttempt(challenge.id, CHALLENGE_MAX_ATTEMPTS))
+        ? 'taken'
+        : 'used-up';
+    });
+    if (outcome === 'locked') {
       this.logger.warn(
         { userId: challenge.userId },
         'Admin sign-in: too many authenticator attempts',
       );
       throw AuthErrors.signInLocked(TOTP_WINDOW_MS / 1000);
     }
-    if (!(await repo.reserveChallengeAttempt(challenge.id, CHALLENGE_MAX_ATTEMPTS))) {
-      // All five used: this sign-in is over, start again.
-      throw AuthErrors.challengeInvalid();
-    }
+    // All five used: this sign-in is over, start again.
+    if (outcome === 'used-up') throw AuthErrors.challengeInvalid();
   }
 
   /** Runs a rate-limit call; while the cache Redis is down, carries on without it. */

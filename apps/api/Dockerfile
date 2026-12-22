@@ -44,7 +44,7 @@ CMD ["node", "../../node_modules/prisma/build/index.js", "migrate", "deploy"]
 # npm counts the Prisma CLI as an optional package of @prisma/client, so leaving out only dev
 # packages would keep it (over 300 MB). Leaving out optional ones too drops it, and also the
 # compiled part of @node-rs/argon2, which is copied back from the build. A new package with a
-# compiled optional part needs the same.
+# compiled optional part needs the same, unless it also works without it (BullMQ's msgpackr does).
 FROM base AS production-packages
 RUN npm ci --omit=dev --omit=optional -w api -w @clento/shared
 COPY --from=build /repo/node_modules/@node-rs node_modules/@node-rs

@@ -8,6 +8,7 @@ import {
   PERMISSION_AREA_LABELS,
   ROLE_COLUMN_LABELS,
   ROLE_LABELS,
+  OWNERS_ONLY,
   isLockedPermission,
 } from '@/lib/data/teamRules';
 import type { AssignableRole, PermissionArea, RolePermissions } from '@/types/team';
@@ -19,9 +20,12 @@ import type { AssignableRole, PermissionArea, RolePermissions } from '@/types/te
  */
 export function PermissionsCard({
   value,
+  readOnly,
   onToggle,
 }: {
   value: RolePermissions;
+  /** Not an Owner: the matrix shows, but nothing in it can change. */
+  readOnly: boolean;
   onToggle: (role: AssignableRole, area: PermissionArea) => void;
 }) {
   return (
@@ -30,7 +34,9 @@ export function PermissionsCard({
         Role permissions
       </h2>
       <p id="permissions-hint" className="mt-[3px] text-[11px] text-muted">
-        Edit what each role can see and change
+        {readOnly
+          ? 'What each role can see and change. Only an Owner can edit this.'
+          : 'Edit what each role can see and change'}
       </p>
       <div className="mt-[13px] overflow-x-auto">
         <table className="w-full min-w-[520px] border-collapse text-[13px]">
@@ -71,11 +77,17 @@ export function PermissionsCard({
                           size="sm"
                           look="solid"
                           checked={value[role][area]}
-                          disabled={locked}
+                          disabled={locked || readOnly}
                           onChange={() => onToggle(role, area)}
                           aria-label={`${ROLE_LABELS[role]} can use ${PERMISSION_AREA_LABELS[area]}`}
                           aria-describedby={locked ? 'permissions-locked' : undefined}
-                          title={locked ? 'Owners always keep Settings.' : undefined}
+                          title={
+                            readOnly
+                              ? OWNERS_ONLY
+                              : locked
+                                ? 'Owners always keep Settings.'
+                                : undefined
+                          }
                         />
                       </span>
                     </td>

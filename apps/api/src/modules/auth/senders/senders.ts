@@ -11,8 +11,9 @@ import { maskPhone } from '../crypto/phone.js';
  * APP_ENV=local; in tests they keep what was sent for the test to read. EMAIL_SENDER=smtp sends
  * real email through any SMTP server: Gmail with an app password now, SES's SMTP endpoint later.
  *
- * Later: invite and reset emails move to the outbox (project setup step 3), so a slow provider
- * never holds up a request.
+ * Emails leave from the worker, through the outbox (invite-email.handler.ts,
+ * reset-email.handler.ts), so a slow provider never holds up a request. SMS codes are still sent
+ * in the request.
  */
 
 export abstract class SmsSender {
@@ -82,8 +83,7 @@ export function maskEmail(address: string): string {
 
 /**
  * Real email through an SMTP server (EMAIL_SENDER=smtp, settings SMTP_* and EMAIL_FROM). Plain
- * text only. A failure throws; the invite and reset services log it and carry on, so the Owner
- * can resend.
+ * text only. A failure throws, and the outbox tries again.
  */
 @Injectable()
 export class SmtpEmailSender extends EmailSender {

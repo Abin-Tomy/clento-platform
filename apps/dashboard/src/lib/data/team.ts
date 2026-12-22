@@ -54,7 +54,8 @@ export const getCities = cache(async (): Promise<City[]> => {
   return res.items.map(toCity);
 });
 
-export async function getSettingsData(): Promise<SettingsData> {
+/** Everything Settings shows, except who is looking (the page adds that from the account). */
+export async function getSettingsData(): Promise<Omit<SettingsData, 'managesOwners'>> {
   const [team, permissions, list] = await Promise.all([
     getTeam(),
     getRolePermissions(),

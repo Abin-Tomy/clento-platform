@@ -15,6 +15,8 @@ const real = {
   JWT_SECRET: 'Zq3v8mN1pR6tY0wB4cF7hJ2kL5sX9dG3aE8uI1oP',
   TOKEN_HASH_KEY: 'Hk2Lm9Pq4Rs7Tv0Wx3Yz6Ab1Cd5Ef8Gh2Ij4Kl7',
   TOTP_ENCRYPTION_KEY: 'Mn5Op8Qr1St4Uv7Wx0Yz3Ab6Cd9Ef2Gh5Ij8Kl1',
+  DASHBOARD_URL: 'https://dashboard.example.com',
+  DASHBOARD_PROXY_SECRET: 'Qr6St9Uv2Wx5Yz8Ab1Cd4Ef7Gh0Ij3Kl6Mn9Op2',
 };
 
 function problemsOf(env: Record<string, string | undefined>): string[] {
@@ -141,12 +143,15 @@ describe('loadConfig', () => {
       'JWT_SECRET must be at least 32 characters',
     ]);
     expect(problemsOf({ ...valid, TOKEN_HASH_KEY: valid.JWT_SECRET })).toEqual([
-      'JWT_SECRET, TOKEN_HASH_KEY and TOTP_ENCRYPTION_KEY must all be different',
+      'JWT_SECRET, TOKEN_HASH_KEY, TOTP_ENCRYPTION_KEY must all be different',
     ]);
   });
 
   it('refuses the local placeholder secrets on AWS, and fake senders in production', () => {
-    expect(problemsOf({ ...valid, APP_ENV: 'staging' })).toEqual([
+    const { DASHBOARD_URL, DASHBOARD_PROXY_SECRET } = real;
+    expect(
+      problemsOf({ ...valid, DASHBOARD_URL, DASHBOARD_PROXY_SECRET, APP_ENV: 'staging' }),
+    ).toEqual([
       'JWT_SECRET is the local placeholder; set a real secret',
       'TOKEN_HASH_KEY is the local placeholder; set a real secret',
       'TOTP_ENCRYPTION_KEY is the local placeholder; set a real secret',
@@ -156,6 +161,28 @@ describe('loadConfig', () => {
       'SMS_SENDER=fake is not allowed in production',
       'EMAIL_SENDER=fake is not allowed in production',
     ]);
+  });
+
+  it('needs the real dashboard address on AWS, for the links in emails', () => {
+    const problem = ['DASHBOARD_URL must be the address people open the dashboard at'];
+    expect(problemsOf({ ...real, APP_ENV: 'staging', DASHBOARD_URL: undefined })).toEqual(problem);
+    expect(
+      problemsOf({ ...real, APP_ENV: 'staging', DASHBOARD_URL: 'http://localhost:3000' }),
+    ).toEqual(problem);
+  });
+
+  it('needs the dashboard proxy secret on AWS, long and different from the others', () => {
+    const staging = { ...real, APP_ENV: 'staging' };
+    expect(problemsOf({ ...staging, DASHBOARD_PROXY_SECRET: undefined })).toEqual([
+      'DASHBOARD_PROXY_SECRET is required',
+    ]);
+    expect(problemsOf({ ...staging, DASHBOARD_PROXY_SECRET: 'short' })).toEqual([
+      'DASHBOARD_PROXY_SECRET must be at least 32 characters',
+    ]);
+    expect(problemsOf({ ...staging, DASHBOARD_PROXY_SECRET: real.JWT_SECRET })).toEqual([
+      'JWT_SECRET, TOKEN_HASH_KEY, TOTP_ENCRYPTION_KEY, DASHBOARD_PROXY_SECRET must all be different',
+    ]);
+    expect(loadConfig(valid).dashboardProxySecret).toBeNull();
   });
 
   it('never puts a secret in a message', () => {

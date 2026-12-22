@@ -98,7 +98,7 @@ export function SettingsBoard({ data, tab }: { data: SettingsData; tab: Settings
   async function save() {
     if (saving || !dirty) return;
     setSaving(true);
-    const result = await savePermissions(draft);
+    const result = await savePermissions(draft, saved);
     setSaving(false);
     if (!result.ok) {
       toast({ title: 'Permissions not saved', description: result.error, variant: 'error' });
@@ -175,8 +175,13 @@ export function SettingsBoard({ data, tab }: { data: SettingsData; tab: Settings
           {tab === 'team' ? (
             <>
               <div key="team" className="pane-enter grid min-w-0 gap-[23px]">
-                <TeamCard team={team} cities={cities} onChange={setTeam} />
-                <PermissionsCard value={draft} onToggle={toggle} />
+                <TeamCard
+                  team={team}
+                  cities={cities}
+                  managesOwners={data.managesOwners}
+                  onChange={setTeam}
+                />
+                <PermissionsCard value={draft} readOnly={!data.managesOwners} onToggle={toggle} />
               </div>
               <div className="pane-enter min-w-0 @min-[760px]:col-start-2 @min-[1180px]:col-start-3 @min-[1180px]:row-start-1">
                 <CitiesCard cities={cities} onAdd={cityAdded} />

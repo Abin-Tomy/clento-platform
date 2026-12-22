@@ -1,4 +1,5 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { TokenHasher } from '../../src/modules/auth/crypto/tokens.js';
 import { totpCode } from '../../src/modules/auth/crypto/totp.js';
 import { ADMIN_PASSWORD, type AuthApp, createAuthApp } from './harness.js';
 
@@ -79,6 +80,16 @@ describe('admin sign-in (dashboard)', () => {
       expect(Number(locked.headers['retry-after'])).toBeGreaterThan(800);
       t.clock.advance(15 * 60_000 + 1_000);
       await login(email).expect(200);
+    });
+
+    it('counts wrong passwords sent at once, so only five are checked', async () => {
+      const email = nextEmail();
+      await t.createAdmin({ email, role: 'store' });
+      const answers = await Promise.all(
+        Array.from({ length: 12 }, () => login(email, 'wrong password!!')),
+      );
+      expect(answers.filter((r) => r.status === 401)).toHaveLength(5);
+      expect(answers.filter((r) => r.status === 429)).toHaveLength(7);
     });
 
     it('still signs in while the cache Redis is down (the authenticator is still required)', async () => {
@@ -303,6 +314,26 @@ describe('admin sign-in (dashboard)', () => {
     });
   });
 
+  it('ends any other authenticator set-up once one is confirmed', async () => {
+    const email = nextEmail();
+    await t.createAdmin({ email, role: 'store', withTotp: false });
+    const setUp = async () => {
+      const { challengeToken } = (await login(email).expect(200)).body as {
+        challengeToken: string;
+      };
+      const res = await t
+        .http()
+        .post('/v1/admin/auth/totp/setup')
+        .send({ challengeToken })
+        .expect(200);
+      return { challengeToken, code: totpCode(res.body.secret as string, t.clock.now()) };
+    };
+    const [first, second] = [await setUp(), await setUp()];
+    await t.http().post('/v1/admin/auth/totp/setup/confirm').send(first).expect(200);
+    const res = await t.http().post('/v1/admin/auth/totp/setup/confirm').send(second).expect(401);
+    expect(res.body.error.code).toBe('CHALLENGE_INVALID');
+  });
+
   describe('invites', () => {
     async function inviteAs(ownerEmail: string, secret: string, email: string) {
       const tokens = await t.signInAdmin(ownerEmail, secret);
@@ -312,9 +343,8 @@ describe('admin sign-in (dashboard)', () => {
         .set(t.bearer(tokens))
         .send({ email, role: 'store', allCities: false, cityIds: [t.hyderabad.id] })
         .expect(201);
-      const message = t.email.sent.at(-1)!;
-      const token = /token=([^\s]+)/.exec(message.text)![1]!;
-      return decodeURIComponent(token);
+      await t.runOutbox();
+      return t.lastLinkToken();
     }
 
     it('shows an invite, accepts it, then sets up the authenticator', async () => {
@@ -382,6 +412,40 @@ describe('admin sign-in (dashboard)', () => {
       expect(reused.body.error.code).toBe('INVITE_INVALID');
     });
 
+    it('gives the role the Owner chose, also when it changes while the invite is accepted', async () => {
+      const inviter = await t.createAdmin({ email: nextEmail(), role: 'owner' });
+      const email = nextEmail();
+      const hasher = t.app.get(TokenHasher);
+      const repo = t.store.repo;
+      const invite = await repo.createInvite({
+        email,
+        role: 'operations',
+        allCities: true,
+        cityIds: [],
+        tokenHash: hasher.hash('invite', 'inv_race'),
+        invitedById: inviter.user.id,
+        expiresAt: new Date(t.clock.now().getTime() + 60_000),
+      });
+      // The accept has read the invite; the Owner's change lands before it is claimed.
+      const read = vi.spyOn(repo, 'findInviteByHash').mockImplementationOnce(async () => {
+        await repo.updateInvite(invite.id, {
+          role: 'store',
+          allCities: false,
+          cityIds: [t.hyderabad.id],
+        });
+        return invite;
+      });
+      await t
+        .http()
+        .post('/v1/admin/auth/invites/inv_race/accept')
+        .send({ name: 'Priya K.', password: 'a good long password' })
+        .expect(200);
+      read.mockRestore();
+      const user = await repo.findActiveAdminByEmail(email);
+      expect(user).toMatchObject({ role: 'store', allCities: false });
+      expect(await repo.getCityAccess(user!.id)).toEqual([t.hyderabad.id]);
+    });
+
     it('gives the same answer for unknown, expired and cancelled invites', async () => {
       const owner = nextEmail();
       const { secret } = await t.createAdmin({ email: owner, role: 'owner' });
@@ -410,9 +474,9 @@ describe('admin sign-in (dashboard)', () => {
         .send({ email: 'nobody@clento.in' })
         .expect(202);
       await t.http().post('/v1/admin/auth/password-reset').send({ email }).expect(202);
-      await new Promise((resolve) => setImmediate(resolve));
+      await t.runOutbox();
       expect(t.email.sent.length).toBe(sentBefore + 1);
-      const token = decodeURIComponent(/token=([^\s]+)/.exec(t.email.sent.at(-1)!.text)![1]!);
+      const token = t.lastLinkToken();
 
       await t
         .http()
@@ -437,6 +501,31 @@ describe('admin sign-in (dashboard)', () => {
           (e) => e.action === 'auth.password_reset' && e.entityId === user.id,
         ),
       ).toBe(true);
+    });
+
+    it('ends the other reset links and the sign-ins started with the old password', async () => {
+      const email = nextEmail();
+      const { secret } = await t.createAdmin({ email, role: 'finance' });
+      const started = await login(email).expect(200);
+      const links: string[] = [];
+      for (let i = 0; i < 2; i++) {
+        await t.http().post('/v1/admin/auth/password-reset').send({ email }).expect(202);
+        await t.runOutbox();
+        links.push(t.lastLinkToken());
+      }
+      const confirm = (token: string) =>
+        t
+          .http()
+          .post('/v1/admin/auth/password-reset/confirm')
+          .send({ token, password: 'a brand new long password' });
+      await confirm(links[1]!).expect(204);
+      expect((await confirm(links[0]!).expect(404)).body.error.code).toBe('RESET_INVALID');
+      const late = await t
+        .http()
+        .post('/v1/admin/auth/totp')
+        .send({ challengeToken: started.body.challengeToken, code: t.nextTotp(secret) })
+        .expect(401);
+      expect(late.body.error.code).toBe('CHALLENGE_INVALID');
     });
 
     it('limits reset emails to three an hour per address', async () => {
@@ -468,6 +557,22 @@ describe('admin sign-in (dashboard)', () => {
         .expect(204);
       await t.http().get('/v1/admin/me').set(t.bearer(current)).expect(200);
       await t.http().get('/v1/admin/me').set(t.bearer(other)).expect(401);
+    });
+
+    it('limits guesses at the current password, like sign-in', async () => {
+      const email = nextEmail();
+      const { secret } = await t.createAdmin({ email, role: 'store' });
+      const tokens = await t.signInAdmin(email, secret);
+      const change = (currentPassword: string) =>
+        t
+          .http()
+          .post('/v1/admin/me/password')
+          .set(t.bearer(tokens))
+          .send({ currentPassword, newPassword: 'a new long password here' });
+      for (let i = 0; i < 5; i++) await change(`wrong guess ${i}`).expect(401);
+      const locked = await change(ADMIN_PASSWORD).expect(429);
+      expect(locked.body.error.code).toBe('SIGN_IN_LOCKED');
+      expect(Number(locked.headers['retry-after'])).toBeGreaterThan(0);
     });
   });
 });

@@ -1,6 +1,6 @@
 # Checks on every pull request to master, and on master after each merge. Runs the same npm
 # scripts as a developer's machine; needs no secrets. Builds the API image but does not publish
-# or deploy it: there is no staging environment yet.
+# or deploy it: production comes in phase 3B, and there is no staging environment.
 name: CI
 
 on:
