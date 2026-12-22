@@ -16,15 +16,16 @@ last person stopped.
   every work session that leaves something half done.
 - Say what is true in the code, not what is planned. Plans live in
   [BUILD_PLAN.md](BUILD_PLAN.md); decisions in [decisions/](decisions/README.md).
-- Status words: **Done** (merged and tested on staging), **Partial** (some of it exists, see the
+- Status words: **Done** (merged and tested locally by the third
+  developer), **Partial** (some of it exists, see the
   notes), **Not started**, **Blocked** (say on what).
 
 ## Summary
 
 The admin dashboard exists as a set of screens on mock data. It is **partially** complete: most
 screens render and some actions work within a browser session, but nothing is saved, several
-forms are missing, and most of what is left needs the backend. The backend is a starter only (the
-API and worker processes, error shape, logging, health checks; no business module or table yet).
+forms are missing, and most of what is left needs the backend. The backend has its
+starter, Login and roles (built and reviewed) and the outbox; no other business module yet.
 There is no mobile app project (the two app folders hold a README each) and no
 environment beyond a developer's machine. The shared package (money and IST date helpers, with
 tests) and the local PostgreSQL and Redis setup exist.
@@ -32,28 +33,28 @@ tests) and the local PostgreSQL and Redis setup exist.
 Order of work agreed for now:
 
 1. **Project setup and environments** (Ankith): API starter, shared code, local PostgreSQL and
-   Redis, CI checks, generated API client, outbox. Staging on AWS is on hold for now (22 Dec 2026).
+   Redis, CI checks, generated API client, outbox. There is no staging (dropped 22 Dec 2026).
 2. **Start the backend**: Login and roles (Nehal) first, then the phase 2 modules.
 3. **Refine the dashboard**: finish the missing screen work and switch each screen from mock data
    to the API as its module lands.
 
 ## Phase 1 modules
 
-| Module                         | Owner  | Status      | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| ------------------------------ | ------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Dashboard completion           | Abin   | Partial     | Screens built on mock data. Missing forms and every real save need the backend. See [Dashboard](#dashboard)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| Login and roles                | Nehal  | In progress | API side built on `dev-nehal` on the Draft route list's proposals ([docs/routes/login-and-roles.md](routes/login-and-roles.md), plus its "Additions to agree"): every route, the global AuthGuard, first migration, seed command, 77 new end-to-end and unit tests. Integration tests (27) pass against the local PostgreSQL and Redis, and a run of the real API passed every sign-in journey. Dashboard connected on `dev-nehal`, 21 Dec 2026, when `CLENTO_API_URL` is set: sign-in with the authenticator step and set-up, forgot and reset password, accept invite, route protection and token refresh, the shell's account and menu by permission, Settings (team, permissions, add city); a script drove every journey against the real API. Not yet: the route list agreed, review, staging. Real SMS waits on DLT (fake sender until then). Email: fake by default, or `EMAIL_SENDER=smtp` (Gmail app password now, SES's SMTP endpoint later) |
-| Project setup and environments | Ankith | In progress | Step 1 nearly done; see [Repository and environments](#repository-and-environments)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| Module                         | Owner  | Status      | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ------------------------------ | ------ | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dashboard completion           | Abin   | Partial     | Screens built on mock data. Missing forms and every real save need the backend. See [Dashboard](#dashboard)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| Login and roles                | Nehal  | In progress | API side built on `dev-nehal` on the Draft route list's proposals ([docs/routes/login-and-roles.md](routes/login-and-roles.md), plus its "Additions to agree"): every route, the global AuthGuard, first migration, seed command, 77 new end-to-end and unit tests. Integration tests (27) pass against the local PostgreSQL and Redis, and a run of the real API passed every sign-in journey. Dashboard connected on `dev-nehal`, 21 Dec 2026, when `CLENTO_API_URL` is set: sign-in with the authenticator step and set-up, forgot and reset password, accept invite, route protection and token refresh, the shell's account and menu by permission, Settings (team, permissions, add city); a script drove every journey against the real API. Reviewed by Ankith, 22 Dec 2026. Not yet: the route list agreed, Abin's security check. Real SMS waits on DLT (fake sender until then). Email: fake by default, or `EMAIL_SENDER=smtp` (Gmail app password now, SES's SMTP endpoint later) |
+| Project setup and environments | Ankith | In progress | Step 1 nearly done; see [Repository and environments](#repository-and-environments)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 
 ### Dashboard completion steps
 
-| Step                                                                        | Status      | Notes                                                                                                                         |
-| --------------------------------------------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| 1. Layout fixes: Overview chart height, rail on short screens, card heights | Partial     | Fixes landed in `3bedba4` and `5ec4dc0` (chart min height, compact rail, content-sized cards). Confirm with Abin what is left |
-| 2. Report items missing on finance and reports screens                      | Partial     | Finance has figures and a short invoice list. Full invoice list, create invoice and the year picker are not built             |
-| 3. Scale the sample data to demo size                                       | To confirm  | Mock data was enlarged ("mock calibration", `6ab9dd4`). Confirm with Abin whether it is at demo size                          |
-| 4. Test every screen in Chrome, Firefox and Safari                          | Not started | No record of a cross-browser pass                                                                                             |
-| 5. Review, then test on staging                                             | Blocked     | No staging environment yet                                                                                                    |
+| Step                                                                        | Status      | Notes                                                                                                                                                                                       |
+| --------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Layout fixes: Overview chart height, rail on short screens, card heights | Partial     | Fixes landed in `3bedba4` and `5ec4dc0` (chart min height, compact rail, content-sized cards). Confirm with Abin what is left                                                               |
+| 2. Add staff, New contract and New ticket forms; booking details            | Not started | The three buttons do nothing yet, and booking cards and rows do not open. Abin builds them in phase 1, on sample data (Ankith, 22 Dec 2026)                                                 |
+| 3. Scale the sample data to demo size                                       | To confirm  | Mock data was enlarged ("mock calibration", `6ab9dd4`). Confirm with Abin whether it is at demo size                                                                                        |
+| 4. Test every screen in Chrome, Firefox and Safari                          | Partial     | 22 Dec 2026 (Ankith): 26 pages on sample data in Chrome at three sizes and Edge at one, no errors or cut-off controls. Firefox and Safari not tried. Repeat after the dashboard is finished |
+| 5. Review, then test locally                                                | Not started | —                                                                                                                                                                                           |
 
 ## Repository and environments
 
@@ -72,11 +73,11 @@ Order of work agreed for now:
 | Environment files                                | Done        | Root `.env.example` (compose ports and local database password), `apps/api/.env.example` (database and Redis URLs matching compose), `apps/dashboard/.env.example` (`CLENTO_API_URL`: unset for mock mode, set to use the Login and roles API)                                                                                                                                                                                                                                         |
 | CI checks on pull requests                       | Partial     | `.github/workflows/ci.yml`, 22 Dec 2026, on pull requests to `master` and on `master`: format, lint, types, tests and OpenAPI; build; migrations, schema drift and integration tests; the API image built and started. Every job's commands pass in Linux containers from a clean copy. Not yet run on GitHub, nor set as required on `master`                                                                                                                                         |
 | Root scripts                                     | Done        | `dev` (dashboard), `dev:api` (API and worker), `build` (packages, API, dashboard), `build:packages` (`@clento/shared`, then `@clento/api-client`), `lint`, `typecheck` and `test` (every workspace), `format:check`, `openapi`, `openapi:check`, `db:up`, `db:down`, `db:reset`                                                                                                                                                                                                        |
-| Tests                                            | Partial     | `@clento/shared`: Node's test runner, 10 tests. `apps/api`: Vitest, 31 unit and end-to-end tests with fakes for the database and Redis, and 3 integration tests against a real PostgreSQL (`npm run test:integration -w api`, passing since 16 Dec 2026). Dashboard: none                                                                                                                                                                                                              |
+| Tests                                            | Partial     | `@clento/shared`: Node's test runner, 10 tests. `apps/api`: Vitest, 151 unit and end-to-end tests with fakes for the database and Redis, and 44 integration tests against a real PostgreSQL and Redis (`npm run test:integration -w api`). Dashboard: no automated tests in the repository; checked with throwaway browser scripts                                                                                                                                                     |
 | OpenAPI file and generated `packages/api-client` | Partial     | `@nestjs/swagger` 12, decorators written by hand (no compiler plugin). `npm run openapi` writes the committed `apps/api/openapi.json` (health routes and the shared `ErrorBody` schema so far), `npm run openapi:check` fails when it is stale. `packages/api-client` started 21 Dec 2026 (Nehal): types from `openapi-typescript` and a client from `openapi-fetch`, generated into `src/generated` at every build (not committed). Ankith to review the choice                       |     |
-| Outbox table and relay worker                    | Not started |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| Staging on AWS (Terraform)                       | Not started | Needs the client's AWS account and a price (see decisions 2 and 8)                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| Production on AWS                                | Not started | Phase 3B                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| Outbox table and relay worker                    | Built       | 22 Dec 2026, `apps/api/src/outbox` ([how to use it](../apps/api/README.md#outbox)): events saved with their record, relay, recheck, retries, alert when it gives up; 10 integration tests on real PostgreSQL and Redis. BullMQ 6.9. First events: the invite and reset emails. Not reviewed (Abin)                                                                                                                                                                                     |
+| Staging on AWS                                   | Dropped     | 22 Dec 2026. Modules are tested locally; see [decision 14](decisions/README.md)                                                                                                                                                                                                                                                                                                                                                                                                        |
+| Production on AWS                                | Not started | Phase 3B, with deployment, backups and monitoring. Needs the client's AWS account and a price (decisions 2 and 8)                                                                                                                                                                                                                                                                                                                                                                      |
 | Customer and staff apps (Expo)                   | Not started | Folders `apps/customer` and `apps/staff` hold a README each (features by phase, rules, how to create the project or move code in from an old repository). No `package.json`, so npm does not see them yet. Phase 2. Build and submission approach is open (decision 9)                                                                                                                                                                                                                 |
 
 ## Dashboard
@@ -119,7 +120,7 @@ is as below). Nothing is persisted and nothing leaves the browser.
 | `/customers`, `/customers/new`           | Customer list, summary, add customer                                                                                                 | Session memory                      | —                                                             | Customers, 2                                                                                 |
 | `/staff`                                 | Staff list and summary                                                                                                               | Nothing                             | Add staff form                                                | Staff and notifications, 3A                                                                  |
 | `/complaints`                            | Ticket board, reply, resolve, assign to me                                                                                           | Screen state                        | New ticket form                                               | Complaints and support, 5. Hidden at first release                                           |
-| `/finance`                               | Figures, revenue, short invoice list                                                                                                 | Nothing                             | Create invoice, full invoice list, year picker                | Invoices and payments, 6; Business reports, 6. Hidden at first release                       |
+| `/finance`                               | Figures, revenue, short invoice list                                                                                                 | Nothing                             | Create invoice, full invoice list, year picker (phase 6)      | Invoices and payments, 6; Business reports, 6. Hidden at first release                       |
 | `/settings`                              | Team (invite, change role, resend or cancel invite, reset two-step sign-in, remove), role permissions, cities (add city)             | API (API mode); screen state (mock) | Rename a city or change its status (route exists)             | Login and roles, 1 (connected)                                                               |
 | `/dev/components`, `/dev/skeletons`      | Developer galleries of components and loading states                                                                                 | —                                   | —                                                             | Remove or block before production                                                            |
 
@@ -236,11 +237,8 @@ short form is in [CONTRIBUTING.md](../CONTRIBUTING.md#code-rules-for-every-works
       `npm run openapi:check` for CI
 - [x] Generated `packages/api-client` from `apps/api/openapi.json`, 21 Dec 2026 (Nehal, needed for
       the dashboard sign-in): `openapi-typescript` and `openapi-fetch`. Ankith reviews the choice
-- [ ] Outbox table and the relay worker
-- [ ] Write the staging Terraform and check it with `terraform fmt` and `terraform validate`
-      (needs no AWS account)
-- [ ] Apply staging on AWS, then add deployment, backups and monitoring (needs the client's AWS
-      account and the price, decisions 2 and 8)
+- [x] Outbox table and the relay worker, 22 Dec 2026
+- [x] Send the invite and reset emails through the outbox, 22 Dec 2026
 
 ### 2. Start the backend
 
@@ -248,34 +246,41 @@ short form is in [CONTRIBUTING.md](../CONTRIBUTING.md#code-rules-for-every-works
       [docs/routes/login-and-roles.md](routes/login-and-roles.md) (sign-in for all three apps,
       tokens, team, role permissions, cities, audit log, error codes, rate limits)
 - [ ] Agree it (22 Dec 2026: we go on with the proposals as built; the three of us still discuss
-      them, and any change is made in the file and the code then): Abin, Nehal and Ankith settle its 11 open questions, including the admin sign-in
+      them, and any change is made in the file and the code then): Abin, Nehal and Ankith settle its 13 open questions, including the admin sign-in
       flow (question 1) and OTP while the cache Redis is down (question 2; proposed: refuse to
       send codes), then mark it Agreed
 - [x] Nehal builds Login and roles on the API starter, on the Draft's proposals, 16 Dec 2026
       (`dev-nehal`; adjust before merging if the agreement changes an answer)
 - [x] Run its integration tests against the local services, 16 Dec 2026 (27 pass)
-- [ ] Review (Ankith) and security check (Abin), then merge in small pull requests
+- [x] Review (Ankith), 22 Dec 2026: 15 problems found, 14 fixed (see the handoff log)
+- [x] Questions 12 (who may manage Owners) and 13 (the client's address behind the dashboard)
+      built as proposed, 22 Dec 2026
+- [x] Tested end to end, 22 Dec 2026 (Ankith): all three sign-ins, with the fake SMS sender (see the
+      handoff log). Real SMS is left for later
+- [ ] Security check (Abin)
 - [x] Connect the dashboard: sign-in with the authenticator step, route protection, Settings,
       21 Dec 2026 (`dev-nehal`, on the Draft route list; see the handoff log)
-- [ ] Agree the phase 2 routes (catalog and stock, customers) before those screens depend on them
+- [x] Draft the phase 2 route lists, 22 Dec 2026: [Catalog and stock](routes/catalog-and-stock.md)
+      (for Abin, 11 open questions) and [Customers](routes/customers.md) (for Nehal, 9)
+- [ ] Agree both before those screens depend on them
 
 ### 3. Refine the dashboard
 
 - [ ] Abin confirms the open items in [Dashboard completion steps](#dashboard-completion-steps)
 - [ ] Build the missing UI listed in the screens table
-- [ ] Switch each `src/lib/data` file to the API as its module is tested on staging
+- [ ] Switch each `src/lib/data` file to the API as its module is tested
 
 ## Blocked or waiting
 
-| What                          | Waiting on                                                                           | Blocks                                                  |
-| ----------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------- |
-| Phone OTP login               | SMS provider with DLT registration in the client's name                              | Login and roles, step 1                                 |
-| Invite and reset emails       | An email sender; proposed Amazon SES on the client's AWS account, out of its sandbox | Login and roles, step 3 (admin invites, password reset) |
-| Staging and production on AWS | Client's AWS account; AWS price for Mumbai                                           | Project setup step 4; all staging tests                 |
-| Payments                      | Client's Razorpay account (test keys first)                                          | Orders and payments, 3A                                 |
-| Push notifications, maps      | Client's Firebase and Google Maps accounts                                           | Phases 3A to 5                                          |
-| App Store submission          | Apple Developer account (needs a D-U-N-S number)                                     | Phase 3B                                                |
-| Dispatch flow and timings     | Client's written confirmation                                                        | Phase 5                                                 |
+| What                      | Waiting on                                                                           | Blocks                                                  |
+| ------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------- |
+| Phone OTP login           | SMS provider with DLT registration in the client's name                              | Login and roles, step 1                                 |
+| Invite and reset emails   | An email sender; proposed Amazon SES on the client's AWS account, out of its sandbox | Login and roles, step 3 (admin invites, password reset) |
+| Production on AWS         | Client's AWS account; AWS price for Mumbai                                           | Phase 3B                                                |
+| Payments                  | Client's Razorpay account (test keys first)                                          | Orders and payments, 3A                                 |
+| Push notifications, maps  | Client's Firebase and Google Maps accounts                                           | Phases 3A to 5                                          |
+| App Store submission      | Apple Developer account (needs a D-U-N-S number)                                     | Phase 3B                                                |
+| Dispatch flow and timings | Client's written confirmation                                                        | Phase 5                                                 |
 
 ## Handoff log
 
@@ -288,6 +293,76 @@ Left:    what is half done, and where
 Next:    the next concrete step
 Watch:   anything surprising, risky or easy to break
 ```
+
+**2026-12-22 · Ankith · `dev-ankith`** (Phase 1 test)
+
+- Did: Tested phase 1 with the real API, worker, PostgreSQL and Redis on temporary databases. 37
+  checks over the API: customer and staff phone sign-in (fake SMS), refresh, sign-out, lockout,
+  recovery codes, roles, cities, audit log, nothing secret in the logs. 63 checks in Chrome:
+  sign-in, authenticator set-up, invites, roles, permissions, removing people, password reset,
+  Remember me, closing the tab, the Back button and an API outage. Also the unit and integration
+  tests, both builds, the Docker image and every dashboard screen on sample data.
+- Fixed: a toast covered the Save button of the bar at the bottom of Settings and the product form,
+  and stayed while the mouse was over it. Toasts now sit above that bar (`Toast.tsx`,
+  `ActionBar.tsx`).
+- Fixed: `openapi`, `openapi:check` and `db:seed` rebuilt `dist` and crashed a running
+  `npm run dev:api`. They now compile to `apps/api/build`. `npm run build` still replaces `dist`.
+  `next dev` no longer prints server action arguments, which showed passwords (`next.config.ts`).
+- Moved: the full invoice list, the create invoice form and the year picker, to phase 6.
+- Left: Nothing committed. Buttons that do nothing yet: Add staff, New contract, New ticket; booking
+  cards and rows do not open. 24 sample products borrow another product's photo. Firefox and Safari not tried.
+- Decided: Abin builds those forms and the booking details in phase 1; they do not move to later phases.
+- Next: Abin finishes the dashboard, reviews project setup and does the security check. Then phase
+  1 closes.
+
+**2026-12-22 · Ankith · `dev-ankith`** (Owners, client address, outbox)
+
+- Did: Only the Super admin and Owners manage Owners and role permissions (`OWNER_ONLY`); Settings
+  disables those controls for everyone else. The dashboard sends the API the person's address with
+  `DASHBOARD_PROXY_SECRET`, so sign-in limits count each person. The outbox
+  (`apps/api/src/outbox`, migration `20261222120000_outbox`).
+  Fixed the "Encountered a script tag" console error after sign-in
+  (`apps/dashboard/src/components/session/InlineScript.tsx`). The sign-in, invite, forgot and reset
+  password forms use `method="post"`, so submitting one before the page is ready no longer puts the
+  password or email in the address.
+  The invite and reset emails now go through the outbox (`auth.worker.module.ts`): retried, and a
+  repeated email carries the same link.
+- Checked: 151 unit and end-to-end tests, 44 integration tests, both login fixes in Chrome, and
+  the API and worker started from the Docker image.
+- Left: Nothing committed.
+- Decided: No staging environment at all, and the client does no testing: the three of us test
+  each module locally and the whole journey before a release ([decision 14](decisions/README.md)).
+- Also: Drafted the phase 2 route lists, [Catalog and stock](routes/catalog-and-stock.md) and
+  [Customers](routes/customers.md), from the dashboard's screens and the accepted decisions. No
+  code. Each open question has a proposal.
+- Next: Abin reviews the outbox and the emails on it. All three settle the open questions in the two
+  drafts. Phase 2 starts only when Ankith says so, after phase 1 is closed.
+- Watch: Invite and reset emails need the worker running (`npm run dev:api` starts both; `dev:main`
+  alone sends none), and their links are in the worker's log. Run `npm install` and
+  `npm run db:migrate -w api`. For API mode, add the same
+  `DASHBOARD_PROXY_SECRET` to `apps/api/.env` and `apps/dashboard/.env.local` (see both
+  `.env.example` files); without it everything works, but the API sees one address. Behind
+  CloudFront and a load balancer, set `TRUSTED_PROXY_HOPS=2` in both apps, or limits per address
+  count the wrong address. `npm install` crashed with `reading 'location'` in a terminal whose
+  path began with a lower-case `c:`; from `C:` it works.
+
+**2026-12-22 · Ankith · `dev-ankith`** (Login and roles review)
+
+- Did: Reviewed pull request #8 and fixed 14 of the 15 problems found. Dashboard: accepting an
+  invite showed "expired" instead of the authenticator set-up; a crafted `?next=` could open
+  another site after sign-in; a short API outage signed people out; saving permissions undid
+  another admin's change; `npm run dev` failed on a fresh clone (it now builds the packages
+  first). API: guesses sent at once passed the password and authenticator limits; changing a
+  password had no limit; older reset links and open challenges survived a reset; a removed
+  permission could stay cached for 5 minutes; invite tokens could reach the logs; changes to one
+  member or invite at the same moment could undo each other; `null` names gave a 500; staging and
+  production start only with a real `DASHBOARD_URL`.
+- Checked: 135 unit and end-to-end tests, 32 integration tests, and the invite, permissions,
+  outage and `?next=` fixes in Chrome against the real API.
+- Left: Nothing committed. The shared address limit (question 13) and who may manage Owners
+  (question 12) wait for the team.
+- Next: Settle those two, then Abin's security check. Then the outbox.
+- Watch: `POST /v1/admin/me/password` can now answer `SIGN_IN_LOCKED` (429).
 
 **2026-12-22 · Ankith · `dev-ankith`**
 

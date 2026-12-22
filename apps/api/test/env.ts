@@ -2,6 +2,8 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+export const TEST_DASHBOARD_SECRET = 'local-only-test-dashboard-secret-0123456';
+
 /** Settings for tests that use fakes instead of PostgreSQL and Redis. Nothing connects to these. */
 export function useTestEnv(): { heartbeatFile: string } {
   const heartbeatFile = join(mkdtempSync(join(tmpdir(), 'clento-test-')), 'heartbeat');
@@ -15,6 +17,7 @@ export function useTestEnv(): { heartbeatFile: string } {
     JWT_SECRET: 'local-only-test-jwt-secret-0123456789abcdef',
     TOKEN_HASH_KEY: 'local-only-test-token-hash-key-0123456789',
     TOTP_ENCRYPTION_KEY: 'local-only-test-totp-key-0123456789abcdef',
+    DASHBOARD_PROXY_SECRET: TEST_DASHBOARD_SECRET,
   });
   return { heartbeatFile };
 }

@@ -1,14 +1,17 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { clearBackGuard } from '@/components/session/backGuardMarker';
 import { markTab } from '@/components/session/tabMarker';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
 import { Input } from '@/components/ui/Input';
+import { cn } from '@/lib/cn';
 import { acceptInvite } from '@/lib/data/actions/auth';
 import { PASSWORD_MIN, newPasswordError } from '@/lib/data/authRules';
+import { FOCUS_RING } from '@/lib/ui';
 import type { InviteView } from '@/types/actions';
 import { AuthenticatorSetupStep } from './AuthenticatorSetupStep';
 import { FormNotice } from './FormNotice';
@@ -23,10 +26,19 @@ const NAME_MAX = 120;
 
 /**
  * Joining from an invite: a name and a password, then the authenticator set-up and the recovery
- * codes, then the dashboard.
+ * codes, then the dashboard. A null invite is unknown, expired, used or cancelled.
  */
-export function AcceptInviteForm({ token, invite }: { token: string; invite: InviteView }) {
+export function AcceptInviteForm({
+  token,
+  invite: opened,
+}: {
+  token: string;
+  invite: InviteView | null;
+}) {
   const router = useRouter();
+  // The invite as it was when the page opened. Accepting it sets cookies, so Next.js renders the
+  // page again, and by then the invite is used (null): the set-up step must stay on screen.
+  const [invite] = useState(opened);
   const nameRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
   const [errors, setErrors] = useState<Errors>({});
@@ -55,6 +67,22 @@ export function AcceptInviteForm({ token, invite }: { token: string; invite: Inv
       />
     );
 
+  if (!invite)
+    return (
+      <div>
+        <FormNotice>
+          This invite has expired, was cancelled or was already used. Ask an Owner to send a new
+          one.
+        </FormNotice>
+        <Link
+          href="/login"
+          className={cn('rounded-full text-xs text-lavender hover:underline', FOCUS_RING)}
+        >
+          Go to sign in
+        </Link>
+      </div>
+    );
+
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (loading) return;
@@ -80,7 +108,9 @@ export function AcceptInviteForm({ token, invite }: { token: string; invite: Inv
   }
 
   return (
-    <form noValidate onSubmit={onSubmit} aria-label="Accept your invite">
+    // post: sent before the page is interactive, the browser submits the form itself, and a GET
+    // would put the password in the address, the history and the server logs.
+    <form method="post" noValidate onSubmit={onSubmit} aria-label="Accept your invite">
       <FormNotice tone="info">
         {invite.invitedBy ?? 'An Owner'} invited {invite.email} to join as {invite.roleLabel}. The
         invite works until {invite.expires}.

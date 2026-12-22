@@ -60,11 +60,31 @@ export interface AuthConfig {
   dashboardUrl: string;
 }
 
+/** The outbox relay and its queue (docs/decisions/0003, rule 4). Used by the workers. */
+export interface OutboxConfig {
+  /** How often the relay looks for new rows. */
+  pollMs: number;
+  batchSize: number;
+  /** How many jobs one worker handles at once. */
+  concurrency: number;
+  /** Attempts in one round, and the wait after the first (it doubles). */
+  attempts: number;
+  backoffMs: number;
+  /** A row not done this long after it was queued is looked at again. */
+  recheckSeconds: number;
+  /** Rounds of attempts before a row is marked failed and an alert is raised. */
+  maxRounds: number;
+}
+
 /** Settings shared by the HTTP API (main.ts) and the workers (worker.ts). */
 export interface AppConfig {
   appEnv: AppEnv;
   /** HTTP port of the API. Not used by the workers. */
   port: number;
+  /** Our own proxies in front of the API (1: load balancer; 2: CloudFront too). */
+  trustedProxyHops: number;
+  /** Proves a client address comes from the dashboard's server; null: such addresses are ignored. */
+  dashboardProxySecret: string | null;
   logLevel: LogLevel;
   databaseUrl: string;
   /** Cache Redis (allkeys-lru): cache, login rate limits, live updates. API only. */
@@ -76,6 +96,7 @@ export interface AppConfig {
   /** How often the worker touches the heartbeat file, in milliseconds. */
   workerHeartbeatIntervalMs: number;
   auth: AuthConfig;
+  outbox: OutboxConfig;
 }
 
 export class ConfigError extends Error {
@@ -147,6 +168,11 @@ export function loadConfig(env: Env): AppConfig {
     return value;
   };
 
+  const dashboardProxySecret = text('DASHBOARD_PROXY_SECRET') ?? null;
+  if (dashboardProxySecret !== null && dashboardProxySecret.length < 32) {
+    problems.push('DASHBOARD_PROXY_SECRET must be at least 32 characters');
+  }
+
   const emailSender = oneOf('EMAIL_SENDER', EMAIL_SENDERS, 'fake');
 
   const smtp = (): SmtpConfig | null => {
@@ -174,6 +200,8 @@ export function loadConfig(env: Env): AppConfig {
   const config: AppConfig = {
     appEnv: oneOf('APP_ENV', APP_ENVS, 'local'),
     port: integer('PORT', 3001, 1, 65_535),
+    trustedProxyHops: integer('TRUSTED_PROXY_HOPS', 1, 0, 5),
+    dashboardProxySecret,
     logLevel: oneOf('LOG_LEVEL', LOG_LEVELS, 'info'),
     databaseUrl: url('DATABASE_URL', ['postgresql:', 'postgres:']),
     cacheRedisUrl: url('CACHE_REDIS_URL', ['redis:', 'rediss:']),
@@ -193,6 +221,15 @@ export function loadConfig(env: Env): AppConfig {
       smtp: smtp(),
       dashboardUrl: url('DASHBOARD_URL', ['http:', 'https:'], 'http://localhost:3000'),
     },
+    outbox: {
+      pollMs: integer('OUTBOX_POLL_MS', 1_000, 50, 60_000),
+      batchSize: integer('OUTBOX_BATCH_SIZE', 100, 1, 1_000),
+      concurrency: integer('OUTBOX_CONCURRENCY', 10, 1, 100),
+      attempts: integer('OUTBOX_ATTEMPTS', 5, 1, 20),
+      backoffMs: integer('OUTBOX_BACKOFF_MS', 2_000, 1, 60_000),
+      recheckSeconds: integer('OUTBOX_RECHECK_SECONDS', 60, 1, 3_600),
+      maxRounds: integer('OUTBOX_MAX_ROUNDS', 10, 1, 100),
+    },
   };
 
   const onAws = config.appEnv === 'staging' || config.appEnv === 'production';
@@ -202,18 +239,27 @@ export function loadConfig(env: Env): AppConfig {
     ['TOKEN_HASH_KEY', auth.tokenHashKey],
     ['TOTP_ENCRYPTION_KEY', auth.totpEncryptionKey],
   ];
+  if (dashboardProxySecret !== null) {
+    secrets.push(['DASHBOARD_PROXY_SECRET', dashboardProxySecret]);
+  }
   if (onAws) {
+    // Without it every admin shares the dashboard's address, and one sign-in limit.
+    if (dashboardProxySecret === null) problems.push('DASHBOARD_PROXY_SECRET is required');
     for (const [name, value] of secrets) {
       if (value.startsWith(LOCAL_ONLY_SECRET_PREFIX)) {
         problems.push(`${name} is the local placeholder; set a real secret`);
       }
+    }
+    // Unset, it falls back to localhost, and every invite and reset link would be dead.
+    if (/^https?:\/\/(localhost|127\.0\.0\.1)([:/]|$)/i.test(auth.dashboardUrl)) {
+      problems.push('DASHBOARD_URL must be the address people open the dashboard at');
     }
   }
   if (
     new Set(secrets.map(([, v]) => v).filter((v) => v !== '')).size <
     secrets.filter(([, v]) => v !== '').length
   ) {
-    problems.push('JWT_SECRET, TOKEN_HASH_KEY and TOTP_ENCRYPTION_KEY must all be different');
+    problems.push(`${secrets.map(([name]) => name).join(', ')} must all be different`);
   }
   if (auth.smtp && auth.smtp.password === '') problems.push('SMTP_PASSWORD is required');
 

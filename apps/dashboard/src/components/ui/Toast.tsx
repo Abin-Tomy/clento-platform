@@ -64,7 +64,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         aria-live="polite"
         aria-label="Notifications"
         role="region"
-        className="pointer-events-none fixed right-6 bottom-6 z-50 flex w-[360px] max-w-[calc(100vw-48px)] flex-col gap-2.5"
+        // Above an open ActionBar, or a toast covers its Save button.
+        className="pointer-events-none fixed right-6 bottom-6 z-50 flex w-[360px] max-w-[calc(100vw-48px)] flex-col gap-2.5 [body:has([data-action-bar])_&]:bottom-28"
       >
         {toasts.map((t) => (
           <ToastItem key={t.id} entry={t} onDismiss={dismiss} />

@@ -24,7 +24,7 @@ draft, "How we work"). Where this file adds a convention the guide does not stat
   [docs/STATUS.md](docs/STATUS.md).
 - Keep them small: one concern each. A refactor, a feature and a fix are three pull requests.
 - The reviewer is the next developer in the order Abin → Nehal → Ankith → Abin. The third
-  developer tests the change on staging. See [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
+  developer tests the change on their own machine. See [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
 - Abin also checks anything touching payments or security, and the phase demos.
 
 A pull request description says:
@@ -32,7 +32,7 @@ A pull request description says:
 1. **What** changed, in one or two sentences.
 2. **Why**: the module and build-plan step it belongs to (for example "Phase 1, Login and roles,
    step 2").
-3. **How to test** it, locally and on staging.
+3. **How to test** it locally.
 4. **Risks**: database changes, new environment variables, anything a rollback must know.
 
 ## Commit messages
@@ -190,10 +190,10 @@ environment files, editor or OS files, or generated files that are already ignor
 
 ## Environments
 
-Every change goes to staging first. Production is updated only after it passes there. Staging
-has its own database, Redis and file storage, sample data and Razorpay test keys, so nothing a
-developer breaks can touch real customers. A bad release rolls back to the previous version
-within minutes.
+There are two: local and production. There is no staging, so every change is tested on a
+developer's machine before it is merged: the real API and worker, local PostgreSQL and Redis,
+sample data and Razorpay test keys. Never test on production once it has customers. A bad release
+rolls back to the previous version within minutes.
 
 ## Definition of done
 
@@ -201,7 +201,7 @@ A module is done when:
 
 - [ ] the checks pass,
 - [ ] the reviewer has approved it,
-- [ ] the third developer has tested it on staging,
+- [ ] the third developer has tested it locally,
 - [ ] no sample data is left in its screens,
 - [ ] its steps are ticked in [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md) and
       [docs/STATUS.md](docs/STATUS.md) is up to date.

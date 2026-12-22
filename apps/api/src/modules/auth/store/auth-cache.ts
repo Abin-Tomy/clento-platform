@@ -39,6 +39,8 @@ export abstract class AuthCache {
   abstract check(rules: RateRule[]): Promise<RateResult>;
   abstract getJson<T>(key: string): Promise<T | undefined>;
   abstract setJson(key: string, value: unknown, ttlSeconds: number): Promise<void>;
+  /** Like setJson, but leaves a key that is already there (also one holding null) as it is. */
+  abstract setJsonIfAbsent(key: string, value: unknown, ttlSeconds: number): Promise<void>;
   /** Deletes the keys; true when the first existed (so one of two racing callers wins). */
   abstract delete(...keys: string[]): Promise<boolean>;
 }
@@ -89,6 +91,12 @@ export class RedisAuthCache extends AuthCache {
 
   async setJson(key: string, value: unknown, ttlSeconds: number): Promise<void> {
     await this.call(() => this.redis.client.set(key, JSON.stringify(value), 'EX', ttlSeconds));
+  }
+
+  async setJsonIfAbsent(key: string, value: unknown, ttlSeconds: number): Promise<void> {
+    await this.call(() =>
+      this.redis.client.set(key, JSON.stringify(value), 'EX', ttlSeconds, 'NX'),
+    );
   }
 
   async delete(...keys: string[]): Promise<boolean> {

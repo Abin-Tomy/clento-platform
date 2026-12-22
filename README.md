@@ -19,7 +19,7 @@ repository.
 | [`apps/staff`](apps/staff/README.md)           | Staff (partner) app, React Native with Expo, Android and iOS | README only. Phase 2, app starters   |
 | [`packages/shared`](packages/shared/README.md) | Money and IST date helpers shared by every app               | Started: money and IST date helpers  |
 | `packages/api-client`                          | Typed API client generated from the API's OpenAPI file       | Not started. Phase 1, project setup  |
-| `infra/terraform`                              | Terraform for staging, production and the recovery copy      | Not started. Phase 1, project setup  |
+| `infra/terraform`                              | Terraform for production and the recovery copy               | Not started. Phase 3B, production    |
 
 Paths for parts that are not started are agreed in
 [decision 0002](docs/decisions/0002-repository-layout.md) and created during project setup.
@@ -44,7 +44,7 @@ The dashboard runs on mock data. It needs no backend, database or secrets. See
 
 | Command                  | What it does                                                          |
 | ------------------------ | --------------------------------------------------------------------- |
-| `npm run dev`            | Start the dashboard in development mode                               |
+| `npm run dev`            | Build the shared packages, then start the dashboard                   |
 | `npm run dev:api`        | Start the API (port 3001) and the worker, rebuilt on save             |
 | `npm run build`          | Build the shared packages, then the API, then the dashboard           |
 | `npm run build:packages` | Build only the shared packages (`packages/*` to `dist`)               |

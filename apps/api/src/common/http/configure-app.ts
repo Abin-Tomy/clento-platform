@@ -1,9 +1,12 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import helmet from 'helmet';
+import { APP_CONFIG } from '../config/config.module.js';
+import type { AppConfig } from '../config/config.js';
 import { AllExceptionsFilter } from '../errors/all-exceptions.filter.js';
 import { createValidationPipe } from '../errors/validation.js';
 import type { NextFunction, Request, Response } from 'express';
 import { bigintJsonReplacer } from './bigint-json.js';
+import { clientAddressMiddleware } from './client-address.js';
 import { requestIdMiddleware } from './request-id.js';
 
 /**
@@ -11,11 +14,15 @@ import { requestIdMiddleware } from './request-id.js';
  * this, so the tests exercise exactly what production runs.
  */
 export function configureApp(app: NestExpressApplication): void {
+  const config = app.get<AppConfig>(APP_CONFIG);
+
   // First middleware: every request, even one with a malformed body, gets an id.
   app.use(requestIdMiddleware);
 
-  // Behind the AWS load balancer: take the client address from X-Forwarded-For (one hop).
-  app.set('trust proxy', 1);
+  // Behind the AWS load balancer (and CloudFront): take the client address from X-Forwarded-For,
+  // skipping the proxies we run ourselves.
+  app.set('trust proxy', config.trustedProxyHops);
+  app.use(clientAddressMiddleware(config.dashboardProxySecret));
   app.disable('x-powered-by');
 
   // Security headers (nosniff, HSTS, no framing, no referrer). The API serves only JSON, so

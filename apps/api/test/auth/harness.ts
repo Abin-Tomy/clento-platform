@@ -4,6 +4,7 @@ import { Logger } from 'nestjs-pino';
 import request from 'supertest';
 import { expect } from 'vitest';
 import { AppModule } from '../../src/app.module.js';
+import { APP_CONFIG } from '../../src/common/config/config.module.js';
 import { configureApp } from '../../src/common/http/configure-app.js';
 import { CacheRedis, QueueRedis } from '../../src/common/redis/redis.module.js';
 import { Clock } from '../../src/modules/auth/clock.js';
@@ -11,14 +12,18 @@ import { hashPassword } from '../../src/modules/auth/crypto/password.js';
 import { normalizeIndianMobile } from '../../src/modules/auth/crypto/phone.js';
 import { SecretBox } from '../../src/modules/auth/crypto/secret-box.js';
 import { newTotpSecret, totpCode } from '../../src/modules/auth/crypto/totp.js';
+import { EmailLinks } from '../../src/modules/auth/email-links.js';
+import { InviteEmailHandler } from '../../src/modules/auth/invite-email.handler.js';
+import { ResetEmailHandler } from '../../src/modules/auth/reset-email.handler.js';
 import {
-  EmailSender,
-  type FakeEmailSender,
+  FakeEmailSender,
   type FakeSmsSender,
   SmsSender,
 } from '../../src/modules/auth/senders/senders.js';
 import { AuthCache } from '../../src/modules/auth/store/auth-cache.js';
 import { AuthStore, type User, type UserRole } from '../../src/modules/auth/store/auth.repo.js';
+import { OUTBOX_EVENTS } from '../../src/outbox/outbox.catalogue.js';
+import type { OutboxEvent } from '../../src/outbox/outbox.handler.js';
 import { PrismaService } from '../../src/prisma/prisma.service.js';
 import { fakeDependencies, useTestEnv } from '../env.js';
 import { FakeClock } from '../fakes/fake-clock.js';
@@ -62,7 +67,23 @@ export async function createAuthApp() {
   await app.init();
 
   const sms = app.get<FakeSmsSender>(SmsSender);
-  const email = app.get<FakeEmailSender>(EmailSender);
+  // The worker's part: the real handlers, run by hand on the events the requests saved.
+  const email = new FakeEmailSender(app.get(APP_CONFIG));
+  const parts = [store, app.get(EmailLinks), email, clock] as const;
+  const handlers = [new InviteEmailHandler(...parts), new ResetEmailHandler(...parts)];
+  const work = async (event: OutboxEvent) => {
+    const names = OUTBOX_EVENTS[event.type] ?? [];
+    for (const handler of handlers) if (names.includes(handler.name)) await handler.handle(event);
+  };
+  /** Does the outbox work waiting so far, and returns its events. */
+  const runOutbox = async () => {
+    const events = store.repo.t.events.splice(0);
+    for (const event of events) await work(event);
+    return events;
+  };
+  /** The token in the newest email. */
+  const lastLinkToken = () =>
+    decodeURIComponent(/token=([^\s]+)/.exec(email.sent.at(-1)?.text ?? '')?.[1] ?? '');
   const box = app.get(SecretBox);
   const http = () => request(app.getHttpServer());
   const hyderabad = store.repo.t.cities[0]!;
@@ -153,6 +174,9 @@ export async function createAuthApp() {
     cache,
     sms,
     email,
+    work,
+    runOutbox,
+    lastLinkToken,
     box,
     hyderabad,
     lastCode,

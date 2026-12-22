@@ -5,7 +5,7 @@ import type { AccountData, CurrentUser } from '@/types/account';
 import { api, authed, call } from './api/client';
 import { apiBaseUrl } from './api/session';
 import { getCities } from './team';
-import { PERMISSION_AREAS, ROLE_LABELS } from './teamRules';
+import { PERMISSION_AREAS, ROLE_LABELS, managesOwners } from './teamRules';
 
 /*
  * The signed-in admin, their cities and permissions, for the shell (rail profile, topbar avatar,
@@ -22,6 +22,7 @@ export const getAccount = cache(async (): Promise<AccountData> => {
       cities: all,
       cityId: live.id,
       permissions: [...PERMISSION_AREAS],
+      managesOwners: true,
     };
   }
 
@@ -33,6 +34,7 @@ export const getAccount = cache(async (): Promise<AccountData> => {
     cities,
     cityId: start?.id ?? 'all',
     permissions: me.permissions,
+    managesOwners: managesOwners(me.role),
   };
 });
 

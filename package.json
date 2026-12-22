@@ -10,7 +10,7 @@
     "npm": ">=11 <12"
   },
   "scripts": {
-    "dev": "npm run dev -w dashboard",
+    "dev": "npm run build:packages && npm run dev -w dashboard",
     "dev:api": "npm run dev -w api",
     "build": "npm run build:packages && npm run build -w api && npm run build -w dashboard",
     "build:packages": "npm run build -w @clento/shared && npm run build -w @clento/api-client",

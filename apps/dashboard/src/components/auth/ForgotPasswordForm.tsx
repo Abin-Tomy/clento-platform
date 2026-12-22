@@ -53,7 +53,9 @@ export function ForgotPasswordForm() {
     );
 
   return (
-    <form noValidate onSubmit={onSubmit} aria-label="Reset your password">
+    // post: sent before the page is interactive, the browser submits the form itself, and a GET
+    // would put the email in the address, the history and the server logs.
+    <form method="post" noValidate onSubmit={onSubmit} aria-label="Reset your password">
       {formError && <FormNotice>{formError}</FormNotice>}
       <Field label="Email" tone="dark" error={error}>
         {(p) => (

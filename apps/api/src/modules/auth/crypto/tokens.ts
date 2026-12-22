@@ -24,6 +24,16 @@ export class TokenHasher {
     return createHmac('sha256', this.key).update(`${purpose}\n${value}`).digest('base64url');
   }
 
+  /**
+   * The token of an emailed link, worked out from the link's random id (email-links.ts). Only
+   * someone with the key can do that. Its label differs from every purpose's, so the token never
+   * equals a stored hash.
+   */
+  linkToken(purpose: 'invite' | 'reset', linkId: string): string {
+    const token = createHmac('sha256', this.key).update(`${purpose}-link\n${linkId}`);
+    return `${PREFIX[purpose]}${token.digest('base64url')}`;
+  }
+
   /** Constant-time check of a value against a stored hash. */
   matches(purpose: TokenPurpose, value: string, storedHash: string): boolean {
     return safeEqual(this.hash(purpose, value), storedHash);

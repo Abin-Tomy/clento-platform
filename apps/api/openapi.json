@@ -1392,6 +1392,16 @@
               }
             }
           },
+          "429": {
+            "description": "SIGN_IN_LOCKED: too many wrong passwords; see Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
           "500": {
             "description": "INTERNAL_ERROR: Something went wrong on our side. Please try again, and quote the request id if you contact support.",
             "content": {
@@ -1531,7 +1541,7 @@
             }
           },
           "403": {
-            "description": "FORBIDDEN: needs the settings permission.",
+            "description": "FORBIDDEN: needs the settings permission. OWNER_ONLY: only an Owner or the Super admin may do this to an Owner.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1591,7 +1601,7 @@
             "description": ""
           },
           "403": {
-            "description": "FORBIDDEN: needs the settings permission.",
+            "description": "FORBIDDEN: needs the settings permission. OWNER_ONLY: only an Owner or the Super admin may do this to an Owner.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1651,7 +1661,7 @@
             "description": ""
           },
           "403": {
-            "description": "FORBIDDEN: needs the settings permission.",
+            "description": "FORBIDDEN: needs the settings permission. OWNER_ONLY: only an Owner or the Super admin may do this to an Owner.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1738,7 +1748,7 @@
             }
           },
           "403": {
-            "description": "FORBIDDEN: needs the settings permission.",
+            "description": "FORBIDDEN: needs the settings permission. OWNER_ONLY: only an Owner or the Super admin may do this to an Owner.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1808,7 +1818,7 @@
             "description": ""
           },
           "403": {
-            "description": "FORBIDDEN: needs the settings permission.",
+            "description": "FORBIDDEN: needs the settings permission. OWNER_ONLY: only an Owner or the Super admin may do this to an Owner.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1878,7 +1888,7 @@
             "description": ""
           },
           "403": {
-            "description": "FORBIDDEN: needs the settings permission.",
+            "description": "FORBIDDEN: needs the settings permission. OWNER_ONLY: only an Owner or the Super admin may do this to an Owner.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2000,7 +2010,7 @@
             }
           },
           "403": {
-            "description": "FORBIDDEN: needs the settings permission.",
+            "description": "FORBIDDEN: only for the Super admin and Owners.",
             "content": {
               "application/json": {
                 "schema": {

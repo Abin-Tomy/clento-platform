@@ -8,7 +8,7 @@ import { pickRequestId } from '../http/request-id.js';
 /** `/v1/admin/auth/invites/inv_abc/accept` -> `/v1/admin/auth/invites/[removed]/accept`. */
 export function hideTokens(url: string | undefined): string | undefined {
   return url
-    ?.replace(/(\/auth\/invites\/)[^/?#]+/, '$1[removed]')
+    ?.replace(/(\/auth\/invites\/)[^/?#]+/i, '$1[removed]')
     .replace(/([?&]token=)[^&#]*/g, '$1[removed]');
 }
 

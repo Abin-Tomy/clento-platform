@@ -17,7 +17,7 @@ guide; they are to be agreed by the team and recorded in [decisions/](decisions/
   booking, and workers send it on afterwards.
 - **Data stays in India.** Mumbai (ap-south-1) is the primary region and Hyderabad (ap-south-2)
   is the recovery region.
-- **Everything is rebuilt from code.** Terraform describes the environments, so staging,
+- **Everything is rebuilt from code.** Terraform describes the environments, so
   production and the recovery copy are built the same way.
 
 ## System overview
@@ -69,7 +69,7 @@ clento-platform/
 ├── packages/
 │   ├── shared/          @clento/shared: money and time helpers, constants         (started)
 │   └── api-client/      @clento/api-client: generated from the OpenAPI file       (started)
-├── infra/terraform/     bootstrap, modules, envs: staging, production, recovery   (planned)
+├── infra/terraform/     bootstrap, modules, envs: production, recovery            (planned)
 ├── tsconfig.base.json   Strict settings every workspace extends                   (exists)
 ├── docs/                Project documents
 ├── CLAUDE.md            Rules for AI coding agents
@@ -300,6 +300,10 @@ These apply to every module and every app.
 If the queue or a provider is down, events stay in the outbox and are retried. A slow SMS or push
 provider never blocks checkout.
 
+Two tables hold it: `outbox_events` (what happened) and `outbox_deliveries` (one row per event and
+handler: pending, queued, done or failed). How to add an event:
+[apps/api/README.md](../apps/api/README.md#outbox).
+
 Surviving a wipe of the queue Redis:
 
 - The relay checks the outbox for new rows every second, claiming a batch each time and
@@ -319,7 +323,7 @@ Surviving a wipe of the queue Redis:
 - Queues and cache run on separate Redis instances from launch. The queue Redis never evicts
   data (`noeviction`). If cost rules out a second instance, every cache key gets an expiry and a
   memory alert is set.
-- Done when: wiping the queue Redis on staging loses no invoice, notification or reminder.
+- Done when: wiping the local queue Redis loses no invoice, notification or reminder.
 
 Amazon SNS and SQS are added in a later stage, when a second system (for example analytics)
 needs the same events. Until then events run through Redis job queues.
@@ -395,31 +399,30 @@ the dashboard through `packages/*`, and the apps call the API through the genera
 
 ## Environments and release path
 
-| Environment | Used for                 | Data                                              | Payments           |
-| ----------- | ------------------------ | ------------------------------------------------- | ------------------ |
-| Local       | Each developer's machine | `compose.yaml` (`npm run db:up`), sample data     | Razorpay test keys |
-| Staging     | Testing every change     | Own database, Redis and file storage, sample data | Razorpay test keys |
-| Production  | Real customers           | Real data in Mumbai, copies in Hyderabad          | Razorpay live keys |
+| Environment | Used for                 | Data                                          | Payments           |
+| ----------- | ------------------------ | --------------------------------------------- | ------------------ |
+| Local       | Each developer's machine | `compose.yaml` (`npm run db:up`), sample data | Razorpay test keys |
+| Production  | Real customers           | Real data in Mumbai, copies in Hyderabad      | Razorpay live keys |
 
 How a change reaches production:
 
 1. A developer works on their own branch and opens a pull request to `master`.
 2. Automatic checks run on the pull request. One review is needed.
-3. After merge, the change is built into an image and goes to staging first.
-4. A developer who did not build it tests it on staging with sample data.
-5. Production is updated only after staging passes.
-6. A bad release rolls back to the previous image within minutes.
+3. A developer who did not build it tests it on their own machine with sample data. There is no
+   staging environment.
+4. After merge, the change is built into an image, and production is updated from it.
+5. A bad release rolls back to the previous image within minutes.
 
 ## Infrastructure stages
 
 The infrastructure grows in three stages, so we run only what the current load needs. These
 stages are separate from the seven build phases.
 
-| Stage                | What is in place                                                                                                                                                                                                          | If Mumbai is lost                                                                          |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| A. First release     | Two copies of the API, workers and admin web in two zones; RDS Multi-AZ; Redis replica; S3 versioning; 35-day backups; backup copies in Hyderabad and in a locked separate AWS account; staging; Terraform for everything | Rebuild in Hyderabad from code and backups in 4 to 8 hours, up to 24 hours of data at risk |
-| B. Heavier reporting | A separate database copy for reports, a live database replica in Hyderabad and a ready standby of the app                                                                                                                 | Back in about 60 minutes with at most 5 minutes of data lost                               |
-| C. Expansion         | Amazon SNS and SQS, so several systems can receive the same events                                                                                                                                                        | Same as stage B                                                                            |
+| Stage                | What is in place                                                                                                                                                                                                 | If Mumbai is lost                                                                          |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| A. First release     | Two copies of the API, workers and admin web in two zones; RDS Multi-AZ; Redis replica; S3 versioning; 35-day backups; backup copies in Hyderabad and in a locked separate AWS account; Terraform for everything | Rebuild in Hyderabad from code and backups in 4 to 8 hours, up to 24 hours of data at risk |
+| B. Heavier reporting | A separate database copy for reports, a live database replica in Hyderabad and a ready standby of the app                                                                                                        | Back in about 60 minutes with at most 5 minutes of data lost                               |
+| C. Expansion         | Amazon SNS and SQS, so several systems can receive the same events                                                                                                                                               | Same as stage B                                                                            |
 
 ## Failure handling
 

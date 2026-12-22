@@ -76,7 +76,9 @@ export function ResetPasswordForm({ token }: { token: string }) {
     );
 
   return (
-    <form noValidate onSubmit={onSubmit} aria-label="Choose a new password">
+    // post: sent before the page is interactive, the browser submits the form itself, and a GET
+    // would put the password in the address, the history and the server logs.
+    <form method="post" noValidate onSubmit={onSubmit} aria-label="Choose a new password">
       {formError && <FormNotice>{formError}</FormNotice>}
       <Field
         label="New password"

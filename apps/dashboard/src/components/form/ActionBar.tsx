@@ -20,6 +20,7 @@ export function ActionBar({ open, message, children, className }: ActionBarProps
   return (
     <div
       role="region"
+      data-action-bar // Toasts move up while it is open (Toast.tsx).
       aria-label="Form actions"
       className={cn(
         'sticky bottom-4 z-10 mt-[23px] flex items-center justify-between gap-4 rounded-full bg-ink py-2 pr-2 pl-6 text-white',

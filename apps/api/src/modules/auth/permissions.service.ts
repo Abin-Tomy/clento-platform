@@ -21,6 +21,12 @@ const MATRIX_KEY = 'auth:permissions:v1';
 const accessKey = (userId: string) => `auth:city-access:v1:${userId}`;
 /** Cached entries are also cleared on every change; the expiry is a backstop. */
 const TTL_SECONDS = 300;
+/**
+ * After a change the entry is not just deleted: a request that read the old value before the
+ * change was saved could still write it back, and it would stay for TTL_SECONDS. The key holds
+ * null this long instead. Null counts as "not cached", and requests only fill an absent key.
+ */
+const HOLD_SECONDS = 10;
 
 /**
  * Role permissions and city access, read on every admin request (so a change applies at once:
@@ -91,7 +97,7 @@ export class PermissionsService {
 
   private async fromCache<T>(key: string): Promise<T | undefined> {
     try {
-      return await this.cache.getJson<T>(key);
+      return (await this.cache.getJson<T | null>(key)) ?? undefined;
     } catch (err) {
       if (!(err instanceof CacheUnavailable)) throw err;
       return undefined;
@@ -100,7 +106,7 @@ export class PermissionsService {
 
   private async toCache(key: string, value: unknown): Promise<void> {
     try {
-      await this.cache.setJson(key, value, TTL_SECONDS);
+      await this.cache.setJsonIfAbsent(key, value, TTL_SECONDS);
     } catch (err) {
       if (!(err instanceof CacheUnavailable)) throw err;
     }
@@ -108,7 +114,7 @@ export class PermissionsService {
 
   private async forget(key: string): Promise<void> {
     try {
-      await this.cache.delete(key);
+      await this.cache.setJson(key, null, HOLD_SECONDS);
     } catch (err) {
       if (!(err instanceof CacheUnavailable)) throw err;
       // The entry expires within TTL_SECONDS anyway; say so, since a change is late until then.

@@ -95,6 +95,12 @@ export const AuthErrors = {
       'SUPER_ADMIN_LOCKED',
       'The Super admin cannot be changed here.',
     ),
+  ownerOnly: () =>
+    new ApiError(
+      HttpStatus.FORBIDDEN,
+      'OWNER_ONLY',
+      'Only an Owner can invite or change an Owner.',
+    ),
   lastOwner: () =>
     new ApiError(HttpStatus.CONFLICT, 'LAST_OWNER', 'The team must keep at least one Owner.'),
   cannotArchiveSelf: () =>

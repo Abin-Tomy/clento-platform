@@ -19,8 +19,13 @@ Other commands from the root: `npm run build`, `npm run lint`, `npm run format`.
 
 To run API mode locally: `npm run db:up`, `npm run db:seed -w api` (once: the Super admin from
 `apps/api/.env`), `npm run dev:api`, then `npm run dev` with `CLENTO_API_URL` set. The first
-sign-in sets up an authenticator app. Invite and reset emails are written to the API log (the
-fake sender), with their links.
+sign-in sets up an authenticator app. Invite and reset emails are written to the
+`npm run dev:api` log by the worker (the fake sender), with their links.
+
+Set `DASHBOARD_PROXY_SECRET` to the same value in `apps/dashboard/.env.local` and `apps/api/.env`, so
+the API counts sign-in attempts for each person's address, not the dashboard server's
+(`src/lib/data/api/clientAddress.ts`). It is optional locally and required on staging and
+production.
 
 How it fits together:
 

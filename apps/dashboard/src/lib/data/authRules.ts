@@ -46,10 +46,21 @@ export function recoveryCodeError(code: string): string | undefined {
 
 /**
  * Where to go after signing in: a path on this dashboard from ?next=, never another site
- * ("//evil.com" and "/\evil.com" are other sites to a browser).
+ * ("//evil.com", "/\evil.com" and "/<tab>/evil.com" are other sites to a browser). Read the way a
+ * browser reads it, and rebuilt from the result, so what is checked is what is opened.
  */
 export function safeNextPath(raw: unknown): string {
-  if (typeof raw !== 'string' || !raw.startsWith('/') || raw.startsWith('//')) return '/overview';
-  if (raw.includes('\\') || raw.startsWith('/login')) return '/overview';
-  return raw;
+  const fallback = '/overview';
+  if (typeof raw !== 'string' || !raw.startsWith('/')) return fallback;
+  const base = 'https://dashboard.invalid';
+  let url: URL;
+  try {
+    url = new URL(raw, base);
+  } catch {
+    return fallback;
+  }
+  const path = `${url.pathname}${url.search}${url.hash}`;
+  // "/.//evil.com" stays on this origin but its normalized path starts with "//".
+  if (url.origin !== base || path.startsWith('//') || path.startsWith('/login')) return fallback;
+  return path;
 }

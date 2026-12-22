@@ -13,6 +13,11 @@ import {
   UniqueViolation,
 } from '../../src/modules/auth/store/auth.repo.js';
 import { PrismaAuthStore } from '../../src/modules/auth/store/prisma-auth.repo.js';
+import { AuditService } from '../../src/modules/auth/audit.service.js';
+import type { InviteService } from '../../src/modules/auth/invite.service.js';
+import { PermissionsService } from '../../src/modules/auth/permissions.service.js';
+import type { SessionService } from '../../src/modules/auth/session.service.js';
+import { TeamService } from '../../src/modules/auth/team.service.js';
 import { PrismaService } from '../../src/prisma/prisma.service.js';
 import { FakeClock } from '../fakes/fake-clock.js';
 import { MemoryAuthCache } from '../fakes/memory-auth-cache.js';
@@ -118,7 +123,11 @@ describe.each([
     await expect(repo.createInvite({ ...invite, tokenHash: randomUUID() })).rejects.toBeInstanceOf(
       UniqueViolation,
     );
+    expect((await repo.updateInvite(first.id, { role: 'finance' }))?.role).toBe('finance');
     expect(await repo.cancelInvite(first.id, now)).toBe(true);
+    // No longer pending, so nothing changes and the caller hears so.
+    expect(await repo.updateInvite(first.id, { role: 'owner' })).toBeNull();
+    expect((await repo.findInvite(first.id))?.role).toBe('finance');
     expect(await repo.cancelInvite(first.id, now)).toBe(false);
     await repo.createInvite({ ...invite, tokenHash: randomUUID() });
   });
@@ -174,6 +183,34 @@ describe.each([
     expect(await repo.countRecentChallengeAttempts(user.id, later)).toBe(0);
     expect(await repo.consumeChallenge(challenge.id, now)).toBe(true);
     expect(await repo.consumeChallenge(challenge.id, now)).toBe(false);
+  });
+
+  it('voids every unused challenge and reset link of one user only', async () => {
+    const [user, other] = [
+      await repo.createUser({ role: 'owner', email: 'v1@clento.in' }),
+      await repo.createUser({ role: 'owner', email: 'v2@clento.in' }),
+    ];
+    const expiresAt = new Date(Date.now() + 86_400_000);
+    const start = async (userId: string) => {
+      const [challengeHash, resetHash] = [randomUUID(), randomUUID()];
+      await repo.createChallenge({
+        userId,
+        tokenHash: challengeHash,
+        purpose: 'totp',
+        remember: false,
+        expiresAt,
+      });
+      await repo.createReset(userId, resetHash, expiresAt);
+      return async () => [
+        (await repo.findChallengeByHash(challengeHash))?.usedAt ?? null,
+        (await repo.findResetByHash(resetHash))?.usedAt ?? null,
+      ];
+    };
+    const [mine, theirs] = [await start(user.id), await start(other.id)];
+    await repo.voidChallenges(user.id, now);
+    await repo.voidResets(user.id, now);
+    expect(await mine()).toEqual([now, now]);
+    expect(await theirs()).toEqual([null, null]);
   });
 
   it('saves everything in a transaction or nothing', async () => {
@@ -235,6 +272,46 @@ describe('races on PostgreSQL', () => {
     expect(await real.repo.lockActiveOwnerIds()).toHaveLength(1);
   });
 
+  it('keeps both a role change and a city change saved at the same moment', async () => {
+    const clock = new FakeClock();
+    const team = new TeamService(
+      real,
+      {} as InviteService, // Not used by update().
+      new PermissionsService(real, new MemoryAuthCache(clock)),
+      {} as SessionService,
+      new AuditService(real),
+      clock,
+    );
+    const boss = await real.repo.createUser({ role: 'owner', email: 'boss@clento.in' });
+    const actor = {
+      id: boss.id,
+      role: 'owner' as const,
+      group: 'admin' as const,
+      sessionId: randomUUID(),
+      permissions: [],
+      allCities: true,
+      cityIds: [],
+    };
+    const meta = { requestId: 'r', ip: '127.0.0.1', userAgent: null };
+    const hyderabad = (await real.repo.listCities())[0]!;
+    for (let i = 0; i < 5; i++) {
+      const member = await real.repo.createUser({
+        role: 'owner',
+        email: `m${i}@clento.in`,
+        allCities: true,
+      });
+      await Promise.all([
+        team.update(actor, member.id, { role: 'store' }, meta),
+        team.update(actor, member.id, { cityIds: [hyderabad.id] }, meta),
+      ]);
+      expect(await real.repo.findUser(member.id)).toMatchObject({
+        role: 'store',
+        allCities: false,
+      });
+      expect(await real.repo.getCityAccess(member.id)).toEqual([hyderabad.id]);
+    }
+  });
+
   it('never makes the last live city planned, even when two changes run at once', async () => {
     const second = await real.repo.createCity({
       code: 'bengaluru',
@@ -258,6 +335,36 @@ describe('races on PostgreSQL', () => {
     await real.repo.createCredential(user.id, 'hash');
     const results = await Promise.all([1, 2, 3].map(() => real.repo.advanceTotpStep(user.id, 500)));
     expect(results.filter(Boolean)).toHaveLength(1);
+  });
+});
+
+describe('authenticator attempts on PostgreSQL', () => {
+  it('stops at the limit when guesses on many challenges arrive at once (lockUser)', async () => {
+    const user = await real.repo.createUser({ role: 'owner', email: 'g@clento.in' });
+    const challenges = await Promise.all(
+      Array.from({ length: 6 }, () =>
+        real.repo.createChallenge({
+          userId: user.id,
+          tokenHash: randomUUID(),
+          purpose: 'totp',
+          remember: false,
+          expiresAt: new Date(Date.now() + 300_000),
+        }),
+      ),
+    );
+    const since = new Date(Date.now() - 900_000);
+    // What AdminSignInService.takeAttempt does.
+    const attempt = (id: string) =>
+      real.transaction(async (tx) => {
+        await tx.lockUser(user.id);
+        if ((await tx.countRecentChallengeAttempts(user.id, since)) >= 10) return false;
+        return tx.reserveChallengeAttempt(id, 5);
+      });
+    const results = await Promise.all(
+      challenges.flatMap((c) => [attempt(c.id), attempt(c.id), attempt(c.id)]),
+    );
+    expect(results.filter(Boolean)).toHaveLength(10);
+    expect(await real.repo.countRecentChallengeAttempts(user.id, since)).toBe(10);
   });
 });
 
@@ -302,6 +409,19 @@ describe('rate limits and codes in the cache Redis', () => {
       cache.delete(`${prefix}:code`),
     ]);
     expect(results.filter(Boolean)).toHaveLength(1);
+  });
+
+  it('fills an absent key only, and a key holding null is not absent', async () => {
+    const fake = new MemoryAuthCache(new FakeClock());
+    for (const c of [cache, fake]) {
+      const key = `${prefix}:absent:${c === cache ? 'redis' : 'fake'}`;
+      await c.setJsonIfAbsent(key, 'first', 60);
+      await c.setJsonIfAbsent(key, 'second', 60);
+      expect(await c.getJson(key)).toBe('first');
+      await c.setJson(key, null, 60);
+      await c.setJsonIfAbsent(key, 'third', 60);
+      expect(await c.getJson(key)).toBeNull();
+    }
   });
 
   it('fails fast with CacheUnavailable when Redis cannot be reached', async () => {

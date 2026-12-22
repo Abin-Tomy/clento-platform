@@ -1,5 +1,5 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import type { AdminCaller, AdminRole, AssignableRole } from '../../common/auth/auth.types.js';
+import type { AdminCaller, AdminRole, AssignableRole, Role } from '../../common/auth/auth.types.js';
 import { ApiError } from '../../common/errors/api-error.js';
 import type { RequestMeta } from '../../common/http/request-meta.js';
 import { AuditService } from './audit.service.js';
@@ -98,6 +98,7 @@ export class TeamService {
     input: { email: string; role: AssignableRole } & CityChoice,
     meta: RequestMeta,
   ): Promise<TeamMemberView> {
+    this.mayManage(actor, input.role);
     const email = input.email.trim().toLowerCase();
     const repo = this.store.repo;
     const cities = await this.checkCities(input, repo);
@@ -108,7 +109,7 @@ export class TeamService {
       throw AuthErrors.emailTaken();
     }
     const link = this.invites.newLink();
-    const invite = await this.store.transaction(async (tx) => {
+    const invite = await this.store.transaction(async (tx, db) => {
       let created: Invite;
       try {
         created = await tx.createInvite({
@@ -135,10 +136,13 @@ export class TeamService {
         },
         tx,
       );
+      await this.invites.requestEmail(db, {
+        inviteId: created.id,
+        linkId: link.linkId,
+        sentById: actor.id,
+      });
       return created;
     });
-    const inviter = await repo.findUser(actor.id);
-    await this.invites.sendEmail(email, link.url, inviter?.name ?? null);
     return this.inviteView(invite);
   }
 
@@ -148,9 +152,15 @@ export class TeamService {
     if (!invite || invite.acceptedAt !== null || invite.cancelledAt !== null) {
       throw AuthErrors.notFound('This invite');
     }
+    this.mayManage(actor, toApiRole(invite.role));
     const link = this.invites.newLink();
-    await this.store.transaction(async (tx) => {
-      await tx.updateInvite(id, { tokenHash: link.tokenHash, expiresAt: link.expiresAt });
+    await this.store.transaction(async (tx, db) => {
+      const sent = await tx.updateInvite(id, {
+        tokenHash: link.tokenHash,
+        expiresAt: link.expiresAt,
+      });
+      // Accepted or cancelled since it was read.
+      if (!sent) throw AuthErrors.notFound('This invite');
       await this.audit.write(
         {
           actor,
@@ -161,13 +171,18 @@ export class TeamService {
         },
         tx,
       );
+      await this.invites.requestEmail(db, {
+        inviteId: id,
+        linkId: link.linkId,
+        sentById: actor.id,
+      });
     });
-    const inviter = await repo.findUser(actor.id);
-    await this.invites.sendEmail(invite.email, link.url, inviter?.name ?? null);
   }
 
   async cancelInvite(actor: AdminCaller, id: string, meta: RequestMeta): Promise<void> {
     await this.store.transaction(async (tx) => {
+      const invite = await tx.findInvite(id);
+      if (invite) this.mayManage(actor, toApiRole(invite.role));
       if (!(await tx.cancelInvite(id, this.clock.now()))) throw AuthErrors.notFound('This invite');
       await this.audit.write(
         {
@@ -197,12 +212,13 @@ export class TeamService {
       member.role !== 'customer' &&
       member.role !== 'staff'
     ) {
-      return this.updateMember(actor, member, input, meta);
+      return this.updateMember(actor, member.id, input, meta);
     }
     const invite = await repo.findInvite(id);
     if (!invite || invite.acceptedAt !== null || invite.cancelledAt !== null) {
       throw AuthErrors.notFound('This team member');
     }
+    this.mayManage(actor, toApiRole(invite.role), input.role);
     const cities =
       input.allCities === undefined && input.cityIds === undefined
         ? { allCities: invite.allCities, cityIds: invite.cityIds }
@@ -215,6 +231,8 @@ export class TeamService {
         ...(input.role ? { role: toDbRole(input.role) } : {}),
         ...cities,
       });
+      // Accepted or cancelled since it was read: the change would reach nobody.
+      if (!next) throw AuthErrors.notFound('This team member');
       await this.audit.write(
         {
           actor,
@@ -235,10 +253,10 @@ export class TeamService {
   }
 
   async archive(actor: AdminCaller, id: string, meta: RequestMeta): Promise<void> {
-    const member = await this.activeMember(id);
-    if (member.id === actor.id) throw AuthErrors.cannotArchiveSelf();
-    if (member.role === 'superAdmin') throw AuthErrors.superAdminLocked();
+    if (id === actor.id) throw AuthErrors.cannotArchiveSelf();
     await this.store.transaction(async (tx) => {
+      const member = await this.lockMember(tx, id);
+      this.mayManage(actor, toApiRole(member.role));
       if (member.role === 'owner') await this.keepAnOwner(tx, member.id);
       await tx.updateUser(member.id, { archivedAt: this.clock.now() });
       await this.sessions.revokeAll(member.id, 'archived', tx);
@@ -253,12 +271,13 @@ export class TeamService {
         tx,
       );
     });
-    await this.permissions.forgetCityAccess(member.id);
+    await this.permissions.forgetCityAccess(id);
   }
 
   async resetTwoFactor(actor: AdminCaller, id: string, meta: RequestMeta): Promise<void> {
     const member = await this.activeMember(id);
     if (member.role === 'superAdmin') throw AuthErrors.superAdminLocked();
+    this.mayManage(actor, toApiRole(member.role));
     await this.store.transaction(async (tx) => {
       if (await tx.findCredential(member.id)) {
         await tx.updateCredential(member.id, {
@@ -268,6 +287,7 @@ export class TeamService {
         });
       }
       await tx.deleteRecoveryCodes(member.id);
+      await tx.voidChallenges(member.id, this.clock.now());
       await this.sessions.revokeAll(member.id, 'two-factor-reset', tx);
       await this.audit.write(
         {
@@ -284,27 +304,28 @@ export class TeamService {
 
   private async updateMember(
     actor: AdminCaller,
-    member: User,
+    id: string,
     input: { role?: AssignableRole } & CityChoice,
     meta: RequestMeta,
   ): Promise<TeamMemberView> {
-    if (member.role === 'superAdmin') throw AuthErrors.superAdminLocked();
-    const repo = this.store.repo;
-    const before = {
-      role: toApiRole(member.role),
-      allCities: member.allCities,
-      cityIds: member.allCities ? [] : await repo.getCityAccess(member.id),
-    };
     const citiesChanged = input.allCities !== undefined || input.cityIds !== undefined;
-    const cities = citiesChanged
-      ? await this.checkCities(
-          { allCities: input.allCities ?? false, cityIds: input.cityIds ?? [] },
-          repo,
-        )
-      : { allCities: before.allCities, cityIds: before.cityIds };
-    const role = input.role ?? (before.role as AssignableRole);
 
-    const updated = await this.store.transaction(async (tx) => {
+    const { updated, cities } = await this.store.transaction(async (tx) => {
+      // Read under the lock, so a change saved a moment ago is kept and not written over.
+      const member = await this.lockMember(tx, id);
+      this.mayManage(actor, toApiRole(member.role), input.role);
+      const before = {
+        role: toApiRole(member.role),
+        allCities: member.allCities,
+        cityIds: member.allCities ? [] : await tx.getCityAccess(member.id),
+      };
+      const cities = citiesChanged
+        ? await this.checkCities(
+            { allCities: input.allCities ?? false, cityIds: input.cityIds ?? [] },
+            tx,
+          )
+        : { allCities: before.allCities, cityIds: before.cityIds };
+      const role = input.role ?? (before.role as AssignableRole);
       if (member.role === 'owner' && role !== 'owner') await this.keepAnOwner(tx, member.id);
       const next = await tx.updateUser(member.id, {
         role: toDbRole(role),
@@ -322,15 +343,36 @@ export class TeamService {
         },
         tx,
       );
-      return next;
+      return { updated: next, cities };
     });
-    await this.permissions.forgetCityAccess(member.id);
-    const accepted = await repo.listInvitesAcceptedBy([member.id]);
+    await this.permissions.forgetCityAccess(id);
+    const accepted = await this.store.repo.listInvitesAcceptedBy([id]);
     return this.memberView(
       updated,
       cities.allCities ? [] : cities.cityIds,
       accepted[0]?.createdAt ?? null,
     );
+  }
+
+  /**
+   * Only the Super admin and Owners may touch an Owner or make one (route list, question 12).
+   * Otherwise any role given `settings` could make itself Owner.
+   */
+  private mayManage(actor: AdminCaller, ...roles: (Role | undefined)[]): void {
+    if (actor.role === 'super-admin' || actor.role === 'owner') return;
+    if (roles.includes('owner')) throw AuthErrors.ownerOnly();
+  }
+
+  /**
+   * Inside a transaction: the member as they are now, locked until it ends. The Owners are locked
+   * first, always in that order, so two changes at once wait for each other and never deadlock.
+   */
+  private async lockMember(tx: AuthRepo, id: string): Promise<User> {
+    await tx.lockActiveOwnerIds();
+    await tx.lockUser(id);
+    const member = await this.activeMember(id, tx);
+    if (member.role === 'superAdmin') throw AuthErrors.superAdminLocked();
+    return member;
   }
 
   /** Inside a transaction: refuses when `leavingId` is the last Owner, with the Owners locked. */
@@ -339,8 +381,8 @@ export class TeamService {
     if (owners.filter((id) => id !== leavingId).length === 0) throw AuthErrors.lastOwner();
   }
 
-  private async activeMember(id: string): Promise<User> {
-    const user = await this.store.repo.findUser(id);
+  private async activeMember(id: string, repo: AuthRepo = this.store.repo): Promise<User> {
+    const user = await repo.findUser(id);
     if (!user || user.archivedAt !== null || user.role === 'customer' || user.role === 'staff') {
       throw AuthErrors.notFound('This team member');
     }

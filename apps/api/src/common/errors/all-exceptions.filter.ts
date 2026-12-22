@@ -1,6 +1,7 @@
 import { type ArgumentsHost, Catch, type ExceptionFilter, Logger } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { ensureRequestId } from '../http/request-id.js';
+import { hideTokens } from '../logging/logging.module.js';
 import { ApiError } from './api-error.js';
 import { toErrorResponse } from './to-error-response.js';
 
@@ -21,24 +22,23 @@ export class AllExceptionsFilter implements ExceptionFilter {
     const res = http.getResponse<Response>();
     const requestId = ensureRequestId(req, res);
     const { status, body, isServerError } = toErrorResponse(exception, requestId);
+    // Invite tokens travel in the path: keep them out of these lines too.
+    const url = hideTokens(req.originalUrl);
 
     if (isServerError && exception instanceof ApiError) {
       // A deliberate 5xx (for example NOT_READY): expected, so no stack trace.
       this.logger.warn(
-        { code: exception.code, status, method: req.method, url: req.originalUrl },
+        { code: exception.code, status, method: req.method, url },
         exception.message,
       );
     } else if (isServerError) {
       // A bug or an outage: the full error goes to the logs (and later Sentry), never to the caller.
-      this.logger.error(
-        { err: exception, status, method: req.method, url: req.originalUrl },
-        'Request failed',
-      );
+      this.logger.error({ err: exception, status, method: req.method, url }, 'Request failed');
     } else if ((req as { log?: unknown }).log === undefined) {
       // Refused before the request logger (pino-http, which sets req.log) saw it, for example
       // malformed JSON, which fails in the body parser. Log it here so no request goes unrecorded.
       this.logger.warn(
-        { requestId, code: body.error.code, status, method: req.method, url: req.originalUrl },
+        { requestId, code: body.error.code, status, method: req.method, url },
         'Request refused',
       );
     }

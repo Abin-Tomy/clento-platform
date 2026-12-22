@@ -5,7 +5,10 @@ import type { Request } from 'express';
 export interface RequestMeta {
   /** Equal to the X-Request-Id header. */
   requestId: string;
-  /** The client address; behind the load balancer, from X-Forwarded-For (trust proxy 1). */
+  /**
+   * The person's address: what the dashboard vouched for (client-address.ts), otherwise the
+   * caller's, from X-Forwarded-For behind TRUSTED_PROXY_HOPS proxies.
+   */
   ip: string;
   userAgent: string | null;
 }
@@ -14,7 +17,7 @@ export function requestMetaOf(req: Request): RequestMeta {
   const userAgent = req.headers['user-agent'];
   return {
     requestId: typeof req.id === 'string' ? req.id : '',
-    ip: req.ip ?? req.socket.remoteAddress ?? 'unknown',
+    ip: req.clientAddress ?? req.ip ?? req.socket.remoteAddress ?? 'unknown',
     userAgent: typeof userAgent === 'string' ? userAgent.slice(0, 300) : null,
   };
 }

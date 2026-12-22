@@ -4,6 +4,7 @@ import { HealthModule } from './common/health/health.module.js';
 import { LoggingModule } from './common/logging/logging.module.js';
 import { CacheRedisModule, QueueRedisModule } from './common/redis/redis.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
+import { OutboxModule } from './outbox/outbox.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 
 /**
@@ -17,6 +18,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
     PrismaModule,
     CacheRedisModule,
     QueueRedisModule,
+    OutboxModule,
     HealthModule,
     // Business modules. AuthModule first: it registers the global AuthGuard.
     AuthModule,

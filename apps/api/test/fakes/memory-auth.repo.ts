@@ -26,6 +26,8 @@ import {
   type User,
   type UserRole,
 } from '../../src/modules/auth/store/auth.repo.js';
+import type { Prisma } from '../../src/generated/prisma/client.js';
+import type { OutboxEvent } from '../../src/outbox/outbox.handler.js';
 import type { FakeClock } from './fake-clock.js';
 
 /*
@@ -46,6 +48,8 @@ interface Tables {
   invites: Invite[];
   resets: PasswordReset[];
   audit: AuditLog[];
+  /** Outbox events, oldest first, until the test sends them. */
+  events: OutboxEvent[];
 }
 
 const ADMIN_ROLES: UserRole[] = ['superAdmin', 'owner', 'operations', 'store', 'finance'];
@@ -136,6 +140,7 @@ export class MemoryAuthRepo implements AuthRepo {
       invites: [],
       resets: [],
       audit: [],
+      events: [],
     };
   }
 
@@ -258,6 +263,10 @@ export class MemoryAuthRepo implements AuthRepo {
     return Promise.resolve(
       this.t.users.filter((u) => u.role === 'owner' && u.archivedAt === null).map((u) => u.id),
     );
+  }
+
+  lockUser() {
+    return Promise.resolve();
   }
 
   // Admin sign-in data
@@ -465,6 +474,13 @@ export class MemoryAuthRepo implements AuthRepo {
     return Promise.resolve(true);
   }
 
+  voidChallenges(userId: string, now: Date) {
+    for (const challenge of this.t.challenges) {
+      if (challenge.userId === userId && challenge.usedAt === null) challenge.usedAt = now;
+    }
+    return Promise.resolve();
+  }
+
   // Invites
 
   createInvite(data: CreateInviteData) {
@@ -520,8 +536,10 @@ export class MemoryAuthRepo implements AuthRepo {
   }
 
   updateInvite(id: string, data: UpdateInviteData) {
-    const invite = this.t.invites.find((i) => i.id === id);
-    if (!invite) throw new Error('No invite');
+    const invite = this.t.invites.find(
+      (i) => i.id === id && i.acceptedAt === null && i.cancelledAt === null,
+    );
+    if (!invite) return Promise.resolve(null);
     Object.assign(invite, data, { updatedAt: this.clock.now() });
     return Promise.resolve({ ...invite });
   }
@@ -561,6 +579,13 @@ export class MemoryAuthRepo implements AuthRepo {
     if (!reset) return Promise.resolve(false);
     reset.usedAt = now;
     return Promise.resolve(true);
+  }
+
+  voidResets(userId: string, now: Date) {
+    for (const reset of this.t.resets) {
+      if (reset.userId === userId && reset.usedAt === null) reset.usedAt = now;
+    }
+    return Promise.resolve();
   }
 
   // Audit log
@@ -631,10 +656,22 @@ export class MemoryAuthStore extends AuthStore {
     this.repo = rejectInsteadOfThrow(new MemoryAuthRepo(clock));
   }
 
-  async transaction<T>(fn: (tx: AuthRepo) => Promise<T>): Promise<T> {
+  /** All that OutboxService.add() uses of a Prisma transaction. */
+  private readonly db = {
+    outboxEvent: {
+      create: ({ data }: { data: Pick<OutboxEvent, 'type' | 'payload'> }) => {
+        const { type, payload } = data;
+        const event = { id: randomUUID(), type, payload, createdAt: new Date() };
+        this.repo.t.events.push(event);
+        return Promise.resolve({ id: event.id });
+      },
+    },
+  } as unknown as Prisma.TransactionClient;
+
+  async transaction<T>(fn: (tx: AuthRepo, db: Prisma.TransactionClient) => Promise<T>): Promise<T> {
     const before = structuredClone(this.repo.t);
     try {
-      return await fn(this.repo);
+      return await fn(this.repo, this.db);
     } catch (err) {
       this.repo.t = before;
       throw err;

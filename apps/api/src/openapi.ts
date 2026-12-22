@@ -26,7 +26,7 @@ Object.assign(process.env, {
   TOTP_ENCRYPTION_KEY: 'local-only-openapi-totp-key-000000000000',
 });
 
-// dist/openapi.js -> apps/api/openapi.json
+// build/openapi.js (or dist/openapi.js) -> apps/api/openapi.json
 const OUTPUT = fileURLToPath(new URL('../openapi.json', import.meta.url));
 
 async function exportOpenApi(check: boolean): Promise<void> {

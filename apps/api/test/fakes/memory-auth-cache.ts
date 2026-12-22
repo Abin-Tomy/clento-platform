@@ -42,6 +42,11 @@ export class MemoryAuthCache extends AuthCache {
     return Promise.resolve();
   }
 
+  async setJsonIfAbsent(key: string, value: unknown, ttlSeconds: number): Promise<void> {
+    this.assertUp();
+    if (this.live(key) === undefined) await this.setJson(key, value, ttlSeconds);
+  }
+
   delete(...keys: string[]): Promise<boolean> {
     this.assertUp();
     const existed = keys[0] !== undefined && this.live(keys[0]) !== undefined;

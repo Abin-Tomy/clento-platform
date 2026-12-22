@@ -3,6 +3,8 @@ import { ConfigModule } from './common/config/config.module.js';
 import { WorkerHeartbeat } from './common/health/worker-heartbeat.service.js';
 import { LoggingModule } from './common/logging/logging.module.js';
 import { QueueRedisModule } from './common/redis/redis.module.js';
+import { AuthWorkerModule } from './modules/auth/auth.worker.module.js';
+import { OutboxWorkerModule } from './outbox/outbox.worker.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 
 /**
@@ -16,7 +18,9 @@ import { PrismaModule } from './prisma/prisma.module.js';
     LoggingModule.forProcess('worker'),
     PrismaModule,
     QueueRedisModule,
-    // Worker sides go here, e.g. BookingsWorkerModule, and the outbox relay (project setup step 3).
+    OutboxWorkerModule,
+    // Every module's worker side.
+    AuthWorkerModule,
   ],
   providers: [WorkerHeartbeat],
 })

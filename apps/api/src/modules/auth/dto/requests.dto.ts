@@ -29,6 +29,9 @@ import { ASSIGNABLE_ROLES, type AssignableRole } from '../../../common/auth/auth
 
 const CITY_STATUSES = ['live', 'planned'] as const;
 
+/** The field may be left out, but null is refused (@IsOptional() lets null through). */
+const MayBeLeftOut = () => ValidateIf((_object, value: unknown) => value !== undefined);
+
 // Sign-in: customer and staff apps
 
 @ApiSchema({ name: 'OtpSendRequest' })
@@ -65,7 +68,7 @@ export class RefreshDto {
 @ApiSchema({ name: 'CustomerMeUpdate' })
 export class UpdateCustomerMeDto {
   @ApiPropertyOptional({ example: 'Ravi Kumar' })
-  @IsOptional()
+  @MayBeLeftOut()
   @IsString()
   @MinLength(1)
   @MaxLength(100)
@@ -393,14 +396,14 @@ export class CreateCityDto {
 @ApiSchema({ name: 'CityUpdate' })
 export class UpdateCityDto {
   @ApiPropertyOptional({ example: 'Bengaluru' })
-  @IsOptional()
+  @MayBeLeftOut()
   @IsString()
   @MinLength(1)
   @MaxLength(60)
   name?: string;
 
   @ApiPropertyOptional({ enum: CITY_STATUSES })
-  @IsOptional()
+  @MayBeLeftOut()
   @IsIn(CITY_STATUSES)
   status?: 'live' | 'planned';
 }

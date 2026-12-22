@@ -1,0 +1,51 @@
+// The outbox (docs/decisions/0003, rule 4; docs/ARCHITECTURE.md, Events and the outbox). Written
+// through OutboxService in the transaction of the record it belongs to; the workers do the rest.
+
+enum OutboxStatus {
+  /// Saved, not on the queue yet.
+  pending
+  /// On the queue. Checked again at check_at until it is done.
+  queued
+  done
+  /// Gave up after OUTBOX_MAX_ROUNDS rounds: someone has to look.
+  failed
+
+  @@map("outbox_status")
+}
+
+/// Something that happened, such as an order being placed.
+model OutboxEvent {
+  id        String   @id @default(uuid()) @db.Uuid
+  /// `<module>.<what happened>`, from src/outbox/outbox.catalogue.ts.
+  type      String
+  /// Ids only: never a secret, a token or personal data.
+  payload   Json
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  deliveries OutboxDelivery[]
+
+  @@map("outbox_events")
+}
+
+/// One handler's work for one event, so each handler succeeds, fails and retries on its own.
+model OutboxDelivery {
+  id         String       @id @default(uuid()) @db.Uuid
+  eventId    String       @map("event_id") @db.Uuid
+  handler    String
+  status     OutboxStatus @default(pending)
+  /// How many times the queue used up all its attempts.
+  rounds     Int          @default(0)
+  checkAt    DateTime?    @map("check_at") @db.Timestamptz(3)
+  lastError  String?      @map("last_error")
+  finishedAt DateTime?    @map("finished_at") @db.Timestamptz(3)
+  createdAt  DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  event OutboxEvent @relation(fields: [eventId], references: [id])
+
+  @@unique([eventId, handler])
+  @@index([status, createdAt])
+  @@index([status, checkAt])
+  @@map("outbox_deliveries")
+}

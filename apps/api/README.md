@@ -33,8 +33,9 @@ npm run db:seed -w api                   # the Super admin from SEED_SUPER_ADMIN
 npm run dev:api                          # API on http://127.0.0.1:3001 and the worker, rebuilt on save
 ```
 
-Signing in locally (`SMS_SENDER=fake`, `EMAIL_SENDER=fake`): the API log shows each sign-in code
-and each invite or reset link. Admins: sign in with the seeded email and password, then set up
+Signing in locally (`SMS_SENDER=fake`, `EMAIL_SENDER=fake`): the log of
+`npm run dev:api` shows each sign-in code (from the API) and each invite or reset link (from the
+worker, so it has to run). Admins: sign in with the seeded email and password, then set up
 an authenticator app (Google Authenticator, Microsoft Authenticator, Authy) from the
 `otpauthUrl`. Staff: `npm run db:seed -w api -- --staff 9000012345` adds a test staff user.
 
@@ -48,13 +49,14 @@ as a one-off task). In one transaction it archives the current Super admin, ends
 creates the new one and writes both steps to the audit log; the new person sets up the
 authenticator at first sign-in. It refuses an email that an active team member or a pending
 invite already has (remove or cancel it in Settings first). To give the same person new sign-in
-details instead, use `--reset-password` and `--reset-two-factor`. Restart `npm run dev:api`
-after any seed: the seed rebuilds `dist`.
+details instead, use `--reset-password` and `--reset-two-factor`. `npm run dev:api` can keep
+running during any seed.
 
 Real invite and reset emails: set `EMAIL_SENDER=smtp` and the `SMTP_*` and `EMAIL_FROM` lines
 from `.env.example` (Gmail with an app password for now; Amazon SES's SMTP endpoint later), then
-restart the API. A failed send is logged (`Invite email not sent`) and the request still
-succeeds, so the Owner can resend from Settings.
+restart `npm run dev:api`. The worker sends them through the [outbox](#outbox), so the request
+succeeds even when the email provider is down, and a failed send is tried again. An email whose
+link stopped working meanwhile (resent, cancelled, used or expired) is not sent.
 
 `npm run dev:api` builds once, then runs `tsc --watch` and restarts each process when its output
 changes. To run only one of them: `npm run dev:main -w api` or `npm run dev:worker -w api`.
@@ -67,6 +69,7 @@ Both processes start even while PostgreSQL or Redis is down; connections open on
 | Script             | What it does                                                                                                                |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------- |
 | `build`            | Generate the Prisma client, then compile `src` to `dist`                                                                    |
+| `build:commands`   | Compile to `build`, for `openapi`, `openapi:check` and `db:seed`. Never `dist`: a running `dev` uses it                     |
 | `dev`              | Build, then watch and run the API and the worker together                                                                   |
 | `start`            | Run the built API (`dist/main.js`); `start:worker` runs the worker                                                          |
 | `lint`             | ESLint, with type-aware rules                                                                                               |
@@ -82,6 +85,33 @@ Both processes start even while PostgreSQL or Redis is down; connections open on
 | `db:check`         | Fail if the Prisma schema has a change with no migration (compares with the migrated database; for CI)                      |
 | `db:seed`          | The one Super admin; `--staff <phone>` (local), `--reset-two-factor`, `--reset-password`, `--replace-super-admin`           |
 | `time-travel`      | Local only: show or fast-forward expiry of codes, sessions, invites and resets ([manual test cases](postman/TEST_CASES.md)) |
+
+## Outbox
+
+For anything that must follow a saved record, such as an SMS, an email or an invoice
+([0003, rule 4](../../docs/decisions/0003-api-and-workers-layout.md)). The event is saved in the
+record's own transaction, and the worker does the rest, even after a crash or a wiped Redis.
+
+To add an event:
+
+1. List it with its handlers in `src/outbox/outbox.catalogue.ts`:
+   `'orders.placed': ['notify-customer']`.
+2. Write it where the record changes, in the same transaction:
+   `await this.outbox.add(tx, { type: 'orders.placed', payload: { orderId } })`. Put ids in the
+   payload, never secrets, tokens or personal data.
+3. Extend `OutboxHandler` (`src/outbox/outbox.handler.ts`) with that `name`, and list the class as a
+   provider in `<module>.worker.module.ts`. The worker does not start if the catalogue and the
+   handlers differ.
+
+`handle()` can run more than once for one event, so make it safe to repeat, and give every call to a
+provider a timeout. Throw to have it retried. The invite and reset emails are the example to copy
+(`src/modules/auth/invite-email.handler.ts`).
+
+What happens to a failure: 5 attempts within about 30 seconds make a round. The recheck starts the
+next round after a wait that doubles from 2 minutes to an hour. After 10 rounds (about 5 hours) the
+row in `outbox_deliveries` becomes `failed` and the log has a line with `alert: "outbox-failed"`.
+Once the cause is fixed, set the row's `status` back to `pending` and `rounds` to 0 to send it. The
+`OUTBOX_*` settings in `.env.example` change these numbers.
 
 ## Docker image
 
@@ -119,6 +149,7 @@ apps/api/
 │   │   ├── auth/                AuthGuard (deny by default), @Public, @RequirePermission, @CurrentUser
 │   │   ├── redis/               CacheRedis (API only) and QueueRedis (both)
 │   │   └── health/              /health, /health/ready, the worker heartbeat
+│   ├── outbox/                  Events: writing them (both sides), the relay and queue (worker)
 │   ├── prisma/                  PrismaService
 │   ├── generated/prisma/        Prisma client, generated on build (git-ignored, never edit)
 │   ├── seed.ts                  The seed command (`npm run db:seed`)

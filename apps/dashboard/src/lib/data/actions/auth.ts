@@ -150,8 +150,8 @@ export async function confirmAuthenticatorSetup(input: {
 export async function signOut(): Promise<void> {
   if (apiBaseUrl()) {
     // Not through call(): an ended session must not stop the cookies being cleared.
-    await api()
-      .POST('/v1/admin/auth/logout', await authed())
+    await authed()
+      .then((options) => api().POST('/v1/admin/auth/logout', options))
       .catch(() => undefined);
     const jar = await cookies();
     for (const name of SESSION_COOKIE_NAMES) jar.delete(name);
