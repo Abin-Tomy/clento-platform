@@ -79,8 +79,26 @@ Both processes start even while PostgreSQL or Redis is down; connections open on
 | `db:migrate`       | Create and apply a migration locally (`prisma migrate dev`)                                                                 |
 | `db:deploy`        | Apply committed migrations (`prisma migrate deploy`), as staging and production do                                          |
 | `db:status`        | Show which migrations are applied                                                                                           |
+| `db:check`         | Fail if the Prisma schema has a change with no migration (compares with the migrated database; for CI)                      |
 | `db:seed`          | The one Super admin; `--staff <phone>` (local), `--reset-two-factor`, `--reset-password`, `--replace-super-admin`           |
 | `time-travel`      | Local only: show or fast-forward expiry of codes, sessions, invites and resets ([manual test cases](postman/TEST_CASES.md)) |
+
+## Docker image
+
+`compose.yaml` runs only PostgreSQL and Redis for development. `apps/api/Dockerfile` packages this
+app: one image that runs as the API or the worker, and a `migrate` target with the Prisma CLI,
+which the running services do not need. For daily work use `npm run dev:api`; the image is for
+CI and, later, AWS. From the repository root:
+
+```sh
+docker build -f apps/api/Dockerfile --target migrate -t clento-api-migrate .
+docker build -f apps/api/Dockerfile -t clento-api .
+npm run db:up
+bash apps/api/scripts/check-image.sh   # migrate and seed a temporary database, start both, check, clean up
+```
+
+Settings come from the environment, never from the image. Run the `migrate` image before starting a
+new version.
 
 ## Layout
 

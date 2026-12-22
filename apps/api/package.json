@@ -27,6 +27,7 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:status": "prisma migrate status",
+    "db:check": "prisma migrate diff --from-config-datasource --to-schema prisma/schema --exit-code",
     "db:seed": "npm run build && node --env-file-if-exists=.env --enable-source-maps dist/seed.js",
     "time-travel": "node --env-file-if-exists=.env scripts/dev-time-travel.mjs"
   },

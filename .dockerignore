@@ -1,0 +1,15 @@
+# Keeps secrets, git history and this machine's build output out of the Docker build.
+# Dockerfiles build from the repository root (apps/api/Dockerfile).
+.git
+.github
+**/.env
+**/.env.*
+**/node_modules
+**/dist
+**/build
+**/.next
+**/*.log
+**/*.tsbuildinfo
+apps/api/src/generated
+packages/api-client/src/generated
+docs
