@@ -1,0 +1,96 @@
+# Checks on every pull request to master, and on master after each merge. Runs the same npm
+# scripts as a developer's machine; needs no secrets. Builds the API image but does not publish
+# or deploy it: there is no staging environment yet.
+name: CI
+
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+# A new push to a pull request cancels its older run. Runs on master always finish.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  checks:
+    name: Format, lint, types and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run prisma:validate -w api
+      # Before lint: it builds the shared packages and generates the Prisma client, which the
+      # API's type-aware lint rules read.
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run test
+      # apps/api/openapi.json matches the controllers and DTOs.
+      - run: npm run openapi:check
+
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+
+  database:
+    name: Migrations and integration tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # The same PostgreSQL and Redis as on a developer's machine (compose.yaml), and the
+      # placeholder settings that match them.
+      - run: npm run db:up
+      - run: cp apps/api/.env.example apps/api/.env
+      - run: npm run build:packages
+      - run: npm run prisma:generate -w api
+      - run: npm run db:deploy -w api
+      # Fails when a Prisma schema change has no migration.
+      - run: npm run db:check -w api
+      - run: npm run test:integration -w api
+
+  image:
+    name: API image
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: npm run db:up
+      - run: docker build -f apps/api/Dockerfile --target migrate -t clento-api-migrate .
+      - run: docker build -f apps/api/Dockerfile -t clento-api .
+      # Migrates and seeds an empty database, then starts the API and the worker from the image and waits
+      # for both health checks.
+      - run: bash apps/api/scripts/check-image.sh

@@ -180,6 +180,10 @@ npm run build
 If you changed raw SQL, a migration or anything that talks to the database, also run
 `npm run db:up` and `npm run test:integration -w api`.
 
+CI (`.github/workflows/ci.yml`) runs the same commands on every pull request to `master`, plus
+`npm run openapi:check`, `npm run db:check -w api` (a schema change has its migration), the
+integration tests and the API image. A red check blocks the merge.
+
 Use Node 24.23.0 (`.nvmrc`) and npm 11. Do not commit build output, `node_modules`, local
 environment files, editor or OS files, or generated files that are already ignored (such as
 `next-env.d.ts`, `*.tsbuildinfo` and `apps/api/src/generated`).

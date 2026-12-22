@@ -19,6 +19,9 @@ routes below are written as if the proposals are accepted.
 The build adds the points in [Additions to agree](#additions-to-agree); settle them with the open
 questions.
 
+**22 Dec 2026:** we go on with the proposals as built, while the three of us discuss them. They can
+still change; a change is made here first, then in the code. The status stays Draft until then.
+
 ## Contents
 
 - [Who signs in, and how](#who-signs-in-and-how)
