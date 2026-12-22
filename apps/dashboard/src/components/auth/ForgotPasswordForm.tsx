@@ -11,7 +11,7 @@ import { emailError } from '@/lib/data/authRules';
 import { FOCUS_RING } from '@/lib/ui';
 import { FormNotice } from './FormNotice';
 
-const BACK = cn('rounded-full text-xs text-lavender hover:underline', FOCUS_RING);
+const BACK = cn('touch-area rounded-full text-xs text-lavender hover:underline', FOCUS_RING);
 
 /**
  * Asks for a reset link. The answer is the same whether or not the email belongs to anyone, so

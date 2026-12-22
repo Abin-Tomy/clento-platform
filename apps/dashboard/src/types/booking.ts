@@ -87,8 +87,11 @@ export interface BookingRow {
   date: string;
   /** Display reference, e.g. "#BK-3406". */
   ref: string;
+  customerId: string;
   customerName: string;
   area: string;
+  /** Where the crew goes, on one line. */
+  address: string;
   service: ServiceId;
   serviceLabel: string;
   day: BookingDay;
@@ -101,6 +104,16 @@ export interface BookingRow {
   startedAt: string | null;
   doneAt: string | null;
   rating: number | null;
+  /** Unassigned bookings: how many people the job needs. */
+  staffNeeded: number | null;
+  /** Notes for the crew. */
+  notes: string | null;
+}
+
+/** Someone put on a booking in this session (Assign staff). */
+export interface AssignedPerson {
+  id: string;
+  name: string;
 }
 
 export type BookingStatusCounts = Record<BookingStatus, number>;

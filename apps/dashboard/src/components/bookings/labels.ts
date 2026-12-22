@@ -1,5 +1,6 @@
 import { formatTime } from '@/lib/format';
-import type { BookingDay, BookingRow } from '@/types/booking';
+import type { ChipVariant } from '@/components/ui/Chip';
+import type { BookingDay, BookingRow, BookingStatus } from '@/types/booking';
 
 export const DAY_LABELS: Record<BookingDay, string> = {
   yesterday: 'Yesterday',
@@ -19,3 +20,11 @@ export function bookingTimeLabel(row: BookingRow): string {
 
 /** Staff check-in chip text for bookings in progress. */
 export const CHECK_IN_LABELS = { 'on-site': 'On site', 'on-the-way': 'On the way' } as const;
+
+/* Same chip language as 07-orders: dark for what needs action, accent for done. */
+export const STATUS_CHIP: Record<BookingStatus, { variant: ChipVariant; label: string }> = {
+  new: { variant: 'dark', label: 'New' },
+  assigned: { variant: 'neutral', label: 'Assigned' },
+  'in-progress': { variant: 'neutral', label: 'In progress' },
+  completed: { variant: 'accent', label: 'Completed' },
+};

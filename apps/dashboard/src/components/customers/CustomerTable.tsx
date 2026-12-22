@@ -31,12 +31,14 @@ const COLUMNS: DataTableColumn<CustomerRow>[] = [
   },
   {
     key: 'area',
+    phone: 'plain',
     header: 'Area',
     width: '17%',
     render: (row) => <span className="whitespace-nowrap">{row.area}</span>,
   },
   {
     key: 'kind',
+    phone: 'end',
     header: 'Type',
     width: '19%',
     render: (row) => (
@@ -47,6 +49,7 @@ const COLUMNS: DataTableColumn<CustomerRow>[] = [
   },
   {
     key: 'orders',
+    phone: 'field',
     header: 'Orders',
     width: '11%',
     numeric: true,
@@ -54,6 +57,7 @@ const COLUMNS: DataTableColumn<CustomerRow>[] = [
   },
   {
     key: 'spent',
+    phone: 'aside',
     header: 'Spent',
     width: '11%',
     numeric: true,
@@ -67,10 +71,12 @@ export interface CustomerTableProps {
   selectedId: string | null;
   caption: string;
   empty: ReactNode;
+  /** A row was picked, even the one already shown: opens its sheet on phones. */
+  onOpen: () => void;
 }
 
 /** Customers list (14). Click a row or press Enter on it to show it in the panel (?c=). */
-export function CustomerTable({ rows, selectedId, caption, empty }: CustomerTableProps) {
+export function CustomerTable({ rows, selectedId, caption, empty, onOpen }: CustomerTableProps) {
   const { active, select } = useSelectedRow('c', selectedId);
   return (
     <DataTable
@@ -81,7 +87,10 @@ export function CustomerTable({ rows, selectedId, caption, empty }: CustomerTabl
       rowSize="airy"
       getRowId={(row) => row.id}
       caption={caption}
-      onRowClick={(row) => select(row.id)}
+      onRowClick={(row) => {
+        select(row.id);
+        onOpen();
+      }}
       activeId={active}
       empty={empty}
     />

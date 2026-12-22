@@ -32,7 +32,7 @@ export function FigureLink({ href, label, value, delta, note, footnote }: Figure
       )}
     >
       <span className="flex items-center justify-between gap-2">
-        <span className="truncate text-[11px] text-muted">{label}</span>
+        <span className="truncate text-[11px] text-muted phone:whitespace-normal">{label}</span>
         <CaretRight
           aria-hidden
           size={12}
@@ -40,7 +40,7 @@ export function FigureLink({ href, label, value, delta, note, footnote }: Figure
           className="shrink-0 text-muted transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
         />
       </span>
-      <span className="mt-px flex items-center justify-between gap-2">
+      <span className="mt-px flex items-center justify-between gap-2 phone:flex-wrap phone:gap-y-0.5">
         <span className="text-[28px] leading-none font-bold tracking-[-0.04em] tabular-nums">
           {value}
         </span>

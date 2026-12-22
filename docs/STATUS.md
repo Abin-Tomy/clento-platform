@@ -3,7 +3,7 @@
 Where the project stands, what is half done and what comes next, so anyone can pick up where the
 last person stopped.
 
-- **Last updated:** 22 Dec 2026, by Ankith
+- **Last updated:** 23 Dec 2026, by Ankith
 - **Build phase:** 1, Foundation and dashboard (see [BUILD_PLAN.md](BUILD_PLAN.md))
 - **Code at time of writing:** `58713cd` (pull request #8 merged: Login and roles, dashboard sign-in),
   plus the CI checks and the API image, not committed yet
@@ -23,8 +23,8 @@ last person stopped.
 ## Summary
 
 The admin dashboard exists as a set of screens on mock data. It is **partially** complete: most
-screens render and some actions work within a browser session, but nothing is saved, several
-forms are missing, and most of what is left needs the backend. The backend has its
+screens and forms work within a browser session, but nothing is saved, the newest work is not
+reviewed, and most of what is left needs the backend. The backend has its
 starter, Login and roles (built and reviewed) and the outbox; no other business module yet.
 There is no mobile app project (the two app folders hold a README each) and no
 environment beyond a developer's machine. The shared package (money and IST date helpers, with
@@ -42,19 +42,65 @@ Order of work agreed for now:
 
 | Module                         | Owner  | Status      | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | ------------------------------ | ------ | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Dashboard completion           | Abin   | Partial     | Screens built on mock data. Missing forms and every real save need the backend. See [Dashboard](#dashboard)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| Dashboard completion           | Abin   | Partial     | Every screen and form is built on mock data; review, product photos, Firefox and Safari are left. See [the list for Abin](#for-abin-what-is-done-and-what-is-left)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | Login and roles                | Nehal  | In progress | API side built on `dev-nehal` on the Draft route list's proposals ([docs/routes/login-and-roles.md](routes/login-and-roles.md), plus its "Additions to agree"): every route, the global AuthGuard, first migration, seed command, 77 new end-to-end and unit tests. Integration tests (27) pass against the local PostgreSQL and Redis, and a run of the real API passed every sign-in journey. Dashboard connected on `dev-nehal`, 21 Dec 2026, when `CLENTO_API_URL` is set: sign-in with the authenticator step and set-up, forgot and reset password, accept invite, route protection and token refresh, the shell's account and menu by permission, Settings (team, permissions, add city); a script drove every journey against the real API. Reviewed by Ankith, 22 Dec 2026. Not yet: the route list agreed, Abin's security check. Real SMS waits on DLT (fake sender until then). Email: fake by default, or `EMAIL_SENDER=smtp` (Gmail app password now, SES's SMTP endpoint later) |
 | Project setup and environments | Ankith | In progress | Step 1 nearly done; see [Repository and environments](#repository-and-environments)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 
 ### Dashboard completion steps
 
-| Step                                                                        | Status      | Notes                                                                                                                                                                                       |
-| --------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. Layout fixes: Overview chart height, rail on short screens, card heights | Partial     | Fixes landed in `3bedba4` and `5ec4dc0` (chart min height, compact rail, content-sized cards). Confirm with Abin what is left                                                               |
-| 2. Add staff, New contract and New ticket forms; booking details            | Not started | The three buttons do nothing yet, and booking cards and rows do not open. Abin builds them in phase 1, on sample data (Ankith, 22 Dec 2026)                                                 |
-| 3. Scale the sample data to demo size                                       | To confirm  | Mock data was enlarged ("mock calibration", `6ab9dd4`). Confirm with Abin whether it is at demo size                                                                                        |
-| 4. Test every screen in Chrome, Firefox and Safari                          | Partial     | 22 Dec 2026 (Ankith): 26 pages on sample data in Chrome at three sizes and Edge at one, no errors or cut-off controls. Firefox and Safari not tried. Repeat after the dashboard is finished |
-| 5. Review, then test locally                                                | Not started | —                                                                                                                                                                                           |
+| Step                                                                        | Status      | Notes                                                                                                                                                                    |
+| --------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1. Layout fixes: Overview chart height, rail on short screens, card heights | Built       | 23 Dec 2026 (Ankith, not committed, not reviewed), on top of `3bedba4` and `5ec4dc0`. Measured in Chrome at 12 window sizes, from 1024 to 2560 wide and 600 to 1300 tall |
+| 2. Add staff, New contract and New ticket forms; booking details            | Built       | 23 Dec 2026 (Ankith, not committed, not reviewed), on sample data: the three forms, booking details, and the calendar and map views                                      |
+| 3. Scale the sample data to demo size                                       | To confirm  | Enlarged in `6ab9dd4`. Abin decides whether it is demo size. 24 of 32 products still borrow another product's photo                                                      |
+| 4. Test every screen in Chrome, Firefox and Safari                          | Partial     | Chrome done again on 23 Dec 2026 (Ankith), after the new screens. Edge at one size on 22 Dec. Firefox and Safari not tried                                               |
+| 5. Review, then test locally                                                | Not started | Abin reviews what Ankith built, Nehal tests it                                                                                                                           |
+
+#### For Abin: what is done and what is left
+
+Written 23 Dec 2026. Ankith did part of this module, so please read this before starting on it.
+Nothing below is committed or reviewed yet, and all of it runs on sample data: what someone creates
+is lost on reload.
+
+**Done**
+
+- [x] Step 1, layout fixes. On short screens the side menu shows every item without scrolling, down
+      to 600px tall. The two Overview columns end on the same line. On narrow windows (about 1024px)
+      stacked cards keep their height and the page scrolls.
+- [x] Step 2, missing pieces. Add staff, New contract and New ticket forms, and booking details
+      opened from a card, a row, the calendar or the map.
+- [x] Step 4, Chrome only. Every page and control tried, including keyboard and reduced motion.
+- [x] Phones, not in the plan: every page works on a phone, upright or sideways, from 320px wide.
+      Tried in Chrome's phone mode only, never on a real phone. The desktop layout is unchanged.
+- [x] Not in the plan for phase 1: the Bookings calendar and map views, every remaining button, and
+      animations across the dashboard. The full invoice list, draft invoices and the year picker were
+      built early from phase 6.
+
+**Left**
+
+- [ ] Review the work above. Ankith built it, so Abin reviews and Nehal tests.
+- [ ] Step 3, sample data. It now has 139 bookings, 957 orders, 60 customers, 32 products, 20 staff,
+      18 tickets and 9 contracts: decide whether that is demo size.
+- [ ] Step 3, product photos. 24 of the 32 products borrow another product's photo. Search
+      `TODO(images)` in `apps/dashboard/src/mocks/products.ts`.
+- [ ] Step 4, test every screen in Firefox and Safari, and on a real iPhone and Android phone.
+- [ ] Step 5, fix what the review finds, then test locally.
+
+**Also waiting on Abin, outside this module**
+
+- [ ] Review project setup and environments (Nehal tests it).
+- [ ] Security check of Login and roles. The plan also names Abin as its tester; Ankith already ran
+      the end-to-end tests on 22 Dec 2026.
+- [ ] Settle the open questions in the [Login and roles](routes/login-and-roles.md) routes with Nehal
+      and Ankith.
+- [ ] Before phase 2: answer the 11 open questions in
+      [Catalog and stock](routes/catalog-and-stock.md).
+
+**Leave for later**, because these need the backend or a decision: issuing invoices and their numbers
+(decision 6), ticket photo previews, real maps, and saving anything for good.
+
+If you have already started one of the step 2 forms, tell Ankith before merging: there would be two
+versions of it.
 
 ## Repository and environments
 
@@ -95,34 +141,34 @@ is as below). Nothing is persisted and nothing leaves the browser.
   bookings and orders are kept in `SessionProvider` (`src/components/session`). Every figure that
   depends on them (orders list, overview, inventory, products, rail badges) is recomputed so the
   screens agree. A reload restores the mock data.
-- **Screen-local state:** assign staff, complaint actions and (in mock mode) settings changes
-  live in that screen's React state and are lost on navigation.
-- **Mock only:** the product form shows a short loading state and a toast, then does nothing. In
-  mock mode, sign-in goes straight to the dashboard.
+- **Screen-local state:** in mock mode, settings changes live in that screen's React state and are
+  lost on navigation.
+- **Mock only:** in mock mode, sign-in goes straight to the dashboard. The revenue figures do not
+  count orders made in the session.
 
 ### Screens
 
-| Route                                    | What works on mock data                                                                                                              | Saves to                            | Missing UI                                                    | Needs from the backend (module, phase)                                                       |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------- | ------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `/login`                                 | API mode: email and password, then the authenticator code (or a recovery code), or its set-up with recovery codes. Mock: straight in | Session cookies (API)               | —                                                             | Login and roles, 1 (connected). Also `/forgot-password`, `/reset-password`, `/accept-invite` |
-| `/overview`                              | Business figures, revenue and orders chart, low stock, staff on duty                                                                 | Reads session                       | —                                                             | Overview, 6. Hidden at first release                                                         |
-| `/bookings`                              | Board and list views, filters and search in the URL, today's counts                                                                  | Reads session                       | Booking detail overlay (cards and rows are not clickable yet) | Services and bookings, 3A                                                                    |
-| `/bookings/new`                          | New booking form                                                                                                                     | Session memory                      | —                                                             | Services and bookings, 3A                                                                    |
-| `/assign-staff`                          | Pick a booking, ranked candidates, assign and notify                                                                                 | Screen state                        | Real map (placeholder), "open in Google Maps"                 | Simple job assignment 3A; Job assignment 4; Staff location 4                                 |
-| `/contracts`                             | Contract list and summary                                                                                                            | Nothing                             | New contract form                                             | Contracts and daily records, 4. Hidden at first release                                      |
-| `/orders`                                | List with status tabs, filters, search, pagination, figures                                                                          | Reads session                       | —                                                             | Orders and payments, 3A                                                                      |
-| `/orders/[id]`                           | Order detail, pack and dispatch                                                                                                      | Session memory                      | —                                                             | Orders and payments, 3A; Delivery updates, 3A                                                |
-| `/orders/new`                            | Create order form                                                                                                                    | Session memory                      | —                                                             | Orders and payments, 3A                                                                      |
-| `/products`                              | Product list and summary, available stock                                                                                            | Reads session                       | —                                                             | Catalog and stock, 2                                                                         |
-| `/products/[id]`, `/products/new`        | Product form with media uploader                                                                                                     | Nothing (mock save)                 | Real product photos (placeholders; three reuse another photo) | Catalog and stock, 2; S3 uploads                                                             |
-| `/inventory`                             | Stock by location, low stock, adjust stock                                                                                           | Session memory                      | —                                                             | Catalog and stock, 2 (adjustments logged with who and when)                                  |
-| `/goods-received`, `/goods-received/new` | Receipts list and new receipt (`/purchase-orders` redirects here)                                                                    | Session memory                      | —                                                             | Catalog and stock, 2                                                                         |
-| `/customers`, `/customers/new`           | Customer list, summary, add customer                                                                                                 | Session memory                      | —                                                             | Customers, 2                                                                                 |
-| `/staff`                                 | Staff list and summary                                                                                                               | Nothing                             | Add staff form                                                | Staff and notifications, 3A                                                                  |
-| `/complaints`                            | Ticket board, reply, resolve, assign to me                                                                                           | Screen state                        | New ticket form                                               | Complaints and support, 5. Hidden at first release                                           |
-| `/finance`                               | Figures, revenue, short invoice list                                                                                                 | Nothing                             | Create invoice, full invoice list, year picker (phase 6)      | Invoices and payments, 6; Business reports, 6. Hidden at first release                       |
-| `/settings`                              | Team (invite, change role, resend or cancel invite, reset two-step sign-in, remove), role permissions, cities (add city)             | API (API mode); screen state (mock) | Rename a city or change its status (route exists)             | Login and roles, 1 (connected)                                                               |
-| `/dev/components`, `/dev/skeletons`      | Developer galleries of components and loading states                                                                                 | —                                   | —                                                             | Remove or block before production                                                            |
+| Route                                                    | What works on mock data                                                                                                              | Saves to                            | Missing UI                                                    | Needs from the backend (module, phase)                                                       |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------- | ------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `/login`                                                 | API mode: email and password, then the authenticator code (or a recovery code), or its set-up with recovery codes. Mock: straight in | Session cookies (API)               | —                                                             | Login and roles, 1 (connected). Also `/forgot-password`, `/reset-password`, `/accept-invite` |
+| `/overview`                                              | Business figures, revenue and orders chart, low stock, staff on duty                                                                 | Reads session                       | —                                                             | Overview, 6. Hidden at first release                                                         |
+| `/bookings`                                              | Board, list, calendar (the day as a timeline) and map views, filters and search in the URL, booking details (`?b=`) from every view  | Reads session                       | Real map tiles (drawn map)                                    | Services and bookings, 3A                                                                    |
+| `/bookings/new`                                          | New booking form                                                                                                                     | Session memory                      | —                                                             | Services and bookings, 3A                                                                    |
+| `/assign-staff`                                          | Pick a booking, ranked candidates (people added in the session too), assign and notify, open in Google Maps                          | Session memory                      | Real map (placeholder)                                        | Simple job assignment 3A; Job assignment 4; Staff location 4                                 |
+| `/contracts`, `/contracts/new`                           | Contract list and summary, new contract form                                                                                         | Session memory                      | —                                                             | Contracts and daily records, 4. Hidden at first release                                      |
+| `/orders`                                                | List with status tabs, filters, search, pagination, figures                                                                          | Reads session                       | —                                                             | Orders and payments, 3A                                                                      |
+| `/orders/[id]`                                           | Order detail, pack and dispatch                                                                                                      | Session memory                      | —                                                             | Orders and payments, 3A; Delivery updates, 3A                                                |
+| `/orders/new`                                            | Create order form                                                                                                                    | Session memory                      | —                                                             | Orders and payments, 3A                                                                      |
+| `/products`                                              | Product list and summary, available stock                                                                                            | Reads session                       | —                                                             | Catalog and stock, 2                                                                         |
+| `/products/[id]`, `/products/new`                        | Product form with media uploader                                                                                                     | Session memory                      | Real product photos (24 of 32 borrow another product's photo) | Catalog and stock, 2; S3 uploads                                                             |
+| `/inventory`                                             | Stock by location, low stock, adjust stock                                                                                           | Session memory                      | —                                                             | Catalog and stock, 2 (adjustments logged with who and when)                                  |
+| `/goods-received`, `/goods-received/new`                 | Receipts list and new receipt (`/purchase-orders` redirects here)                                                                    | Session memory                      | —                                                             | Catalog and stock, 2                                                                         |
+| `/customers`, `/customers/new`                           | Customer list, summary, add customer                                                                                                 | Session memory                      | —                                                             | Customers, 2                                                                                 |
+| `/staff`, `/staff/new`                                   | Staff list and summary, add staff form                                                                                               | Session memory                      | —                                                             | Staff and notifications, 3A                                                                  |
+| `/complaints`, `/complaints/new`                         | Ticket board, reply, internal note, resolve (with undo), assign to me, new ticket form                                               | Session memory                      | Photo previews (placeholders)                                 | Complaints and support, 5. Hidden at first release                                           |
+| `/finance`, `/finance/invoices`, `/finance/invoices/new` | Figures, revenue with a year picker, full invoice list, create an invoice as a draft                                                 | Session memory (drafts)             | Issuing an invoice and its number (decision 6)                | Invoices and payments, 6; Business reports, 6. Hidden at first release                       |
+| `/settings`                                              | Team (invite, change role, resend or cancel invite, reset two-step sign-in, remove), role permissions, cities (add city)             | API (API mode); screen state (mock) | Rename a city or change its status (route exists)             | Login and roles, 1 (connected)                                                               |
+| `/dev/components`, `/dev/skeletons`                      | Developer galleries of components and loading states                                                                                 | —                                   | —                                                             | Remove or block before production                                                            |
 
 Every admin route also has a loading skeleton, and the admin group has `error.tsx` and
 `not-found.tsx`. Analytics is not in the menu until phase 7; `src/mocks/analytics.ts` still
@@ -266,8 +312,8 @@ short form is in [CONTRIBUTING.md](../CONTRIBUTING.md#code-rules-for-every-works
 
 ### 3. Refine the dashboard
 
-- [ ] Abin confirms the open items in [Dashboard completion steps](#dashboard-completion-steps)
-- [ ] Build the missing UI listed in the screens table
+- [ ] Abin works through [what is left of Dashboard completion](#for-abin-what-is-done-and-what-is-left)
+- [ ] Build what the screens table still lists as missing, as each backend module lands
 - [ ] Switch each `src/lib/data` file to the API as its module is tested
 
 ## Blocked or waiting
@@ -293,6 +339,43 @@ Left:    what is half done, and where
 Next:    the next concrete step
 Watch:   anything surprising, risky or easy to break
 ```
+
+**2026-12-23 · Ankith · `dev-ankith`** (Dashboard on phones)
+
+- Did: every dashboard page works on phones (`apps/dashboard/design/tokens.md`, Phones): a menu
+  drawer, tables as cards, side panels and dialogs as bottom sheets, Save in a bar at the bottom.
+  Checked in Chrome's phone mode at 320, 360, 390 and 430px wide and sideways, by touch: menu,
+  sheets, search, filters, forms, assigning staff, adjusting stock, receiving goods, tickets.
+- Fixed: on a slow device, opening or closing a booking on the board could cut its animation short
+  and log an error (`BookingDetail.tsx`). This was there on desktop too.
+- Left: nothing committed or reviewed. Not tried on a real phone, or in Safari or Firefox.
+- Next: open it on an iPhone and an Android phone, in Safari first: the drawer, the bottom sheets
+  with the keyboard open, and the bar at the bottom.
+- Watch: a new table column needs a `phone` place, and a new side panel goes in `SidePanel`. Fix a
+  phone with a `phone:` class, not by changing the desktop one.
+
+**2026-12-23 · Ankith · `dev-ankith`** (Dashboard buttons and motion)
+
+- Did: every control on the dashboard now does something, on sample data. New: Add staff, New
+  contract and New ticket forms; booking details; Bookings calendar and map; the full invoice list,
+  draft invoices and the year picker (pulled forward from phase 6, sample data only). Assignments,
+  tickets, products, staff, contracts and draft invoices join the session, so the other screens
+  follow them. A session record has its own page (`SessionOrder.tsx`, `SessionProduct.tsx`).
+- Did: one motion system (`apps/dashboard/design/tokens.md`, Motion; `globals.css`;
+  `components/ui/Presence.tsx` for things that leave). Tested in Chrome, on the built app: every
+  control clicked on every page, every form with errors and a save, keyboard, Back, reduced motion
+  and three window sizes. API mode: the build and the sign-in guard only.
+- Fixed: an old error toast stayed on screen after a successful save.
+- Fixed (layout, step 1): the rail hid menu items below about 770px tall; stacked cards were cut off
+  at 1024px wide (the Complaints conversation had no height at all); the Overview columns ended up to
+  336px apart. The low stock card now lists the products on tall screens.
+- Left: Nothing committed or reviewed. Issuing invoices, complaint photos and the planned Settings
+  tabs still wait for the backend. Firefox and Safari not tried.
+- Next: Abin reviews this instead of building the same forms, then the dashboard is tested in
+  Firefox and Safari.
+- Watch: everything made in a session is lost on reload. A page for a record that may be from the
+  session must not call `notFound()` on the server: the 404 reloads the page and loses the session.
+  Mount a dialog that exists only while open inside `ModalPresence`, or it cannot fade out.
 
 **2026-12-22 · Ankith · `dev-ankith`** (Phase 1 test)
 

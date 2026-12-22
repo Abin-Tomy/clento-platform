@@ -69,6 +69,26 @@ export interface Complaint {
   messages: ComplaintMessage[];
 }
 
+/** What was done to a ticket in this session. */
+export interface TicketChange {
+  /** The status it had before this session, for the open count. */
+  from: ComplaintStatus;
+  status?: ComplaintStatus;
+  assignee?: string;
+  added: ComplaintMessage[];
+}
+
+/** A booking or order a new ticket can be about. */
+export interface TicketSubject {
+  id: string;
+  customerId: string;
+  /** "#BK-3406 · Deep cleaning, 3 Dec". */
+  label: string;
+  ref: string;
+  href: string;
+  staff: string[];
+}
+
 export interface ComplaintData {
   tickets: Complaint[];
   /** Who "Assign to me" assigns: the signed-in admin. */

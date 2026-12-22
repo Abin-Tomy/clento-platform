@@ -1,10 +1,20 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import {
+  useContext,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import { X } from '@phosphor-icons/react/ssr';
 import { cn } from '@/lib/cn';
 import { FOCUSABLE } from '@/lib/ui';
 import { IconButton } from './Button';
+import { Hold, ModalPresenceContext, transitionsDone } from './Presence';
 
 export interface ModalProps {
   open: boolean;
@@ -26,21 +36,24 @@ export interface ModalProps {
   backdrop?: 'dim' | 'clear';
   /**
    * default: title, description and a close button. hidden: the title is read by screen
-   * readers only and there is no close button; children lay out the whole card.
+   * readers only and there is no close button; children lay out the whole card. close: like
+   * hidden, with a close button in a row of its own.
    */
-  header?: 'default' | 'hidden';
+  header?: 'default' | 'hidden' | 'close';
   /** Replaces the close button on the title row, e.g. a "Mark all read" link. */
   headerAction?: ReactNode;
   /** default: the card's padding. none: children run edge to edge. */
   padding?: 'default' | 'none';
-  /** true (default): the card eases in as it opens (modal-in). false: it appears at once. */
+  /** true (default): it eases in and out (.modal in globals.css). false: it appears at once. */
   animate?: boolean;
+  /** The view-transition-name of the card, while something on the page grows into it. */
+  morphName?: string;
   className?: string;
 }
 
 const PLACEMENT = {
   center: 'm-auto',
-  top: 'mx-auto mt-[12vh] mb-auto',
+  top: 'modal-top mx-auto mt-[12vh] mb-auto',
   // Under the 40px top bar (content top 18px) with an 8px gap, lined up with the content edge.
   'top-end': 'mt-[66px] mr-[var(--content-right)] mb-auto ml-auto',
 } as const;
@@ -49,10 +62,14 @@ const PLACEMENT = {
  * Native <dialog> opened with showModal(): the page behind is inert, and Tab and Shift+Tab wrap
  * inside the dialog so focus never leaves it. Closes on Escape and backdrop click, returns focus
  * to the element that opened it, and the page scroll is locked by a CSS rule in globals.css
- * (html:has(dialog[open]:modal)).
+ * (html:has(dialog[open]:modal)). On phones it is a sheet at the bottom of the screen.
+ *
+ * Closing is immediate for the page (it is usable at once); the dialog itself fades out in CSS and
+ * keeps its last content while it does. A component that is mounted only while open needs a
+ * ModalPresence around it for that.
  */
 export function Modal({
-  open,
+  open: wantsOpen,
   onClose,
   title,
   description,
@@ -65,8 +82,12 @@ export function Modal({
   headerAction,
   padding = 'default',
   animate = true,
+  morphName,
   className,
 }: ModalProps) {
+  const presence = useContext(ModalPresenceContext);
+  const open = wantsOpen && (presence?.open ?? true);
+  const onExited = presence?.onExited;
   const ref = useRef<HTMLDialogElement>(null);
   const returnFocusTo = useRef<HTMLElement | null>(null);
   // Focus as the dialog first renders, before an autoFocus child inside it takes focus.
@@ -76,7 +97,8 @@ export function Modal({
   const titleId = useId();
   const descriptionId = useId();
 
-  useEffect(() => {
+  // A layout effect, so a view transition sees the dialog open in the same frame.
+  useLayoutEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
     if (open && !dialog.open) {
@@ -85,19 +107,32 @@ export function Modal({
       dialog.showModal();
     } else if (!open && dialog.open) {
       dialog.close();
+      if (returnFocusTo.current?.isConnected) returnFocusTo.current.focus();
     }
   }, [open, focusAtMount]);
 
-  // Rendered only while open (`{open && <Modal open />}`) and then unmounted: the dialog never
-  // fires its close event, so return focus here instead.
+  // Under a ModalPresence: tell it once the closing transition is over.
+  useLayoutEffect(() => {
+    if (open || !onExited) return;
+    let reopened = false;
+    void transitionsDone(ref.current).then(() => {
+      if (!reopened) onExited();
+    });
+    return () => {
+      reopened = true;
+    };
+  }, [open, onExited]);
+
+  // Unmounted while still open (its page or parent went away): close it and return focus.
   useEffect(() => {
     const saved = returnFocusTo;
     const dialog = ref.current;
     return () => {
+      if (!dialog?.open) return;
       // Not cleared here: StrictMode's dev-only remount runs this cleanup once before the real one.
       const el = saved.current;
       // Close first: while the modal is open the page behind is inert and focus() does nothing.
-      if (dialog?.open) dialog.close();
+      dialog.close();
       if (el?.isConnected) el.focus();
     };
   }, []);
@@ -120,7 +155,7 @@ export function Modal({
     }
   }
 
-  const hidden = header === 'hidden';
+  const hidden = header !== 'default';
   return (
     <dialog
       ref={ref}
@@ -131,9 +166,9 @@ export function Modal({
         event.preventDefault();
         onClose();
       }}
-      // The target is set again on every open, so it is not cleared here.
+      // The browser can close a dialog on its own (a second Escape): the parent hears of it here.
       onClose={() => {
-        if (!ref.current?.open) returnFocusTo.current?.focus();
+        if (open && !ref.current?.open) onClose();
       }}
       onKeyDown={onKeyDown}
       // A click whose target is the <dialog> itself landed on the backdrop: the card fills
@@ -142,57 +177,67 @@ export function Modal({
         if (event.target === event.currentTarget) onClose();
       }}
       style={{ maxWidth }}
+      data-animate={animate && !morphName ? '' : undefined}
       className={cn(
-        'w-[calc(100%-32px)] overflow-visible bg-transparent p-0 text-ink',
+        'modal w-[calc(100%-32px)] overflow-visible bg-transparent p-0 text-ink',
         PLACEMENT[placement],
         backdrop === 'dim' ? 'backdrop:bg-ink/40' : 'backdrop:bg-transparent',
       )}
     >
       <div
+        style={morphName ? { viewTransitionName: morphName } : undefined}
         className={cn(
-          'card-surface-sm',
-          animate && 'motion-safe:animate-[modal-in_150ms_ease-out]',
+          'card-surface-sm modal-card',
           // Floating overlays (drawer, quick search) lift off a visible page with a soft shadow.
           backdrop === 'clear' && 'shadow-2xl shadow-ink/15',
           padding === 'none' && 'p-0',
           className,
         )}
       >
-        {hidden ? (
-          <h2 id={titleId} className="sr-only">
-            {title}
-          </h2>
-        ) : (
-          <div className="flex items-start justify-between gap-4">
-            <div className="min-w-0">
-              <h2 id={titleId} className="text-lg leading-tight font-bold tracking-[-0.02em]">
-                {title}
-              </h2>
-              {description && (
-                <p id={descriptionId} className="mt-1 text-xs text-muted">
-                  {description}
-                </p>
+        <Hold on={!open}>
+          {hidden ? (
+            <h2 id={titleId} className="sr-only">
+              {title}
+            </h2>
+          ) : (
+            <div className="flex items-start justify-between gap-4">
+              <div className="min-w-0">
+                <h2 id={titleId} className="text-lg leading-tight font-bold tracking-[-0.02em]">
+                  {title}
+                </h2>
+                {description && (
+                  <p id={descriptionId} className="mt-1 text-xs text-muted">
+                    {description}
+                  </p>
+                )}
+              </div>
+              {headerAction ?? (
+                <IconButton
+                  icon={X}
+                  weight="bold"
+                  size="sm"
+                  aria-label="Close"
+                  onClick={onClose}
+                  className="-mt-1 -mr-1"
+                />
               )}
             </div>
-            {headerAction ?? (
-              <IconButton
-                icon={X}
-                weight="bold"
-                size="sm"
-                aria-label="Close"
-                onClick={onClose}
-                className="-mt-1 -mr-1"
-              />
-            )}
-          </div>
-        )}
-        {hidden && description && (
-          <p id={descriptionId} className="sr-only">
-            {description}
-          </p>
-        )}
-        {children && <div className={cn(!hidden && 'mt-5', 'text-[13px]')}>{children}</div>}
-        {footer && <div className="mt-6 flex flex-wrap justify-end gap-2">{footer}</div>}
+          )}
+          {header === 'close' && (
+            <div className="sticky top-0 z-10 flex justify-end bg-white px-2 pt-2">
+              <IconButton icon={X} weight="bold" aria-label="Close" onClick={onClose} />
+            </div>
+          )}
+          {hidden && description && (
+            <p id={descriptionId} className="sr-only">
+              {description}
+            </p>
+          )}
+          {children && <div className={cn(!hidden && 'mt-5', 'text-[13px]')}>{children}</div>}
+          {footer && (
+            <div className="mt-6 flex flex-wrap justify-end gap-2 phone:*:flex-1">{footer}</div>
+          )}
+        </Hold>
       </div>
     </dialog>
   );

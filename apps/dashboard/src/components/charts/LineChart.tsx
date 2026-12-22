@@ -148,7 +148,7 @@ export function LineChart({
             p.xLabel ? (
               <span
                 key={p.key}
-                className="absolute top-0 -translate-x-1/2 text-[10px] leading-3 whitespace-nowrap text-muted"
+                className="absolute top-0 -translate-x-1/2 text-[10px] leading-3 whitespace-nowrap text-muted max-[385px]:even:hidden"
                 style={{ left: `${(i / last) * 100}%` }}
               >
                 {p.xLabel}

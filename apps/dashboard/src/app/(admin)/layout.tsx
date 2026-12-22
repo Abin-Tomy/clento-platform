@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { AppShell } from '@/components/layout/AppShell';
 import { Topbar } from '@/components/layout/Topbar';
 import { AccountProvider } from '@/components/session/AccountProvider';
+import { SessionProvider } from '@/components/session/SessionProvider';
 import { InlineScript } from '@/components/session/InlineScript';
 import { TabSession } from '@/components/session/TabSession';
 import { TAB_COVER_SCRIPT } from '@/components/session/tabMarker';
@@ -34,15 +35,13 @@ export default async function AdminLayout({ children }: { children: ReactNode })
       {signedIn && <InlineScript html={TAB_COVER_SCRIPT} />}
       {signedIn && <TabSession />}
       <AccountProvider account={account}>
-        <QuickSearchProvider index={searchIndex}>
-          <AppShell
-            topbar={<Topbar notifications={notifications} />}
-            badges={badges}
-            session={session}
-          >
-            {children}
-          </AppShell>
-        </QuickSearchProvider>
+        <SessionProvider baseline={session}>
+          <QuickSearchProvider index={searchIndex}>
+            <AppShell topbar={<Topbar notifications={notifications} />} badges={badges}>
+              {children}
+            </AppShell>
+          </QuickSearchProvider>
+        </SessionProvider>
       </AccountProvider>
     </ToastProvider>
   );

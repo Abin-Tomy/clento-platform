@@ -56,7 +56,7 @@ export function GoodsReceivedView({
       {/* 900px list and 376px panel, 23px apart, at 1440 with the rail closed: seven columns
           need more room than Customers' five. */}
       <div className="@container mt-[3px] flex min-h-0 flex-1 flex-col">
-        <div className="grid min-h-0 flex-[0_1_auto] grid-cols-[minmax(0,1fr)] gap-[23px] @min-[960px]:grid-cols-[minmax(0,900fr)_minmax(0,376fr)] @min-[960px]:grid-rows-[minmax(0,1fr)]">
+        <div className="grid min-h-0 flex-[0_1_auto] grid-cols-[minmax(0,1fr)] gap-[23px] @max-[960px]:shrink-0 @max-[960px]:pb-[18px] @min-[960px]:grid-cols-[minmax(0,900fr)_minmax(0,376fr)] @min-[960px]:grid-rows-[minmax(0,1fr)] phone:gap-3.5">
           <Suspense
             fallback={
               <Card fill as="section" aria-label="Goods received">

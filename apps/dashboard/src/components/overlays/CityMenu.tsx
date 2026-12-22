@@ -60,7 +60,7 @@ export function CityMenu() {
           type="button"
           aria-label={`City: ${label}`}
           className={cn(
-            'flex h-10 items-center gap-[7px] rounded-full bg-mist pr-[13px] pl-3 text-[13px] font-semibold',
+            'flex h-10 items-center gap-[7px] rounded-full bg-mist pr-[13px] pl-3 text-[13px] font-semibold phone:h-11',
             FOCUS_RING,
           )}
         >

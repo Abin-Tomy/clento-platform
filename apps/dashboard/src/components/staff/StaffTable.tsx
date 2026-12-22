@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 import { Star } from '@phosphor-icons/react/ssr';
 import { useSelectedRow } from '@/components/list/useSelectedRow';
+import { useSession } from '@/components/session/SessionProvider';
 import { Avatar, type AvatarTone } from '@/components/ui/Avatar';
 import { Chip } from '@/components/ui/Chip';
 import { DataTable, type DataTableColumn } from '@/components/ui/DataTable';
@@ -31,12 +32,14 @@ const COLUMNS: DataTableColumn<StaffRow>[] = [
   },
   {
     key: 'role',
+    phone: 'plain',
     header: 'Role',
     width: '16%',
     render: (row) => <span className="whitespace-nowrap">{row.role}</span>,
   },
   {
     key: 'site',
+    phone: 'plain',
     header: 'Current site',
     width: '22%',
     render: (row) => (
@@ -47,6 +50,7 @@ const COLUMNS: DataTableColumn<StaffRow>[] = [
   },
   {
     key: 'status',
+    phone: 'aside',
     header: 'Status',
     width: '16%',
     render: (row) => (
@@ -57,21 +61,31 @@ const COLUMNS: DataTableColumn<StaffRow>[] = [
   },
   {
     key: 'attendance',
+    phone: 'field',
     header: 'Attendance',
     width: '14%',
-    render: (row) => <span className="tabular-nums">{row.attendance}%</span>,
+    render: (row) =>
+      row.attendance === null ? (
+        <span className="text-muted">Not yet</span>
+      ) : (
+        <span className="tabular-nums">{row.attendance}%</span>
+      ),
   },
   {
     key: 'rating',
+    phone: 'plain',
     header: 'Rating',
     width: '9%',
-    render: (row) => (
-      <span className="inline-flex items-center gap-1 tabular-nums">
-        <Star size={13} weight="fill" aria-hidden className="text-status-amber" />
-        <span className="sr-only">Rated </span>
-        {row.rating.toFixed(1)}
-      </span>
-    ),
+    render: (row) =>
+      row.rating === null ? (
+        <span className="whitespace-nowrap text-muted">Not yet</span>
+      ) : (
+        <span className="inline-flex items-center gap-1 tabular-nums">
+          <Star size={13} weight="fill" aria-hidden className="text-status-amber" />
+          <span className="sr-only">Rated </span>
+          {row.rating.toFixed(1)}
+        </span>
+      ),
   },
 ];
 
@@ -80,11 +94,14 @@ export interface StaffTableProps {
   selectedId: string | null;
   caption: string;
   empty: ReactNode;
+  /** A row was picked, even the one already shown: opens its sheet on phones. */
+  onOpen: () => void;
 }
 
 /** Staff list (15). Click a row or press Enter on it to show it in the panel (?s=). */
-export function StaffTable({ rows, selectedId, caption, empty }: StaffTableProps) {
+export function StaffTable({ rows, selectedId, caption, empty, onOpen }: StaffTableProps) {
   const { active, select } = useSelectedRow('s', selectedId);
+  const { freshId } = useSession();
   return (
     <DataTable
       fill
@@ -94,8 +111,12 @@ export function StaffTable({ rows, selectedId, caption, empty }: StaffTableProps
       rowSize="airy"
       getRowId={(row) => row.id}
       caption={caption}
-      onRowClick={(row) => select(row.id)}
+      onRowClick={(row) => {
+        select(row.id);
+        onOpen();
+      }}
       activeId={active}
+      freshId={freshId}
       empty={empty}
     />
   );

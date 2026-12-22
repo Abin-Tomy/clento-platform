@@ -11,6 +11,7 @@ import { useSelectedRow } from '@/components/list/useSelectedRow';
 import { Card } from '@/components/ui/Card';
 import { Chip } from '@/components/ui/Chip';
 import { DataTable, type DataTableColumn } from '@/components/ui/DataTable';
+import { SidePanel, useSheet } from '@/components/ui/SidePanel';
 import {
   RECEIPT_STATUS_LABELS,
   RECEIPT_TABS,
@@ -37,24 +38,28 @@ const COLUMNS: DataTableColumn<GoodsReceipt>[] = [
   },
   {
     key: 'supplier',
+    phone: 'plain',
     header: 'Supplier',
     // Supplier names may wrap to two lines so every column fits beside the panel.
     render: (r) => <span className="line-clamp-2">{r.supplierName}</span>,
   },
   {
     key: 'date',
+    phone: 'plain',
     header: 'Date',
     width: '10%',
     render: (r) => <span className="whitespace-nowrap">{formatDate(r.date, 'day')}</span>,
   },
   {
     key: 'reference',
+    phone: 'plain',
     header: 'Reference',
     width: '17%',
     render: (r) => <span className="whitespace-nowrap">{r.reference}</span>,
   },
   {
     key: 'items',
+    phone: 'field',
     header: 'Items',
     width: '7%',
     numeric: true,
@@ -62,6 +67,7 @@ const COLUMNS: DataTableColumn<GoodsReceipt>[] = [
   },
   {
     key: 'receivedBy',
+    phone: 'field',
     header: 'Received by',
     width: '14%',
     render: (r) =>
@@ -69,6 +75,7 @@ const COLUMNS: DataTableColumn<GoodsReceipt>[] = [
   },
   {
     key: 'status',
+    phone: 'aside',
     header: 'Status',
     width: '12%',
     render: (r) => (
@@ -105,6 +112,7 @@ export function ReceiptList({
   const tab = parseEnum(params.get('status') ?? undefined, RECEIPT_TABS) ?? 'all';
   const q = parseQuery(params.get('q') ?? undefined);
   const wanted = params.get('r');
+  const sheet = useSheet(wanted !== null);
 
   const matching = searchReceipts(receipts, q);
   const counts = receiptCounts(matching);
@@ -135,15 +143,19 @@ export function ReceiptList({
             count: counts[t],
           }))}
         />
-        <ListToolbar grow className="mt-[14px]">
-          <ListSearch
-            surface="card"
-            value={q}
-            placeholder="Search receipt, supplier or reference"
-            label="Search receipts"
-            className="min-w-[200px] flex-1"
-          />
-        </ListToolbar>
+        <ListToolbar
+          grow
+          className="mt-[14px]"
+          search={
+            <ListSearch
+              surface="card"
+              value={q}
+              placeholder="Search receipt, supplier or reference"
+              label="Search receipts"
+              className="min-w-[200px] flex-1"
+            />
+          }
+        />
         <DataTable
           fill
           className="mt-[7px]"
@@ -152,7 +164,10 @@ export function ReceiptList({
           rowSize="airy"
           getRowId={(r) => r.id}
           caption={`Goods received, ${RECEIPT_TAB_LABELS[tab]}, page ${info.page} of ${info.pageCount}. Select a row to see its lines in the panel.`}
-          onRowClick={(r) => select(r.id)}
+          onRowClick={(r) => {
+            select(r.id);
+            sheet.open();
+          }}
           activeId={active}
           empty={
             <ListEmptyState
@@ -179,11 +194,14 @@ export function ReceiptList({
         />
       </Card>
       {panelReceipt && (
-        <ReceiptPanel
-          receipt={panelReceipt}
-          productNames={productNames}
-          locationNames={locationNames}
-        />
+        <SidePanel sheet={sheet} title={panelReceipt.id}>
+          <ReceiptPanel
+            receipt={panelReceipt}
+            productNames={productNames}
+            locationNames={locationNames}
+            onReceived={sheet.close}
+          />
+        </SidePanel>
       )}
     </>
   );

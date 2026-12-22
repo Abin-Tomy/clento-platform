@@ -8,12 +8,14 @@ import { FormSection } from '@/components/form/FormSection';
 import { focusFirstError } from '@/components/form/focusFirstError';
 import { PageFrame } from '@/components/layout/PageFrame';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { useOrderProducts } from '@/components/products/useOrderProducts';
 import { useLiveAvailability, useSession } from '@/components/session/SessionProvider';
 import { Button, IconButton } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { useToast } from '@/components/ui/Toast';
+import { cn } from '@/lib/cn';
 import { gstIn, nextOrderId } from '@/lib/data/orderRules';
 import { parseQuantity } from '@/lib/data/receiptRules';
 import { formatINR, formatNumber } from '@/lib/format';
@@ -40,7 +42,7 @@ const PAYMENTS: { value: PaymentStatus; label: string }[] = [
 ];
 
 const LINE_GRID =
-  'grid grid-cols-[minmax(0,1fr)_96px_40px] items-start gap-3 @min-[640px]:grid-cols-[minmax(0,1fr)_120px_96px_88px_40px]';
+  'grid grid-cols-[minmax(0,1fr)_96px_40px] items-start gap-3 @max-[480px]:grid-cols-[minmax(0,1fr)_112px_40px] @min-[640px]:grid-cols-[minmax(0,1fr)_120px_96px_88px_40px]';
 
 /**
  * Create order: customer and delivery address, product lines (variant where the product has
@@ -51,7 +53,7 @@ const LINE_GRID =
 export function OrderForm({
   meta,
   customers: storedCustomers,
-  products,
+  products: storedProducts,
   maxId,
 }: {
   meta: PageMeta;
@@ -65,6 +67,7 @@ export function OrderForm({
   const { baseline, changes, addOrder } = useSession();
   const availability = useLiveAvailability();
   const customers = useCustomerChoices(storedCustomers);
+  const products = useOrderProducts(storedProducts);
   const formId = useId();
 
   const [customerId, setCustomerId] = useState('');
@@ -208,6 +211,7 @@ export function OrderForm({
           title={meta.title}
           subtitle={meta.subtitle}
           spacing="tight"
+          phoneActions="bar"
           actions={
             <>
               <Button variant="secondary" href="/orders">
@@ -231,8 +235,8 @@ export function OrderForm({
         }}
         className="@container mt-[3px]"
       >
-        <div className="grid items-start gap-[23px] @min-[960px]:grid-cols-[minmax(0,400fr)_minmax(0,876fr)]">
-          <div className="grid gap-[23px]">
+        <div className="grid items-start gap-[23px] @min-[960px]:grid-cols-[minmax(0,400fr)_minmax(0,876fr)] phone:gap-3.5">
+          <div className="grid gap-[23px] phone:gap-3.5">
             <FormSection title="Customer">
               <div className="grid gap-3">
                 <CustomerPicker
@@ -305,7 +309,11 @@ export function OrderForm({
               </Button>
             }
           >
-            <div aria-hidden className={`mb-1.5 text-xs font-semibold ${LINE_GRID}`}>
+            {/* Narrow: the product takes its own line and each field shows its own label. */}
+            <div
+              aria-hidden
+              className={`mb-1.5 text-xs font-semibold @max-[480px]:hidden ${LINE_GRID}`}
+            >
               <span>Product</span>
               <span className="hidden @min-[640px]:block">Variant</span>
               <span>Quantity</span>
@@ -318,7 +326,14 @@ export function OrderForm({
                 const product = p?.product;
                 const available = availability.get(l.productId)?.available;
                 return (
-                  <li key={l.key} className={LINE_GRID}>
+                  <li
+                    key={l.key}
+                    className={cn(
+                      LINE_GRID,
+                      '@max-[480px]:[&>div>label]:not-sr-only',
+                      index > 0 && 'reveal',
+                    )}
+                  >
                     <Field
                       spacing="none"
                       label={`Product, item ${index + 1}`}
@@ -329,6 +344,7 @@ export function OrderForm({
                           : undefined
                       }
                       error={e?.product}
+                      className="@max-[480px]:col-span-3"
                     >
                       {(fp) => (
                         <Select
@@ -351,7 +367,7 @@ export function OrderForm({
                       label={`${product?.variantOption ?? 'Variant'}, item ${index + 1}`}
                       hideLabel
                       error={e?.variant}
-                      className="col-span-3 row-start-2 @min-[640px]:col-span-1 @min-[640px]:row-start-auto"
+                      className="col-span-3 row-start-2 @max-[480px]:col-span-1 @max-[300px]:col-span-3 @min-[640px]:col-span-1 @min-[640px]:row-start-auto"
                     >
                       {(fp) => (
                         <Select
@@ -397,6 +413,7 @@ export function OrderForm({
                       icon={X}
                       weight="bold"
                       size="md"
+                      className="@max-[480px]:mt-[22px]"
                       aria-label={`Remove item ${index + 1}`}
                       disabled={lines.length === 1}
                       onClick={() => setLines((current) => current.filter((x) => x.key !== l.key))}
@@ -405,7 +422,9 @@ export function OrderForm({
                 );
               })}
             </ul>
-            {errors.lines && <p className="mt-2 text-[11px] text-status-red">{errors.lines}</p>}
+            {errors.lines && (
+              <p className="reveal mt-2 text-[11px] text-status-red">{errors.lines}</p>
+            )}
 
             <dl
               aria-live="polite"

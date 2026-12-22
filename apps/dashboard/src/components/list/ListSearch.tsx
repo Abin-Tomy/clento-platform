@@ -81,7 +81,7 @@ export function ListSearch({
         onChange={(event) => setText(event.target.value)}
         placeholder={placeholder}
         aria-label={label ?? placeholder}
-        className="h-full min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-muted"
+        className="h-full min-w-0 flex-1 bg-transparent text-ellipsis text-ink outline-none placeholder:text-muted"
       />
     </form>
   );

@@ -19,7 +19,7 @@ export function CustomerPanel({ customer: c }: { customer: CustomerDetail }) {
       aria-labelledby="customer-panel-name"
       className="min-w-0 pt-[40px] pb-[26px] @min-[960px]:max-h-full @min-[960px]:self-start"
     >
-      <CardBody>
+      <CardBody key={c.id} className="pane-enter">
         <div className="flex items-start gap-3">
           <Avatar name={c.name} size={52} tone="ink" aria-hidden />
           <div className="min-w-0 flex-1">
@@ -38,7 +38,7 @@ export function CustomerPanel({ customer: c }: { customer: CustomerDetail }) {
           </Chip>
         </div>
 
-        <div className="mt-[14px] grid grid-cols-3 gap-[22px]">
+        <div className="mt-[14px] grid grid-cols-3 gap-[22px] phone:gap-2">
           <StatCard
             shape="pill"
             label="Lifetime spend"

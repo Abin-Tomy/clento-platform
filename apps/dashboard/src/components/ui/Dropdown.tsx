@@ -11,6 +11,7 @@ import {
 } from 'react';
 import { CaretDown, Check } from '@phosphor-icons/react/ssr';
 import { cn } from '@/lib/cn';
+import { usePresence } from './Presence';
 import { ScrollArea } from './ScrollArea';
 
 export interface DropdownOption {
@@ -105,6 +106,7 @@ export function Dropdown({
   const rootRef = useRef<HTMLSpanElement>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const popRef = useRef<HTMLDivElement>(null);
+  const mounted = usePresence(open, popRef);
   const scrollRef = useRef<HTMLElement | null>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const typed = useRef({ text: '', timer: undefined as ReturnType<typeof setTimeout> | undefined });
@@ -177,7 +179,8 @@ export function Dropdown({
   useLayoutEffect(() => {
     if (!open) return;
     const pop = popRef.current;
-    pop?.showPopover?.();
+    // Still in the top layer when it opens again while it was closing.
+    if (!pop?.matches(':popover-open')) pop?.showPopover?.();
     place();
     if (userOpened.current) listRef.current?.focus({ preventScroll: true });
     const onScroll = (event: Event) => {
@@ -327,12 +330,14 @@ export function Dropdown({
         />
       </button>
       {name && <input type="hidden" name={name} value={value} />}
-      {open && (
+      {mounted && (
         <div
           ref={popRef}
           popover="manual"
+          data-state={open ? 'open' : 'closed'}
+          inert={!open}
           // Top-layer popover: reset the UA popover box, then place it with fixed coordinates.
-          className="fixed inset-auto m-0 max-w-[calc(100vw-16px)] overflow-visible rounded-[28px] border border-card-border bg-white p-2.5 text-[13px] text-ink shadow-xl shadow-ink/10 motion-safe:animate-[modal-in_120ms_ease-out]"
+          className="popup fixed inset-auto m-0 max-w-[calc(100vw-16px)] overflow-visible rounded-[28px] border border-card-border bg-white p-2.5 text-[13px] text-ink shadow-xl shadow-ink/10"
         >
           <ScrollArea ref={scrollRef} fade="both" className="-mr-1.5 pr-1.5">
             <ul
@@ -359,7 +364,7 @@ export function Dropdown({
                     onClick={() => commit(index)}
                     onMouseMove={() => enabled(index) && index !== active && setActive(index)}
                     className={cn(
-                      'flex h-9 cursor-pointer items-center gap-2.5 rounded-2xl px-2.5 font-medium whitespace-nowrap',
+                      'flex h-9 cursor-pointer items-center gap-2.5 rounded-2xl px-2.5 font-medium whitespace-nowrap phone:h-11',
                       index === active && 'bg-chip',
                       isSelected && 'font-bold',
                       option.disabled && 'cursor-not-allowed text-muted',

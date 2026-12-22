@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
-import { CaretDown, Plus } from '@phosphor-icons/react/ssr';
-import { BarChart } from '@/components/charts/BarChart';
+import Link from 'next/link';
+import { Plus } from '@phosphor-icons/react/ssr';
 import { DonutChart } from '@/components/charts/DonutChart';
-import { InvoiceTable } from '@/components/finance/InvoiceTable';
+import { LatestInvoices } from '@/components/finance/LatestInvoices';
+import { MonthlyRevenue } from '@/components/finance/MonthlyRevenue';
 import { ProfitLoss } from '@/components/finance/ProfitLoss';
 import { PageFrame } from '@/components/layout/PageFrame';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -10,7 +11,9 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { StatCard } from '@/components/ui/StatCard';
 import { getPageMeta } from '@/config/pages';
+import { cn } from '@/lib/cn';
 import { getFinanceData } from '@/lib/data/finance';
+import { FOCUS_RING } from '@/lib/ui';
 import { formatDate, formatINR, formatNumber, formatPercent } from '@/lib/format';
 import type { PaymentMethod } from '@/types/order';
 
@@ -44,8 +47,7 @@ export default async function FinancePage() {
           spacing="tight"
           actions={
             <>
-              {/* TODO(invoices): the create invoice form. */}
-              <Button>
+              <Button href="/finance/invoices/new">
                 <Plus size={16} weight="bold" aria-hidden />
                 Create invoice
               </Button>
@@ -56,7 +58,7 @@ export default async function FinancePage() {
     >
       <section
         aria-label={`Finance figures, ${windowText}`}
-        className="mt-[3px] grid grid-cols-2 gap-[23px] lg:grid-cols-4"
+        className="mt-[3px] grid grid-cols-2 gap-[23px] lg:grid-cols-4 phone:gap-3.5"
       >
         <StatCard
           shape="kpi"
@@ -90,59 +92,30 @@ export default async function FinancePage() {
 
       {/* Two equal columns 24px apart, 12px under the figures (17). */}
       <div className="@container mt-3">
-        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 @min-[960px]:grid-cols-2">
-          <div className="grid min-w-0 gap-6">
-            <Card as="section" aria-labelledby="monthly-revenue-title" className="min-w-0">
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <h2 id="monthly-revenue-title" className="text-[15px] leading-tight font-bold">
-                    Monthly revenue
-                  </h2>
-                  <p className="mt-[3px] text-[11px] text-muted">
-                    Last {formatNumber(f.months.length)} months
-                  </p>
-                </div>
-                {/* TODO(finance): choose the year. Only this year's figures exist. */}
-                <Button variant="ghost" size="sm" className="bg-white">
-                  This year
-                  <CaretDown size={12} weight="bold" aria-hidden />
-                </Button>
-              </div>
-              <BarChart
-                className="mt-[34px]"
-                points={f.months.map((m) => ({
-                  key: m.key,
-                  label: m.label,
-                  value: m.revenue,
-                  tooltip: { title: m.title, value: formatINR(m.revenue) },
-                }))}
-                summary={`Monthly revenue, ${f.months[0].title} to ${label} (${windowText}). Last bar ${formatINR(f.revenue.total)}.`}
-                exploreLabel="Monthly revenue: use the arrow keys to read each month"
-                table={{
-                  caption: 'Monthly revenue',
-                  head: ['Month', 'Revenue'],
-                  rows: f.months.map((m) => [m.title, formatINR(m.revenue)]),
-                }}
-              />
-            </Card>
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 @min-[960px]:grid-cols-2 phone:gap-3.5">
+          <div className="grid min-w-0 gap-6 phone:gap-3.5">
+            <MonthlyRevenue years={f.years} />
             <ProfitLoss rows={f.pnl} label={label} windowText={windowText} />
           </div>
 
-          <div className="grid min-w-0 gap-6">
+          <div className="grid min-w-0 gap-6 phone:gap-3.5">
             <Card as="section" aria-labelledby="invoices-title" className="min-w-0">
               <div className="flex items-center justify-between gap-4">
                 <h2 id="invoices-title" className="text-[15px] leading-tight font-bold">
                   Invoices
                 </h2>
-                {/* TODO(invoices): the full invoice list. */}
-                <span
-                  aria-disabled="true"
-                  className="text-xs font-semibold text-violet-ink underline underline-offset-[3px] opacity-60"
+                <Link
+                  href="/finance/invoices"
+                  aria-label="View all invoices"
+                  className={cn(
+                    'touch-area rounded-sm text-xs font-semibold text-violet-ink underline underline-offset-[3px] hover:text-ink',
+                    FOCUS_RING,
+                  )}
                 >
                   View all
-                </span>
+                </Link>
               </div>
-              <InvoiceTable invoices={f.invoices} className="mt-[15px]" />
+              <LatestInvoices invoices={f.invoices} termsDays={f.termsDays} className="mt-[15px]" />
             </Card>
             <Card as="section" aria-labelledby="methods-title" className="min-w-0">
               <h2 id="methods-title" className="text-[15px] leading-tight font-bold">

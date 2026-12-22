@@ -136,6 +136,7 @@ export function CustomerForm({
           title={meta.title}
           subtitle={meta.subtitle}
           spacing="tight"
+          phoneActions="bar"
           actions={
             <>
               <Button variant="secondary" href="/customers">
@@ -159,8 +160,8 @@ export function CustomerForm({
         }}
         className="@container mt-[3px]"
       >
-        <div className="grid items-start gap-[23px] @min-[900px]:grid-cols-2">
-          <div className="grid gap-[23px]">
+        <div className="grid items-start gap-[23px] @min-[900px]:grid-cols-2 phone:gap-3.5">
+          <div className="grid gap-[23px] phone:gap-3.5">
             <FormSection title="Company">
               <div className="grid gap-3">
                 <Field spacing="none" label="Company name" error={errors.name}>
@@ -256,7 +257,7 @@ export function CustomerForm({
             </FormSection>
           </div>
 
-          <div className="grid gap-[23px]">
+          <div className="grid gap-[23px] phone:gap-3.5">
             <FormSection title="Billing address">
               <div className="grid gap-3">
                 <Field spacing="none" label="Address" hint="Building, street and pin code">

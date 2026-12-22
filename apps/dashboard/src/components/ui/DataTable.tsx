@@ -11,6 +11,13 @@ export interface DataTableColumn<Row> {
   width?: string;
   /** Right-aligns and uses tabular figures. */
   numeric?: boolean;
+  /**
+   * The cell's place when a row is a card, on phones. title: first line, the default for the
+   * first column. aside: at the end of the first line. field (default): on the line below, with
+   * the column's name before it. plain: the same without the name, for values that explain
+   * themselves. end: at the end of that line. hide: left out.
+   */
+  phone?: 'title' | 'aside' | 'field' | 'plain' | 'end' | 'hide';
   /** Cell content. Defaults to row[key]. */
   render?: (row: Row) => ReactNode;
 }
@@ -30,6 +37,8 @@ export interface DataTableProps<Row> {
    * cell empty because the page renders its own, e.g. a SelectionBar above the table (09).
    */
   selectAll?: 'header' | 'outside';
+  /** Phones: a tap anywhere on a row ticks it. For rows with no link and no other action. */
+  selectByRow?: boolean;
   selectedIds?: string[];
   onSelectionChange?: (ids: string[]) => void;
   /** Rows whose checkbox cannot be ticked (shown dimmed), e.g. staff on leave. */
@@ -41,6 +50,8 @@ export interface DataTableProps<Row> {
    * aria-current, separate from checkbox selection.
    */
   activeId?: string | null;
+  /** A row for a record that was just added: it is tinted for a moment, then settles. */
+  freshId?: string | null;
   /** Shown in place of the body when rows is empty. */
   empty?: ReactNode;
   /**
@@ -98,7 +109,8 @@ const ALIGN = { left: 'text-left', right: 'text-right', center: 'text-center' } 
 
 /**
  * Presentational table: no sorting or pagination. Callbacks (selection, row click) need a
- * client parent; without them it renders fine from a server component.
+ * client parent; without them it renders fine from a server component. On phones each row is a
+ * card (.data-table in globals.css); a column's phone says where its cell goes.
  */
 export function DataTable<Row>({
   columns,
@@ -108,11 +120,13 @@ export function DataTable<Row>({
   caption,
   selectable = false,
   selectAll = 'header',
+  selectByRow = false,
   selectedIds = [],
   onSelectionChange,
   isRowDisabled,
   onRowClick,
   activeId = null,
+  freshId = null,
   empty,
   rowSize = 'default',
   minWidth = 'min-w-[640px]',
@@ -145,7 +159,7 @@ export function DataTable<Row>({
   const controlled = onSelectionChange !== undefined;
 
   const table = (
-    <table className={cn('w-full border-collapse text-[13px]', minWidth)}>
+    <table className={cn('data-table w-full border-collapse text-[13px]', minWidth)}>
       <caption className="sr-only">{caption}</caption>
       <thead>
         <tr className={cn(fill ? '' : 'border-b border-line', HEADER_HEIGHT[rowSize])}>
@@ -188,7 +202,7 @@ export function DataTable<Row>({
       <tbody>
         {rows.length === 0 ? (
           <tr>
-            <td colSpan={colCount} className="px-3 py-10 text-center text-muted">
+            <td data-phone="empty" colSpan={colCount} className="px-3 py-10 text-center text-muted">
               {empty ?? 'Nothing to show yet.'}
             </td>
           </tr>
@@ -201,15 +215,18 @@ export function DataTable<Row>({
             return (
               <tr
                 key={id}
+                data-selectable={selectable ? (selectByRow ? 'row' : 'box') : undefined}
+                data-fresh={(freshId !== null && id === freshId) || undefined}
                 aria-current={isActive ? 'true' : undefined}
                 tabIndex={onRowClick ? 0 : undefined}
                 onClick={onRowClick ? () => onRowClick(row) : undefined}
                 onKeyDown={onRowClick ? (e) => onRowKeyDown(e, row) : undefined}
                 className={cn(
-                  'border-b border-line-soft transition-colors motion-reduce:transition-none',
+                  'row-enter border-b border-line-soft',
                   ROW_HEIGHT[rowSize],
                   isActive
-                    ? 'bg-pale'
+                    ? // Phones: the record opens in a sheet, so no row is marked behind it.
+                      'bg-pale phone:bg-transparent'
                     : isDisabled
                       ? 'text-muted'
                       : cn('hover:bg-mist/70', isSelected && 'bg-mist'),
@@ -219,12 +236,13 @@ export function DataTable<Row>({
               >
                 {selectable && (
                   <td
+                    data-phone="select"
                     className="py-0 pr-3.5 pl-2.5"
                     // Only with a row handler: functions cannot cross from a server render.
                     onClick={onRowClick ? (e) => e.stopPropagation() : undefined}
                   >
                     {/* flex: centres the box in the row instead of on the text baseline. */}
-                    <span className="flex">
+                    <label className="flex">
                       <Checkbox
                         size="sm"
                         aria-label={`Select ${getRowLabel ? getRowLabel(row) : `row ${id}`}`}
@@ -233,12 +251,20 @@ export function DataTable<Row>({
                           ? { checked: isSelected, onChange: () => toggleRow(id) }
                           : { defaultChecked: false })}
                       />
-                    </span>
+                    </label>
                   </td>
                 )}
-                {columns.map((col) => (
+                {columns.map((col, index) => (
                   <td
                     key={col.key}
+                    data-phone={col.phone ?? (index === 0 ? 'title' : 'field')}
+                    data-label={
+                      index > 0 &&
+                      (col.phone ?? 'field') === 'field' &&
+                      typeof col.header === 'string'
+                        ? col.header
+                        : undefined
+                    }
                     className={cn(
                       'px-3 py-0 text-ink first:pl-2.5 last:pr-2.5',
                       ALIGN[col.numeric ? 'right' : (col.align ?? 'left')],
@@ -258,7 +284,10 @@ export function DataTable<Row>({
     </table>
   );
 
-  if (!fill) return <div className={cn('w-full overflow-x-auto', className)}>{table}</div>;
+  if (!fill)
+    return (
+      <div className={cn('w-full overflow-x-auto phone:overflow-visible', className)}>{table}</div>
+    );
   // -mr-[6px]: the scrollbar gutter sits in the card padding, so columns keep their widths.
   return (
     <ScrollArea

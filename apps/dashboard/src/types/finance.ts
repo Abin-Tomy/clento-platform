@@ -8,10 +8,28 @@ export interface FinanceAssumptions {
   invoiceTermsDays: number;
 }
 
+/**
+ * draft: written by hand on Create invoice and not issued. It has no invoice number, so it
+ * counts in no figure.
+ */
+export type InvoiceStatus = PaymentStatus | 'draft';
+
+/** One line of a draft invoice. */
+export interface InvoiceLine {
+  description: string;
+  quantity: number;
+  /** Rupees per unit, before GST. */
+  rate: number;
+  /** GST in percent. */
+  gstRate: number;
+}
+
 /** An invoice: one per order, numbered from the order id (as on the order and Customers). */
 export interface Invoice {
+  /** "INV-20481", or "Draft 1" for a draft. */
   number: string;
-  orderId: number;
+  /** null: a draft written by hand. */
+  orderId: number | null;
   customerId: string;
   customerName: string;
   amount: number;
@@ -19,8 +37,14 @@ export interface Invoice {
   issuedDate: string;
   issuedTime: string;
   dueDate: string;
-  status: PaymentStatus;
+  status: InvoiceStatus;
+  /** Drafts only: orders carry their own lines. */
+  lines?: InvoiceLine[];
+  notes?: string;
 }
+
+/** The invoice list's tabs. */
+export type InvoiceTab = 'all' | InvoiceStatus;
 
 export interface FinanceMonth {
   key: string;
@@ -38,6 +62,16 @@ export interface FinancePnlRow {
   amount: number;
 }
 
+/** One choice in the Monthly revenue card. */
+export interface FinanceYear {
+  id: string;
+  /** "This year", "2025". */
+  label: string;
+  /** Under the card's title, e.g. "January to now". */
+  note: string;
+  months: FinanceMonth[];
+}
+
 export interface FinanceData {
   /** The 30-day window as ISO dates, and the word the screen labels it with. */
   window: { start: string; end: string; label: string };
@@ -53,8 +87,12 @@ export interface FinanceData {
     overdueCustomers: number;
     oldestDays: number;
   };
-  months: FinanceMonth[];
+  /** Newest first; the first one shows until another is chosen. */
+  years: FinanceYear[];
   pnl: FinancePnlRow[];
+  /** The latest few, newest first. */
   invoices: Invoice[];
+  /** Days a customer has to pay an invoice. */
+  termsDays: number;
   methods: Array<{ method: PaymentMethod; label: string; amount: number; percent: number }>;
 }

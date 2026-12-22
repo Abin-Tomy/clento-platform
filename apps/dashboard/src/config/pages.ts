@@ -45,6 +45,11 @@ const PAGES: Record<string, PageConfig> = {
     breadcrumb: 'Services / Contracts',
     subtitle: 'Recurring service agreements with customers. Track value, renewals and scope.',
   },
+  '/contracts/new': {
+    breadcrumb: 'Services / Contracts',
+    title: 'New contract',
+    subtitle: 'New contract · not saved yet',
+  },
   // Store
   '/orders': {
     breadcrumb: 'Store / Orders',
@@ -104,15 +109,35 @@ const PAGES: Record<string, PageConfig> = {
     // The page puts "N people across M sites." in front, from the data.
     subtitle: 'Attendance, performance and documents.',
   },
+  '/staff/new': {
+    breadcrumb: 'People / Staff',
+    title: 'Add staff',
+    subtitle: 'New person · not saved yet',
+  },
   '/complaints': {
     breadcrumb: 'People / Complaints',
     title: 'Complaints and support',
     subtitle: 'Resolve issues quickly. Every ticket links to the booking and staff.',
   },
+  '/complaints/new': {
+    breadcrumb: 'People / Complaints',
+    title: 'New ticket',
+    subtitle: 'New ticket · not saved yet',
+  },
   // Business
   '/finance': {
     breadcrumb: 'Business / Finance',
     subtitle: 'Revenue, expenses, invoices and GST in one view.',
+  },
+  '/finance/invoices': {
+    breadcrumb: 'Business / Finance',
+    title: 'Invoices',
+    subtitle: 'Every order’s invoice, and the drafts you are writing.',
+  },
+  '/finance/invoices/new': {
+    breadcrumb: 'Business / Finance / Invoices',
+    title: 'Create invoice',
+    subtitle: 'New invoice · not saved yet',
   },
   '/settings': {
     breadcrumb: 'Business / Settings',

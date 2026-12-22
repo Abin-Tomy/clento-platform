@@ -1,46 +1,142 @@
+'use client';
+
+import { useState, type ReactNode } from 'react';
+import Link from 'next/link';
+import { useSession } from '@/components/session/SessionProvider';
 import { Chip, type ChipVariant } from '@/components/ui/Chip';
 import { DataTable, type DataTableColumn } from '@/components/ui/DataTable';
+import { cn } from '@/lib/cn';
 import { formatDate, formatINR } from '@/lib/format';
-import type { Invoice } from '@/types/finance';
-import type { PaymentStatus } from '@/types/order';
+import { FOCUS_RING } from '@/lib/ui';
+import type { Invoice, InvoiceStatus } from '@/types/finance';
+import { DraftInvoice } from './DraftInvoice';
 
-const STATUS: Record<PaymentStatus, { label: string; variant: ChipVariant }> = {
+const STATUS: Record<InvoiceStatus, { label: string; variant: ChipVariant }> = {
   pending: { label: 'Pending', variant: 'neutral' },
   overdue: { label: 'Overdue', variant: 'dark' },
   paid: { label: 'Paid', variant: 'accent' },
+  draft: { label: 'Draft', variant: 'neutral' },
 };
 
-const COLUMNS: DataTableColumn<Invoice>[] = [
-  {
-    key: 'number',
-    header: 'Invoice',
-    render: (i) => <span className="font-bold">{i.number}</span>,
-  },
-  { key: 'customerName', header: 'Customer' },
-  { key: 'amount', header: 'Amount', numeric: true, render: (i) => formatINR(i.amount) },
-  { key: 'dueDate', header: 'Due', render: (i) => formatDate(i.dueDate, 'day') },
-  {
-    key: 'status',
-    header: 'Status',
-    render: (i) => (
-      <Chip dot variant={STATUS[i.status].variant}>
-        {STATUS[i.status].label}
-      </Chip>
-    ),
-  },
-];
+const NUMBER_LINK = cn(
+  'rounded-sm font-bold whitespace-nowrap hover:underline hover:underline-offset-2',
+  FOCUS_RING,
+);
 
-/** Latest invoices (17): the same invoice records as the order page and Customers timeline. */
-export function InvoiceTable({ invoices, className }: { invoices: Invoice[]; className?: string }) {
+/**
+ * Invoices: the same records as the order page and Customers timeline. An order's invoice opens
+ * the order it is for; a draft opens in a dialog. card (17-finance): the latest few in a
+ * half-width card. page: the full list, with the order and the invoice date.
+ */
+export function InvoiceTable({
+  invoices,
+  caption,
+  layout = 'card',
+  empty,
+  className,
+}: {
+  invoices: Invoice[];
+  caption: string;
+  layout?: 'card' | 'page';
+  empty?: ReactNode;
+  className?: string;
+}) {
+  const { freshId } = useSession();
+  const [draft, setDraft] = useState<Invoice | null>(null);
+  const page = layout === 'page';
+
+  const columns: DataTableColumn<Invoice>[] = [
+    {
+      key: 'number',
+      header: 'Invoice',
+      width: page ? '14%' : undefined,
+      render: (i) =>
+        i.orderId === null ? (
+          <button type="button" onClick={() => setDraft(i)} className={NUMBER_LINK}>
+            {i.number}
+          </button>
+        ) : (
+          <Link href={`/orders/${i.orderId}`} className={NUMBER_LINK}>
+            {i.number}
+          </Link>
+        ),
+    },
+    {
+      key: 'customerName',
+      phone: 'plain',
+      header: 'Customer',
+      render: (i) => <span className={cn(page && 'whitespace-nowrap')}>{i.customerName}</span>,
+    },
+    ...(page
+      ? [
+          {
+            key: 'order',
+            header: 'Order',
+            width: '12%',
+            render: (i: Invoice) =>
+              i.orderId === null ? (
+                <span className="text-muted">None</span>
+              ) : (
+                <span className="tabular-nums">#{i.orderId}</span>
+              ),
+          },
+          {
+            key: 'issued',
+            header: 'Date',
+            width: '13%',
+            render: (i: Invoice) => (
+              <span className="whitespace-nowrap">{formatDate(i.issuedDate)}</span>
+            ),
+          },
+        ]
+      : []),
+    ...(page ? [] : [amountColumn]),
+    {
+      key: 'dueDate',
+      phone: 'field',
+      header: 'Due',
+      width: page ? '13%' : undefined,
+      render: (i) => (
+        <span className="whitespace-nowrap">{formatDate(i.dueDate, page ? 'full' : 'day')}</span>
+      ),
+    },
+    {
+      key: 'status',
+      phone: 'plain',
+      header: 'Status',
+      width: page ? '13%' : undefined,
+      render: (i) => (
+        <Chip dot variant={STATUS[i.status].variant}>
+          {STATUS[i.status].label}
+        </Chip>
+      ),
+    },
+    ...(page ? [amountColumn] : []),
+  ];
+
   return (
-    <DataTable
-      columns={COLUMNS}
-      rows={invoices}
-      getRowId={(i) => i.number}
-      caption="Latest invoices"
-      rowSize="tight"
-      minWidth="min-w-[400px]"
-      className={className}
-    />
+    <>
+      <DataTable
+        fill={page}
+        columns={columns}
+        rows={invoices}
+        getRowId={(i) => i.number}
+        freshId={freshId}
+        caption={caption}
+        empty={empty}
+        rowSize="tight"
+        minWidth={page ? 'min-w-[640px]' : 'min-w-[400px]'}
+        className={className}
+      />
+      <DraftInvoice draft={draft} onClose={() => setDraft(null)} />
+    </>
   );
 }
+
+const amountColumn: DataTableColumn<Invoice> = {
+  key: 'amount',
+  phone: 'aside',
+  header: 'Amount',
+  numeric: true,
+  render: (i) => formatINR(i.amount),
+};

@@ -15,10 +15,15 @@ import type {
   StockAdjustment,
   StockLine,
 } from '@/types/inventory';
-import type { NewBooking } from '@/types/booking';
+import type { AssignedPerson, NewBooking } from '@/types/booking';
+import type { Complaint, TicketChange } from '@/types/complaint';
+import type { ContractRow } from '@/types/contract';
 import type { NewCustomer } from '@/types/customer';
+import type { Invoice } from '@/types/finance';
 import type { NewOrder, PackedOrder } from '@/types/order';
+import type { SavedProduct } from '@/types/product';
 import type { GoodsReceipt } from '@/types/receipt';
+import type { StaffDetail } from '@/types/staff';
 
 export const LOCATION_IDS: readonly LocationId[] = ['main', 'hitec'];
 
@@ -43,6 +48,20 @@ export interface SessionChanges {
   bookings: NewBooking[];
   /** Orders created here, oldest first. They start to pack and reserve their units. */
   orders: NewOrder[];
+  /** People put on bookings here (Assign staff), by booking id. */
+  assignments: Record<string, AssignedPerson[]>;
+  /** Contracts created here, oldest first. */
+  contracts: ContractRow[];
+  /** People added here, oldest first. */
+  staff: StaffDetail[];
+  /** Tickets raised here, oldest first. */
+  tickets: Complaint[];
+  /** Replies, notes, assignees and statuses changed here, by ticket id. */
+  ticketChanges: Record<string, TicketChange>;
+  /** Draft invoices written here, oldest first. */
+  invoices: Invoice[];
+  /** Products added or edited here, by id. */
+  products: Record<string, SavedProduct>;
 }
 
 export const NO_CHANGES: SessionChanges = {
@@ -52,7 +71,48 @@ export const NO_CHANGES: SessionChanges = {
   customers: [],
   bookings: [],
   orders: [],
+  assignments: {},
+  contracts: [],
+  staff: [],
+  tickets: [],
+  ticketChanges: {},
+  invoices: [],
+  products: {},
 };
+
+/**
+ * The stock lines with products saved here: an edited product's name, SKU, reorder level and so
+ * on, and a line with no units for each new one. Its units arrive as adjustments, like any other
+ * change to stock.
+ */
+function withSavedProducts(
+  lines: StockLine[],
+  products: Record<string, SavedProduct>,
+): StockLine[] {
+  const saved = Object.values(products);
+  if (saved.length === 0) return lines;
+  const facts = (p: SavedProduct) => ({
+    name: p.name,
+    sku: p.sku,
+    vendor: p.vendor,
+    status: p.status,
+    reorderLevel: p.reorderLevel,
+    cost: p.cost ?? 0,
+  });
+  const known = new Set(lines.map((l) => l.productId));
+  return [
+    ...lines.map((l) => (products[l.productId] ? { ...l, ...facts(products[l.productId]) } : l)),
+    ...saved
+      .filter((p) => !known.has(p.id))
+      .map((p) => ({
+        productId: p.id,
+        unit: 'Unit',
+        ...facts(p),
+        stockedAt: ['main' as const],
+        stock: { main: { onHand: 0, committed: 0 }, hitec: { onHand: 0, committed: 0 } },
+      })),
+  ];
+}
 
 export const available = (s: LocationStock) => s.onHand - s.committed;
 
@@ -86,8 +146,9 @@ export function lowStockLines(lines: StockLine[]): StockLine[] {
  * An adjustment changes on-hand units at its location; units added at a location that did not
  * stock the product make it stocked there.
  */
-export function applyChanges(lines: StockLine[], changes: SessionChanges): StockLine[] {
+export function applyChanges(stored: StockLine[], changes: SessionChanges): StockLine[] {
   const packed = Object.values(changes.packed);
+  const lines = withSavedProducts(stored, changes.products);
   if (packed.length === 0 && changes.adjustments.length === 0 && changes.orders.length === 0)
     return lines;
   const byId = new Map(

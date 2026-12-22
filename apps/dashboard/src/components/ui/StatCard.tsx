@@ -54,7 +54,7 @@ export function StatCard({
         tile
           ? // Up to 840px tall the tile tightens so the Overview fits one screen.
             cn(
-              'rounded-tile px-5 pt-[18px] pb-4 [@media(max-height:840px)]:pt-3 [@media(max-height:840px)]:pb-3',
+              'rounded-tile px-5 pt-[18px] pb-4 phone:h-full phone:px-3.5 phone:py-3.5! [@media(max-height:840px)]:pt-3 [@media(max-height:840px)]:pb-3',
               dark ? 'bg-ink text-white' : 'bg-mist text-ink',
             )
           : pill
@@ -74,7 +74,10 @@ export function StatCard({
             aria-hidden
             className={cn(
               'grid shrink-0 place-items-center rounded-full',
-              tile ? 'size-[34px] [@media(max-height:840px)]:size-[30px]' : '-mt-1 -mr-1 size-9',
+              // Phones: three tiles share a row, too narrow for the icon.
+              tile
+                ? 'size-[34px] phone:hidden [@media(max-height:840px)]:size-[30px]'
+                : '-mt-1 -mr-1 size-9',
               dark
                 ? tile
                   ? 'bg-toast-icon text-white'
@@ -88,15 +91,20 @@ export function StatCard({
       </div>
       <div
         className={cn(
-          'flex justify-between gap-3',
+          'flex justify-between gap-3 phone:flex-wrap phone:gap-y-0.5',
           compact ? 'mt-px items-center' : 'items-baseline',
-          tile ? 'mt-3 [@media(max-height:840px)]:mt-2' : pill ? 'mt-[5px]' : !compact && 'mt-1',
+          tile
+            ? 'mt-3 phone:mt-auto! phone:pt-2 [@media(max-height:840px)]:mt-2'
+            : pill
+              ? 'mt-[5px]'
+              : !compact && 'mt-1',
         )}
       >
         <p
           className={cn(
             'leading-none font-bold tracking-[-0.04em] tabular-nums',
             pill ? 'text-[20px]' : 'text-[28px]',
+            tile && 'phone:text-[24px]',
           )}
         >
           {value}

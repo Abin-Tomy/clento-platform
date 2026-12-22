@@ -9,7 +9,9 @@ import { ListToolbar } from '@/components/list/ListToolbar';
 import { Pagination } from '@/components/list/Pagination';
 import { useSession } from '@/components/session/SessionProvider';
 import { Card } from '@/components/ui/Card';
+import { SidePanel, useSheet } from '@/components/ui/SidePanel';
 import { BOOKING_SERVICE_LABELS } from '@/lib/data/bookingRules';
+import { isInForce } from '@/lib/data/contractRules';
 import {
   CUSTOMER_TABS,
   CUSTOMER_TAB_LABELS,
@@ -37,8 +39,14 @@ export function useLiveCustomers(base: CustomerDetail[], sinceToday: string): Cu
     const added = changes.customers.map((c) =>
       newCustomerDetail(c, sinceToday, BOOKING_SERVICE_LABELS[c.site.service]),
     );
+    // A contract created here that is in force makes its customer a contract customer.
+    const contracted = new Set(
+      changes.contracts.filter((c) => isInForce(c.status)).map((c) => c.customerId),
+    );
     return withSessionRecords(
-      [...base, ...added],
+      [...base, ...added].map((c) =>
+        contracted.has(c.id) ? { ...c, kind: 'contract' as const } : c,
+      ),
       changes.orders,
       changes.bookings,
       baseline.today,
@@ -46,10 +54,19 @@ export function useLiveCustomers(base: CustomerDetail[], sinceToday: string): Cu
         id: `order-${o.id}`,
         subject: `Order #${o.id}`,
         text: `placed · ${formatINR(o.total)}`,
+        href: `/orders/${o.id}`,
         when: baseline.packedAt,
       }),
     ).sort(bySpent);
-  }, [base, sinceToday, changes.customers, changes.orders, changes.bookings, baseline]);
+  }, [
+    base,
+    sinceToday,
+    changes.customers,
+    changes.contracts,
+    changes.orders,
+    changes.bookings,
+    baseline,
+  ]);
 }
 
 /*
@@ -73,6 +90,7 @@ export function CustomerList({
   const tab = parseEnum(params.get('type') ?? undefined, CUSTOMER_TABS) ?? 'all';
   const q = parseQuery(params.get('q') ?? undefined);
   const wanted = params.get('c');
+  const sheet = useSheet(wanted !== null);
 
   const matching = all.filter((r) => customerMatches(r, q));
   const counts = customerCounts(matching);
@@ -101,19 +119,24 @@ export function CustomerList({
             count: counts[t],
           }))}
         />
-        <ListToolbar grow className="mt-[14px]">
-          <ListSearch
-            surface="card"
-            value={q}
-            placeholder="Search customers"
-            label="Search customers"
-            className="min-w-[200px] flex-1"
-          />
-        </ListToolbar>
+        <ListToolbar
+          grow
+          className="mt-[14px]"
+          search={
+            <ListSearch
+              surface="card"
+              value={q}
+              placeholder="Search customers"
+              label="Search customers"
+              className="min-w-[200px] flex-1"
+            />
+          }
+        />
         <CustomerTable
           key={hrefWith(PATH, searchParams, { c: null })}
           rows={rows}
           selectedId={selected?.id ?? null}
+          onOpen={sheet.open}
           caption={`Customers, ${CUSTOMER_TAB_LABELS[tab]}, page ${info.page} of ${info.pageCount}. Select a row to see it in the panel.`}
           empty={
             <ListEmptyState
@@ -139,7 +162,11 @@ export function CustomerList({
           info={info}
         />
       </Card>
-      {selected && <CustomerPanel customer={selected} />}
+      {selected && (
+        <SidePanel sheet={sheet} title={selected.name}>
+          <CustomerPanel customer={selected} />
+        </SidePanel>
+      )}
     </>
   );
 }

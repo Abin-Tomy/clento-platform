@@ -1,7 +1,10 @@
 import 'server-only';
 import { bookings } from '@/mocks/bookings';
 import { customers } from '@/mocks/customers';
+import { areaPoints } from '@/mocks/areas';
+import { sites } from '@/mocks/sites';
 import { staff } from '@/mocks/staff';
+import type { AreaPoint } from '@/types/assign';
 import type { Booking, BookingDay, BookingRow, BookingSummary } from '@/types/booking';
 import {
   BOOKING_DAYS,
@@ -35,14 +38,26 @@ const dayOfDate = new Map(
   Object.entries(DAY_DATES).map(([day, date]) => [date, day as BookingDay]),
 );
 
+/** Where a customer's bookings are: their address, else their first site's. */
+export function customerAddress(customerId: string): string {
+  const customer = customerById.get(customerId);
+  return (
+    customer?.address ??
+    sites.find((s) => s.customerId === customerId)?.address ??
+    (customer ? `${customer.area}, Hyderabad` : '')
+  );
+}
+
 function toRow(b: Booking): BookingRow {
   const customer = customerById.get(b.customerId);
   return {
     id: b.id,
     date: b.date,
     ref: bookingRef(b.id),
+    customerId: b.customerId,
     customerName: customer?.name ?? 'Unknown customer',
     area: customer?.area ?? '',
+    address: customerAddress(b.customerId),
     service: b.service,
     serviceLabel: BOOKING_SERVICE_LABELS[b.service],
     day: dayOfDate.get(b.date) ?? 'today',
@@ -55,6 +70,8 @@ function toRow(b: Booking): BookingRow {
     startedAt: b.startedAt ?? null,
     doneAt: b.doneAt ?? null,
     rating: b.rating ?? null,
+    staffNeeded: b.staffNeeded ?? null,
+    notes: b.notes ?? null,
   };
 }
 
@@ -70,10 +87,15 @@ export async function getBookingSummary(): Promise<BookingSummary> {
 
 /**
  * Everything the Bookings page filters in the browser: every row on the three days it covers
- * and which date each day is. Bookings made in this session are merged in there.
+ * and which date each day is, plus the area centres for the map. Bookings made in this session
+ * are merged in there.
  */
-export async function getBookingsData(): Promise<{ rows: BookingRow[]; dayDates: DayDates }> {
-  return { rows: allRows, dayDates: DAY_DATES };
+export async function getBookingsData(): Promise<{
+  rows: BookingRow[];
+  dayDates: DayDates;
+  areas: AreaPoint[];
+}> {
+  return { rows: allRows, dayDates: DAY_DATES, areas: areaPoints };
 }
 
 /** The highest stored booking number, so new bookings continue the sequence. */

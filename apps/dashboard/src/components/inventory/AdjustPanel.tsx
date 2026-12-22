@@ -38,11 +38,14 @@ export function AdjustPanel({
   lines,
   locations,
   target,
+  onSaved,
 }: {
   ref: Ref<AdjustPanelHandle>;
   lines: StockLine[];
   locations: StockLocation[];
   target: AdjustTarget | null;
+  /** After a saved adjustment: closes the panel's sheet on phones. */
+  onSaved: () => void;
 }) {
   const { adjustStock } = useSession();
   const { toast } = useToast();
@@ -118,6 +121,7 @@ export function AdjustPanel({
       setSaving(false);
       setChange('');
       setSubmitted(false);
+      onSaved();
       toast({ title: 'Stock adjusted' });
     }, MOCK_SAVE_MS);
   }

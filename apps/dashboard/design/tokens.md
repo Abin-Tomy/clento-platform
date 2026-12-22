@@ -76,6 +76,7 @@
 - rail-kbd #393939: the Ctrl K chip in the open rail's search pill (03, 05, 07), 17px tall, 10px text at white 70%
 - rail-sep #26262B: separators between rail groups
 - closed rail (09-products): icons 24px, items 46px apart (44px since step 13, which added Assign staff from 02-navigation's menu structure; open rail items 39px to 38px), active tab 42px; search icon centre y 108, 10px from an item to the separator below and 5px from a separator to the next item; badge dot 9px (5px lavender, 2px ring); there is no expand button (see Rail toggle below), and sign out lives only in the open rail's footer
+- short screens (step 1 of Dashboard completion): the rail never scrolls down to 600px tall. The --rail-* variables on .app-rail in globals.css step the tabs and rows down at 890, 858, 800, 740 and 660px tall; the smallest tab is 28px. Change those variables, not the components.
 - open rail (03, 05 and 07 agree): logo 44px at x 34 y 32 (also the collapse control); city pill y 86-131 and search pill y 140-175 (icons at x 40 and 38); group labels at x 40, 6px above and 2px below; items 37px tabs from x 26, 39px apart, icon centre x 52, label x 76; count badges 15px tall, 11px semibold, right edge x 245; footer pill y 814-867
 
 ## Overview (step 5, measured from screens/03-overview.png)
@@ -107,18 +108,47 @@
 ## Overview fit (step 19 follow-up)
 
 - the page fits one screen from about 730px tall: the chart's plot height follows the viewport (components/overview/frame.ts). Up to 840px tall the hero is 172px (title 32px), the stat tiles 113px and the gaps 14px.
+- both columns end on the same line: the analytics card and the low stock card take the height that is left. From 880px tall the low stock card lists 3 low products, from 1000px 5, each opening its product.
 - the hero illustration stays inside the hero card: 12px from top and bottom, 40px from the right.
+
+## Stacked cards on narrow windows
+
+- when side-by-side cards stack (below 960px of page width, 1100px on Assign staff and Complaints), each card keeps its natural height and the page scrolls. Never let stacked cards share one screen height: they get cut off.
+
+## Phones
+
+Below 768px wide, or below 480px tall (a phone held sideways). In classes: the `phone:` variant (globals.css); in handlers: `isPhone()` (src/lib/use-phone.ts, the same query). Wider screens are not affected: never change a desktop value to fix a phone, add a `phone:` one. A few form rows use `@max-[480px]` instead, because they depend on the width of their own form.
+
+- page: the document scrolls, 16px side margins, 14px between cards, card padding 18/16, title 26px. No breadcrumb. The header's button stays beside the title.
+- top bar: sticky, with a menu button. The menu is an ink drawer from the left (MobileNav.tsx), 320px or 84% of the screen; swipe, Escape or a tap beside it closes it.
+- controls: 44px tall. Small text links take `.touch-area`, which widens the tap area without moving anything. Inputs use 16px text, or iOS zooms the page in.
+- tabs and filters: one row that scrolls sideways (`.phone-row`; Tabs does it itself), with search on its own line above.
+- tables: each row is a card. A DataTable column says where its cell goes with `phone`: title, aside (right of the title), plain, field (with its column name, the default), end or hide. The title's link covers the whole card.
+- side panels: a sheet from the bottom (SidePanel.tsx). Dialogs are bottom sheets too; quick search drops from the top.
+- forms: Save and Cancel sit in a bar fixed to the bottom (PhoneBar.tsx; `phoneActions="bar"` on PageHeader). Toasts appear above it.
+- bookings: board columns are 84% of the screen and swipe; the calendar is a list by hour; the map starts at its middle with the list below.
 
 ## Motion
 
+Motion shows what a person's action changed. A page at rest does not move: no staggered entrances, no counting numbers, no lift on every card.
+
+- tokens: `ease-settle` cubic-bezier(0.22, 1, 0.36, 1) for things that arrive or slide into place; `ease-glide` cubic-bezier(0.4, 0, 0.2, 1) for things that leave, resize or fade. `--speed-out` 110ms, `--speed-in` 180ms, `--speed-move` 320ms. Leaving is always quicker than arriving.
+- leaving: components/ui/Presence.tsx keeps an element until its CSS transition ends (usePresence; ModalPresence for a dialog mounted only while open). The page behind is usable at once.
+- dialogs (.modal): fade with a small settle from 97%, 180 to 260ms; fade out in 110ms. Browsers without the overlay property skip the exit.
+- booking card to details (board only): the card itself grows into the dialog and shrinks back, 300ms, a view transition named booking. The one showpiece; do not copy it to every list.
+- menus and dropdown lists (.popup): grow from the edge that touches their button, 130 to 200ms; out in 90ms.
+- toasts (.toast-row): each opens its own space, so the others glide. Form action bar (.action-bar): up 20px from the bottom edge and back down.
+- errors, added form lines (.reveal): their height opens, so what is below slides instead of jumping. New table rows, board cards and messages (.row-enter) fade in, 150ms.
+- a record just added (data-fresh): pale row, or violet card outline, for about 3 seconds.
+- chart bars and map pins (.glide): move to the new value or place, 420ms.
 - rail: the active tab is a white layer (.rail-tab) that slides from the old item to the new one on navigation, 380ms cubic-bezier(0.22, 1, 0.36, 1), behind the icons; the new item's icon turns ink 150ms in. Rail icons scale or nudge 2px on hover.
 - rail toggle (no expand or collapse button): resting the mouse on the closed rail for 200ms peeks it, widening it to the open width over the page (300ms, the page keeps its width) and sliding labels and counts out beside the icons, which stay put; it closes 250ms after the pointer leaves, or on Escape. The logo is the toggle: click it (or press [) to keep the menu open, where the page makes room (400ms), or to collapse it; on hover or focus the mark turns into a sidebar icon. While peeking, a "Keep open [" hint sits beside the wordmark. Closed-rail tooltips show on keyboard focus only.
 - pill tabs (Tabs: status, view and Weekly/Monthly tabs): one ink pill slides to the selected tab, 320ms cubic-bezier(0.22, 1, 0.36, 1), over the other tabs' fills and under their labels (.tab-indicator in globals.css); the label turns white as it arrives.
-- settings menu: 240px wide on every tab (so switching never moves the layout), rows 40px tall and 4px apart, 18px icons, labels ink at 70%; an ink pill slides to the active row, 320ms cubic-bezier(0.22, 1, 0.36, 1), and the new section fades up (.pane-enter, 280ms).
-- pages: PageFrame fades in and rises 8px on mount, 340ms, same easing.
+- settings menu: 240px wide on every tab (so switching never moves the layout), rows 40px tall and 4px apart, 18px icons, labels ink at 70%; an ink pill slides to the active row, 320ms cubic-bezier(0.22, 1, 0.36, 1), and the new section fades in (.pane-enter, 180ms; also the customer and staff panels).
+- pages: PageFrame fades in on mount, 180ms, without moving (.page-enter).
 - rail collapse and expand: the rail's width and the content's left margin move together, 400ms, cubic-bezier(0.4, 0, 0.2, 1), so the page eases into its new width. The open rail is laid out at its full width and uncovered as the rail widens (clipped, with a 320ms fade); the closed rail's icons fade in over 260ms.
 - buttons press to 97% scale; overview figure cards lift 2px on hover and their carets nudge right.
-- every motion is off under prefers-reduced-motion.
+- under prefers-reduced-motion nothing moves or scales; dialogs, menus, toasts and pages still fade, so a change is never a hard cut.
 
 ## Token names in globals.css (for values listed above)
 

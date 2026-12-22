@@ -58,6 +58,13 @@ const PATH = '/settings';
 /** The default tab stays out of the URL. */
 const hrefFor = (tab: SettingsTab) => (tab === 'team' ? PATH : `${PATH}?tab=${tab}`);
 
+/** Phones: brings the open section into view in the scrolling row. */
+function showInRow(item: HTMLLIElement | null) {
+  const row = item?.parentElement;
+  if (!item || !row || row.scrollWidth <= row.clientWidth) return;
+  row.scrollLeft = item.offsetLeft - (row.clientWidth - item.offsetWidth) / 2;
+}
+
 export function parseSettingsTab(raw: string | null): SettingsTab {
   return SETTINGS_TABS.find((t) => t === raw) ?? 'team';
 }
@@ -124,33 +131,46 @@ export function SettingsBoard({ data, tab }: { data: SettingsData; tab: Settings
       <div className="@container mt-1">
         <div
           className={cn(
-            'grid grid-cols-[minmax(0,1fr)] items-start gap-[23px]',
-            '@min-[760px]:grid-cols-[240px_minmax(0,1fr)]',
+            'grid grid-cols-[minmax(0,1fr)] items-start gap-[23px] phone:gap-3.5',
+            '@min-[760px]:grid-cols-[240px_minmax(0,1fr)] phone:grid-cols-[minmax(0,1fr)]!',
             team3 && '@min-[1180px]:grid-cols-[240px_minmax(0,704fr)_minmax(0,320fr)]',
           )}
         >
-          <Card as="nav" aria-label="Settings sections" padded={false} className="p-3">
-            <ul className="relative grid" style={{ gap: ROW_GAP }}>
+          <Card
+            as="nav"
+            aria-label="Settings sections"
+            padded={false}
+            className="p-3 phone:rounded-full phone:p-1.5"
+          >
+            {/* Phones: one row that scrolls sideways. */}
+            <ul
+              className="scroll-hidden relative grid phone:flex phone:overflow-x-auto phone:rounded-full"
+              style={{ gap: ROW_GAP }}
+            >
               {/* Ink pill behind the active row; slides to the new row (same easing as the rail). */}
               <span
                 aria-hidden
-                className="absolute inset-x-0 top-0 rounded-full bg-ink shadow-[0_6px_14px_-8px_var(--color-ink)] transition-transform duration-[320ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+                className="absolute inset-x-0 top-0 rounded-full bg-ink shadow-[0_6px_14px_-8px_var(--color-ink)] transition-transform duration-(--speed-move) ease-settle motion-reduce:transition-none phone:hidden"
                 style={{ height: ROW_H, transform: `translateY(${index * (ROW_H + ROW_GAP)}px)` }}
               />
               {SETTINGS_TABS.map((t) => {
                 const TabIcon = TAB_ICONS[t];
                 const active = t === tab;
                 return (
-                  <li key={t} className="relative">
+                  <li
+                    key={t}
+                    ref={active ? showInRow : undefined}
+                    className="relative phone:shrink-0"
+                  >
                     <Link
                       href={hrefFor(t)}
                       scroll={false}
                       aria-current={active ? 'page' : undefined}
                       style={{ height: ROW_H }}
                       className={cn(
-                        'group flex items-center gap-3 rounded-full px-3.5 text-[14px] transition-colors duration-200',
+                        'group flex items-center gap-3 rounded-full px-3.5 text-[14px] transition-colors duration-200 phone:h-11! phone:gap-2 phone:text-[13px]',
                         active
-                          ? 'font-semibold text-white delay-100'
+                          ? 'font-semibold text-white delay-100 phone:bg-ink phone:delay-0'
                           : 'text-ink/70 hover:bg-mist hover:text-ink',
                         FOCUS_RING,
                       )}
@@ -174,7 +194,7 @@ export function SettingsBoard({ data, tab }: { data: SettingsData; tab: Settings
 
           {tab === 'team' ? (
             <>
-              <div key="team" className="pane-enter grid min-w-0 gap-[23px]">
+              <div key="team" className="pane-enter grid min-w-0 gap-[23px] phone:gap-3.5">
                 <TeamCard
                   team={team}
                   cities={cities}
@@ -183,7 +203,7 @@ export function SettingsBoard({ data, tab }: { data: SettingsData; tab: Settings
                 />
                 <PermissionsCard value={draft} readOnly={!data.managesOwners} onToggle={toggle} />
               </div>
-              <div className="pane-enter min-w-0 @min-[760px]:col-start-2 @min-[1180px]:col-start-3 @min-[1180px]:row-start-1">
+              <div className="pane-enter min-w-0 @min-[760px]:col-start-2 @min-[1180px]:col-start-3 @min-[1180px]:row-start-1 phone:col-start-1!">
                 <CitiesCard cities={cities} onAdd={cityAdded} />
               </div>
             </>

@@ -24,7 +24,7 @@ export interface OverviewData {
   ordersToday: number;
   ordersToPack: number;
   /** Today's bookings with no staff yet, and the latest start time among them (HH:MM). */
-  unassigned: { count: number; latestStart: string | null };
+  unassigned: { id: string; startTime: string }[];
   /**
    * Money, customers and contracts. Each block is read from the data function behind its own
    * screen (Finance, Customers, Contracts), so the figures always agree with it.

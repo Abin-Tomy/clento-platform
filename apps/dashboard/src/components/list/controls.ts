@@ -11,7 +11,7 @@ export type ListSurface = 'page' | 'card';
 /** 36px pill with a muted label, shared by ListSearch and ListSelect. */
 export function listControlShell(surface: ListSurface) {
   return cn(
-    'relative flex h-9 items-center rounded-full text-[13px] text-muted',
+    'relative flex h-9 phone:h-11 items-center rounded-full text-[13px] text-muted',
     surface === 'page'
       ? 'bg-mist'
       : 'border border-pale-strong bg-white transition-colors hover:border-lavender',

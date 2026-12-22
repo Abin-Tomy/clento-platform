@@ -17,8 +17,8 @@ const VARIANTS: Record<ButtonVariant, string> = {
 const SIZES: Record<ButtonSize, string> = {
   // lg: the 56px login button (20-login).
   lg: 'h-14 px-6 text-[16px]',
-  md: 'h-[38px] px-[18px]',
-  sm: 'h-8 px-3.5',
+  md: 'h-[38px] phone:h-11 px-[18px]',
+  sm: 'h-8 phone:h-10 px-3.5',
 };
 
 const BASE =
@@ -164,6 +164,7 @@ export function IconButton({
       className={cn(
         'inline-grid shrink-0 place-items-center rounded-full transition-[background-color,color,transform] duration-150 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40 disabled:active:scale-100 motion-reduce:transition-none motion-reduce:active:scale-100',
         size === 'sm' ? 'size-8' : 'size-10',
+        'phone:size-11',
         ICON_VARIANTS[variant],
         FOCUS_RING,
         className,

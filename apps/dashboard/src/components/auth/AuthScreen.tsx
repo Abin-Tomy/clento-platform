@@ -49,13 +49,13 @@ export function AuthScreen({
       </svg>
 
       {/* Brand side: logo, illustration, footer */}
-      <div className="relative px-6 pt-6 pb-20 min-[900px]:static min-[900px]:p-0">
+      <div className="relative px-6 pt-6 pb-20 min-[900px]:static min-[900px]:p-0 phone:pb-12">
         <Logo
           tone="on-light"
           className="relative z-10 min-[900px]:absolute min-[900px]:top-10 min-[900px]:left-[46px]"
         />
         <div className="min-[900px]:absolute min-[900px]:inset-y-0 min-[900px]:right-[calc(var(--panel-w)-80px)] min-[900px]:left-0 min-[900px]:flex min-[900px]:items-center min-[900px]:justify-center min-[900px]:pl-20">
-          <div className="relative mx-auto mt-12 aspect-[473/359] w-full max-w-[400px] min-[900px]:mt-0 min-[900px]:max-w-[min(553px,70dvh)]">
+          <div className="relative mx-auto mt-12 aspect-[473/359] w-full max-w-[400px] min-[900px]:mt-0 min-[900px]:max-w-[min(553px,70dvh)] phone:mt-5 phone:max-w-[210px]">
             <span
               aria-hidden
               className="login-blob absolute"

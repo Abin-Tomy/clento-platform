@@ -6,7 +6,7 @@ import { Check, EnvelopeSimple, MapPin, Phone } from '@phosphor-icons/react/ssr'
 import { FormSection } from '@/components/form/FormSection';
 import { PageFrame } from '@/components/layout/PageFrame';
 import { PageHeader } from '@/components/layout/PageHeader';
-import { useSession } from '@/components/session/SessionProvider';
+import { useDrivers, useSession } from '@/components/session/SessionProvider';
 import { Avatar, initialsOf } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
@@ -41,9 +41,10 @@ const ITEM_COLUMNS: DataTableColumn<OrderLine>[] = [
       </span>
     ),
   },
-  { key: 'sku', header: 'SKU', width: '17%', render: (line) => line.sku },
+  { key: 'sku', phone: 'plain', header: 'SKU', width: '17%', render: (line) => line.sku },
   {
     key: 'quantity',
+    phone: 'field',
     header: 'Qty',
     width: '10%',
     numeric: true,
@@ -51,6 +52,7 @@ const ITEM_COLUMNS: DataTableColumn<OrderLine>[] = [
   },
   {
     key: 'price',
+    phone: 'field',
     header: 'Price',
     width: '11%',
     numeric: true,
@@ -58,6 +60,7 @@ const ITEM_COLUMNS: DataTableColumn<OrderLine>[] = [
   },
   {
     key: 'total',
+    phone: 'aside',
     header: 'Total',
     width: '13%',
     numeric: true,
@@ -76,6 +79,8 @@ const STEPS: { step: OrderStep; label: string }[] = [
 export interface OrderDetailViewProps {
   order: OrderDetail;
   meta: PageMeta;
+  /** The delivery slot chosen when the order was created; default: the first open one. */
+  slotId?: string;
 }
 
 /**
@@ -83,22 +88,23 @@ export interface OrderDetailViewProps {
  * packed needs a delivery executive and a slot, then the order shows as Packed here, in the
  * Orders list, on Overview and in the rail badge until the page is reloaded.
  */
-export function OrderDetailView({ order, meta }: OrderDetailViewProps) {
+export function OrderDetailView({ order, meta, slotId: chosenSlot }: OrderDetailViewProps) {
   const { baseline, changes, packOrder } = useSession();
+  const drivers = useDrivers();
   const { toast } = useToast();
   const packedHere = changes.packed[order.id];
   const status = packedHere ? 'packed' : order.status;
   const canPack = status === 'to-pack';
 
   const [driverId, setDriverId] = useState('');
-  const [slotId, setSlotId] = useState(baseline.slots[0]?.id ?? '');
+  const [slotId, setSlotId] = useState(chosenSlot ?? baseline.slots[0]?.id ?? '');
   const [errors, setErrors] = useState<{ driver?: string; slot?: string }>({});
   const driverRef = useRef<HTMLButtonElement>(null);
   const slotRef = useRef<HTMLButtonElement>(null);
 
   const events: Partial<Record<OrderStep, OrderEvent>> = { ...order.events };
   if (packedHere) {
-    const driver = baseline.drivers.find((d) => d.id === packedHere.driverId)?.name ?? '';
+    const driver = drivers.find((d) => d.id === packedHere.driverId)?.name ?? '';
     const slot = baseline.slots.find((s) => s.id === packedHere.slotId)?.label ?? '';
     events.packed = { at: baseline.packedAt, detail: `${driver} · ${slot}` };
   }
@@ -166,8 +172,8 @@ export function OrderDetailView({ order, meta }: OrderDetailViewProps) {
     >
       {/* 08 at 1440, rail open: 755px and 339px columns, 23px apart, cards from y 140. */}
       <div className="@container mt-[3px]">
-        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-[23px] @min-[900px]:grid-cols-[minmax(0,755fr)_minmax(0,339fr)]">
-          <div className="flex min-w-0 flex-col gap-[23px]">
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-[23px] @min-[900px]:grid-cols-[minmax(0,755fr)_minmax(0,339fr)] phone:gap-3.5">
+          <div className="flex min-w-0 flex-col gap-[23px] phone:gap-3.5">
             <FormSection
               title={
                 <>
@@ -185,13 +191,13 @@ export function OrderDetailView({ order, meta }: OrderDetailViewProps) {
                 columns={ITEM_COLUMNS}
                 rows={order.lines}
                 rowSize="roomy"
-                getRowId={(line) => line.productId}
+                getRowId={(line) => `${line.productId}/${line.sku}`}
                 caption={`Items in order ${order.ref}`}
                 className="-mx-0"
               />
             </FormSection>
 
-            <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-[23px] @min-[560px]:grid-cols-2">
+            <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-[23px] @min-[560px]:grid-cols-2 phone:gap-3.5">
               <FormSection title="Timeline">
                 <ol className="relative mt-1 ml-[3px] border-l border-line pl-[14px]">
                   {steps.map(({ step, label }) => {
@@ -237,7 +243,7 @@ export function OrderDetailView({ order, meta }: OrderDetailViewProps) {
                   {[
                     ['Subtotal', order.subtotal],
                     ['Delivery', order.delivery],
-                    [`GST ${order.gstRate}%`, order.gst],
+                    [order.gstRate === null ? 'GST' : `GST ${order.gstRate}%`, order.gst],
                   ].map(([label, value]) => (
                     <div
                       key={label}
@@ -263,7 +269,7 @@ export function OrderDetailView({ order, meta }: OrderDetailViewProps) {
             </div>
           </div>
 
-          <div className="flex min-w-0 flex-col gap-[23px]">
+          <div className="flex min-w-0 flex-col gap-[23px] phone:gap-3.5">
             <FormSection
               title="Customer"
               action={
@@ -271,7 +277,7 @@ export function OrderDetailView({ order, meta }: OrderDetailViewProps) {
                   href={`/customers?c=${c.id}`}
                   aria-label={`View ${c.name}`}
                   className={cn(
-                    'rounded-sm text-[13px] font-semibold text-violet-ink underline underline-offset-[3px] hover:text-ink',
+                    'touch-area rounded-sm text-[13px] font-semibold text-violet-ink underline underline-offset-[3px] hover:text-ink',
                     FOCUS_RING,
                   )}
                 >
@@ -331,7 +337,7 @@ export function OrderDetailView({ order, meta }: OrderDetailViewProps) {
                         }}
                       >
                         <option value="">Select driver</option>
-                        {baseline.drivers.map((d) => (
+                        {drivers.map((d) => (
                           <option key={d.id} value={d.id}>
                             {d.name}
                           </option>

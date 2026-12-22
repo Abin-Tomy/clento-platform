@@ -36,7 +36,8 @@ export interface StaffCandidate {
   id: string;
   name: string;
   role: string;
-  rating: number;
+  /** null: no ratings yet. */
+  rating: number | null;
   /** Straight-line km from where the person is now to the booking's area, one decimal. */
   distanceKm: number;
   status: CandidateStatus;
@@ -56,4 +57,6 @@ export interface AssignStaffData {
   /** Area centres by area name, and the hub's, for those bookings' distances. */
   points: Record<string, { lat: number; lng: number }>;
   hubPoint: { lat: number; lng: number };
+  /** The hub's area name: where people without a site start from. */
+  hubArea: string;
 }

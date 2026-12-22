@@ -95,7 +95,7 @@ export function InventoryLoading() {
     >
       <SplitSkeleton
         className="mt-3"
-        template="@min-[960px]:grid-cols-[minmax(0,977fr)_minmax(0,299fr)] @min-[960px]:grid-rows-[minmax(0,1fr)]"
+        template="@min-[960px]:grid-cols-[minmax(0,977fr)_minmax(0,299fr)] @min-[960px]:grid-rows-[minmax(0,1fr)] @max-[960px]:shrink-0 @max-[960px]:pb-[18px]"
       >
         <ListCardSkeleton tabs={false} controls={2} columns={6} rows={7} />
         <PanelSkeleton rows={5} />
@@ -110,7 +110,7 @@ export function CustomersLoading() {
       label="customers"
       header={<PageHeaderSkeleton titleWidth="w-[340px]" actions={2} />}
     >
-      <SplitSkeleton template="@min-[960px]:grid-cols-[minmax(0,826fr)_minmax(0,449fr)] @min-[960px]:grid-rows-[minmax(0,1fr)]">
+      <SplitSkeleton template="@min-[960px]:grid-cols-[minmax(0,826fr)_minmax(0,449fr)] @min-[960px]:grid-rows-[minmax(0,1fr)] @max-[960px]:shrink-0 @max-[960px]:pb-[18px]">
         <ListCardSkeleton columns={5} controls={2} rows={8} />
         <PanelSkeleton rows={6} />
       </SplitSkeleton>
@@ -124,7 +124,7 @@ export function GoodsReceivedLoading() {
       label="goods received"
       header={<PageHeaderSkeleton titleWidth="w-[300px]" actions={1} />}
     >
-      <SplitSkeleton template="@min-[960px]:grid-cols-[minmax(0,900fr)_minmax(0,376fr)] @min-[960px]:grid-rows-[minmax(0,1fr)]">
+      <SplitSkeleton template="@min-[960px]:grid-cols-[minmax(0,900fr)_minmax(0,376fr)] @min-[960px]:grid-rows-[minmax(0,1fr)] @max-[960px]:shrink-0 @max-[960px]:pb-[18px]">
         <ListCardSkeleton columns={7} controls={1} rows={6} />
         <PanelSkeleton rows={5} />
       </SplitSkeleton>
@@ -169,6 +169,33 @@ export function OrderFormLoading() {
   return <CreateFormLoading label="the order form" />;
 }
 
+export function ContractFormLoading() {
+  return <CreateFormLoading label="the contract form" />;
+}
+
+export function StaffFormLoading() {
+  return <CreateFormLoading label="the staff form" />;
+}
+
+export function TicketFormLoading() {
+  return <CreateFormLoading label="the ticket form" />;
+}
+
+export function InvoiceFormLoading() {
+  return <CreateFormLoading label="the invoice form" />;
+}
+
+export function InvoicesLoading() {
+  return (
+    <SkeletonPage
+      label="invoices"
+      header={<PageHeaderSkeleton titleWidth="w-[220px]" actions={2} />}
+    >
+      <ListCardSkeleton className="mt-[3px]" columns={6} rows={8} />
+    </SkeletonPage>
+  );
+}
+
 export function ContractsLoading() {
   return (
     <SkeletonPage
@@ -185,8 +212,8 @@ export function StaffLoading() {
   return (
     <SkeletonPage label="staff" header={<PageHeaderSkeleton titleWidth="w-[380px]" actions={2} />}>
       <SplitSkeleton
-        gap="gap-[24px]"
-        template="@min-[960px]:grid-cols-[minmax(0,846fr)_minmax(0,428fr)] @min-[960px]:grid-rows-[minmax(0,1fr)]"
+        gap="gap-[24px] phone:gap-3.5"
+        template="@min-[960px]:grid-cols-[minmax(0,846fr)_minmax(0,428fr)] @min-[960px]:grid-rows-[minmax(0,1fr)] @max-[960px]:shrink-0 @max-[960px]:pb-[18px]"
       >
         <ListCardSkeleton columns={5} controls={2} rows={8} />
         <PanelSkeleton rows={6} />
@@ -202,8 +229,8 @@ export function AssignStaffLoading() {
       header={<PageHeaderSkeleton titleWidth="w-[300px]" actions={1} />}
     >
       <SplitSkeleton
-        gap="gap-6"
-        template="@min-[1100px]:grid-cols-[minmax(0,288fr)_minmax(0,674fr)_minmax(0,288fr)] @min-[1100px]:grid-rows-[minmax(0,1fr)]"
+        gap="gap-6 phone:gap-3.5"
+        template="@min-[1100px]:grid-cols-[minmax(0,288fr)_minmax(0,674fr)_minmax(0,288fr)] @min-[1100px]:grid-rows-[minmax(0,1fr)] @max-[1100px]:shrink-0 @max-[1100px]:pb-[18px]"
       >
         <PanelSkeleton fill rows={9} />
         <ListCardSkeleton tabs={false} controls={2} columns={5} rows={9} />
@@ -220,11 +247,11 @@ export function ComplaintsLoading() {
       header={<PageHeaderSkeleton titleWidth="w-[420px]" actions={1} />}
     >
       <SplitSkeleton
-        gap="gap-6"
-        template="@min-[1100px]:grid-cols-[minmax(0,328fr)_minmax(0,634fr)_minmax(0,288fr)] @min-[1100px]:grid-rows-[minmax(0,1fr)]"
+        gap="gap-6 phone:gap-3.5"
+        template="@min-[1100px]:grid-cols-[minmax(0,328fr)_minmax(0,634fr)_minmax(0,288fr)] @min-[1100px]:grid-rows-[minmax(0,1fr)] @max-[1100px]:shrink-0 @max-[1100px]:pb-[18px]"
       >
         <PanelSkeleton fill rows={9} />
-        <PanelSkeleton fill rows={6} />
+        <PanelSkeleton fill rows={6} className="phone:hidden" />
         <PanelSkeleton rows={5} />
       </SplitSkeleton>
     </SkeletonPage>
@@ -241,7 +268,7 @@ export function FinanceLoading() {
       <KpiRowSkeleton className="mt-[3px]" />
       <ColumnsSkeleton
         className="mt-3"
-        gap="gap-6"
+        gap="gap-6 phone:gap-3.5"
         template="@min-[960px]:grid-cols-2"
         columns={[
           [316, 357],
@@ -284,10 +311,15 @@ export const SKELETON_VIEWS = {
   'goods-received': GoodsReceivedLoading,
   'receipt-form': ReceiptFormLoading,
   contracts: ContractsLoading,
+  'contract-form': ContractFormLoading,
   staff: StaffLoading,
+  'staff-form': StaffFormLoading,
   'assign-staff': AssignStaffLoading,
   complaints: ComplaintsLoading,
+  'ticket-form': TicketFormLoading,
   finance: FinanceLoading,
+  invoices: InvoicesLoading,
+  'invoice-form': InvoiceFormLoading,
   settings: SettingsLoading,
 } as const;
 

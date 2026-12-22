@@ -6,10 +6,12 @@
  *                    urgent 2 h, high 4 h, normal 24 h. Internal notes do not count.
  */
 import type {
+  Complaint,
   ComplaintCategory,
   ComplaintMessageRecord,
   ComplaintPriority,
   ComplaintStatus,
+  TicketChange,
 } from '@/types/complaint';
 
 export const COMPLAINT_STATUSES: readonly ComplaintStatus[] = ['open', 'in-progress', 'resolved'];
@@ -34,6 +36,51 @@ export const SLA_HOURS: Record<ComplaintPriority, number> = { urgent: 2, high: 4
 
 /** Most urgent first. */
 export const PRIORITY_ORDER: ComplaintPriority[] = ['urgent', 'high', 'normal'];
+
+/** Most urgent first for open tickets, then newest first. */
+export const byUrgencyThenNewest = (a: Complaint, b: Complaint) =>
+  (a.status === 'open' && b.status === 'open'
+    ? PRIORITY_ORDER.indexOf(a.priority) - PRIORITY_ORDER.indexOf(b.priority)
+    : 0) || `${b.createdDate} ${b.createdTime}`.localeCompare(`${a.createdDate} ${a.createdTime}`);
+
+/** The stored tickets with this session's: new ones added, then replies, assignees and statuses. */
+export function liveTickets(
+  stored: Complaint[],
+  created: Complaint[],
+  changes: Record<string, TicketChange>,
+): Complaint[] {
+  return [...stored, ...created]
+    .map((t) => {
+      const c = changes[t.id];
+      return c
+        ? {
+            ...t,
+            status: c.status ?? t.status,
+            assignee: c.assignee ?? t.assignee,
+            messages: [...t.messages, ...c.added],
+          }
+        : t;
+    })
+    .sort(byUrgencyThenNewest);
+}
+
+/** Open tickets after this session, from the stored count: the rail badge. */
+export function openTicketsAfter(
+  base: number,
+  created: Complaint[],
+  changes: Record<string, TicketChange>,
+): number {
+  const moved = Object.values(changes).reduce(
+    (sum, c) => sum + Number((c.status ?? c.from) === 'open') - Number(c.from === 'open'),
+    0,
+  );
+  return base + created.filter((t) => t.status === 'open').length + moved;
+}
+
+/** The next ticket id after the ones in use: "CP-219". */
+export function nextTicketId(ids: string[]): string {
+  return `CP-${Math.max(0, ...ids.map((id) => Number(id.replace('CP-', '')) || 0)) + 1}`;
+}
 
 /** Longest reply, in characters (after trimming). */
 export const REPLY_MAX = 1000;

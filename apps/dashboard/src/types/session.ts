@@ -1,4 +1,4 @@
-import type { StockLine } from './inventory';
+import type { StockLine, StockLocation } from './inventory';
 import type { DeliverySlot, Driver } from './order';
 
 /**
@@ -12,6 +12,8 @@ export interface SessionBaseline {
   toPackIds: number[];
   /** Today's to-pack orders (Overview). */
   toPackTodayIds: number[];
+  /** Stock locations, so a product saved here can place its units. */
+  locations: StockLocation[];
   drivers: Driver[];
   slots: DeliverySlot[];
   /** How a step done in this session is timed: the mock clock, e.g. "Today, 2:10 pm". */

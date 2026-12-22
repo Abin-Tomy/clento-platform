@@ -9,7 +9,7 @@ export function TopbarAvatar() {
     <span
       role="img"
       aria-label={user?.name ?? 'Signed out'}
-      className="grid size-10 place-items-center rounded-full bg-ink text-[13px] font-bold text-white"
+      className="grid size-10 place-items-center rounded-full bg-ink text-[13px] font-bold text-white phone:hidden"
     >
       {user?.initials ?? ''}
     </span>

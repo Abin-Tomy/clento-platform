@@ -39,7 +39,7 @@ export function PermissionsCard({
           : 'Edit what each role can see and change'}
       </p>
       <div className="mt-[13px] overflow-x-auto">
-        <table className="w-full min-w-[520px] border-collapse text-[13px]">
+        <table className="w-full min-w-[520px] border-collapse text-[13px] phone:min-w-[300px]">
           <caption className="sr-only">
             Role permissions: one row per area, one column per role
           </caption>
@@ -47,7 +47,7 @@ export function PermissionsCard({
             <tr className="h-[34px] border-b border-line">
               <th
                 scope="col"
-                className="pl-2.5 text-left text-[11px] font-semibold tracking-[0.08em] text-muted uppercase"
+                className="pl-2.5 text-left text-[11px] font-semibold tracking-[0.08em] text-muted uppercase phone:pl-0"
               >
                 Area
               </th>
@@ -55,7 +55,7 @@ export function PermissionsCard({
                 <th
                   key={role}
                   scope="col"
-                  className="w-[20%] text-center text-[11px] font-semibold tracking-[0.08em] text-muted uppercase"
+                  className="w-[20%] text-center text-[11px] font-semibold tracking-[0.08em] text-muted uppercase phone:w-[17%] phone:text-[10px] phone:tracking-normal phone:normal-case"
                 >
                   {ROLE_COLUMN_LABELS[role]}
                 </th>
@@ -65,14 +65,14 @@ export function PermissionsCard({
           <tbody>
             {PERMISSION_AREAS.map((area) => (
               <tr key={area} className="h-[45px] border-b border-line-soft">
-                <th scope="row" className="pl-2.5 text-left font-normal">
+                <th scope="row" className="pl-2.5 text-left font-normal phone:pl-0">
                   {PERMISSION_AREA_LABELS[area]}
                 </th>
                 {ASSIGNABLE_ROLES.map((role) => {
                   const locked = isLockedPermission(role, area);
                   return (
                     <td key={role} className="text-center">
-                      <span className="inline-flex">
+                      <label className="inline-flex phone:size-11 phone:items-center phone:justify-center">
                         <Checkbox
                           size="sm"
                           look="solid"
@@ -89,7 +89,7 @@ export function PermissionsCard({
                                 : undefined
                           }
                         />
-                      </span>
+                      </label>
                     </td>
                   );
                 })}

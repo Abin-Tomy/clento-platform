@@ -4,8 +4,10 @@
  */
 import { formatTime } from '@/lib/format';
 import type { AssignStaffData, NeedsStaffBooking, StaffCandidate } from '@/types/assign';
+import type { StaffRow } from '@/types/staff';
 import type { NewBooking, ServiceId } from '@/types/booking';
 import { BOOKING_SERVICE_LABELS, bookingRef } from './bookingRules';
+import { NON_CLEANING_ROLES } from './staffRules';
 
 /** Usual length of a job, in hours, by service: sets each booking's window. */
 export const SERVICE_HOURS: Record<ServiceId, number> = {
@@ -55,8 +57,40 @@ export function rankCandidates(
   return people
     .map((p) => ({ ...p, distanceKm: km(p.point, point) }))
     .sort(
-      (a, b) => a.distanceKm - b.distanceKm || b.rating - a.rating || a.name.localeCompare(b.name),
+      (a, b) =>
+        a.distanceKm - b.distanceKm ||
+        (b.rating ?? 0) - (a.rating ?? 0) ||
+        a.name.localeCompare(b.name),
     );
+}
+
+/** Adds the people added in this session who clean: free, starting from the hub. */
+export function withSessionStaff(
+  data: AssignStaffData,
+  session: StaffRow[],
+  hubArea: string,
+): AssignStaffData {
+  const added = session
+    .filter((s) => !NON_CLEANING_ROLES.includes(s.role))
+    .map((s): CandidateBase => ({
+      id: s.id,
+      name: s.name,
+      role: s.role,
+      rating: s.rating,
+      status: s.status === 'on-leave' ? 'on-leave' : 'free',
+      busyUntil: null,
+      fromArea: hubArea,
+      point: data.hubPoint,
+    }));
+  if (added.length === 0) return data;
+  const people = [...data.people, ...added];
+  return {
+    ...data,
+    people,
+    candidates: Object.fromEntries(
+      data.bookings.map((b) => [b.id, rankCandidates(people, b.point)]),
+    ),
+  };
 }
 
 /**

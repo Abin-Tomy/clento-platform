@@ -85,10 +85,10 @@ export function RailItem({ item, active, variant, badge, peek = false }: RailIte
           // Keyboard focus only: a mouse resting here peeks the rail and shows the label itself.
           {...(peek ? {} : { onFocus: triggerProps.onFocus, onBlur: triggerProps.onBlur })}
           className={cn(
-            // A 38px tab centred in its row (rows flex, see Rail.tsx), as wide as the rail plus
+            // A 38px tab (less on short screens, --rail-tab) centred in its row, as wide as the rail plus
             // 2px so it overhangs the rail edge like the fillets: 72px closed, and it widens with
             // the rail when it peeks.
-            'rail-item group relative flex h-[38px] w-[calc(100%+2px)] shrink-0 items-center rounded-l-[var(--tab-radius)] pl-5',
+            'rail-item group relative flex h-(--rail-tab) w-[calc(100%+2px)] shrink-0 items-center rounded-l-[var(--tab-radius)] pl-5',
             'transition-colors duration-200 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-lavender motion-reduce:transition-none',
             // The new item turns ink only as the sliding tab arrives under it (delay-150).
             active ? 'text-ink delay-150' : 'text-rail-text hover:text-white',
@@ -141,9 +141,9 @@ export function RailItem({ item, active, variant, badge, peek = false }: RailIte
       className={cn(
         // -mr-[2px]: the tab overhangs the rail edge by 2px (like the closed 72px item and the
         // fillets) so the rail's anti-aliased edge never shows as a hairline beside the tab.
-        // ml-1: the tab starts at x 26 like the pills. The tab is always 36px; the rest of its
+        // ml-1: the tab starts at x 26 like the pills. The tab is 36px (less on short screens); the rest of its
         // flexible row (Rail.tsx) is the gap under it.
-        'rail-item group relative -mr-[2px] ml-1 flex h-9 shrink-0 items-center gap-3 rounded-l-[var(--tab-radius)] px-4 text-[14px] font-medium whitespace-nowrap',
+        'rail-item group relative -mr-[2px] ml-1 flex h-(--rail-open-tab) shrink-0 items-center gap-3 rounded-l-[var(--tab-radius)] px-4 text-[14px] font-medium whitespace-nowrap',
         'transition-colors duration-200 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-lavender motion-reduce:transition-none',
         // The new item turns ink only as the sliding tab arrives under it (delay-150).
         active ? 'text-ink delay-150' : 'text-rail-text-open hover:text-white',

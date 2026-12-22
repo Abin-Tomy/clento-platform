@@ -1,6 +1,16 @@
 'use client';
 
-import { createContext, useContext, useMemo, useReducer, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import {
   NO_CHANGES,
   applyChanges,
@@ -11,17 +21,23 @@ import {
 } from '@/lib/data/rules';
 import type { SessionBaseline } from '@/types/session';
 import type { StockAdjustment, StockLine } from '@/types/inventory';
-import type { NewBooking } from '@/types/booking';
+import type { AssignedPerson, NewBooking } from '@/types/booking';
+import type { Complaint, TicketChange } from '@/types/complaint';
+import type { ContractRow } from '@/types/contract';
 import type { NewCustomer } from '@/types/customer';
+import type { Invoice } from '@/types/finance';
 import type { NavBadges } from '@/types/nav';
-import type { NewOrder, PackedOrder } from '@/types/order';
+import type { Driver, NewOrder, PackedOrder } from '@/types/order';
+import type { SavedProduct } from '@/types/product';
 import type { GoodsReceipt } from '@/types/receipt';
+import type { StaffDetail } from '@/types/staff';
+import { openTicketsAfter } from '@/lib/data/complaintRules';
+import { DRIVER_ROLE } from '@/lib/data/staffRules';
 import { mergeReceipts, receiptAdjustments } from '@/lib/data/receiptRules';
 
 /*
- * Changes made in this browser session: orders packed, stock adjusted, goods received, and
- * customers, bookings and orders created. They live in memory
- * only (TODO(api): send them to the API instead), so a reload restores the mock values. Every
+ * Changes made in this browser session: orders packed, stock adjusted, goods received, staff
+ * assigned, tickets answered, and every record created. They live in memory only (TODO(api): send them to the API instead), so a reload restores the mock values. Every
  * figure that depends on them is recomputed with src/lib/data/rules.ts from the baseline the
  * admin layout got from the data layer, so the Orders list, Overview, Inventory, Products and
  * the rail badges agree within the session.
@@ -34,7 +50,24 @@ type Action =
   | { type: 'customer'; customer: NewCustomer }
   | { type: 'booking'; booking: NewBooking }
   | { type: 'order'; order: NewOrder }
+  | { type: 'assign'; bookingId: string; people: AssignedPerson[] }
+  | { type: 'contract'; contract: ContractRow }
+  | { type: 'staff'; person: StaffDetail }
+  | { type: 'ticket'; ticket: Complaint }
+  | { type: 'ticket-change'; id: string; change: TicketEdit }
+  | { type: 'invoice'; invoice: Invoice }
+  | { type: 'remove-invoice'; number: string }
+  | { type: 'product'; product: SavedProduct; adjustments: StockAdjustment[] }
   | { type: 'clear' };
+
+/** One change to a ticket: a new status or assignee, or messages added. */
+export interface TicketEdit {
+  /** The status it was stored with, for the open count. */
+  from: Complaint['status'];
+  status?: Complaint['status'];
+  assignee?: string;
+  add?: Complaint['messages'];
+}
 
 function reducer(state: SessionChanges, action: Action): SessionChanges {
   if (action.type === 'pack')
@@ -46,6 +79,37 @@ function reducer(state: SessionChanges, action: Action): SessionChanges {
     return { ...state, customers: [...state.customers, action.customer] };
   if (action.type === 'booking') return { ...state, bookings: [...state.bookings, action.booking] };
   if (action.type === 'order') return { ...state, orders: [...state.orders, action.order] };
+  if (action.type === 'assign')
+    return { ...state, assignments: { ...state.assignments, [action.bookingId]: action.people } };
+  if (action.type === 'contract')
+    return { ...state, contracts: [...state.contracts, action.contract] };
+  if (action.type === 'staff') return { ...state, staff: [...state.staff, action.person] };
+  if (action.type === 'ticket') return { ...state, tickets: [...state.tickets, action.ticket] };
+  if (action.type === 'ticket-change') {
+    const { id, change } = action;
+    const before: TicketChange = state.ticketChanges[id] ?? { from: change.from, added: [] };
+    return {
+      ...state,
+      ticketChanges: {
+        ...state.ticketChanges,
+        [id]: {
+          from: before.from,
+          status: change.status ?? before.status,
+          assignee: change.assignee ?? before.assignee,
+          added: change.add ? [...before.added, ...change.add] : before.added,
+        },
+      },
+    };
+  }
+  if (action.type === 'invoice') return { ...state, invoices: [...state.invoices, action.invoice] };
+  if (action.type === 'remove-invoice')
+    return { ...state, invoices: state.invoices.filter((i) => i.number !== action.number) };
+  if (action.type === 'product')
+    return {
+      ...state,
+      products: { ...state.products, [action.product.id]: action.product },
+      adjustments: [...state.adjustments, ...action.adjustments],
+    };
   // A receipt is received once: only then do its lines go into stock.
   const { receipt, receive } = action;
   if (state.receipts[receipt.id]?.status === 'received') return state;
@@ -58,9 +122,14 @@ function reducer(state: SessionChanges, action: Action): SessionChanges {
   };
 }
 
+/** How long a record counts as just added, so its row can be picked out on the next page. */
+const FRESH_MS = 4000;
+
 interface SessionValue {
   baseline: SessionBaseline;
   changes: SessionChanges;
+  /** The id of the record just added; null a few seconds later. */
+  freshId: string | null;
   packOrder: (order: PackedOrder) => void;
   adjustStock: (adjustment: StockAdjustment) => void;
   /**
@@ -74,6 +143,22 @@ interface SessionValue {
   addBooking: (booking: NewBooking) => void;
   /** Adds an order (Create order). It is to pack and reserves its units in the main warehouse. */
   addOrder: (order: NewOrder) => void;
+  /** Puts people on a booking (Assign staff): it is no longer waiting for staff. */
+  assignStaff: (bookingId: string, people: AssignedPerson[]) => void;
+  /** Adds a contract (New contract). */
+  addContract: (contract: ContractRow) => void;
+  /** Adds a person (Add staff). */
+  addStaff: (person: StaffDetail) => void;
+  /** Adds a ticket (New ticket). */
+  addTicket: (ticket: Complaint) => void;
+  /** Changes a ticket's status or assignee, or adds messages to it. */
+  changeTicket: (id: string, change: TicketEdit) => void;
+  /** Saves a draft invoice (Create invoice). */
+  addInvoice: (invoice: Invoice) => void;
+  /** Deletes a draft invoice. */
+  removeInvoice: (number: string) => void;
+  /** Saves a product (Add or Edit product) and the changes to its stock. */
+  saveProduct: (product: SavedProduct, adjustments: StockAdjustment[]) => void;
   /** Forgets every change (sign out). */
   clear: () => void;
 }
@@ -88,27 +173,47 @@ export function SessionProvider({
   children: ReactNode;
 }) {
   const [changes, dispatch] = useReducer(reducer, NO_CHANGES);
+  const [freshId, setFreshId] = useState<string | null>(null);
+  const freshTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(freshTimer.current), []);
+  /** Dispatches a change that adds a record, and marks the record as just added. */
+  const add = useCallback((id: string | number, action: Action) => {
+    dispatch(action);
+    setFreshId(String(id));
+    clearTimeout(freshTimer.current);
+    freshTimer.current = setTimeout(() => setFreshId(null), FRESH_MS);
+  }, []);
   const value = useMemo<SessionValue>(
     () => ({
       baseline,
       changes,
+      freshId,
       packOrder: (order) => dispatch({ type: 'pack', order }),
       adjustStock: (adjustment) => dispatch({ type: 'adjust', adjustment }),
       saveReceipt: (receipt) =>
-        dispatch({ type: 'receipt', receipt, receive: receipt.status === 'received' }),
-      addCustomer: (customer) => dispatch({ type: 'customer', customer }),
-      addBooking: (booking) => dispatch({ type: 'booking', booking }),
-      addOrder: (order) => dispatch({ type: 'order', order }),
+        add(receipt.id, { type: 'receipt', receipt, receive: receipt.status === 'received' }),
+      addCustomer: (customer) => add(customer.id, { type: 'customer', customer }),
+      addBooking: (booking) => add(booking.id, { type: 'booking', booking }),
+      addOrder: (order) => add(order.id, { type: 'order', order }),
+      assignStaff: (bookingId, people) => dispatch({ type: 'assign', bookingId, people }),
+      addContract: (contract) => add(contract.id, { type: 'contract', contract }),
+      addStaff: (person) => add(person.id, { type: 'staff', person }),
+      addTicket: (ticket) => add(ticket.id, { type: 'ticket', ticket }),
+      changeTicket: (id, change) => dispatch({ type: 'ticket-change', id, change }),
+      addInvoice: (invoice) => add(invoice.number, { type: 'invoice', invoice }),
+      removeInvoice: (number) => dispatch({ type: 'remove-invoice', number }),
+      saveProduct: (product, adjustments) =>
+        add(product.id, { type: 'product', product, adjustments }),
       clear: () => dispatch({ type: 'clear' }),
     }),
-    [baseline, changes],
+    [baseline, changes, freshId, add],
   );
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }
 
 export function useSession(): SessionValue {
   const value = useContext(SessionContext);
-  if (!value) throw new Error('useSession must be used inside SessionProvider (AppShell)');
+  if (!value) throw new Error('useSession must be used inside SessionProvider (the admin layout)');
   return value;
 }
 
@@ -151,36 +256,67 @@ export function useToPack(scope: 'all' | 'today', base?: number): number {
 
 /**
  * What this session adds to the figures that count records: customers added (all joined today,
- * so this month too), orders created (all placed today), and bookings made for today, with how
- * many of those need staff (all of them: new bookings have none) and the latest start among them.
+ * so this month too), orders created (all placed today), and bookings made for today.
  */
 export function useSessionCounts(): {
   customers: number;
   ordersToday: number;
   bookingsToday: number;
-  latestStartToday: string | null;
 } {
   const { baseline, changes } = useSession();
-  return useMemo(() => {
-    const today = changes.bookings.filter((b) => b.date === baseline.today);
-    return {
+  return useMemo(
+    () => ({
       customers: changes.customers.length,
       ordersToday: changes.orders.length,
-      bookingsToday: today.length,
-      latestStartToday:
-        today
-          .map((b) => b.startTime)
-          .sort()
-          .at(-1) ?? null,
-    };
-  }, [baseline.today, changes.customers, changes.orders, changes.bookings]);
+      bookingsToday: changes.bookings.filter((b) => b.date === baseline.today).length,
+    }),
+    [baseline.today, changes.customers, changes.orders, changes.bookings],
+  );
+}
+
+/**
+ * Today's bookings still waiting for staff: the stored ones and those made here, less the ones
+ * given staff here. Earliest start first.
+ */
+export function useNeedStaff(
+  stored: { id: string; startTime: string }[],
+): { id: string; startTime: string }[] {
+  const { baseline, changes } = useSession();
+  return useMemo(
+    () =>
+      [...stored, ...changes.bookings.filter((b) => b.date === baseline.today)]
+        .filter((b) => !changes.assignments[b.id])
+        .sort((a, b) => a.startTime.localeCompare(b.startTime)),
+    [stored, baseline.today, changes.bookings, changes.assignments],
+  );
+}
+
+/** Delivery drivers, with the ones added here. */
+export function useDrivers(): Driver[] {
+  const { baseline, changes } = useSession();
+  return useMemo(
+    () => [
+      ...baseline.drivers,
+      ...changes.staff
+        .filter((p) => p.role === DRIVER_ROLE)
+        .map((p) => ({ id: p.id, name: p.name })),
+    ],
+    [baseline.drivers, changes.staff],
+  );
 }
 
 /** Rail badges with the session applied (the server counts are the starting point). */
 export function useLiveBadges(badges: NavBadges): NavBadges {
   const toPack = useToPack('all', badges.orders);
   const low = lowStockLines(useLiveStock()).length;
-  // A booking made for today is open (it needs staff).
+  // A booking made for today is open, with or without staff: it has not started.
   const { bookingsToday } = useSessionCounts();
-  return { ...badges, bookings: badges.bookings + bookingsToday, orders: toPack, inventory: low };
+  const { changes } = useSession();
+  return {
+    ...badges,
+    bookings: badges.bookings + bookingsToday,
+    orders: toPack,
+    inventory: low,
+    complaints: openTicketsAfter(badges.complaints, changes.tickets, changes.ticketChanges),
+  };
 }

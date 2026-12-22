@@ -7,7 +7,7 @@ import { TopbarAvatar } from './TopbarAvatar';
 /* Top-right controls: quick search, the city switcher and the notifications drawer (19). */
 export function Topbar({ notifications }: { notifications: AppNotification[] }) {
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex items-center gap-3 phone:gap-2">
       <TopbarSearch />
       <CityMenu />
       <NotificationsBell notifications={notifications} />

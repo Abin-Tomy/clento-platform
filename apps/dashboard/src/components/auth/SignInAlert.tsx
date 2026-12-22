@@ -57,15 +57,14 @@ export function SignInAlert({
   failure: SignInFailure | null;
   onClose: () => void;
 }) {
-  if (!failure) return null;
-  const look = LOOKS[failure.code] ?? LOGIN_FAILED;
+  const look = (failure && LOOKS[failure.code]) ?? LOGIN_FAILED;
   const AlertIcon = look.icon;
   return (
     <Modal
-      open
+      open={failure !== null}
       onClose={onClose}
       title={look.title}
-      description={descriptionOf(failure)}
+      description={failure ? descriptionOf(failure) : undefined}
       maxWidth={400}
       footer={
         <Button variant="primary" autoFocus onClick={onClose}>

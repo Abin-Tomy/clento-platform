@@ -15,7 +15,6 @@ export default async function NewProductPage() {
     <ProductForm
       product={null}
       options={options}
-      meta={meta}
       illustration={<Illustration name="image-upload" height={52} />}
     />
   );

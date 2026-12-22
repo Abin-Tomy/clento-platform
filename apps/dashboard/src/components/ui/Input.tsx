@@ -19,7 +19,7 @@ const SHELL_TONE: Record<ControlTone, string> = {
 };
 
 const SHELL_SIZE: Record<ControlSize, string> = {
-  md: 'h-[38px] gap-2 px-3 text-[13px]',
+  md: 'h-[38px] phone:h-11 gap-2 px-3 text-[13px]',
   lg: 'h-[54px] gap-3 pr-3.5 pl-6 text-[15px]',
 };
 

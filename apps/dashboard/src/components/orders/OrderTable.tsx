@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 import Link from 'next/link';
+import { useSession } from '@/components/session/SessionProvider';
 import { Chip } from '@/components/ui/Chip';
 import { DataTable, type DataTableColumn } from '@/components/ui/DataTable';
 import { cn } from '@/lib/cn';
@@ -16,31 +17,29 @@ const COLUMNS: DataTableColumn<OrderRow>[] = [
     key: 'ref',
     header: 'Order',
     width: '8.1%',
-    // Only the number is a link to the order (08), not the whole row. Orders created in this
-    // session have no order page yet.
-    render: (row) =>
-      row.session ? (
-        <span className="font-semibold whitespace-nowrap">{row.ref}</span>
-      ) : (
-        <Link
-          href={`/orders/${row.id}`}
-          className={cn(
-            'rounded-sm font-semibold whitespace-nowrap hover:underline hover:underline-offset-2',
-            FOCUS_RING,
-          )}
-        >
-          {row.ref}
-        </Link>
-      ),
+    // Only the number is a link to the order (08), not the whole row.
+    render: (row) => (
+      <Link
+        href={`/orders/${row.id}`}
+        className={cn(
+          'rounded-sm font-semibold whitespace-nowrap hover:underline hover:underline-offset-2',
+          FOCUS_RING,
+        )}
+      >
+        {row.ref}
+      </Link>
+    ),
   },
   {
     key: 'placed',
+    phone: 'plain',
     header: 'Date',
     width: '17.5%',
     render: (row) => <span className="whitespace-nowrap">{formatPlaced(row)}</span>,
   },
   {
     key: 'customerName',
+    phone: 'plain',
     header: 'Customer',
     width: '20.4%',
     // No wrapping: narrow screens scroll the table sideways and rows stay 51px.
@@ -48,6 +47,7 @@ const COLUMNS: DataTableColumn<OrderRow>[] = [
   },
   {
     key: 'items',
+    phone: 'plain',
     header: 'Items',
     width: '8.8%',
     render: (row) => (
@@ -58,6 +58,7 @@ const COLUMNS: DataTableColumn<OrderRow>[] = [
   },
   {
     key: 'payment',
+    phone: 'plain',
     header: 'Payment',
     width: '13.3%',
     render: (row) => (
@@ -68,6 +69,7 @@ const COLUMNS: DataTableColumn<OrderRow>[] = [
   },
   {
     key: 'status',
+    phone: 'plain',
     header: 'Fulfilment',
     render: (row) => (
       <Chip dot variant={STATUS_CHIP[row.status].variant}>
@@ -77,6 +79,7 @@ const COLUMNS: DataTableColumn<OrderRow>[] = [
   },
   {
     key: 'total',
+    phone: 'aside',
     header: 'Total',
     width: '11.3%',
     numeric: true,
@@ -93,6 +96,7 @@ export interface OrderTableProps {
 
 /** The orders list. Rows already carry this session's changes (packed, created). */
 export function OrderTable({ rows, caption, empty }: OrderTableProps) {
+  const { freshId } = useSession();
   return (
     <DataTable
       fill
@@ -100,6 +104,7 @@ export function OrderTable({ rows, caption, empty }: OrderTableProps) {
       rows={rows}
       getRowId={(row) => String(row.id)}
       getRowLabel={(row) => `order ${row.ref}`}
+      freshId={freshId}
       caption={caption}
       empty={empty}
     />

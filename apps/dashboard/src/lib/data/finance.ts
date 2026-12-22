@@ -4,10 +4,12 @@ import { customers } from '@/mocks/customers';
 import { financeAssumptions, financeDeltas } from '@/mocks/finance';
 import { orders } from '@/mocks/orders';
 import { products } from '@/mocks/products';
-import type { FinanceData, FinanceMonth, Invoice } from '@/types/finance';
+import type { FinanceData, FinanceMonth, FinanceYear, Invoice } from '@/types/finance';
 import type { PaymentMethod } from '@/types/order';
 import { formatDate } from '@/lib/format';
-import { addMinutes, invoiceNumber, orderTotal } from './orders';
+import { daysBetween } from '@/lib/dates';
+import { byIssued, invoiceNumber } from './invoiceRules';
+import { addMinutes, orderTotal } from './orders';
 import { getDailyRevenue, getMonthlyRevenue } from './revenue';
 import { getStaff } from './staff';
 import { TODAY, shiftDays } from './today';
@@ -36,7 +38,6 @@ const WINDOW_DAYS = 30;
 const WINDOW_LABEL = 'last 30 days';
 /** Axis label of the window bar; its tooltip names the end date. */
 const WINDOW_BAR_LABEL = '30 days';
-const CHART_MONTHS = 10;
 
 export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
   'bank-transfer': 'Bank transfer',
@@ -47,13 +48,6 @@ const METHODS = Object.keys(PAYMENT_METHOD_LABELS) as PaymentMethod[];
 
 const productById = new Map(products.map((p) => [p.id, p]));
 const customerById = new Map(customers.map((c) => [c.id, c]));
-
-const daysBetween = (from: string, to: string) =>
-  Math.round(
-    (Date.UTC(+to.slice(0, 4), +to.slice(5, 7) - 1, +to.slice(8)) -
-      Date.UTC(+from.slice(0, 4), +from.slice(5, 7) - 1, +from.slice(8))) /
-      86400000,
-  );
 
 /** Every invoice, newest first. */
 const invoices: Invoice[] = orders
@@ -71,14 +65,11 @@ const invoices: Invoice[] = orders
       status: o.payment,
     };
   })
-  .sort(
-    (a, b) =>
-      `${b.issuedDate} ${b.issuedTime}`.localeCompare(`${a.issuedDate} ${a.issuedTime}`) ||
-      b.orderId - a.orderId,
-  );
+  .sort(byIssued);
 
-export async function getInvoices(): Promise<Invoice[]> {
-  return invoices;
+/** Every invoice, newest first, and how many days a customer has to pay. */
+export async function getInvoicesData(): Promise<{ invoices: Invoice[]; termsDays: number }> {
+  return { invoices, termsDays: financeAssumptions.invoiceTermsDays };
 }
 
 /** Whole percentages that add up to 100 (largest remainder). */
@@ -124,20 +115,41 @@ export async function getFinanceData(): Promise<FinanceData> {
 
   // TODO(seed): months before the daily figures are the analytics mock's monthly literals
   // (through the revenue builder). The last bar is the 30-day window, as the Revenue card.
-  const monthly = (await getMonthlyRevenue()).filter((m) => m.month < start.slice(0, 7));
-  const months: FinanceMonth[] = [
-    ...monthly.slice(-(CHART_MONTHS - 1)).map((m) => ({
-      key: m.month,
-      label: formatDate(`${m.month}-01`, 'month'),
-      title: formatDate(`${m.month}-01`, 'monthYear'),
-      revenue: m.revenue,
-    })),
+  const monthly = (await getMonthlyRevenue()).map((m): FinanceMonth => ({
+    key: m.month,
+    label: formatDate(`${m.month}-01`, 'month'),
+    title: formatDate(`${m.month}-01`, 'monthYear'),
+    revenue: m.revenue,
+  }));
+  const thisYear = TODAY.slice(0, 4);
+  // Months the 30-day window reaches into are left out: its bar already counts those days.
+  const soFar = monthly.filter((m) => m.key.startsWith(thisYear) && m.key < start.slice(0, 7));
+  const years: FinanceYear[] = [
     {
-      key: 'window',
-      label: WINDOW_BAR_LABEL,
-      title: `Last 30 days, to ${formatDate(end, 'day')}`,
-      revenue,
+      id: thisYear,
+      label: 'This year',
+      note: `${soFar[0].label} to ${soFar.at(-1)?.label}, then the last 30 days`,
+      months: [
+        ...soFar,
+        {
+          key: 'window',
+          label: WINDOW_BAR_LABEL,
+          title: `Last 30 days, to ${formatDate(end, 'day')}`,
+          revenue,
+        },
+      ],
     },
+    // Earlier years with a figure for every month.
+    ...[...new Set(monthly.map((m) => m.key.slice(0, 4)))]
+      .filter((y) => y < thisYear && monthly.filter((m) => m.key.startsWith(y)).length === 12)
+      .sort()
+      .reverse()
+      .map((y) => ({
+        id: y,
+        label: y,
+        note: `Jan to Dec ${y}`,
+        months: monthly.filter((m) => m.key.startsWith(y)),
+      })),
   ];
 
   const byMethod = Object.fromEntries(METHODS.map((m) => [m, 0])) as Record<PaymentMethod, number>;
@@ -159,7 +171,7 @@ export async function getFinanceData(): Promise<FinanceData> {
       ).size,
       oldestDays: unpaidInvoices.length ? daysBetween(oldest, TODAY) : 0,
     },
-    months,
+    years,
     pnl: [
       { key: 'revenue', label: 'Revenue', amount: revenue },
       { key: 'wages', label: 'Staff wages', amount: wages },
@@ -168,6 +180,7 @@ export async function getFinanceData(): Promise<FinanceData> {
       { key: 'other', label: 'Other', amount: other },
     ],
     invoices: invoices.slice(0, 5),
+    termsDays: financeAssumptions.invoiceTermsDays,
     methods: METHODS.map((m, i) => ({
       method: m,
       label: PAYMENT_METHOD_LABELS[m],

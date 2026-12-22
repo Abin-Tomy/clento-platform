@@ -1,12 +1,11 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { NotFoundView } from '@/components/layout/NotFoundView';
 import { ProductForm } from '@/components/products/ProductForm';
+import { SessionProduct } from '@/components/products/SessionProduct';
 import { Illustration } from '@/components/ui/Illustration';
-import { getPageMeta } from '@/config/pages';
 import { getProduct, getProductFormOptions, getProductIds } from '@/lib/data/products';
-import { formatDate, formatTime } from '@/lib/format';
 
-/** Every mock product is prerendered; an unknown id renders the not-found page. */
+/** Every mock product is prerendered. */
 export async function generateStaticParams() {
   return (await getProductIds()).map((id) => ({ id }));
 }
@@ -14,30 +13,27 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<'/products/[id]'>): Promise<Metadata> {
   const { id } = await params;
   const product = await getProduct(id);
-  return { title: product ? product.name : 'Product not found' };
+  return { title: product ? product.name : 'Product' };
 }
 
-/** Product edit: the product form, prefilled (10-product-edit). */
+/**
+ * Product edit: the product form, prefilled (10-product-edit). A product added in this session
+ * lives in the browser only, so an unknown id is looked up there before the not-found view.
+ */
 export default async function ProductPage({ params }: PageProps<'/products/[id]'>) {
   const { id } = await params;
-  const product = await getProduct(id);
-  if (!product) notFound();
-  const options = await getProductFormOptions();
-
-  const base = getPageMeta('/products/[id]', { name: product.name });
-  // 10-product-edit: "Edit product · last saved 4 Dec, 9:42 am".
-  const subtitle = product.updatedAt
-    ? `${base.subtitle} · last saved ${formatDate(product.updatedAt.slice(0, 10), 'day')}, ${formatTime(product.updatedAt.slice(11, 16))}`
-    : base.subtitle;
-
-  return (
-    <ProductForm
-      // A new id is a new form: no state carries over between products.
-      key={product.id}
-      product={product}
+  const [product, options] = await Promise.all([getProduct(id), getProductFormOptions()]);
+  const illustration = <Illustration name="image-upload" height={52} />;
+  return product ? (
+    // A new id is a new form: no state carries over between products.
+    <ProductForm key={id} product={product} options={options} illustration={illustration} />
+  ) : (
+    <SessionProduct
+      key={id}
+      id={id}
       options={options}
-      meta={{ ...base, subtitle }}
-      illustration={<Illustration name="image-upload" height={52} />}
+      illustration={illustration}
+      notFound={<NotFoundView illustration={<Illustration name="empty" height={120} />} />}
     />
   );
 }

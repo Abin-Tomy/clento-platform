@@ -71,17 +71,18 @@ export function StaffMap({
         </g>
         {/* Selected pins last, so they sit on top. */}
         {[...pins.filter((p) => !p.selected), ...pins.filter((p) => p.selected)].map((p) => (
-          <g key={p.id}>
+          // The pins glide when another job, or another choice of people, moves them.
+          <g
+            key={p.id}
+            className="glide"
+            style={{ transform: `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)` }}
+          >
             <circle
-              cx={p.x}
-              cy={p.y}
               r={11}
               className={cn('stroke-white', p.selected ? 'fill-ink' : 'fill-muted')}
               strokeWidth={2}
             />
             <text
-              x={p.x}
-              y={p.y}
               textAnchor="middle"
               dominantBaseline="central"
               className="fill-white text-[8px] font-bold"

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { Check, Plus, Trash } from '@phosphor-icons/react/ssr';
 import { ActionBar } from '@/components/form/ActionBar';
@@ -9,6 +9,7 @@ import { MediaUploader } from '@/components/form/MediaUploader';
 import { useBeforeUnload } from '@/components/form/useBeforeUnload';
 import { PageFrame } from '@/components/layout/PageFrame';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { useLiveStock, useSession } from '@/components/session/SessionProvider';
 import { Button } from '@/components/ui/Button';
 import { Chip, type ChipVariant } from '@/components/ui/Chip';
 import { Field } from '@/components/ui/Field';
@@ -17,11 +18,12 @@ import { Modal } from '@/components/ui/Modal';
 import { Select } from '@/components/ui/Select';
 import { Textarea } from '@/components/ui/Textarea';
 import { useToast } from '@/components/ui/Toast';
+import { getPageMeta } from '@/config/pages';
 import { cn } from '@/lib/cn';
-import { formatINR, formatNumber } from '@/lib/format';
+import { newProductId } from '@/lib/data/productRules';
+import { formatDate, formatINR, formatNumber, formatTime } from '@/lib/format';
 import { FOCUS_RING, FOCUS_WITHIN_RING } from '@/lib/ui';
 import { parseCount } from '@/lib/validate';
-import type { PageMeta } from '@/config/pages';
 import type {
   ProductChannel,
   ProductDetail,
@@ -30,8 +32,11 @@ import type {
 } from '@/types/product';
 import {
   initialValues,
+  locationRows,
   margin,
   snapshot,
+  stockChanges,
+  toProduct,
   validate,
   type ProductFormValues,
   type VariantDraft,
@@ -41,7 +46,6 @@ export interface ProductFormProps {
   /** null: Add product (empty form). */
   product: ProductDetail | null;
   options: ProductFormOptions;
-  meta: PageMeta;
   /** The drop area's artwork, rendered on the server. */
   illustration: ReactNode;
 }
@@ -77,17 +81,26 @@ const SAVE_LABEL = 'Save product';
 
 /**
  * Product edit and Add product (10-product-edit). Controlled state; validation runs on submit
- * and then live. Save is MOCK ONLY: nothing is persisted or sent anywhere.
+ * and then live. Saved for the session only (SessionProvider): the Products list, Create order
+ * and quick search show the saved values, and units changed here go into stock as count
+ * corrections. A new product opens on its own page.
  */
-export function ProductForm({ product, options, meta, illustration }: ProductFormProps) {
+export function ProductForm({ product: stored, options, illustration }: ProductFormProps) {
   const router = useRouter();
   const { toast } = useToast();
   const formId = useId();
   const formRef = useRef<HTMLFormElement>(null);
-  const isNew = product === null;
+  const { baseline, changes, saveProduct } = useSession();
+  const stock = useLiveStock();
+  const isNew = stored === null;
+  const product = stored && (changes.products[stored.id] ?? stored);
+  const line = stock.find((l) => l.productId === product?.id);
 
   const [values, setValues] = useState<ProductFormValues>(() =>
-    initialValues(product, options.locations),
+    initialValues(
+      product && { ...product, locations: locationRows(line, baseline.locations) },
+      options.locations,
+    ),
   );
   const [saved, setSaved] = useState(() => snapshot(values));
   const [submitted, setSubmitted] = useState(false);
@@ -95,8 +108,11 @@ export function ProductForm({ product, options, meta, illustration }: ProductFor
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [focusRequest, setFocusRequest] = useState(0);
 
+  const skuOwner = (sku: string) =>
+    stock.find((l) => l.productId !== product?.id && l.sku.toLowerCase() === sku.toLowerCase())
+      ?.name;
   const dirty = snapshot(values) !== saved;
-  const errors = useMemo(() => (submitted ? validate(values) : {}), [submitted, values]);
+  const errors = submitted ? validate(values, skuOwner) : {};
   const errorCount = Object.keys(errors).length;
   useBeforeUnload(dirty);
 
@@ -123,19 +139,31 @@ export function ProductForm({ product, options, meta, illustration }: ProductFor
       return;
     }
     setSubmitted(true);
-    if (Object.keys(validate(values)).length > 0) {
+    if (Object.keys(validate(values, skuOwner)).length > 0) {
       setFocusRequest((n) => n + 1);
       return;
     }
-    // MOCK SAVE: nothing is persisted and nothing leaves the browser. The form is marked clean
-    // and stays on this page.
+    // Kept in the session; nothing leaves the browser.
     // TODO(api): send the values to the products API here and handle its errors.
     setSaving(true);
     window.setTimeout(() => {
+      const id =
+        product?.id ?? newProductId(values.name, (x) => stock.some((l) => l.productId === x));
+      const wasNew = isNew || changes.products[id]?.isNew === true;
+      saveProduct(
+        {
+          ...toProduct(values, product, { id, updatedAt: `${baseline.today}T${baseline.now}` }),
+          isNew: wasNew,
+        },
+        stockChanges(values, id, line, baseline.locations),
+      );
       setSaving(false);
       setSaved(snapshot(values));
       setSubmitted(false);
-      toast({ title: 'Product saved' });
+      // The saved product uses the picked photos now, so the uploader must not revoke them.
+      setValues((v) => ({ ...v, images: v.images.map((i) => ({ ...i, local: false })) }));
+      toast({ title: isNew ? `${values.name.trim()} added` : 'Product saved' });
+      if (isNew) router.push(`/products/${id}`);
     }, MOCK_SAVE_MS);
   }
 
@@ -144,6 +172,13 @@ export function ProductForm({ product, options, meta, illustration }: ProductFor
     else router.push('/products');
   }
 
+  const meta = product
+    ? getPageMeta('/products/[id]', { name: product.name })
+    : getPageMeta('/products/new');
+  // 10-product-edit: "Edit product · last saved 4 Dec, 9:42 am".
+  const lastSaved = product?.updatedAt
+    ? ` · last saved ${formatDate(product.updatedAt.slice(0, 10), 'day')}, ${formatTime(product.updatedAt.slice(11, 16))}`
+    : '';
   const profit = margin(values.price, values.cost);
   const channels = product?.channels ?? ['retail', 'contract'];
   const nextVariant = useRef(0);
@@ -163,8 +198,9 @@ export function ProductForm({ product, options, meta, illustration }: ProductFor
         <PageHeader
           breadcrumb={meta.breadcrumb}
           title={meta.title}
-          subtitle={meta.subtitle}
+          subtitle={`${meta.subtitle}${lastSaved}`}
           spacing="tight"
+          phoneActions="bar"
           actions={saveButton}
         />
       }
@@ -180,8 +216,8 @@ export function ProductForm({ product, options, meta, illustration }: ProductFor
       >
         {/* 527 / 439 / 290px columns, 23px apart, at 1440 with the rail closed. They stack when
             the form is under 960px wide: a 1100px window with the rail closed, about 1280px open. */}
-        <div className="grid items-start gap-[23px] @min-[960px]:grid-cols-[minmax(0,527fr)_minmax(0,439fr)_minmax(0,290fr)]">
-          <div className="flex min-w-0 flex-col gap-[23px]">
+        <div className="grid items-start gap-[23px] @min-[960px]:grid-cols-[minmax(0,527fr)_minmax(0,439fr)_minmax(0,290fr)] phone:gap-3.5">
+          <div className="flex min-w-0 flex-col gap-[23px] phone:gap-3.5">
             <FormSection>
               <div className="flex flex-col gap-3">
                 <Field spacing="none" label="Title" error={errors.name}>
@@ -241,9 +277,9 @@ export function ProductForm({ product, options, meta, illustration }: ProductFor
             </FormSection>
           </div>
 
-          <div className="flex min-w-0 flex-col gap-[23px]">
+          <div className="flex min-w-0 flex-col gap-[23px] phone:gap-3.5">
             <FormSection title="Pricing">
-              <div className="grid grid-cols-3 gap-x-[13px] gap-y-3">
+              <div className="grid grid-cols-3 gap-x-[13px] gap-y-3 phone:grid-cols-2">
                 <Field spacing="none" label="Price" error={errors.price}>
                   {(p) => (
                     <MoneyInput {...p} value={values.price} onChange={(v) => set('price', v)} />
@@ -363,7 +399,7 @@ export function ProductForm({ product, options, meta, illustration }: ProductFor
             </FormSection>
           </div>
 
-          <div className="flex min-w-0 flex-col gap-[23px]">
+          <div className="flex min-w-0 flex-col gap-[23px] phone:gap-3.5">
             <FormSection
               title="Status"
               action={
@@ -434,6 +470,8 @@ export function ProductForm({ product, options, meta, illustration }: ProductFor
         </div>
 
         <ActionBar
+          // Phones: the page's own bar has the same buttons.
+          className="phone:hidden"
           open={dirty || errorCount > 0}
           message={
             errorCount > 0
@@ -560,7 +598,7 @@ function CellInput({
     <span className="flex flex-col">
       <span
         className={cn(
-          'flex h-8 items-center gap-0.5 rounded-full px-2.5 hover:bg-white has-[:focus-visible]:bg-white',
+          'flex h-8 items-center gap-0.5 rounded-full px-2.5 hover:bg-white has-[:focus-visible]:bg-white phone:h-11 phone:bg-white phone:px-2',
           FOCUS_WITHIN_RING,
           align === 'right' && 'justify-end',
           error && 'outline-2 outline-offset-1 outline-status-red',
@@ -585,7 +623,7 @@ function CellInput({
         />
       </span>
       {error && (
-        <span id={errorId} className="px-2.5 text-[11px] text-status-red">
+        <span id={errorId} className="reveal px-2.5 text-[11px] text-status-red">
           {error}
         </span>
       )}

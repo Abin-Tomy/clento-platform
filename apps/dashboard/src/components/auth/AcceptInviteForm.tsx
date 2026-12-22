@@ -76,7 +76,10 @@ export function AcceptInviteForm({
         </FormNotice>
         <Link
           href="/login"
-          className={cn('rounded-full text-xs text-lavender hover:underline', FOCUS_RING)}
+          className={cn(
+            'touch-area rounded-full text-xs text-lavender hover:underline',
+            FOCUS_RING,
+          )}
         >
           Go to sign in
         </Link>

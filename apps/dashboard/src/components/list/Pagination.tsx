@@ -15,7 +15,8 @@ export interface PaginationProps {
 }
 
 /* 07-orders: 26px mist pills, "Previous" 69px and "Next" 47px wide, 6px apart. */
-const LINK = 'rounded-full bg-mist px-2 py-[3px] text-[13px] leading-5 font-semibold';
+const LINK =
+  'rounded-full bg-mist px-2 py-[3px] text-[13px] leading-5 font-semibold phone:px-4 phone:py-3';
 
 /**
  * "Showing 1 to 10 of 34" with Previous and Next (07-orders, 09-products). Real links, so they

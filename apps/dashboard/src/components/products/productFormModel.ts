@@ -1,6 +1,12 @@
 import type { MediaItem } from '@/components/form/MediaUploader';
 import { isSku, parseAmount, parseCount } from '@/lib/validate';
-import type { ProductDetail, ProductStatus } from '@/types/product';
+import type { StockAdjustment, StockLine, StockLocation } from '@/types/inventory';
+import type {
+  ProductDetail,
+  ProductLocationRow,
+  ProductStatus,
+  SavedProduct,
+} from '@/types/product';
 
 /*
  * The product form's state and rules, kept apart from its layout. Inputs hold text exactly as
@@ -123,8 +129,85 @@ const positive = (value: string) => {
   return n !== null && n > 0;
 };
 
-/** Every problem with the values, keyed by field. Empty when the form can be saved. */
-export function validate(values: ProductFormValues): FormErrors {
+/** A product's units per location that stocks it, from its live stock line. */
+export function locationRows(
+  line: StockLine | undefined,
+  locations: StockLocation[],
+): ProductLocationRow[] {
+  if (!line) return [];
+  return locations
+    .filter((l) => line.stockedAt.includes(l.id))
+    .map(({ id, name }) => {
+      const { onHand, committed } = line.stock[id];
+      return { name, available: onHand - committed, reserved: committed, onHand };
+    });
+}
+
+/** The values as a product, once they are valid. Channels are not on the form. */
+export function toProduct(
+  values: ProductFormValues,
+  before: ProductDetail | null,
+  { id, updatedAt }: { id: string; updatedAt: string },
+): Omit<SavedProduct, 'isNew'> {
+  return {
+    id,
+    name: values.name.trim(),
+    description: values.description.trim(),
+    status: values.status,
+    price: parseAmount(values.price) ?? 0,
+    compareAtPrice: parseAmount(values.compareAtPrice),
+    cost: parseAmount(values.cost),
+    gstRate: parseAmount(values.gstRate),
+    hsnCode: values.hsnCode.trim(),
+    sku: values.sku.trim(),
+    barcode: values.barcode.trim(),
+    reorderLevel: parseCount(values.reorderLevel) ?? 0,
+    category: values.category.trim(),
+    vendor: values.vendor.trim(),
+    tags: values.tags
+      .split(',')
+      .map((t) => t.trim())
+      .filter(Boolean),
+    images: values.images.map((i) => i.src),
+    channels: before?.channels ?? ['retail', 'contract'],
+    variantOption: values.variantOption,
+    variants: values.variants.map((v) => ({
+      id: v.id,
+      value: v.value.trim(),
+      price: parseAmount(v.price) ?? 0,
+      sku: v.sku.trim(),
+      stock: parseCount(v.stock) ?? 0,
+    })),
+    // Stock lives in the stock lines: see stockChanges.
+    locations: [],
+    updatedAt,
+  };
+}
+
+/** The available units typed against the live ones, as count corrections. */
+export function stockChanges(
+  values: ProductFormValues,
+  productId: string,
+  line: StockLine | undefined,
+  locations: StockLocation[],
+): StockAdjustment[] {
+  return values.locations.flatMap((row) => {
+    const location = locations.find((l) => l.name === row.name)?.id;
+    if (!location) return [];
+    const now = line ? line.stock[location].onHand - line.stock[location].committed : 0;
+    const change = (parseCount(row.available) ?? 0) - now;
+    return change === 0 ? [] : [{ productId, location, change, reason: 'count' as const }];
+  });
+}
+
+/**
+ * Every problem with the values, keyed by field. Empty when the form can be saved. skuOwner
+ * names the other product that already has a SKU.
+ */
+export function validate(
+  values: ProductFormValues,
+  skuOwner: (sku: string) => string | undefined,
+): FormErrors {
   const errors: FormErrors = {};
   if (!values.name.trim()) errors.name = 'Enter a product name.';
 
@@ -145,6 +228,10 @@ export function validate(values: ProductFormValues): FormErrors {
 
   if (!values.sku.trim()) errors.sku = 'Enter a SKU.';
   else if (!isSku(values.sku)) errors.sku = SKU_FORMAT;
+  else {
+    const owner = skuOwner(values.sku.trim());
+    if (owner) errors.sku = `${owner} already has this SKU.`;
+  }
   if (parseCount(values.reorderLevel) === null) errors.reorderLevel = COUNT;
   values.locations.forEach((loc, i) => {
     if (parseCount(loc.available) === null) errors[`location-${i}`] = COUNT;
