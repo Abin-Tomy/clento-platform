@@ -90,7 +90,7 @@ export function ChartHover({ points, label }: { points: HoverPoint[]; label: str
           </svg>
           {point.y !== undefined && (
             <span
-              className="absolute size-[13px] -translate-1/2 rounded-full border-[3px] border-sky bg-white"
+              className="absolute size-[13px] -translate-1/2 rounded-full border-[3px] border-sky bg-card"
               style={{ left: `${point.x * 100}%`, top: `${point.y * 100}%` }}
             />
           )}

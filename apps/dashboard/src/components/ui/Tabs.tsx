@@ -216,22 +216,22 @@ export function Tabs({
                 ? // 03-overview: 27px pill, ~10px padding; the inactive pill is white.
                   cn(
                     'h-[27px] px-2.5 phone:h-9 phone:px-4',
-                    '[--tab-fill:var(--color-white)]',
-                    isActive ? 'text-white' : 'text-ink/70 hover:text-ink',
+                    '[--tab-fill:var(--color-surface)]',
+                    isActive ? 'text-on-ink' : 'text-ink/70 hover:text-ink',
                   )
                 : pill
                   ? // 05-bookings: 32px pill, 16px padding; the inactive pill is mist, label muted.
                     cn(
                       'h-8 px-4 phone:h-10',
                       '[--tab-fill:var(--color-mist)]',
-                      isActive ? 'text-white' : 'text-muted hover:text-ink',
+                      isActive ? 'text-on-ink' : 'text-muted hover:text-ink',
                     )
                   : // 07-orders: 32px pill, 14px padding; the inactive pill is white on the card.
                     cn(
                       'h-8 phone:h-10',
                       scroll ? 'px-2.5' : 'px-3.5',
-                      '[--tab-fill:var(--color-white)]',
-                      isActive ? 'text-white' : 'text-muted hover:text-ink',
+                      '[--tab-fill:var(--color-surface)]',
+                      isActive ? 'text-on-ink' : 'text-muted hover:text-ink',
                     ),
               FOCUS_RING,
             )}
@@ -242,7 +242,7 @@ export function Tabs({
                 className={cn(
                   // 13px-tall count pill: sky when active, chip grey otherwise.
                   'rounded-full px-1.5 text-[9px] leading-[13px] font-bold tabular-nums',
-                  isActive ? 'bg-sky text-ink' : 'bg-chip text-ink',
+                  isActive ? 'bg-sky text-black' : 'bg-chip text-ink',
                 )}
               >
                 {item.count}

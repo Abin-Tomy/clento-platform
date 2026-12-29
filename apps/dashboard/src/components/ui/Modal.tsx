@@ -181,7 +181,9 @@ export function Modal({
       className={cn(
         'modal w-[calc(100%-32px)] overflow-visible bg-transparent p-0 text-ink',
         PLACEMENT[placement],
-        backdrop === 'dim' ? 'backdrop:bg-ink/40' : 'backdrop:bg-transparent',
+        backdrop === 'dim'
+          ? 'backdrop:bg-black/40 dark:backdrop:bg-black/60'
+          : 'backdrop:bg-transparent',
       )}
     >
       <div
@@ -189,7 +191,7 @@ export function Modal({
         className={cn(
           'card-surface-sm modal-card',
           // Floating overlays (drawer, quick search) lift off a visible page with a soft shadow.
-          backdrop === 'clear' && 'shadow-2xl shadow-ink/15',
+          backdrop === 'clear' && 'shadow-2xl shadow-black/15',
           padding === 'none' && 'p-0',
           className,
         )}
@@ -224,7 +226,7 @@ export function Modal({
             </div>
           )}
           {header === 'close' && (
-            <div className="sticky top-0 z-10 flex justify-end bg-white px-2 pt-2">
+            <div className="sticky top-0 z-10 flex justify-end bg-card px-2 pt-2">
               <IconButton icon={X} weight="bold" aria-label="Close" onClick={onClose} />
             </div>
           )}

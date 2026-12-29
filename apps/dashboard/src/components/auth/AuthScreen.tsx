@@ -39,7 +39,7 @@ export function AuthScreen({
   children: ReactNode;
 }) {
   return (
-    <main className="relative flex min-h-dvh flex-col overflow-hidden bg-white [--panel-w:clamp(560px,55%,820px)] min-[900px]:block min-[900px]:h-dvh min-[900px]:min-h-[640px]">
+    <main className="relative flex min-h-dvh flex-col overflow-hidden bg-page [--panel-w:clamp(560px,55%,820px)] min-[900px]:block min-[900px]:h-dvh min-[900px]:min-h-[640px]">
       <svg aria-hidden width="0" height="0" className="absolute">
         <defs>
           <clipPath id="login-wave" clipPathUnits="objectBoundingBox">
@@ -67,7 +67,7 @@ export function AuthScreen({
               <span
                 key={`${dot.left}-${dot.top}`}
                 aria-hidden
-                className="absolute aspect-square rounded-full bg-frost-soft mix-blend-multiply"
+                className="absolute aspect-square rounded-full bg-frost-soft mix-blend-multiply dark:mix-blend-normal"
                 style={dot}
               />
             ))}

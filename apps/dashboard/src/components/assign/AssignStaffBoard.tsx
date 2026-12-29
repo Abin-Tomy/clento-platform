@@ -317,7 +317,7 @@ export function AssignStaffBoard({
                   target="_blank"
                   rel="noopener noreferrer"
                   className={cn(
-                    'touch-area rounded-sm text-xs font-semibold text-slate-deep underline underline-offset-[3px] hover:text-ink',
+                    'touch-area rounded-sm text-xs font-semibold text-link underline underline-offset-[3px] hover:text-ink',
                     FOCUS_RING,
                   )}
                 >
@@ -375,7 +375,7 @@ export function AssignStaffBoard({
                 variant="ghost"
                 // Disabled on the dark card: a translucent white pill with readable text,
                 // instead of the default 40% opacity, which turned the label grey on grey.
-                className="mt-2 w-full bg-white disabled:bg-white/15 disabled:text-white/70 disabled:opacity-100"
+                className="mt-2 w-full bg-white text-black! hover:bg-sky-soft! disabled:bg-white/15! disabled:text-white/70! disabled:opacity-100"
                 disabled={picked.length === 0 || Boolean(done)}
                 loading={sending}
                 onClick={assignAndNotify}
@@ -423,7 +423,7 @@ function BookingCard({
       onClick={onSelect}
       aria-pressed={selected}
       className={cn(
-        'block w-full rounded-[22px] border-2 bg-white px-3 pt-[10px] pb-[11px] text-left transition-colors motion-reduce:transition-none',
+        'block w-full rounded-[22px] border-2 bg-surface px-3 pt-[10px] pb-[11px] text-left transition-colors motion-reduce:transition-none',
         selected ? 'border-ink' : 'border-transparent hover:border-line',
         FOCUS_RING,
       )}

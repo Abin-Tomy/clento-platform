@@ -337,7 +337,7 @@ export function Dropdown({
           data-state={open ? 'open' : 'closed'}
           inert={!open}
           // Top-layer popover: reset the UA popover box, then place it with fixed coordinates.
-          className="popup fixed inset-auto m-0 max-w-[calc(100vw-16px)] overflow-visible rounded-[28px] border border-card-border bg-white p-2.5 text-[13px] text-ink shadow-xl shadow-ink/10"
+          className="popup fixed inset-auto m-0 max-w-[calc(100vw-16px)] overflow-visible rounded-[28px] border border-card-border bg-popup p-2.5 text-[13px] text-ink shadow-xl shadow-black/10"
         >
           <ScrollArea ref={scrollRef} fade="both" className="-mr-1.5 pr-1.5">
             <ul

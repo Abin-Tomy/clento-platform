@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 
 /** The rail's white pill tooltip (closed rail labels, toggle buttons). */
 const TOOLTIP_CLASS =
-  'pointer-events-none fixed z-[60] -translate-y-1/2 rounded-full bg-white px-3 py-1.5 text-[13px] font-semibold whitespace-nowrap text-ink shadow-md shadow-ink/10 motion-safe:animate-[tooltip-in_150ms_ease-out]';
+  'pointer-events-none fixed z-[60] -translate-y-1/2 rounded-full bg-popup px-3 py-1.5 text-[13px] font-semibold whitespace-nowrap text-ink shadow-md shadow-black/10 motion-safe:animate-[tooltip-in_150ms_ease-out]';
 
 interface Anchor {
   left: number;

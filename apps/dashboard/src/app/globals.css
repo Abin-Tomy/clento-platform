@@ -10,6 +10,9 @@
   }
 }
 
+/* dark: the dark theme (<html data-theme="dark">, src/lib/theme.ts). */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
 /*
  * Design tokens. Source of truth: apps/dashboard/design/tokens.md
  * Rules: no rgba() and no transparent inside any gradient. No box-shadow on cards.
@@ -24,11 +27,22 @@
    * unless marked "tint" (a lighter mix of a kit colour with white).
    */
   --color-ink: #000000; /* True black: text, icons, primary buttons, selected states */
-  --color-navy: #1a222d; /* Ink navy: large dark surfaces (rail, dark cards, toasts) */
+  --color-on-ink: #ffffff; /* text and marks on an ink fill */
+  --color-ink-hover: #1a222d; /* Ink navy: hover on an ink fill */
+  --color-page: #ffffff; /* the page itself, and sheets that merge with it */
+  --color-card: #ffffff; /* parts that must match their card, such as a sticky table header */
+  --color-surface: #ffffff; /* fields and small panels on a card */
+  --color-popup: #ffffff; /* menus and lists that float above the page */
+  --color-navy: #1a222d; /* Ink navy: the rail, in both themes */
+  --color-feature: #1a222d; /* Ink navy: the highlighted card among pale ones */
+  --color-bar: #1a222d; /* Ink navy: chart bars */
   --color-powder: #adc6e0; /* Powder blue, the brand base: logo tile, login blob */
   --color-sky: #76abd5; /* Sky blue, the accent: badges, dots, chart line. Never under white text */
-  --color-slate: #526782; /* Slate blue: focus rings, second dark fill */
-  --color-slate-deep: #263857; /* the kit's darkest blue: links, accent text on frost */
+  --color-sky-soft: #cee2f4; /* Ice blue: hover on a sky fill, in both themes */
+  --color-slate: #526782; /* Slate blue: second dark fill, logo symbol */
+  --color-focus: #526782; /* Slate blue: focus rings */
+  --color-slate-deep: #263857; /* the kit's darkest blue: end of the dark card's gradient */
+  --color-link: #263857; /* links, accent text on frost */
   --color-ice: #cee2f4; /* Ice blue */
   --color-frost: #e7f1fa; /* Frost: selected rows, accent chips */
   --color-frost-soft: #f1f8fd; /* the kit's lightest blue: hovers, card gradient */
@@ -43,6 +57,7 @@
   --color-silver-mid: #e2e5e9; /* 45% tint: count pill in a board column header */
   --color-chip: #e5e8eb; /* 40% tint: neutral chip background */
   --color-chip-ink: #1a222d; /* Ink navy: neutral chip label and dot */
+  --color-road: #ffffff; /* roads on the maps */
   --color-board: #f2f3f5; /* 20% tint: board columns */
   --color-toast: #1a222d; /* Ink navy: toast surface */
   --color-toast-icon: #505965; /* toast icon circle */
@@ -100,6 +115,10 @@
   --speed-out: 110ms;
   --speed-in: 180ms;
   --speed-move: 320ms;
+  /* The theme circle. It starts softly, then keeps its pace past the far corner: slowing down
+   * there leaves a sliver of the old theme beside the rail. */
+  --speed-theme: 520ms;
+  --ease-reveal: cubic-bezier(0.4, 0, 0.7, 0.7);
   /* Content frame, measured at 1440x900 from 03, 07 (open rail) and 09 (closed rail). */
   --content-top: 18px; /* topbar and breadcrumb row start 18px from the top */
   --content-right: 28px; /* content and topbar end 28px from the right edge */
@@ -107,7 +126,117 @@
   --content-gap-closed: 20px; /* closed rail right edge (91) to content (112) */
 }
 
+/*
+ * Values used by one or two rules below, with their light and dark side together. The dark theme
+ * redefines the colour tokens rather than each component: components name a role (page, card,
+ * surface, ink, on-ink) and never a theme. Depth is lightness here: the page is the darkest, and
+ * what sits above it is lighter. Light text on dark is off-white, so it does not glare.
+ */
+:root {
+  color-scheme: light;
+  --glow-1: var(--color-ice);
+  --glow-2: var(--color-frost);
+  --glow-3: var(--color-frost-soft);
+  --card-from: #ffffff;
+  --card-to: var(--color-frost-soft);
+  --dark-card-from: var(--color-navy);
+  --dark-card-to: var(--color-slate-deep);
+  --metric-from: #000000;
+  --blob-end: var(--color-powder);
+  --skeleton-shine: #f7f8f9;
+  --illus-login: var(--color-slate);
+  /* Greys and darks inside the illustrations (Illustration.tsx), named by their light value. */
+  --illus-1a222d: #1a222d;
+  --illus-263857: #263857;
+  --illus-bec5ce: #bec5ce;
+  --illus-e6e6e6: #e6e6e6;
+  --illus-e4e4e4: #e4e4e4;
+  --illus-f2f2f2: #f2f2f2;
+  --illus-ccc: #cccccc;
+  --illus-fff: #ffffff;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --color-ink: #eef3f8;
+  --color-on-ink: #0d1219;
+  --color-ink-hover: #cee2f4;
+  --color-page: #0d1219;
+  --color-card: #18202a;
+  --color-surface: #202a37;
+  --color-popup: #1f2935;
+  --color-feature: #2b4059;
+  --color-bar: #adc6e0;
+  --color-focus: #76abd5;
+  --color-link: #a9cbea;
+  --color-ice: #2b4259;
+  --color-frost: #1e3044;
+  --color-frost-soft: #1a2532;
+  --color-muted: #93a3b6;
+  --color-line: #2f3b4a;
+  --color-line-soft: #222c38;
+  --color-card-border: #232d3a;
+  --color-control-border: #4c5a6b;
+  --color-mist: #232d3a;
+  --color-mist-strong: #2d3949;
+  --color-silver-soft: #222c38;
+  --color-silver-mid: #2c3745;
+  --color-chip: #2a3543;
+  --color-chip-ink: #cdd6e0;
+  --color-road: #36424f;
+  --color-board: #121821;
+  --color-toast: #2e3a49;
+  --color-toast-icon: #505f72;
+  --color-chart-grid: #263140;
+  --color-chart-stripe: #1f2d3d;
+  --color-status-green: #5cc796;
+  --color-status-green-bg: #17352b;
+  --color-status-red: #f08a8a;
+  --color-status-red-bg: #40242a;
+  --color-status-amber: #e0a94a;
+  --color-status-amber-bg: #3b3019;
+
+  --glow-1: #1b2a3d;
+  --glow-2: #141e2b;
+  --glow-3: #101722;
+  --card-from: #19212c;
+  --card-to: #141b24;
+  --dark-card-from: #22324a;
+  --dark-card-to: #2f4568;
+  --metric-from: #22324a;
+  --blob-end: #3b526e;
+  --skeleton-shine: #2d3947;
+  --illus-login: var(--color-sky);
+  --illus-1a222d: #4a5d78;
+  --illus-263857: #6e86a6;
+  --illus-bec5ce: #8393a6;
+  --illus-e6e6e6: #33404f;
+  --illus-e4e4e4: #33404f;
+  --illus-f2f2f2: #2a3543;
+  --illus-ccc: #465362;
+  --illus-fff: #d3dde8;
+}
+
+/*
+ * What floats is one step lighter again. A shadow does not show on a dark page, so the lighter
+ * fill and edge do its work; what sits inside (fields, hovered rows) steps up with it.
+ */
+[data-theme='dark'] :is(.popup, dialog:not(.nav-drawer)) {
+  --card-from: #1f2935;
+  --card-to: #1b2430;
+  --color-card-border: #3b495a;
+  --color-surface: #283341;
+  --color-mist: #2e3a4a;
+  --color-silver-soft: #2c3846;
+  --color-line-soft: #2e3a48;
+}
+
 @layer base {
+  /* Behind everything, where a phone's page bounces past its end. */
+  html {
+    background: var(--color-page);
+  }
+
   body {
     color: var(--color-ink);
     font-size: 13px;
@@ -122,16 +251,16 @@
   .page-glow {
     background: radial-gradient(
       760px 460px at 100% -12%,
-      var(--color-ice) 0%,
-      var(--color-frost) 30%,
-      var(--color-frost-soft) 48%,
-      #ffffff 66%
+      var(--glow-1) 0%,
+      var(--glow-2) 30%,
+      var(--glow-3) 48%,
+      var(--color-page) 66%
     );
   }
 
   .card-surface,
   .card-surface-sm {
-    background: linear-gradient(165deg, #ffffff 0%, var(--color-frost-soft) 100%);
+    background: linear-gradient(165deg, var(--card-from) 0%, var(--card-to) 100%);
     border: 1px solid var(--color-card-border);
     padding: var(--card-pad-y) var(--card-pad-x);
   }
@@ -145,7 +274,7 @@
   }
 
   .card-dark {
-    background: linear-gradient(135deg, var(--color-navy) 0%, var(--color-slate-deep) 100%);
+    background: linear-gradient(135deg, var(--dark-card-from) 0%, var(--dark-card-to) 100%);
     border-radius: var(--radius-card);
     color: #ffffff;
     padding: var(--card-pad-y) var(--card-pad-x);
@@ -157,7 +286,7 @@
   }
 
   .illus-login {
-    color: var(--color-slate);
+    color: var(--illus-login);
   }
 
   /*
@@ -169,7 +298,7 @@
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: var(--color-white);
+    background: var(--color-page);
     opacity: 0;
     pointer-events: none;
   }
@@ -205,6 +334,15 @@
     background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'><path d='M26 26V0H0V2A24 24 0 0 1 24 26Z' fill='white'/></svg>");
   }
 
+  /* The same two shapes in the dark theme's page colour (an image cannot read a variable). */
+  [data-theme='dark'] .rail-item[aria-current='page'] > .rail-tab::before {
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'><path d='M26 0V26H0V24A24 24 0 0 0 24 0Z' fill='%230d1219'/></svg>");
+  }
+
+  [data-theme='dark'] .rail-item[aria-current='page'] > .rail-tab::after {
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'><path d='M26 26V0H0V2A24 24 0 0 1 24 26Z' fill='%230d1219'/></svg>");
+  }
+
   /* Open rail content fades in while the rail widens, so labels never spill outside it. */
   /*
    * Open rail content after expanding: it is laid out at the open width and uncovered as the
@@ -221,7 +359,7 @@
 
   /* Selected "dark" MetricCard (Analytics). Opaque stops only. */
   .metric-dark {
-    background: linear-gradient(135deg, var(--color-ink) 0%, var(--color-navy) 100%);
+    background: linear-gradient(135deg, var(--metric-from) 0%, var(--color-feature) 100%);
   }
 
   /*
@@ -254,7 +392,7 @@
   }
 
   .login-blob-inner {
-    background: linear-gradient(135deg, var(--color-ice) 0%, var(--color-powder) 100%);
+    background: linear-gradient(135deg, var(--color-ice) 0%, var(--blob-end) 100%);
     border-radius: 50%;
   }
 
@@ -288,7 +426,7 @@
 /*
  * Loading skeletons (Skeleton.tsx): silver blocks with a slow, soft highlight. The gradient is
  * fixed to the viewport, so every block on screen shares one sweep instead of each block
- * flashing on its own. Opaque colours only (the highlight is silver mixed with white). No sweep
+ * flashing on its own. Opaque colours only (the highlight is --skeleton-shine). No sweep
  * under prefers-reduced-motion: the blocks stay plain silver.
  */
 @keyframes skeleton-sweep {
@@ -305,7 +443,7 @@
   background-image: linear-gradient(
     100deg,
     var(--color-silver-soft) 35%,
-    color-mix(in srgb, var(--color-silver-soft) 40%, var(--color-white)) 50%,
+    var(--skeleton-shine) 50%,
     var(--color-silver-soft) 65%
   );
   background-size: 200% 100%;
@@ -569,7 +707,7 @@
 @keyframes fresh-card {
   from,
   45% {
-    outline-color: var(--color-slate);
+    outline-color: var(--color-focus);
   }
   to {
     outline-color: transparent;
@@ -606,7 +744,7 @@ tr[data-fresh] {
 ::view-transition-group(booking) {
   overflow: clip;
   border-radius: 28px;
-  background: var(--color-white);
+  background: var(--color-card);
   animation-duration: 300ms;
   animation-timing-function: var(--ease-settle);
 }
@@ -624,6 +762,47 @@ tr[data-fresh] {
 
 ::view-transition-new(booking) {
   animation: 180ms var(--ease-glide) 50ms both fade-in;
+}
+
+/*
+ * Switching the theme (src/lib/theme.ts). The new page opens over the old one as a circle, out of
+ * the toggle and on to the farthest corner. Both pictures stay fully opaque and still, so only the
+ * edge moves; every colour in the page changes at once, with its own transitions off.
+ * Reduced motion: a short fade instead.
+ */
+[data-theme-switch] *,
+[data-theme-switch] *::before,
+[data-theme-switch] *::after {
+  transition: none !important;
+}
+
+[data-theme-switch='reveal']::view-transition {
+  pointer-events: none;
+}
+
+[data-theme-switch='reveal']::view-transition-old(root),
+[data-theme-switch='reveal']::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: none;
+}
+
+[data-theme-switch='reveal']::view-transition-new(root) {
+  animation: fade-in var(--speed-in) var(--ease-glide) both;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-theme-switch='reveal']::view-transition-new(root) {
+    animation: theme-reveal var(--speed-theme) var(--ease-reveal) both;
+  }
+}
+
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0 at var(--reveal-x) var(--reveal-y));
+  }
+  to {
+    clip-path: circle(var(--reveal-r) at var(--reveal-x) var(--reveal-y));
+  }
 }
 
 @keyframes fade-out {
@@ -727,10 +906,10 @@ html:has(dialog[open]:modal) [data-scroll-root] {
   --tf-right: 0px;
   mask-image: linear-gradient(
     to right,
-    var(--color-ink) 0,
+    var(--color-black) 0,
     var(--color-white) var(--tf-left),
     var(--color-white) calc(100% - var(--tf-right)),
-    var(--color-ink) 100%
+    var(--color-black) 100%
   );
   mask-mode: luminance;
 }
@@ -814,10 +993,10 @@ html:has(dialog[open]:modal) [data-scroll-root] {
   --sa-fade-bottom: 0px;
   mask-image: linear-gradient(
     to bottom,
-    var(--color-ink) 0,
+    var(--color-black) 0,
     var(--color-white) var(--sa-fade-top),
     var(--color-white) calc(100% - var(--sa-fade-bottom)),
-    var(--color-ink) 100%
+    var(--color-black) 100%
   );
   mask-mode: luminance;
 }
@@ -968,7 +1147,7 @@ html:has(dialog[open]:modal) [data-scroll-root] {
 }
 
 .nav-drawer::backdrop {
-  background: var(--color-ink);
+  background: var(--color-black);
   opacity: calc(var(--drawer-shown) * 0.5);
 }
 
@@ -1023,7 +1202,7 @@ html:has(dialog[open]:modal) [data-scroll-root] {
   gap: 9px;
   padding: 10px max(16px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom))
     max(16px, env(safe-area-inset-left));
-  background: var(--color-white);
+  background: var(--color-page);
   border-top: 1px solid var(--color-line);
 }
 
@@ -1045,10 +1224,10 @@ html:has(dialog[open]:modal) [data-scroll-root] {
     --tf-right: 0px;
     mask-image: linear-gradient(
       to right,
-      var(--color-ink) 0,
+      var(--color-black) 0,
       var(--color-white) var(--tf-left),
       var(--color-white) calc(100% - var(--tf-right)),
-      var(--color-ink) 100%
+      var(--color-black) 100%
     );
     mask-mode: luminance;
   }

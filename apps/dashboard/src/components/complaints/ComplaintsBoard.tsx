@@ -229,7 +229,7 @@ export function ComplaintsBoard({
                       aria-pressed={t.id === ticket?.id}
                       onClick={() => chooseTicket(t.id)}
                       className={cn(
-                        'block w-full rounded-[22px] border-2 bg-white px-3 pt-[10px] pb-[11px] text-left transition-colors motion-reduce:transition-none',
+                        'block w-full rounded-[22px] border-2 bg-surface px-3 pt-[10px] pb-[11px] text-left transition-colors motion-reduce:transition-none',
                         t.id === ticket?.id
                           ? 'border-ink phone:border-transparent'
                           : 'border-transparent hover:border-line',
@@ -470,7 +470,7 @@ function MessageBubble({ message: m, me }: { message: ComplaintMessage; me: stri
       id={m.id}
       className={cn(
         'row-enter rounded-[22px] border px-3 pt-[11px] pb-3',
-        note ? 'border-line bg-silver-soft' : 'border-line bg-white',
+        note ? 'border-line bg-silver-soft' : 'border-line bg-surface',
       )}
     >
       <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px]">

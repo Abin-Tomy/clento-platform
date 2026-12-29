@@ -89,7 +89,7 @@ export function ScrollArea({
         scrollPaddingTop !== undefined ? ({ ...style, scrollPaddingTop } as CSSProperties) : style
       }
       className={cn(
-        'scroll-area relative focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-slate',
+        'scroll-area relative focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus',
         axis === 'y' ? 'overflow-x-hidden overflow-y-auto' : 'overflow-auto',
         scrollbar === 'hidden' && 'scroll-hidden',
         className,

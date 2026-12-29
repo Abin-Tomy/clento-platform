@@ -39,7 +39,7 @@ export function AvatarGroup({ people, max = 4, size = 32, className }: AvatarGro
           tone={person.tone}
           size={size}
           aria-hidden
-          className={cn('ring-2 ring-white', index > 0 && OVERLAP[size])}
+          className={cn('ring-2 ring-card', index > 0 && OVERLAP[size])}
         />
       ))}
       {hidden > 0 && (
@@ -47,7 +47,7 @@ export function AvatarGroup({ people, max = 4, size = 32, className }: AvatarGro
           aria-hidden
           className={cn(
             OVERLAP[size],
-            'inline-grid shrink-0 place-items-center rounded-full bg-mist leading-none font-bold text-ink ring-2 ring-white',
+            'inline-grid shrink-0 place-items-center rounded-full bg-mist leading-none font-bold text-ink ring-2 ring-card',
             size === 24
               ? 'size-6 text-[10px]'
               : size === 32

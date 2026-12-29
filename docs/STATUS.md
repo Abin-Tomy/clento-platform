@@ -341,6 +341,17 @@ Next:    the next concrete step
 Watch:   anything surprising, risky or easy to break
 ```
 
+**2026-12-29 · Ankith · `dev-ankith`** (Dark theme)
+
+- Did: a dark theme for every dashboard screen, with a toggle in the top bar (in the phone menu,
+  under Settings). The new theme opens out of the toggle as a circle. Light is the
+  default for everyone, whatever their computer is set to; dark is kept per browser.
+- Left: nothing committed or reviewed. Checked in Chrome only, in mock mode: not yet in Firefox,
+  Safari, on a real phone or in API mode.
+- Next: review it with the brand kit change below, which it builds on.
+- Watch: `bg-white` and `text-white` on ink no longer follow the theme. Use the role tokens
+  (tokens.md, Light and dark theme), also when merging a branch started before this.
+
 **2026-12-29 · Ankith · `dev-ankith`** (Client's brand kit)
 
 - Did: added the client's logo files, palette and rules in [docs/brand](brand/README.md). The

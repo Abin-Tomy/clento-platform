@@ -22,13 +22,22 @@ export type IllustrationName = (typeof ILLUSTRATIONS)[number];
 const loadSvg = cache(async (name: IllustrationName): Promise<string> => {
   if (!ILLUSTRATIONS.includes(name)) throw new Error(`Unknown illustration: ${name}`);
   const raw = await readFile(join(process.cwd(), 'public', 'illustrations', `${name}.svg`), 'utf8');
-  return raw
-    .replace(/<\?xml[^>]*\?>/, '')
-    .replace(/<svg\b([^>]*)>/, (_match, attrs: string) => {
-      const cleaned = attrs.replace(/\s(id|data-name|width|height|class)="[^"]*"/g, '').trim();
-      return `<svg ${cleaned} width="100%" height="100%" aria-hidden="true" focusable="false">`;
-    })
-    .trim();
+  return (
+    raw
+      .replace(/<\?xml[^>]*\?>/, '')
+      .replace(/<svg\b([^>]*)>/, (_match, attrs: string) => {
+        const cleaned = attrs.replace(/\s(id|data-name|width|height|class)="[^"]*"/g, '').trim();
+        return `<svg ${cleaned} width="100%" height="100%" aria-hidden="true" focusable="false">`;
+      })
+      // Hard-coded greys and darks become variables, so the dark theme can lift them (globals.css).
+      .replace(
+        /#(1a222d|263857|bec5ce|e6e6e6|e4e4e4|f2f2f2|ccc|fff)\b/gi,
+        (_match, hex: string) => {
+          return `var(--illus-${hex.toLowerCase()})`;
+        },
+      )
+      .trim()
+  );
 });
 
 export interface IllustrationProps {

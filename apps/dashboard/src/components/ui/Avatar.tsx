@@ -15,14 +15,14 @@ const SIZES: Record<AvatarSize, string> = {
 };
 
 const TONES: Record<AvatarTone, string> = {
-  ink: 'bg-ink text-white',
-  sky: 'bg-sky text-ink',
+  ink: 'bg-ink text-on-ink',
+  sky: 'bg-sky text-black',
   // 1px line border so it stays visible on mist fills and card surfaces.
   mist: 'border border-line bg-mist text-ink',
   slate: 'bg-slate text-white',
-  navy: 'bg-navy text-white',
+  navy: 'bg-feature text-white',
   // For counts such as "+8" on card surfaces.
-  white: 'bg-white text-ink ring-1 ring-line ring-inset',
+  white: 'bg-surface text-ink ring-1 ring-line ring-inset',
 };
 
 export interface AvatarProps extends HTMLAttributes<HTMLSpanElement> {

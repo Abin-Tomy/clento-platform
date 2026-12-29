@@ -167,9 +167,11 @@ export function Rail({ badges: serverBadges, open, onToggle, animate }: RailProp
       {...peekProps}
       data-peek={peek ? '' : undefined}
       className={cn(
+        // Absolute, not fixed: the shell never scrolls, and a fixed rail is drawn on its own layer,
+        // whose edge shifts during the theme change at display scales like 110% and 125%.
         // The clip keeps content that is wider than the rail hidden past its edge while it
         // widens (8px spare for the active tab's overhang and fillets).
-        'app-rail fixed top-[var(--rail-inset)] bottom-[var(--rail-inset)] left-[var(--rail-inset)] z-20 flex flex-col rounded-[var(--rail-radius)] bg-navy pl-2 [clip-path:inset(0_-8px_0_0)] phone:hidden',
+        'app-rail absolute top-[var(--rail-inset)] bottom-[var(--rail-inset)] left-[var(--rail-inset)] z-20 flex flex-col rounded-[var(--rail-radius)] bg-navy pl-2 [clip-path:inset(0_-8px_0_0)] phone:hidden',
         open ? 'w-rail-open py-[var(--rail-open-pad)]' : 'py-[var(--rail-pad)]',
         open || peek ? 'w-rail-open' : 'w-rail',
         // A pin uses the content margin's duration and curve (AppShell.tsx).
@@ -271,7 +273,7 @@ function RailLogoToggle({
         <LogoMark />
         <span
           aria-hidden
-          className="absolute inset-0 grid scale-75 place-items-center rounded-[11px] bg-white text-ink opacity-0 transition-[opacity,scale] duration-200 group-hover/logo:scale-100 group-hover/logo:opacity-100 group-focus-visible/logo:scale-100 group-focus-visible/logo:opacity-100 motion-reduce:transition-none"
+          className="absolute inset-0 grid scale-75 place-items-center rounded-[11px] bg-white text-black opacity-0 transition-[opacity,scale] duration-200 group-hover/logo:scale-100 group-hover/logo:opacity-100 group-focus-visible/logo:scale-100 group-focus-visible/logo:opacity-100 motion-reduce:transition-none"
         >
           <SidebarSimple size={20} weight={NAV_ICON_WEIGHT} />
         </span>
@@ -666,7 +668,7 @@ function OpenRail({
         >
           <span
             aria-hidden
-            className="grid size-[min(36px,calc(var(--rail-open-profile)-8px))] shrink-0 place-items-center rounded-full bg-white text-[13px] font-bold text-ink"
+            className="grid size-[min(36px,calc(var(--rail-open-profile)-8px))] shrink-0 place-items-center rounded-full bg-white text-[13px] font-bold text-black"
           >
             {user?.initials}
           </span>

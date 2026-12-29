@@ -154,8 +154,8 @@ export function MediaUploader({
           {cover && (
             <li className="group relative size-32 shrink-0">
               <Thumb item={cover} size={128} className="rounded-[24px]" eager />
-              <span className="absolute top-2.5 left-2.5 flex h-6 items-center gap-1.5 rounded-full bg-ink px-2.5 text-[12px] font-semibold text-white">
-                <span aria-hidden className="size-1.5 rounded-full bg-white" />
+              <span className="absolute top-2.5 left-2.5 flex h-6 items-center gap-1.5 rounded-full bg-ink px-2.5 text-[12px] font-semibold text-on-ink">
+                <span aria-hidden className="size-1.5 rounded-full bg-on-ink" />
                 {coverLabel}
               </span>
               <RemoveButton name={cover.name} onClick={() => remove(0)} />
@@ -174,7 +174,7 @@ export function MediaUploader({
                       aria-label={`Make ${item.name} the main photo`}
                       title="Make main photo"
                       className={cn(
-                        'absolute -bottom-1.5 -left-1.5 grid size-5 place-items-center rounded-full bg-white text-ink hover:bg-frost phone:after:absolute phone:after:-inset-2.5',
+                        'absolute -bottom-1.5 -left-1.5 grid size-5 place-items-center rounded-full bg-surface text-ink hover:bg-frost phone:after:absolute phone:after:-inset-2.5',
                         REVEAL,
                         FOCUS_RING,
                       )}
@@ -190,7 +190,7 @@ export function MediaUploader({
                       onClick={openChooser}
                       aria-label={`Add images to ${label}`}
                       className={cn(
-                        'grid size-14 place-items-center rounded-[18px] border border-dashed border-sky text-slate hover:bg-frost-soft',
+                        'grid size-14 place-items-center rounded-[18px] border border-dashed border-sky text-muted hover:bg-frost-soft',
                         FOCUS_RING,
                       )}
                     >
@@ -312,7 +312,7 @@ function RemoveButton({
       onClick={onClick}
       aria-label={`Remove ${name}`}
       className={cn(
-        'absolute grid place-items-center rounded-full bg-white text-ink hover:bg-status-red-bg hover:text-status-red',
+        'absolute grid place-items-center rounded-full bg-surface text-ink hover:bg-status-red-bg hover:text-status-red',
         small ? '-top-1.5 -right-1.5 size-5' : 'top-2.5 right-2.5 size-6',
         'phone:after:absolute phone:after:-inset-2.5',
         REVEAL,

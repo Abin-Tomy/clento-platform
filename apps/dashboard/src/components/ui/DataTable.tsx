@@ -103,7 +103,7 @@ const HEADER_HEIGHT = {
 } as const;
 
 /** Sticky header cell: white (the card's top colour) with its 1px rule drawn inside. */
-const STICKY_TH = 'sticky top-0 z-[1] bg-white shadow-[inset_0_-1px_0_var(--color-line)]';
+const STICKY_TH = 'sticky top-0 z-[1] bg-card shadow-[inset_0_-1px_0_var(--color-line)]';
 
 const ALIGN = { left: 'text-left', right: 'text-right', center: 'text-center' } as const;
 
@@ -231,7 +231,7 @@ export function DataTable<Row>({
                       ? 'text-muted'
                       : cn('hover:bg-mist/70', isSelected && 'bg-mist'),
                   onRowClick &&
-                    'cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-slate',
+                    'cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus',
                 )}
               >
                 {selectable && (

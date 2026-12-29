@@ -8,19 +8,19 @@ export type MetricTone = 'dark' | 'pale' | 'navy';
 const SELECTED: Record<MetricTone, { card: string; ring: string; value: string; muted: string }> = {
   dark: {
     card: 'metric-dark text-white',
-    ring: 'border-white bg-white text-ink',
+    ring: 'border-white bg-white text-black',
     value: 'text-sky',
     muted: 'text-white/70',
   },
   pale: {
     card: 'bg-ice text-ink',
-    ring: 'border-ink bg-ink text-white',
+    ring: 'border-ink bg-ink text-on-ink',
     value: 'text-ink',
-    muted: 'text-slate-deep',
+    muted: 'text-link',
   },
   navy: {
-    card: 'bg-navy text-white',
-    ring: 'border-white bg-white text-ink',
+    card: 'bg-feature text-white',
+    ring: 'border-white bg-white text-black',
     value: 'text-white',
     muted: 'text-white/70',
   },
@@ -71,7 +71,7 @@ export function MetricCard({
           aria-hidden
           className={cn(
             'grid size-4 place-items-center rounded-[5px] border-[1.5px]',
-            selected ? s.ring : 'border-control-border bg-white',
+            selected ? s.ring : 'border-control-border bg-surface',
           )}
         >
           {selected && <Check size={11} weight="bold" />}

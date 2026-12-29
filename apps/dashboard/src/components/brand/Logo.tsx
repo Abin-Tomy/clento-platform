@@ -68,27 +68,36 @@ export function Wordmark({ className }: { className?: string }) {
   );
 }
 
-/** The full logo (Clento_Flat_Logo.svg): symbol and wordmark, for light surfaces only. */
+/**
+ * The full logo (Clento_Flat_Logo.svg): symbol and wordmark. On the dark theme its navy letters
+ * would disappear, so there it is the icon tile with the white wordmark, as on the rail.
+ */
 export function Logo({ className }: { className?: string }) {
   return (
-    <svg
-      role="img"
-      aria-label="Clento"
-      viewBox="65 62.9 1420 266.2"
-      className={cn('block h-10 w-auto', className)}
-    >
-      <g
-        className="fill-slate"
-        transform="translate(233.98535 196) scale(0.51177441) translate(-330.195 -260.065)"
+    <div className={className}>
+      <svg
+        role="img"
+        aria-label="Clento"
+        viewBox="65 62.9 1420 266.2"
+        className="block h-10 w-auto dark:hidden"
       >
-        <SymbolShapes />
-      </g>
-      <g
-        className="fill-navy"
-        transform="translate(978.18477 202.03519) scale(2.01173037) translate(-254.37 -81.97)"
-      >
-        <WordmarkShapes />
-      </g>
-    </svg>
+        <g
+          className="fill-slate"
+          transform="translate(233.98535 196) scale(0.51177441) translate(-330.195 -260.065)"
+        >
+          <SymbolShapes />
+        </g>
+        <g
+          className="fill-navy"
+          transform="translate(978.18477 202.03519) scale(2.01173037) translate(-254.37 -81.97)"
+        >
+          <WordmarkShapes />
+        </g>
+      </svg>
+      <span className="hidden items-center gap-2.5 dark:inline-flex">
+        <LogoMark className="size-10" />
+        <Wordmark className="h-5" />
+      </span>
+    </div>
   );
 }

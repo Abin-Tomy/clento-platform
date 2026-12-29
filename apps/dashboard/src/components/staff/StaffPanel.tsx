@@ -10,8 +10,8 @@ import { DOCUMENT_LABELS, WEEK_LABELS, type WeekState } from './labels';
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 /** present dark, absent outlined, off day muted, still to come light. */
 const SQUARE: Record<WeekState, string> = {
-  present: 'bg-navy',
-  absent: 'border border-control-border bg-white',
+  present: 'bg-bar',
+  absent: 'border border-control-border bg-surface',
   off: 'bg-chip',
   before: 'border border-dashed border-control-border bg-transparent',
   future: 'bg-frost',

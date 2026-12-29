@@ -59,7 +59,7 @@ export function BookingBoard({
                   href={`/bookings/new?status=${column.status}`}
                   aria-label={`New booking in ${column.label}`}
                   className={cn(
-                    'ml-auto grid size-6 place-items-center rounded-full hover:bg-white phone:-my-2 phone:size-11',
+                    'ml-auto grid size-6 place-items-center rounded-full hover:bg-surface phone:-my-2 phone:size-11',
                     FOCUS_RING,
                   )}
                 >

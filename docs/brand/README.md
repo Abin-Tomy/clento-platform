@@ -34,7 +34,7 @@ From `Clento_Colour_Palette_Final.png`.
 | Sky blue    | `#76ABD5` | Accent           | Badges, dots, accent button, chart line, focus on dark     |
 | Cool silver | `#BEC5CE` | Flat silver      | Text on Ink navy, borders; its tints are the neutral greys |
 | True black  | `#000000` | Text and details | Text, icons, primary buttons, selected states              |
-| White       | `#FFFFFF` | Supporting       | Page and cards                                             |
+| White       | `#FFFFFF` | Supporting       | Page and cards (light theme)                               |
 | Frost       | `#E7F1FA` | Supporting       | Selected rows, accent chips, separators                    |
 | Ice blue    | `#CEE2F4` | Supporting       | Page glow, stronger pale fills                             |
 | Steel       | `#838D99` | Supporting       | Small labels on Ink navy                                   |

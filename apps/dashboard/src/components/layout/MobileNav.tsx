@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { List, X } from '@phosphor-icons/react/ssr';
+import { ThemeToggleRow } from '@/components/theme/ThemeToggle';
 import { LogoMark, Wordmark } from '@/components/brand/Logo';
 import { useAccount } from '@/components/session/AccountProvider';
 import { useLiveBadges } from '@/components/session/SessionProvider';
@@ -93,13 +94,13 @@ export function MobileNav({ badges: serverBadges }: { badges: NavBadges }) {
           onClick={hide}
           className={cn(
             'flex h-11 items-center gap-3 rounded-full px-4 text-[15px] font-medium focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky',
-            active ? 'bg-white text-ink' : 'text-rail-text-open active:bg-rail-surface-2',
+            active ? 'bg-page text-ink' : 'text-rail-text-open active:bg-rail-surface-2',
           )}
         >
           <Icon size={NAV_ICON_SIZE} weight={NAV_ICON_WEIGHT} aria-hidden className="shrink-0" />
           {item.label}
           {badge > 0 && (
-            <span className="ml-auto rounded-full bg-sky px-2 text-[12px] leading-[18px] font-semibold text-ink">
+            <span className="ml-auto rounded-full bg-sky px-2 text-[12px] leading-[18px] font-semibold text-black">
               {badge}
               <span className="sr-only"> need attention</span>
             </span>
@@ -120,7 +121,7 @@ export function MobileNav({ badges: serverBadges }: { badges: NavBadges }) {
         aria-controls={DRAWER_ID}
         onClick={show}
         className={cn(
-          'hidden size-11 shrink-0 place-items-center rounded-full bg-ink text-white phone:grid',
+          'hidden size-11 shrink-0 place-items-center rounded-full bg-ink text-on-ink phone:grid',
           FOCUS_RING,
         )}
       >
@@ -163,11 +164,16 @@ export function MobileNav({ badges: serverBadges }: { badges: NavBadges }) {
               </ul>
             ))}
             <div className="mt-auto pt-4">
-              <ul aria-label="Account">{nav.footer.map(row)}</ul>
+              <ul aria-label="Account">
+                {nav.footer.map(row)}
+                <li>
+                  <ThemeToggleRow iconSize={NAV_ICON_SIZE} />
+                </li>
+              </ul>
               <div className="mt-2 flex items-center gap-3 rounded-full bg-rail-surface py-1 pr-1 pl-2">
                 <span
                   aria-hidden
-                  className="grid size-9 shrink-0 place-items-center rounded-full bg-white text-[13px] font-bold text-ink"
+                  className="grid size-9 shrink-0 place-items-center rounded-full bg-white text-[13px] font-bold text-black"
                 >
                   {user?.initials}
                 </span>

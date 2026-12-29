@@ -274,7 +274,7 @@ export function SplitSkeleton({
 /** One booking-sized card on a board column. */
 function BoardCard() {
   return (
-    <div className="flex h-[107px] shrink-0 flex-col justify-center gap-3 rounded-board-card bg-white px-4">
+    <div className="flex h-[107px] shrink-0 flex-col justify-center gap-3 rounded-board-card bg-card px-4">
       <Bar className="h-[9px] w-36" />
       <Bar className="h-[7px] w-24" />
       <div className="flex items-center gap-2">
@@ -454,7 +454,7 @@ export function OverviewSkeleton() {
           <div className="grid grid-cols-2 gap-[14px]">
             {range(2).map((i) => (
               <div key={i} className="flex h-[70px] items-center gap-2.5 rounded-full bg-mist pl-3">
-                <Skeleton className="size-10 shrink-0 rounded-full bg-white" />
+                <Skeleton className="size-10 shrink-0 rounded-full bg-page" />
                 <Bar className="h-[9px] w-16" />
               </div>
             ))}
