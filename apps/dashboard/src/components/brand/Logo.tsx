@@ -1,48 +1,94 @@
 import { cn } from '@/lib/cn';
 
 /*
- * Clento logo. Placeholder mark (a "c" in a 44px circle) until the real SVG arrives:
- * swap the contents of LogoMark here and every use (rail, login) follows.
+ * The client's logo, flat version. Every shape and colour comes from the brand kit
+ * (docs/brand, whose README has the rules): never redraw, stretch or recolour it here.
  */
 
-/** on-dark: white circle, ink letter (rail). on-light: ink circle, white letter (login). */
-export type LogoTone = 'on-dark' | 'on-light';
+/** The "C" and broom. Its box is 660.39 x 520.13 (Clento_Flat_Symbol.svg). */
+const SYMBOL_PATHS = [
+  'M624.39,505.4c-14.03,7.46-29.33,11.03-46.04,12.1,9.52-20.22,16.56-39.56,18.25-61.06,1.54-19.55,1.41-38.63-3.98-57.45l-2.97,24.14c-3.07,25.07-9.65,48.88-21.44,71.24l-8.84,13.77c-4.63,7.22-10.89,11.08-19.77,11.57-17.47.99-34.63.33-53.87-3.23,38.4-34.13,58.37-79.41,61.16-129.1-14.79,39.46-33.02,80.11-64.72,106.93-7.59,6.43-14.73,12.59-24.45,16.14-20.11-3.47-39.32-9.79-58.42-17.39-1.7-.67-1.3-2.28-1.33-3.15-.07-2.07,1.13-2.22,2.67-3.01,13.16-6.82,26.15-14.71,37.51-24.47,12.02-10.32,22.23-22.95,31.19-35.97q2.79-4.06,5.41-8.22c5.61-8.89,12.38-18.84,15.05-29.14.3-1.15.69-2.5.38-3.69-.11-.46-.49-.95-1.23-.87l-28.87,38.45c-18.92,22.01-41.78,39.11-68.37,50.72-14.78,6.47-20.54,8.56-35.54,1.62,0,0-24.38-11.92-23.79-16.68.83-6.61,12-6.23,16.83-7.82,7.94-2.61,15.38-6.57,22.28-11.24,24.67-16.71,45.02-40.09,61.79-64.49,12-17.47,29.61-53.22,40.28-77.73l129.26,44.97,29.53,10.38,10.65,60.66C648.65,445.49,655.15,489.02,624.39,505.4Z',
+  'M659.77,31.01c-.77,4.68-2.16,9.37-3.57,13.83q-33.74,107.02-67.48,214.05c29.17,15.52,48.13,48.51,46.84,81.54q-77.77-27.72-155.55-55.43c3.63-6.33,8.43-13.21,13.52-18.47,4.22-4.36,8.99-8.18,14.15-11.38,10.31-6.39,22.22-10.27,34.36-10.84,1.72-.08,3.56-.14,4.95-1.16,1.38-1.03,1.97-2.78,2.48-4.42q32.61-103.95,62.41-208.75c2.76-9.69,6.05-20.18,14.37-25.85,10.16-6.93,26.02-2.83,31.56,8.14C660.73,18.06,660.85,24.52,659.77,31.01Z',
+  'M301.88,61.57c23.74,6.19,42.63,21.55,54.6,42.81,3.66,6.49,10.89,8.19,17.41,3.78,13.78-9.34,24.58-23.41,29.19-39.73,1.66-5.88,2.99-13.91-.48-19.17-12.4-18.8-42.62-32.92-65.15-39.67-91.91-27.54-206.15,6.33-272.66,74.6-18.2,18.67-34.22,40.7-44.4,64.76C9.68,174.27.71,201.66.06,229.78c-.41,17.69,1.26,35.49,4.97,52.78,1.91,8.92,4.38,17.74,7.6,26.29,20,53.17,71.6,98.49,125.71,114.45,42.97,12.67,89.76,11.46,132.46-1.73,9.41-2.91,18.64-6.41,27.61-10.5,35.53-16.2,72.93-47.07,88.44-82.62,3.11-7.14.97-13.88-5.32-18.29-4.64-3.25-8.96-7.45-14.45-9.35-3.91-1.36-6.73,1.05-8.81,4.07-22.18,32.17-55.32,54.57-94.02,61.53-43.94,7.9-87.82-6.24-116.99-39.73-18.6-21.36-28.81-47.07-33.16-75.3-4.95-32.19.81-64.01,13.74-94C156.29,91.42,230.44,42.95,301.88,61.57Z',
+];
 
-export function LogoMark({ tone = 'on-dark', className }: { tone?: LogoTone; className?: string }) {
+/** The letters. Their box starts at 2.44, 24.4 and is 503.86 x 115.14 (Clento_Flat_Logo.svg). */
+const WORDMARK_PATHS = [
+  'M98.07,107.99q-3.58,15.46-17.07,23.5t-30.42,8.05q-12.85,0-23.58-4.47-10.74-4.47-17.65-14.07-6.91-9.59-6.91-22.77,0-19.67,14.23-30.57,14.23-10.9,34.4-10.9,11.22,0,20.9,3.42,9.67,3.41,17.08,11.22,7.4,7.81,9.35,18.86h-24.07q-2.61-6.66-9.11-10.08-6.51-3.41-14.31-3.41-10.41,0-17.81,5.69-7.4,5.69-7.4,15.77,0,10.09,7.32,15.7,7.32,5.61,17.72,5.61,7.16,0,13.42-2.85,6.26-2.84,9.35-8.7H98.07Z',
+  'M129.79,24.4v113.84h-23.26V24.4H129.79Z',
+  'M300.07,54.65q18.7,0,30.66,11.38t11.96,30.09v41.96h-24.4v-40.98q0-10.25-6.67-16.35-6.67-6.1-17.08-6.1-12.52,0-19.68,7.16-1.14,1.3-3.9,4.47-2.77,3.17-4.39,4.8-8.95,9.76-13.74,14.64-4.8,4.88-13.67,12.52-8.86,7.65-15.85,11.47-7,3.82-16.84,6.83-9.84,3-20.08,3-12.85,0-23.59-4.47-10.73-4.47-17.64-14.07-6.92-9.59-6.91-22.77,0-19.67,14.23-30.57,14.23-10.9,34.39-10.9,17.57,0,28.63,7.24,11.06,7.24,16.1,23.5.49,1.63.49,3.58,0,5.21-8.95,7.48l-56.11,13.66q6.99,7.48,19.52,7.48,11.06,0,18.22-1.79,7.15-1.78,15.45-7.32,6.99-4.55,14.07-11.79,7.07-7.23,10.65-13.9v-27.16h24.39v5.53Q280.23,54.65,300.07,54.65ZM186.71,76.77q-9.6,0-16.83,5.04-7.24,5.04-8.21,14.15l46.19-9.92Q200.86,76.77,186.71,76.77ZM269.33,110.43v27.65h-24.39v-9.27q0-3.58,4.55-8.13l13.01-12.69q.98-.97,2.61-.97,1.62,0,2.92.97Q269.33,108.97,269.33,110.43Z',
+  'M361.88,79.53h-13.5v-20.82h13.5v-22.12h23.26v22.12h13.49v20.82h-13.49v9.76q0,6.34.16,9.11t1.05,6.83,2.93,5.69,5.78,2.85,9.59,1.22v23.25h-7.32q-11.06,0-18.21-2.6-7.16-2.6-10.9-8.29-3.74-5.69-5.12-12.77-1.39-7.08-1.39-17.97,0-2.93.09-8.62Q361.88,82.3,361.88,79.53Z',
+  'M458.16,56.76q20.01,0,34.07,10.9t14.07,30.57q0,19.52-14.23,30.42-14.23,10.9-34.4,10.89-12.85,0-23.58-4.47-10.73-4.47-17.65-14.07-6.91-9.59-6.91-22.77,0-19.67,14.23-30.57Q437.99,56.76,458.16,56.76ZM475.64,82.46q-7.23-5.69-17.64-5.69-10.41,0-17.81,5.69-7.4,5.69-7.4,15.77,0,10.09,7.32,15.7,7.32,5.61,17.73,5.61,10.4,0,17.72-5.61,7.32-5.61,7.32-15.7Q482.88,88.15,475.64,82.46Z',
+];
+
+function SymbolShapes() {
   return (
-    <span
-      aria-hidden
-      className={cn(
-        'grid size-11 shrink-0 place-items-center rounded-full text-[20px] leading-none font-extrabold',
-        tone === 'on-dark' ? 'bg-white text-ink' : 'bg-ink text-white',
-        className,
-      )}
-    >
-      c
-    </span>
+    <>
+      {SYMBOL_PATHS.map((d) => (
+        <path key={d.slice(0, 24)} d={d} />
+      ))}
+      <circle cx="427.36" cy="244.05" r="31.16" />
+    </>
   );
 }
 
-export function Wordmark({ tone = 'on-dark', className }: { tone?: LogoTone; className?: string }) {
+function WordmarkShapes() {
+  return WORDMARK_PATHS.map((d) => <path key={d.slice(0, 24)} d={d} />);
+}
+
+/** The app icon (Clento_Flat_Icon.svg): the symbol on its powder blue tile, 44px. */
+export function LogoMark({ className }: { className?: string }) {
   return (
-    <span
-      className={cn(
-        'text-[22px] font-bold tracking-[-0.02em]',
-        tone === 'on-dark' ? 'text-white' : 'text-ink',
-        className,
-      )}
-    >
-      Clento
-    </span>
+    <svg aria-hidden viewBox="0 0 1000 1000" className={cn('block size-11 shrink-0', className)}>
+      <rect width="1000" height="1000" rx="246" className="fill-powder" />
+      <g
+        className="fill-slate"
+        transform="translate(500 495) scale(1.15992065) translate(-330.195 -260.065)"
+      >
+        <SymbolShapes />
+      </g>
+    </svg>
   );
 }
 
-/** Mark + wordmark, 10px apart. */
-export function Logo({ tone = 'on-dark', className }: { tone?: LogoTone; className?: string }) {
+/**
+ * The letters alone in white, beside the LogoMark on the dark rail and drawer. The kit has no
+ * light version; white was accepted (docs/brand). On a light surface use Logo.
+ */
+export function Wordmark({ className }: { className?: string }) {
   return (
-    <span className={cn('inline-flex items-center gap-2.5', className)}>
-      <LogoMark tone={tone} />
-      <Wordmark tone={tone} />
-    </span>
+    <svg
+      role="img"
+      aria-label="Clento"
+      viewBox="2.44 24.4 503.86 115.14"
+      className={cn('block h-[18px] w-auto shrink-0 fill-white', className)}
+    >
+      <WordmarkShapes />
+    </svg>
+  );
+}
+
+/** The full logo (Clento_Flat_Logo.svg): symbol and wordmark, for light surfaces only. */
+export function Logo({ className }: { className?: string }) {
+  return (
+    <svg
+      role="img"
+      aria-label="Clento"
+      viewBox="65 62.9 1420 266.2"
+      className={cn('block h-10 w-auto', className)}
+    >
+      <g
+        className="fill-slate"
+        transform="translate(233.98535 196) scale(0.51177441) translate(-330.195 -260.065)"
+      >
+        <SymbolShapes />
+      </g>
+      <g
+        className="fill-navy"
+        transform="translate(978.18477 202.03519) scale(2.01173037) translate(-254.37 -81.97)"
+      >
+        <WordmarkShapes />
+      </g>
+    </svg>
   );
 }

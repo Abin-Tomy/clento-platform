@@ -8,11 +8,11 @@ export interface HoverPoint {
   key: string;
   /** 0..1 across the plot. */
   x: number;
-  /** 0..1 down the plot: where the marker sits on the secondary (violet) line. No marker without it. */
+  /** 0..1 down the plot: where the marker sits on the secondary (sky) line. No marker without it. */
   y?: number;
   title: string;
   primary: string;
-  /** Second tooltip line (violet dot); omit for single-series charts. */
+  /** Second tooltip line (sky dot); omit for single-series charts. */
   secondary?: string;
 }
 
@@ -90,7 +90,7 @@ export function ChartHover({ points, label }: { points: HoverPoint[]; label: str
           </svg>
           {point.y !== undefined && (
             <span
-              className="absolute size-[13px] -translate-1/2 rounded-full border-[3px] border-violet bg-white"
+              className="absolute size-[13px] -translate-1/2 rounded-full border-[3px] border-sky bg-white"
               style={{ left: `${point.x * 100}%`, top: `${point.y * 100}%` }}
             />
           )}
@@ -108,7 +108,7 @@ export function ChartHover({ points, label }: { points: HoverPoint[]; label: str
             </p>
             {point.secondary && (
               <p className="mt-[6px] flex items-center gap-1.5 font-semibold">
-                <span className="size-[7px] rounded-full bg-violet" />
+                <span className="size-[7px] rounded-full bg-sky" />
                 {point.secondary}
               </p>
             )}

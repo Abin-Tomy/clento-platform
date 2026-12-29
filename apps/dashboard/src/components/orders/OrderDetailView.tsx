@@ -277,7 +277,7 @@ export function OrderDetailView({ order, meta, slotId: chosenSlot }: OrderDetail
                   href={`/customers?c=${c.id}`}
                   aria-label={`View ${c.name}`}
                   className={cn(
-                    'touch-area rounded-sm text-[13px] font-semibold text-violet-ink underline underline-offset-[3px] hover:text-ink',
+                    'touch-area rounded-sm text-[13px] font-semibold text-slate-deep underline underline-offset-[3px] hover:text-ink',
                     FOCUS_RING,
                   )}
                 >

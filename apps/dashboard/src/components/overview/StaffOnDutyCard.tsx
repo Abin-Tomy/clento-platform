@@ -2,8 +2,8 @@ import { Avatar, type AvatarTone } from '@/components/ui/Avatar';
 import { Card, CardHeader } from '@/components/ui/Card';
 import type { StaffOnDuty } from '@/types/overview';
 
-/** Avatar fills in reference order: ink, violet, lavender, graphite. */
-const TONES: AvatarTone[] = ['ink', 'violet', 'lavender', 'graphite'];
+/** Avatar fills in reference order: ink, slate, sky, navy. */
+const TONES: AvatarTone[] = ['ink', 'slate', 'sky', 'navy'];
 const SHOWN = TONES.length;
 
 export function StaffOnDutyCard({ staff }: { staff: StaffOnDuty[] }) {

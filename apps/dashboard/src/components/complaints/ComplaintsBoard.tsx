@@ -470,7 +470,7 @@ function MessageBubble({ message: m, me }: { message: ComplaintMessage; me: stri
       id={m.id}
       className={cn(
         'row-enter rounded-[22px] border px-3 pt-[11px] pb-3',
-        note ? 'border-line bg-cream' : 'border-line bg-white',
+        note ? 'border-line bg-silver-soft' : 'border-line bg-white',
       )}
     >
       <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px]">

@@ -10,7 +10,7 @@ import type { CustomerRow } from '@/types/customer';
 import { KIND_LABELS } from './labels';
 
 /** 14: avatar fills cycle ink, grey, light. */
-const TONES: AvatarTone[] = ['ink', 'graphite', 'mist'];
+const TONES: AvatarTone[] = ['ink', 'navy', 'mist'];
 
 /* Column widths measured in 14-customers (770px table). */
 const COLUMNS: DataTableColumn<CustomerRow>[] = [

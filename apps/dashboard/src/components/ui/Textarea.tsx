@@ -25,7 +25,7 @@ export function Textarea({
         resize ? 'resize-y' : 'resize-none',
         tone === 'light'
           ? 'border border-line'
-          : 'border border-pale-strong transition-colors hover:border-lavender',
+          : 'border border-ice transition-colors hover:border-sky',
         'disabled:cursor-not-allowed disabled:opacity-50',
         'aria-invalid:outline-2 aria-invalid:outline-offset-2 aria-invalid:outline-status-red',
         FOCUS_RING,

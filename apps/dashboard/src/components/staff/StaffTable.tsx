@@ -11,7 +11,7 @@ import type { StaffRow } from '@/types/staff';
 import { STATUS_CHIP } from './labels';
 
 /** 15: avatar fills cycle ink, grey, light. */
-const TONES: AvatarTone[] = ['ink', 'graphite', 'mist'];
+const TONES: AvatarTone[] = ['ink', 'navy', 'mist'];
 
 /* Column widths measured in 15-staff (790px table). */
 const COLUMNS: DataTableColumn<StaffRow>[] = [

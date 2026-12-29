@@ -67,7 +67,7 @@ export function LowStockCardView({
             <Link
               href={`/products/${line.productId}`}
               className={cn(
-                'flex h-[35px] items-center justify-between gap-4 rounded-sm text-[12px] hover:text-violet-ink phone:h-11 [@media(min-height:1000px)]:h-10',
+                'flex h-[35px] items-center justify-between gap-4 rounded-sm text-[12px] hover:text-slate-deep phone:h-11 [@media(min-height:1000px)]:h-10',
                 FOCUS_RING,
               )}
             >

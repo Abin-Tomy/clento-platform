@@ -3,7 +3,7 @@ import { formatDate, formatTime } from '@/lib/format';
 import type { OrderRow, OrderStatus, PaymentStatus } from '@/types/order';
 
 /*
- * 07-orders chip language: accent (pale violet) for paid and delivered, dark for overdue,
+ * 07-orders chip language: accent (frost) for paid and delivered, dark for overdue,
  * neutral for everything still moving. Status colours (green, red, amber) are not used.
  */
 export const PAYMENT_CHIP: Record<PaymentStatus, { variant: ChipVariant; label: string }> = {

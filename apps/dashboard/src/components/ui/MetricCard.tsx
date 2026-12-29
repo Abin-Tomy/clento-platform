@@ -3,23 +3,23 @@ import { Check } from '@phosphor-icons/react/ssr';
 import { cn } from '@/lib/cn';
 import { FOCUS_RING } from '@/lib/ui';
 
-export type MetricTone = 'dark' | 'pale' | 'graphite';
+export type MetricTone = 'dark' | 'pale' | 'navy';
 
 const SELECTED: Record<MetricTone, { card: string; ring: string; value: string; muted: string }> = {
   dark: {
     card: 'metric-dark text-white',
     ring: 'border-white bg-white text-ink',
-    value: 'text-lavender',
+    value: 'text-sky',
     muted: 'text-white/70',
   },
   pale: {
-    card: 'bg-pale-strong text-ink',
+    card: 'bg-ice text-ink',
     ring: 'border-ink bg-ink text-white',
     value: 'text-ink',
-    muted: 'text-violet-ink',
+    muted: 'text-slate-deep',
   },
-  graphite: {
-    card: 'bg-graphite-2 text-white',
+  navy: {
+    card: 'bg-navy text-white',
     ring: 'border-white bg-white text-ink',
     value: 'text-white',
     muted: 'text-white/70',

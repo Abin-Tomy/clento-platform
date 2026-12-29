@@ -168,7 +168,7 @@ function QuickSearchDialog({ index, onClose }: { index: SearchIndex; onClose: ()
           onKeyDown={onKeyDown}
           className="h-full min-w-0 flex-1 bg-transparent text-[18px] outline-none placeholder:text-muted"
         />
-        <kbd className="rounded-full bg-cream px-[7px] font-sans text-[11px] leading-[17px] text-muted phone:hidden">
+        <kbd className="rounded-full bg-silver-soft px-[7px] font-sans text-[11px] leading-[17px] text-muted phone:hidden">
           Esc
         </kbd>
         <button

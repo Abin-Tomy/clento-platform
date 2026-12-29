@@ -3,7 +3,7 @@
 Where the project stands, what is half done and what comes next, so anyone can pick up where the
 last person stopped.
 
-- **Last updated:** 23 Dec 2026, by Ankith
+- **Last updated:** 29 Dec 2026, by Ankith
 - **Build phase:** 1, Foundation and dashboard (see [BUILD_PLAN.md](BUILD_PLAN.md))
 - **Code at time of writing:** `58713cd` (pull request #8 merged: Login and roles, dashboard sign-in),
   plus the CI checks and the API image, not committed yet
@@ -189,7 +189,8 @@ supplies the monthly history behind the overview and finance charts.
 - **Error reporting.** `error.tsx` and `global-error.tsx` do not report anywhere (Sentry is
   planned).
 - **Maps.** `StaffMap` and `src/mocks/areas.ts` stand in for Google Maps and road distances.
-- **Brand.** The logo is a placeholder mark until the real SVG arrives.
+- **Brand.** The dashboard uses the client's logo and palette ([docs/brand](brand/README.md)). Open:
+  whether the client has a typeface (the kit names none; Ankith is asking).
 - **Fixed date.** `TODAY` is fixed for deterministic mock renders; it becomes the request date
   when the API exists.
 - **Money units (agreed 15 Dec 2026).** The dashboard works in rupees: its types, mocks, pages
@@ -339,6 +340,18 @@ Left:    what is half done, and where
 Next:    the next concrete step
 Watch:   anything surprising, risky or easy to break
 ```
+
+**2026-12-29 · Ankith · `dev-ankith`** (Client's brand kit)
+
+- Did: added the client's logo files, palette and rules in [docs/brand](brand/README.md). The
+  dashboard now has the real logo (login, menu, phone menu, browser tab, phone home screen) and
+  the kit's blues, silver and navy in place of lavender and violet, illustrations included.
+- Left: nothing committed or reviewed. The kit covers neither status colours nor a typeface. Agreed:
+  our status colours stay, and the wordmark is white on dark surfaces.
+- Next: Ankith asks the client whether they have a typeface. Plus Jakarta Sans stays until then.
+- Watch: colour tokens were renamed (lavender is sky, violet is slate, pale is frost, cream is
+  silver-soft, graphite-2 is navy; tokens.md, Colour). A branch still using an old name builds
+  without an error and shows no colour. The pictures in `design/screens` keep the old colours.
 
 **2026-12-23 · Ankith · `dev-ankith`** (Dashboard on phones)
 

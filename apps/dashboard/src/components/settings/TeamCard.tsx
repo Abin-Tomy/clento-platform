@@ -33,8 +33,8 @@ import {
 } from '@/lib/data/teamRules';
 import type { AssignableRole, City, TeamAccess, TeamMember } from '@/types/team';
 
-/** 18: AT and VN ink, RS and DM graphite, PK light. Repeats for longer lists. */
-const AVATAR_TONES: AvatarTone[] = ['ink', 'graphite', 'mist', 'ink', 'graphite'];
+/** 18: AT and VN ink, RS and DM navy, PK light. Repeats for longer lists. */
+const AVATAR_TONES: AvatarTone[] = ['ink', 'navy', 'mist', 'ink', 'navy'];
 
 interface TeamCardProps {
   team: TeamMember[];

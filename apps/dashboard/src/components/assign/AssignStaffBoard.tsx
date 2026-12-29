@@ -181,7 +181,7 @@ export function AssignStaffBoard({
           <Avatar
             name={c.name}
             size={32}
-            tone={c.status === 'free' ? 'ink' : c.status === 'busy' ? 'graphite' : 'mist'}
+            tone={c.status === 'free' ? 'ink' : c.status === 'busy' ? 'navy' : 'mist'}
             aria-hidden
           />
           <span className="min-w-0">
@@ -317,7 +317,7 @@ export function AssignStaffBoard({
                   target="_blank"
                   rel="noopener noreferrer"
                   className={cn(
-                    'touch-area rounded-sm text-xs font-semibold text-violet-ink underline underline-offset-[3px] hover:text-ink',
+                    'touch-area rounded-sm text-xs font-semibold text-slate-deep underline underline-offset-[3px] hover:text-ink',
                     FOCUS_RING,
                   )}
                 >
@@ -366,7 +366,7 @@ export function AssignStaffBoard({
                   ? 'Notified. The job is in their app.'
                   : 'Staff get a push notification and the job in their app.'}
               </p>
-              <p className="mt-2 min-h-[17px] text-[11px] text-lavender" aria-live="polite">
+              <p className="mt-2 min-h-[17px] text-[11px] text-sky" aria-live="polite">
                 {!done && picked.length > 0 && picked.length < need
                   ? `Needs ${need}, ${picked.length} selected`
                   : ''}

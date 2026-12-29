@@ -83,7 +83,7 @@ export function OverlayTriggersDemo() {
             type="button"
             aria-label="Row actions"
             className={cn(
-              'grid size-10 place-items-center rounded-full bg-mist hover:bg-cream',
+              'grid size-10 place-items-center rounded-full bg-mist hover:bg-silver-soft',
               FOCUS_RING,
             )}
           >

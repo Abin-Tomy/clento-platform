@@ -43,7 +43,7 @@ export function NotificationsBell({ notifications }: { notifications: AppNotific
         {unread > 0 && (
           <span
             aria-hidden
-            className="absolute top-2 right-2.5 size-2 rounded-full bg-lavender ring-2 ring-mist"
+            className="absolute top-2 right-2.5 size-2 rounded-full bg-sky ring-2 ring-mist"
           />
         )}
       </button>
@@ -63,7 +63,7 @@ export function NotificationsBell({ notifications }: { notifications: AppNotific
             onClick={() => setAllRead(true)}
             aria-disabled={unread === 0 || undefined}
             className={cn(
-              'mt-1 shrink-0 rounded-full text-[13px] font-semibold text-violet-ink underline underline-offset-[3px]',
+              'mt-1 shrink-0 rounded-full text-[13px] font-semibold text-slate-deep underline underline-offset-[3px]',
               unread === 0 && 'opacity-60',
               FOCUS_RING,
             )}
@@ -95,7 +95,7 @@ export function NotificationsBell({ notifications }: { notifications: AppNotific
                   >
                     <span
                       aria-hidden
-                      className="grid size-[34px] shrink-0 place-items-center rounded-[10px] bg-cream"
+                      className="grid size-[34px] shrink-0 place-items-center rounded-[10px] bg-silver-soft"
                     >
                       <KindIcon size={18} weight="duotone" />
                     </span>

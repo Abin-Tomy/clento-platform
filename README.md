@@ -110,6 +110,7 @@ Notes:
 | [CONTRIBUTING.md](CONTRIBUTING.md)                                 | Branches, pull requests, reviews, definition of done, code rules                       |
 | [CLAUDE.md](CLAUDE.md)                                             | Rules for AI coding agents working in this repo                                        |
 | [apps/dashboard/design/tokens.md](apps/dashboard/design/tokens.md) | Dashboard colours, shapes, type and icons                                              |
+| [docs/brand/README.md](docs/brand/README.md)                       | The client's logo files and palette, and how to use them                               |
 
 These documents follow the Clento Project Guide and Architecture, v3 draft (7 Dec 2026). If a
 later version of the guide changes something, update the matching document in the same pull

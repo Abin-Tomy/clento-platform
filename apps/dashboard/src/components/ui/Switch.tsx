@@ -60,7 +60,7 @@ export function Switch({
         aria-hidden
         className={cn(
           'absolute top-[3px] left-[3px] size-4 rounded-full transition-transform duration-150 motion-reduce:transition-none',
-          on ? 'translate-x-[18px] bg-lavender' : 'translate-x-0 bg-white',
+          on ? 'translate-x-[18px] bg-sky' : 'translate-x-0 bg-white',
         )}
       />
     </button>

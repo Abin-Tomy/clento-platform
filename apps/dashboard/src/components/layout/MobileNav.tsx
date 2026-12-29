@@ -92,14 +92,14 @@ export function MobileNav({ badges: serverBadges }: { badges: NavBadges }) {
           aria-current={active ? 'page' : undefined}
           onClick={hide}
           className={cn(
-            'flex h-11 items-center gap-3 rounded-full px-4 text-[15px] font-medium focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-lavender',
+            'flex h-11 items-center gap-3 rounded-full px-4 text-[15px] font-medium focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky',
             active ? 'bg-white text-ink' : 'text-rail-text-open active:bg-rail-surface-2',
           )}
         >
           <Icon size={NAV_ICON_SIZE} weight={NAV_ICON_WEIGHT} aria-hidden className="shrink-0" />
           {item.label}
           {badge > 0 && (
-            <span className="ml-auto rounded-full bg-lavender px-2 text-[12px] leading-[18px] font-semibold text-ink">
+            <span className="ml-auto rounded-full bg-sky px-2 text-[12px] leading-[18px] font-semibold text-ink">
               {badge}
               <span className="sr-only"> need attention</span>
             </span>
@@ -148,7 +148,7 @@ export function MobileNav({ badges: serverBadges }: { badges: NavBadges }) {
                 type="button"
                 aria-label="Close menu"
                 onClick={hide}
-                className="ml-auto grid size-11 place-items-center rounded-full text-rail-text-open focus-visible:outline-2 focus-visible:outline-lavender active:bg-rail-surface-2"
+                className="ml-auto grid size-11 place-items-center rounded-full text-rail-text-open focus-visible:outline-2 focus-visible:outline-sky active:bg-rail-surface-2"
               >
                 <X size={20} weight="bold" aria-hidden />
               </button>
@@ -181,7 +181,7 @@ export function MobileNav({ badges: serverBadges }: { badges: NavBadges }) {
                   type="button"
                   onClick={signOut}
                   aria-label={NAV_SIGN_OUT.label}
-                  className="ml-auto grid size-11 shrink-0 place-items-center rounded-full text-rail-text-open focus-visible:outline-2 focus-visible:outline-lavender active:bg-rail-surface-2"
+                  className="ml-auto grid size-11 shrink-0 place-items-center rounded-full text-rail-text-open focus-visible:outline-2 focus-visible:outline-sky active:bg-rail-surface-2"
                 >
                   <SignOutIcon size={20} weight={NAV_ICON_WEIGHT} aria-hidden />
                 </button>
