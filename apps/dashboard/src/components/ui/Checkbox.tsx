@@ -13,12 +13,12 @@ export interface CheckboxProps extends Omit<
   indeterminate?: boolean;
   /** Optional visible label next to the box. Without it, pass aria-label. */
   label?: ReactNode;
-  /** dark: for the dark login panel (white outline, lavender when checked). */
+  /** dark: for the dark login panel (white outline, sky when checked). */
   tone?: 'light' | 'dark';
   /** md: 18px. sm: 16px, for table rows (07-orders). */
   size?: 'md' | 'sm';
   /**
-   * tick (default): a white check on ink. solid: a filled ink square with no check, cream
+   * tick (default): a white check on ink. solid: a filled ink square with no check, silver
    * border when off (18-settings role permissions).
    */
   look?: 'tick' | 'solid';
@@ -56,9 +56,9 @@ export function Checkbox({
           'peer cursor-pointer appearance-none border transition-colors motion-reduce:transition-none',
           box,
           dark
-            ? 'border-white/40 bg-white/10 checked:border-lavender checked:bg-lavender indeterminate:border-lavender indeterminate:bg-lavender'
+            ? 'border-white/40 bg-white/10 checked:border-sky checked:bg-sky indeterminate:border-sky indeterminate:bg-sky'
             : cn(
-                solid ? 'border-cream-strong' : 'border-control-border',
+                solid ? 'border-silver-mid' : 'border-control-border',
                 'bg-white checked:border-ink checked:bg-ink indeterminate:border-ink indeterminate:bg-ink',
               ),
           'disabled:cursor-not-allowed disabled:opacity-40',

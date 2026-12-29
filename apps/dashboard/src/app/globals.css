@@ -19,45 +19,47 @@
   /* Plus Jakarta Sans. next/font sets --font-sans on <html>; this is only the fallback stack. */
   --font-sans: ui-sans-serif, system-ui, sans-serif;
 
-  /* Colours: bg-ink, text-violet, border-line, etc. */
-  --color-ink: #0b0b0b;
-  --color-dark-end: #2e2c4a; /* end stop of .card-dark only, never a solid */
-  --color-graphite-2: #2a2a2e;
-  --color-lavender: #b9b4ff;
-  --color-violet: #7b6fe0;
-  --color-violet-ink: #4b3fb8;
-  --color-pale: #ece9ff;
-  --color-pale-strong: #e4e0ff;
-  --color-muted: #7a7a75;
-  --color-line: #e6e6e1;
-  --color-card-border: #f0eff8;
-  --color-mist: #f6f6f8;
-  --color-mist-strong: #ececf0; /* hover on mist fills (secondary button, icon button) */
-  --color-chip: #edede9; /* neutral chip background */
-  --color-chip-ink: #3a3a36; /* neutral chip label and dot (07) */
-  --color-violet-deep: #3b2f8f; /* accent chip label and dot (07) */
-  --color-control-border: #c9c9d2; /* unchecked checkbox border */
-  --color-line-soft: #f1f1ed; /* table row separators (07, 09) */
-  --color-toast: #16211c; /* toast surface (19) */
-  --color-toast-icon: #3a3a3a; /* toast icon circle (19) */
-  --color-login-night: #2a2553; /* login panel: top-right stop of its gradient (20) */
-  --color-pale-soft: #f0eeff; /* login decorative dots and blob highlight (20) */
-  --color-chart-grid: #ece6d6; /* chart grid lines (03) */
-  --color-chart-stripe: #e6e4ef; /* chart: vertical stripes under the revenue line (03) */
+  /*
+   * Colours: bg-ink, text-slate, border-line, etc. From the client's brand kit (docs/brand),
+   * unless marked "tint" (a lighter mix of a kit colour with white).
+   */
+  --color-ink: #000000; /* True black: text, icons, primary buttons, selected states */
+  --color-navy: #1a222d; /* Ink navy: large dark surfaces (rail, dark cards, toasts) */
+  --color-powder: #adc6e0; /* Powder blue, the brand base: logo tile, login blob */
+  --color-sky: #76abd5; /* Sky blue, the accent: badges, dots, chart line. Never under white text */
+  --color-slate: #526782; /* Slate blue: focus rings, second dark fill */
+  --color-slate-deep: #263857; /* the kit's darkest blue: links, accent text on frost */
+  --color-ice: #cee2f4; /* Ice blue */
+  --color-frost: #e7f1fa; /* Frost: selected rows, accent chips */
+  --color-frost-soft: #f1f8fd; /* the kit's lightest blue: hovers, card gradient */
+  --color-muted: #526782; /* Slate blue: secondary text, as the kit sets it */
+  --color-line: #d0dbe6; /* the kit's hairline */
+  --color-line-soft: #e7f1fa; /* Frost: table row separators */
+  --color-card-border: #e7f1fa; /* Frost */
+  --color-control-border: #bec5ce; /* Cool silver: unchecked checkbox border, scroll thumbs */
+  --color-mist: #f5f6f8; /* Cool silver, 15% tint */
+  --color-mist-strong: #ebeef0; /* 30% tint: hover on mist fills (secondary button, icon button) */
+  --color-silver-soft: #ebeef0; /* 30% tint: key chips (Ctrl K, Esc), loading skeletons, map land */
+  --color-silver-mid: #e2e5e9; /* 45% tint: count pill in a board column header */
+  --color-chip: #e5e8eb; /* 40% tint: neutral chip background */
+  --color-chip-ink: #1a222d; /* Ink navy: neutral chip label and dot */
+  --color-board: #f2f3f5; /* 20% tint: board columns */
+  --color-toast: #1a222d; /* Ink navy: toast surface */
+  --color-toast-icon: #505965; /* toast icon circle */
+  --color-chart-grid: #e5e8eb; /* Cool silver, 40% tint: chart grid lines */
+  --color-chart-stripe: #d9eaf8; /* vertical stripes under the revenue line */
   --color-status-red-light: #ffb4b4; /* error text and outline on the dark login panel */
-  --color-cream: #f1ecdf; /* key chips (Ctrl K, Esc) and loading skeletons (05, 09, 19) */
-  --color-cream-strong: #e4ddcd; /* count pill in a board column header (05) */
-  --color-board: #f1f1ee; /* board columns (05) */
 
-  /* Rail (dark sidebar) */
-  --color-rail-text: #8e8e98;
-  --color-rail-text-open: #9a9aa2;
-  --color-rail-label: #6c6c76;
-  --color-rail-surface: #1a1a1e;
-  --color-rail-surface-2: #1f1f23;
-  --color-rail-sep: #26262b;
-  --color-rail-kbd: #393939; /* Ctrl K chip in the open rail's search pill (03, 05, 07) */
+  /* Rail (dark sidebar), on Ink navy */
+  --color-rail-text: #bec5ce; /* Cool silver */
+  --color-rail-text-open: #bec5ce;
+  --color-rail-label: #838d99; /* Steel */
+  --color-rail-surface: #272e39;
+  --color-rail-surface-2: #272e39;
+  --color-rail-sep: #272e39;
+  --color-rail-kbd: #505965; /* Ctrl K chip in the open rail's search pill (03, 05, 07) */
 
+  /* Status chips: not in the brand kit, kept for meaning only. */
   --color-status-green: #1e8a5c;
   --color-status-green-bg: #ddf3e7;
   --color-status-red: #c93b3b;
@@ -120,16 +122,16 @@
   .page-glow {
     background: radial-gradient(
       760px 460px at 100% -12%,
-      #e2deff 0%,
-      #eeebff 30%,
-      #f8f7ff 48%,
+      var(--color-ice) 0%,
+      var(--color-frost) 30%,
+      var(--color-frost-soft) 48%,
       #ffffff 66%
     );
   }
 
   .card-surface,
   .card-surface-sm {
-    background: linear-gradient(165deg, #ffffff 0%, #f4f3fc 100%);
+    background: linear-gradient(165deg, #ffffff 0%, var(--color-frost-soft) 100%);
     border: 1px solid var(--color-card-border);
     padding: var(--card-pad-y) var(--card-pad-x);
   }
@@ -143,7 +145,7 @@
   }
 
   .card-dark {
-    background: linear-gradient(135deg, var(--color-ink) 0%, var(--color-dark-end) 100%);
+    background: linear-gradient(135deg, var(--color-navy) 0%, var(--color-slate-deep) 100%);
     border-radius: var(--radius-card);
     color: #ffffff;
     padding: var(--card-pad-y) var(--card-pad-x);
@@ -151,11 +153,11 @@
 
   /* Illustrations use currentColor for their primary colour. */
   .illus {
-    color: #8b80f2;
+    color: var(--color-sky);
   }
 
   .illus-login {
-    color: #6b5ce7; /* measured in screens/20-login.png */
+    color: var(--color-slate);
   }
 
   /*
@@ -219,7 +221,7 @@
 
   /* Selected "dark" MetricCard (Analytics). Opaque stops only. */
   .metric-dark {
-    background: linear-gradient(135deg, var(--color-ink) 0%, var(--color-graphite-2) 100%);
+    background: linear-gradient(135deg, var(--color-ink) 0%, var(--color-navy) 100%);
   }
 
   /*
@@ -231,12 +233,10 @@
   .login-panel {
     background: radial-gradient(
       1600px 800px at 100% 0%,
-      var(--color-login-night) 0%,
-      #1e1b3f 30%,
-      #16142f 45%,
-      #111022 66%,
-      #0c0c0d 89%,
-      var(--color-ink) 100%
+      var(--color-slate-deep) 0%,
+      #202d42 40%,
+      var(--color-navy) 75%,
+      #141e2b 100%
     );
   }
 
@@ -249,12 +249,12 @@
 
   /* Organic blob behind the login illustration, with a deeper inner circle. */
   .login-blob {
-    background: linear-gradient(135deg, var(--color-pale-soft) 0%, var(--color-pale-strong) 100%);
+    background: linear-gradient(135deg, var(--color-frost-soft) 0%, var(--color-ice) 100%);
     border-radius: 37% 63% 61% 39% / 43% 43% 57% 57%;
   }
 
   .login-blob-inner {
-    background: linear-gradient(135deg, var(--color-pale-strong) 0%, #d7d0ff 100%);
+    background: linear-gradient(135deg, var(--color-ice) 0%, var(--color-powder) 100%);
     border-radius: 50%;
   }
 
@@ -286,10 +286,10 @@
 }
 
 /*
- * Loading skeletons (Skeleton.tsx): cream blocks with a slow, soft highlight. The gradient is
+ * Loading skeletons (Skeleton.tsx): silver blocks with a slow, soft highlight. The gradient is
  * fixed to the viewport, so every block on screen shares one sweep instead of each block
- * flashing on its own. Opaque colours only (the highlight is cream mixed with white). No sweep
- * under prefers-reduced-motion: the blocks stay plain cream.
+ * flashing on its own. Opaque colours only (the highlight is silver mixed with white). No sweep
+ * under prefers-reduced-motion: the blocks stay plain silver.
  */
 @keyframes skeleton-sweep {
   from {
@@ -301,12 +301,12 @@
 }
 
 .skeleton {
-  background-color: var(--color-cream);
+  background-color: var(--color-silver-soft);
   background-image: linear-gradient(
     100deg,
-    var(--color-cream) 35%,
-    color-mix(in srgb, var(--color-cream) 40%, var(--color-white)) 50%,
-    var(--color-cream) 65%
+    var(--color-silver-soft) 35%,
+    color-mix(in srgb, var(--color-silver-soft) 40%, var(--color-white)) 50%,
+    var(--color-silver-soft) 65%
   );
   background-size: 200% 100%;
   background-attachment: fixed;
@@ -562,14 +562,14 @@
 @keyframes fresh-row {
   from,
   45% {
-    background-color: var(--color-pale);
+    background-color: var(--color-frost);
   }
 }
 
 @keyframes fresh-card {
   from,
   45% {
-    outline-color: var(--color-violet);
+    outline-color: var(--color-slate);
   }
   to {
     outline-color: transparent;
@@ -1001,7 +1001,7 @@ html:has(dialog[open]:modal) [data-scroll-root] {
   overflow-y: auto;
   overscroll-behavior: contain;
   scroll-snap-align: start;
-  background: var(--color-ink);
+  background: var(--color-navy);
   border-radius: 0 32px 32px 0;
 }
 

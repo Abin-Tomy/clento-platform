@@ -7,7 +7,7 @@ export interface StatCardProps {
   label: string;
   /** Usually text; a live count (client component) also works. */
   value: ReactNode;
-  /** e.g. "+12%". Positive deltas are violet-ink, negative are muted. */
+  /** e.g. "+12%". Positive deltas are slate-deep, negative are muted. */
   delta?: string;
   trend?: 'up' | 'down';
   /** Icon in a round chip at the top right. */
@@ -55,7 +55,7 @@ export function StatCard({
           ? // Up to 840px tall the tile tightens so the Overview fits one screen.
             cn(
               'rounded-tile px-5 pt-[18px] pb-4 phone:h-full phone:px-3.5 phone:py-3.5! [@media(max-height:840px)]:pt-3 [@media(max-height:840px)]:pb-3',
-              dark ? 'bg-ink text-white' : 'bg-mist text-ink',
+              dark ? 'bg-navy text-white' : 'bg-mist text-ink',
             )
           : pill
             ? 'min-w-0 rounded-[22px] bg-white px-3 pt-[9px] pb-[9px] text-ink'
@@ -120,8 +120,8 @@ export function StatCard({
               'text-[11px] font-semibold tabular-nums',
               trend === 'up'
                 ? dark
-                  ? 'text-lavender'
-                  : 'text-violet-ink'
+                  ? 'text-sky'
+                  : 'text-slate-deep'
                 : dark
                   ? 'text-white/60'
                   : 'text-muted',

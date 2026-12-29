@@ -52,7 +52,7 @@ export const metadata: Metadata = { title: 'Components', robots: { index: false 
 
 const CHIP_VARIANTS: ChipVariant[] = ['neutral', 'accent', 'dark', 'success', 'danger', 'warning'];
 const AVATAR_SIZES: AvatarSize[] = [24, 32, 40, 52];
-const AVATAR_TONES: AvatarTone[] = ['ink', 'lavender', 'mist', 'violet', 'graphite', 'white'];
+const AVATAR_TONES: AvatarTone[] = ['ink', 'sky', 'mist', 'slate', 'navy', 'white'];
 
 /*
  * Small fixed dataset for the LineChart demo, kept in this file on purpose: the showcase must
@@ -278,7 +278,7 @@ export default function ComponentsShowcasePage() {
             <AvatarGroup
               people={[
                 { name: 'Ravi Kumar', tone: 'ink' },
-                { name: 'Nagma Rao', tone: 'lavender' },
+                { name: 'Nagma Rao', tone: 'sky' },
                 { name: 'Lakshmi Prasad', tone: 'mist' },
                 { name: 'Imran Shaikh', tone: 'ink' },
                 { name: 'Anil Das' },
@@ -288,7 +288,7 @@ export default function ComponentsShowcasePage() {
               size={40}
             />
             <AvatarGroup
-              people={[{ name: 'Ravi Kumar' }, { name: 'Nagma Rao', tone: 'lavender' }]}
+              people={[{ name: 'Ravi Kumar' }, { name: 'Nagma Rao', tone: 'sky' }]}
               size={24}
             />
           </Row>
@@ -296,9 +296,9 @@ export default function ComponentsShowcasePage() {
             <AvatarGroup
               people={[
                 { name: 'Ravi Kumar', tone: 'ink' },
-                { name: 'Nagma Reddy', tone: 'violet' },
-                { name: 'Lakshmi Prasad', tone: 'lavender' },
-                { name: 'Imran Shaikh', tone: 'graphite' },
+                { name: 'Nagma Reddy', tone: 'slate' },
+                { name: 'Lakshmi Prasad', tone: 'sky' },
+                { name: 'Imran Shaikh', tone: 'navy' },
                 { name: 'Sunitha Rao' },
                 { name: 'Venkatesh Goud' },
               ]}
@@ -320,7 +320,7 @@ export default function ComponentsShowcasePage() {
             </CardSm>
             <CardDark>
               <CardHeader title="Dark card" />
-              <p className="text-xs text-white/60">CardDark: ink to dark-end gradient.</p>
+              <p className="text-xs text-white/60">CardDark: navy to slate-deep gradient.</p>
             </CardDark>
             <Card padded={false} className="col-span-3 overflow-hidden">
               <p className="p-4 text-xs text-muted">Card padded=false (content sets its own).</p>
@@ -516,7 +516,7 @@ export default function ComponentsShowcasePage() {
             <div className="flex flex-col gap-3">
               <ProgressBar value={62} aria-label="Daily housekeeping share" />
               <ProgressBar value={19} aria-label="Deep cleaning share" />
-              <ProgressBar value={64} tone="violet" aria-label="Repeat customers" />
+              <ProgressBar value={64} tone="sky" aria-label="Repeat customers" />
               <ProgressBar value={0} aria-label="Empty" />
             </div>
           </div>
@@ -637,7 +637,7 @@ export default function ComponentsShowcasePage() {
                 hideTitle
                 spacing="tight"
               />
-              <div className="h-10 rounded-xl bg-pale" />
+              <div className="h-10 rounded-xl bg-frost" />
             </div>
             <div className="rounded-[var(--radius-card-sm)] border border-dashed border-control-border p-3">
               <PageHeader
@@ -646,7 +646,7 @@ export default function ComponentsShowcasePage() {
                 subtitle=""
                 hideTitle
               />
-              <div className="h-10 rounded-xl bg-pale" />
+              <div className="h-10 rounded-xl bg-frost" />
             </div>
           </div>
         </Section>

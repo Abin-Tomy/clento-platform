@@ -8,7 +8,7 @@ export interface FigureLinkProps {
   href: string;
   label: string;
   value: ReactNode;
-  /** Change on the period before, e.g. "+8%" (violet when up, muted when down). */
+  /** Change on the period before, e.g. "+8%" (slate when up, muted when down). */
   delta?: { text: string; trend: 'up' | 'down' };
   /** Neutral text right of the value, e.g. "18 invoices". */
   note?: string;
@@ -48,7 +48,7 @@ export function FigureLink({ href, label, value, delta, note, footnote }: Figure
           <span
             className={cn(
               'text-[11px] font-semibold whitespace-nowrap tabular-nums',
-              delta.trend === 'up' ? 'text-violet-ink' : 'text-muted',
+              delta.trend === 'up' ? 'text-slate-deep' : 'text-muted',
             )}
           >
             <span className="sr-only">{delta.trend === 'up' ? 'Up ' : 'Down '}</span>

@@ -166,7 +166,7 @@ export function BookingMap({
       <Card padded={false} fill="stretch" className="relative">
         <div ref={centre} className="scroll-hidden min-h-0 flex-1 overflow-auto">
           <div
-            className="relative h-full w-full bg-cream"
+            className="relative h-full w-full bg-silver-soft"
             style={{ minWidth: W, minHeight: H }}
             role="group"
             aria-label="Areas"
@@ -185,11 +185,11 @@ export function BookingMap({
               >
                 <path
                   d={RIVER}
-                  className="stroke-pale-strong"
+                  className="stroke-ice"
                   strokeWidth={14}
                   vectorEffect="non-scaling-stroke"
                 />
-                <ellipse cx={LAKE.x} cy={LAKE.y} rx={15} ry={17} className="fill-pale-strong" />
+                <ellipse cx={LAKE.x} cy={LAKE.y} rx={15} ry={17} className="fill-ice" />
                 {ROADS.map((d, i) => (
                   <path
                     key={d}
@@ -222,7 +222,7 @@ export function BookingMap({
                   style={{ left: `${(p.x / W) * 100}%`, top: `${(p.y / H) * 100}%` }}
                   className={cn(
                     'absolute flex h-[30px] -translate-1/2 cursor-pointer items-center gap-1.5 rounded-full border bg-white py-[3px] pr-2.5 pl-[3px] text-[11px] font-semibold whitespace-nowrap transition-colors motion-reduce:transition-none phone:h-9',
-                    isSelected ? 'z-[1] border-ink' : 'border-white hover:border-lavender',
+                    isSelected ? 'z-[1] border-ink' : 'border-white hover:border-sky',
                     FOCUS_RING,
                   )}
                 >
@@ -230,7 +230,7 @@ export function BookingMap({
                     aria-hidden
                     className={cn(
                       'grid size-[22px] place-items-center rounded-full tabular-nums',
-                      need ? 'bg-ink text-white' : 'bg-pale text-violet-deep',
+                      need ? 'bg-ink text-white' : 'bg-frost text-slate-deep',
                     )}
                   >
                     {count}
@@ -247,7 +247,7 @@ export function BookingMap({
             Needs staff
           </span>
           <span className="flex items-center gap-2">
-            <span aria-hidden className="size-3 rounded-full bg-pale-strong" />
+            <span aria-hidden className="size-3 rounded-full bg-ice" />
             Staffed
           </span>
           <span className="ml-auto">Positions are approximate.</span>

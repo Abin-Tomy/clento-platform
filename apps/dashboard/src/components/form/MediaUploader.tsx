@@ -174,7 +174,7 @@ export function MediaUploader({
                       aria-label={`Make ${item.name} the main photo`}
                       title="Make main photo"
                       className={cn(
-                        'absolute -bottom-1.5 -left-1.5 grid size-5 place-items-center rounded-full bg-white text-ink hover:bg-pale phone:after:absolute phone:after:-inset-2.5',
+                        'absolute -bottom-1.5 -left-1.5 grid size-5 place-items-center rounded-full bg-white text-ink hover:bg-frost phone:after:absolute phone:after:-inset-2.5',
                         REVEAL,
                         FOCUS_RING,
                       )}
@@ -190,7 +190,7 @@ export function MediaUploader({
                       onClick={openChooser}
                       aria-label={`Add images to ${label}`}
                       className={cn(
-                        'grid size-14 place-items-center rounded-[18px] border border-dashed border-lavender text-violet hover:bg-pale-soft',
+                        'grid size-14 place-items-center rounded-[18px] border border-dashed border-sky text-slate hover:bg-frost-soft',
                         FOCUS_RING,
                       )}
                     >
@@ -216,8 +216,8 @@ export function MediaUploader({
           onDragLeave={() => setDragging(false)}
           onDrop={onDrop}
           className={cn(
-            'flex min-h-[148px] min-w-[180px] flex-1 flex-col items-center justify-end rounded-[20px] border border-dashed border-lavender px-3 pb-2.5 text-center',
-            dragging ? 'bg-pale' : 'bg-pale-soft',
+            'flex min-h-[148px] min-w-[180px] flex-1 flex-col items-center justify-end rounded-[20px] border border-dashed border-sky px-3 pb-2.5 text-center',
+            dragging ? 'bg-frost' : 'bg-frost-soft',
           )}
         >
           {illustration && (

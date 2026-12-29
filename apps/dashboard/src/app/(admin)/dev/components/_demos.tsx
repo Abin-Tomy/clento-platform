@@ -34,7 +34,7 @@ const METRICS: { id: string; label: string; value: string; delta: string; tone: 
     tone: 'dark',
   },
   { id: 'orders', label: 'Total orders', value: '412', delta: '+8.1%', tone: 'pale' },
-  { id: 'bookings', label: 'Service bookings', value: '286', delta: '+4.3%', tone: 'graphite' },
+  { id: 'bookings', label: 'Service bookings', value: '286', delta: '+4.3%', tone: 'navy' },
   { id: 'customers', label: 'New customers', value: '37', delta: '-2.0%', tone: 'dark' },
 ];
 
@@ -366,7 +366,7 @@ export function FormPatternDemo({ illustration }: { illustration: ReactNode }) {
   const [saved, setSaved] = useState('Sample product|250|18');
   const dirty = `${name}|${price}|${rate}` !== saved;
   return (
-    <div className="flex flex-col gap-4 rounded-[28px] bg-pale-soft p-4">
+    <div className="flex flex-col gap-4 rounded-[28px] bg-frost-soft p-4">
       <FormSection
         title="FormSection"
         description="Card with a title, an optional description and an action slot."

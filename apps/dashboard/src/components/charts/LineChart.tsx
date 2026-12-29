@@ -10,7 +10,7 @@ export interface LineChartPoint {
   primary: number;
   /** Same measure one period earlier: dashed muted line, left axis. */
   comparison: number;
-  /** Second measure: violet line on its own (unlabelled) scale, 0 to secondaryMax. */
+  /** Second measure: sky line on its own (unlabelled) scale, 0 to secondaryMax. */
   secondary: number;
   tooltip: { title: string; primary: string; secondary: string };
 }
@@ -136,7 +136,7 @@ export function LineChart({
             <path
               d={secondary}
               fill="none"
-              className="stroke-violet"
+              className="stroke-sky"
               strokeWidth={2}
               strokeLinejoin="round"
               vectorEffect="non-scaling-stroke"

@@ -60,8 +60,8 @@ export function StaffMap({
   return (
     <div className={cn('max-w-[360px] overflow-hidden rounded-[16px]', className)}>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} className="block h-auto w-full">
-        <rect width={W} height={H} className="fill-cream" />
-        <rect x={150} y={30} width={86} height={48} rx={10} className="fill-pale" />
+        <rect width={W} height={H} className="fill-silver-soft" />
+        <rect x={150} y={30} width={86} height={48} rx={10} className="fill-frost" />
         <g className="fill-none stroke-white" strokeLinecap="round">
           <path d="M-10 120 C 60 108, 120 98, 264 70" strokeWidth={9} />
           <path d="M62 -10 C 70 60, 84 140, 96 210" strokeWidth={7} />

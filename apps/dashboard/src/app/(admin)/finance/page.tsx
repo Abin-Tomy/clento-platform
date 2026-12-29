@@ -24,7 +24,7 @@ export const metadata: Metadata = { title: meta.title };
 const METHOD_COLOURS: Record<PaymentMethod, { stroke: string; dot: string }> = {
   'bank-transfer': { stroke: 'stroke-ink', dot: 'bg-ink' },
   razorpay: { stroke: 'stroke-muted', dot: 'bg-muted' },
-  'cash-upi': { stroke: 'stroke-lavender', dot: 'bg-lavender' },
+  'cash-upi': { stroke: 'stroke-sky', dot: 'bg-sky' },
 };
 
 const signed = (ratio: number) => formatPercent(ratio, { signed: true });
@@ -108,7 +108,7 @@ export default async function FinancePage() {
                   href="/finance/invoices"
                   aria-label="View all invoices"
                   className={cn(
-                    'touch-area rounded-sm text-xs font-semibold text-violet-ink underline underline-offset-[3px] hover:text-ink',
+                    'touch-area rounded-sm text-xs font-semibold text-slate-deep underline underline-offset-[3px] hover:text-ink',
                     FOCUS_RING,
                   )}
                 >

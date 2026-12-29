@@ -8,6 +8,7 @@ B2B commercial housekeeping platform (Hyderabad client). npm workspaces monorepo
 - docs/PROJECT_CONTEXT.md: what we build, client requirements, team, terms.
 - docs/ARCHITECTURE.md: system design, repo layout, backend modules, data rules, infrastructure.
 - docs/BUILD_PLAN.md: phases, modules, steps, and who builds, reviews and tests each.
+- docs/brand/README.md: the client's logo files, palette and how to use them, for every app.
 - docs/routes/: each backend module's route list (Draft, then Agreed by all three developers before screens depend on it). All three so far are Drafts: login-and-roles.md (built), catalog-and-stock.md and customers.md (phase 2, not built).
 - docs/decisions/README.md: open decisions and decisions made. CONTRIBUTING.md: branches, pull requests, code rules.
 - Read PROJECT_CONTEXT.md and ARCHITECTURE.md before working outside apps/dashboard.
@@ -32,6 +33,7 @@ B2B commercial housekeeping platform (Hyderabad client). npm workspaces monorepo
 
 - Git: Claude never commits, pushes or creates branches (no git commit, git push, git branch, git checkout -b, git switch -c or worktrees), under any circumstances, and does not offer to. Leave every change uncommitted for the developer. Read-only git (status, diff, log, show) is fine; stash, reset, rebase, merge and tag only when explicitly asked.
 - apps/dashboard/design/tokens.md is the visual source of truth for colours, shapes, type and icons.
+- Brand (docs/brand/README.md): the logo is only used through src/components/brand/Logo.tsx, never redrawn or typed as text. Sky blue is the accent and never carries white text; black is for text and controls, Ink navy (navy) for large dark surfaces. design/screens show the old colours: follow them for layout only.
 - Tokens live in apps/dashboard/src/app/globals.css (@theme). Don't hard-code values that exist as tokens.
 - Pages get data only through src/lib/data, which reads mock data from src/mocks. Never import src/mocks from a page or component.
 - Mock mode and API mode: with CLENTO_API_URL unset the dashboard runs on mocks with no sign-in; set, Login and roles (sign-in, the shell's account, Settings) uses the API (apps/dashboard/README.md). Tokens live only in httpOnly cookies on the Next server (src/lib/data/api); src/proxy.ts protects routes and refreshes tokens; changes go through server actions in src/lib/data/actions, which answer as the API would in mock mode. Keep both modes working when a module switches.

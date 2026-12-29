@@ -226,12 +226,12 @@ export function DataTable<Row>({
                   ROW_HEIGHT[rowSize],
                   isActive
                     ? // Phones: the record opens in a sheet, so no row is marked behind it.
-                      'bg-pale phone:bg-transparent'
+                      'bg-frost phone:bg-transparent'
                     : isDisabled
                       ? 'text-muted'
                       : cn('hover:bg-mist/70', isSelected && 'bg-mist'),
                   onRowClick &&
-                    'cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-violet',
+                    'cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-slate',
                 )}
               >
                 {selectable && (

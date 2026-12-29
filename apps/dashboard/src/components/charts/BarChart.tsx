@@ -49,7 +49,7 @@ export function BarChart({
           {points.map((p, i) => (
             <span
               key={i}
-              className="glide min-w-0 flex-1 rounded-[9px] bg-ink"
+              className="glide min-w-0 flex-1 rounded-[9px] bg-navy"
               style={{ height: `${(p.value / max) * 100}%` }}
             />
           ))}

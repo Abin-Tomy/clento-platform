@@ -328,7 +328,7 @@ export function ProductForm({ product: stored, options, illustration }: ProductF
                   <p className="flex h-[38px] items-center gap-1.5">
                     {profit ? (
                       <>
-                        <span className="text-[15px] font-bold text-violet-ink">
+                        <span className="text-[15px] font-bold text-slate-deep">
                           {`${profit.percent.toFixed(1)}%`}
                         </span>
                         <span className="text-[11px] text-muted">

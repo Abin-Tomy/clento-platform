@@ -169,7 +169,7 @@ export function Rail({ badges: serverBadges, open, onToggle, animate }: RailProp
       className={cn(
         // The clip keeps content that is wider than the rail hidden past its edge while it
         // widens (8px spare for the active tab's overhang and fillets).
-        'app-rail fixed top-[var(--rail-inset)] bottom-[var(--rail-inset)] left-[var(--rail-inset)] z-20 flex flex-col rounded-[var(--rail-radius)] bg-ink pl-2 [clip-path:inset(0_-8px_0_0)] phone:hidden',
+        'app-rail fixed top-[var(--rail-inset)] bottom-[var(--rail-inset)] left-[var(--rail-inset)] z-20 flex flex-col rounded-[var(--rail-radius)] bg-navy pl-2 [clip-path:inset(0_-8px_0_0)] phone:hidden',
         open ? 'w-rail-open py-[var(--rail-open-pad)]' : 'py-[var(--rail-pad)]',
         open || peek ? 'w-rail-open' : 'w-rail',
         // A pin uses the content margin's duration and curve (AppShell.tsx).
@@ -264,14 +264,14 @@ function RailLogoToggle({
         aria-keyshortcuts={TOGGLE_KEY}
         {...tooltipProps}
         className={cn(
-          'group/logo relative shrink-0 rounded-full transition-transform duration-200 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lavender active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100',
+          'group/logo relative shrink-0 rounded-[11px] transition-transform duration-200 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100',
           className,
         )}
       >
         <LogoMark />
         <span
           aria-hidden
-          className="absolute inset-0 grid scale-75 place-items-center rounded-full bg-white text-ink opacity-0 transition-[opacity,scale] duration-200 group-hover/logo:scale-100 group-hover/logo:opacity-100 group-focus-visible/logo:scale-100 group-focus-visible/logo:opacity-100 motion-reduce:transition-none"
+          className="absolute inset-0 grid scale-75 place-items-center rounded-[11px] bg-white text-ink opacity-0 transition-[opacity,scale] duration-200 group-hover/logo:scale-100 group-hover/logo:opacity-100 group-focus-visible/logo:scale-100 group-focus-visible/logo:opacity-100 motion-reduce:transition-none"
         >
           <SidebarSimple size={20} weight={NAV_ICON_WEIGHT} />
         </span>
@@ -311,7 +311,7 @@ function ClosedIconButton({
         {...(peek ? {} : { onFocus: triggerProps.onFocus, onBlur: triggerProps.onBlur })}
         className={cn(
           // As wide as the rail plus 2px, like the closed nav tabs (RailItem.tsx).
-          'flex h-(--rail-tab) w-[calc(100%+2px)] shrink-0 items-center rounded-l-[var(--tab-radius)] pl-5 text-rail-text transition-colors duration-200 hover:text-white focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-lavender',
+          'flex h-(--rail-tab) w-[calc(100%+2px)] shrink-0 items-center rounded-l-[var(--tab-radius)] pl-5 text-rail-text transition-colors duration-200 hover:text-white focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky',
           className,
         )}
       >
@@ -680,7 +680,7 @@ function OpenRail({
             type="button"
             onClick={signOut}
             aria-label={NAV_SIGN_OUT.label}
-            className="ml-auto grid size-8 place-items-center rounded-full text-rail-text-open hover:text-white focus-visible:outline-2 focus-visible:outline-lavender"
+            className="ml-auto grid size-8 place-items-center rounded-full text-rail-text-open hover:text-white focus-visible:outline-2 focus-visible:outline-sky"
           >
             <SignOutIcon size={20} weight={NAV_ICON_WEIGHT} aria-hidden />
           </button>

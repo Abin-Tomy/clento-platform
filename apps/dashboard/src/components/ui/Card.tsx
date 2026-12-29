@@ -49,7 +49,7 @@ function makeCard(surface: string, displayName: string) {
 export const Card = makeCard('card-surface', 'Card');
 /** Small card: surface gradient, 28px radius. */
 export const CardSm = makeCard('card-surface-sm', 'CardSm');
-/** Dark card: ink to dark-end gradient, white text. */
+/** Dark card: navy to slate-deep gradient, white text. */
 export const CardDark = makeCard('card-dark', 'CardDark');
 
 export interface CardHeaderProps {
@@ -69,7 +69,7 @@ export function CardHeader({ title, action, as: Heading = 'h2', className }: Car
         <Link
           href={action.href}
           className={cn(
-            'touch-area shrink-0 rounded-sm text-xs font-semibold text-violet-ink underline underline-offset-[3px] hover:text-ink',
+            'touch-area shrink-0 rounded-sm text-xs font-semibold text-slate-deep underline underline-offset-[3px] hover:text-ink',
             FOCUS_RING,
           )}
         >

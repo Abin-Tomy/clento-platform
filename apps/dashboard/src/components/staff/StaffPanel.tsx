@@ -10,11 +10,11 @@ import { DOCUMENT_LABELS, WEEK_LABELS, type WeekState } from './labels';
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 /** present dark, absent outlined, off day muted, still to come light. */
 const SQUARE: Record<WeekState, string> = {
-  present: 'bg-ink',
+  present: 'bg-navy',
   absent: 'border border-control-border bg-white',
   off: 'bg-chip',
   before: 'border border-dashed border-control-border bg-transparent',
-  future: 'bg-cream',
+  future: 'bg-frost',
 };
 
 const LEGEND: WeekState[] = ['present', 'absent', 'off', 'before', 'future'];

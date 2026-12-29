@@ -4,7 +4,7 @@ export interface ProgressBarProps {
   /** 0 to 100. Values outside the range are clamped. */
   value: number;
   /** muted: a quieter fill, e.g. stock below its reorder level (11-inventory). */
-  tone?: 'ink' | 'violet' | 'muted';
+  tone?: 'ink' | 'sky' | 'muted';
   /** default: 6px on the line colour, full width. level: 7px on the chip colour, 80px (11-inventory). */
   variant?: 'default' | 'level';
   /** Accessible name, e.g. "Share of bookings". */
@@ -36,7 +36,7 @@ export function ProgressBar({
       <span
         className={cn(
           'block h-full rounded-full',
-          tone === 'ink' ? 'bg-ink' : tone === 'violet' ? 'bg-violet' : 'bg-muted',
+          tone === 'ink' ? 'bg-ink' : tone === 'sky' ? 'bg-sky' : 'bg-muted',
         )}
         style={{ width: `${clamped}%` }}
       />

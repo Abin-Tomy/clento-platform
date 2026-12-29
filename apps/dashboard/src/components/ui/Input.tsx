@@ -5,7 +5,7 @@ import { FOCUS_WITHIN_RING } from '@/lib/ui';
 
 /**
  * light: white with a line border, on light surfaces. card: white inside a card
- * (10-product-edit), with a pale-strong hairline so the field still reads on the card's
+ * (10-product-edit), with an ice hairline so the field still reads on the card's
  * near-white gradient. dark: on the dark login panel (20).
  */
 export type ControlTone = 'light' | 'card' | 'dark';
@@ -14,7 +14,7 @@ export type ControlSize = 'md' | 'lg';
 
 const SHELL_TONE: Record<ControlTone, string> = {
   light: 'border border-line bg-white text-ink has-[[aria-invalid=true]]:outline-status-red',
-  card: 'border border-pale-strong bg-white text-ink transition-colors hover:border-lavender has-[:disabled]:hover:border-pale-strong has-[[aria-invalid=true]]:outline-status-red',
+  card: 'border border-ice bg-white text-ink transition-colors hover:border-sky has-[:disabled]:hover:border-ice has-[[aria-invalid=true]]:outline-status-red',
   dark: 'bg-white/10 text-white has-[[aria-invalid=true]]:outline-status-red-light',
 };
 

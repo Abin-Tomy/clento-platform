@@ -5,7 +5,7 @@ import { cn } from '@/lib/cn';
 export interface EmptyStateProps {
   title: string;
   description?: string;
-  /** Icon in a cream tile above the title, e.g. for a search with no results. */
+  /** Icon in a silver tile above the title, e.g. for a search with no results. */
   icon?: Icon;
   /**
    * An <Illustration> rendered by a server parent (19: "No products yet"). Passed as a node so
@@ -32,7 +32,10 @@ export function EmptyState({
   return (
     <div className={cn('flex flex-col items-center px-6 py-8 text-center', className)}>
       {TileIcon ? (
-        <span aria-hidden className="grid size-12 place-items-center rounded-2xl bg-cream text-ink">
+        <span
+          aria-hidden
+          className="grid size-12 place-items-center rounded-2xl bg-silver-soft text-ink"
+        >
           <TileIcon size={22} weight="duotone" />
         </span>
       ) : (

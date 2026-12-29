@@ -2,7 +2,7 @@ import type { HTMLAttributes } from 'react';
 import { cn } from '@/lib/cn';
 
 export type AvatarSize = 24 | 32 | 34 | 40 | 52;
-export type AvatarTone = 'ink' | 'lavender' | 'mist' | 'violet' | 'graphite' | 'white';
+export type AvatarTone = 'ink' | 'sky' | 'mist' | 'slate' | 'navy' | 'white';
 
 const SIZES: Record<AvatarSize, string> = {
   24: 'size-6 text-[11px]',
@@ -16,11 +16,11 @@ const SIZES: Record<AvatarSize, string> = {
 
 const TONES: Record<AvatarTone, string> = {
   ink: 'bg-ink text-white',
-  lavender: 'bg-lavender text-ink',
+  sky: 'bg-sky text-ink',
   // 1px line border so it stays visible on mist fills and card surfaces.
   mist: 'border border-line bg-mist text-ink',
-  violet: 'bg-violet text-white',
-  graphite: 'bg-graphite-2 text-white',
+  slate: 'bg-slate text-white',
+  navy: 'bg-navy text-white',
   // For counts such as "+8" on card surfaces.
   white: 'bg-white text-ink ring-1 ring-line ring-inset',
 };

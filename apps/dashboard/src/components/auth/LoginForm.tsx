@@ -205,10 +205,7 @@ function PasswordStep({
         <Checkbox tone="dark" name="remember" label="Remember me" />
         <Link
           href="/forgot-password"
-          className={cn(
-            'touch-area rounded-full text-xs text-lavender hover:underline',
-            FOCUS_RING,
-          )}
+          className={cn('touch-area rounded-full text-xs text-sky hover:underline', FOCUS_RING)}
         >
           Forgot password?
         </Link>

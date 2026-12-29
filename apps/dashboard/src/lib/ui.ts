@@ -1,10 +1,10 @@
-/** Shared focus ring for every interactive element: 2px violet, 2px offset, keyboard focus only. */
+/** Shared focus ring for every interactive element: 2px slate, 2px offset, keyboard focus only. */
 export const FOCUS_RING =
-  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet';
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate';
 
 /** Same ring for wrappers around a native control (Input, Select). */
 export const FOCUS_WITHIN_RING =
-  'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-violet';
+  'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-slate';
 
 /** Elements that can take keyboard focus (focus traps, ScrollArea's tabindex check). */
 export const FOCUSABLE =

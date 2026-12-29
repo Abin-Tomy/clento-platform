@@ -240,9 +240,9 @@ export function Tabs({
             {item.count !== undefined && (
               <span
                 className={cn(
-                  // 13px-tall count pill: lavender when active, chip grey otherwise.
+                  // 13px-tall count pill: sky when active, chip grey otherwise.
                   'rounded-full px-1.5 text-[9px] leading-[13px] font-bold tabular-nums',
-                  isActive ? 'bg-lavender text-ink' : 'bg-chip text-ink',
+                  isActive ? 'bg-sky text-ink' : 'bg-chip text-ink',
                 )}
               >
                 {item.count}

@@ -89,7 +89,7 @@ export function RailItem({ item, active, variant, badge, peek = false }: RailIte
             // 2px so it overhangs the rail edge like the fillets: 72px closed, and it widens with
             // the rail when it peeks.
             'rail-item group relative flex h-(--rail-tab) w-[calc(100%+2px)] shrink-0 items-center rounded-l-[var(--tab-radius)] pl-5',
-            'transition-colors duration-200 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-lavender motion-reduce:transition-none',
+            'transition-colors duration-200 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky motion-reduce:transition-none',
             // The new item turns ink only as the sliding tab arrives under it (delay-150).
             active ? 'text-ink delay-150' : 'text-rail-text hover:text-white',
           )}
@@ -113,14 +113,14 @@ export function RailItem({ item, active, variant, badge, peek = false }: RailIte
               <span
                 aria-hidden
                 className={cn(
-                  'absolute top-[calc(50%-10px)] left-[39px] size-[9px] rounded-full border-2 bg-lavender transition-colors duration-200',
-                  active ? 'border-white' : 'border-ink',
+                  'absolute top-[calc(50%-10px)] left-[39px] size-[9px] rounded-full border-2 bg-sky transition-colors duration-200',
+                  active ? 'border-white' : 'border-navy',
                 )}
               />
               <span
                 aria-hidden
                 className={cn(
-                  'mr-6 ml-auto rounded-full bg-lavender px-1.5 text-[11px] leading-[15px] font-semibold text-ink',
+                  'mr-6 ml-auto rounded-full bg-sky px-1.5 text-[11px] leading-[15px] font-semibold text-ink',
                   railReveal(peek),
                 )}
               >
@@ -144,7 +144,7 @@ export function RailItem({ item, active, variant, badge, peek = false }: RailIte
         // ml-1: the tab starts at x 26 like the pills. The tab is 36px (less on short screens); the rest of its
         // flexible row (Rail.tsx) is the gap under it.
         'rail-item group relative -mr-[2px] ml-1 flex h-(--rail-open-tab) shrink-0 items-center gap-3 rounded-l-[var(--tab-radius)] px-4 text-[14px] font-medium whitespace-nowrap',
-        'transition-colors duration-200 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-lavender motion-reduce:transition-none',
+        'transition-colors duration-200 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky motion-reduce:transition-none',
         // The new item turns ink only as the sliding tab arrives under it (delay-150).
         active ? 'text-ink delay-150' : 'text-rail-text-open hover:text-white',
       )}
@@ -160,7 +160,7 @@ export function RailItem({ item, active, variant, badge, peek = false }: RailIte
       {hasBadge && (
         // mr-4 on top of the item's 16px right padding puts the pill ~30px from the rail edge
         // (the item overhangs the rail by 2px), as in 03-overview.png. 15px tall: "24" is 27px wide.
-        <span className="mr-4 ml-auto rounded-full bg-lavender px-1.5 text-[11px] leading-[15px] font-semibold text-ink">
+        <span className="mr-4 ml-auto rounded-full bg-sky px-1.5 text-[11px] leading-[15px] font-semibold text-ink">
           {badge}
           <span className="sr-only"> need attention</span>
         </span>

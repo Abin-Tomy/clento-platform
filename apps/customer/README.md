@@ -55,6 +55,8 @@ that matter most for this app:
 - **Lists** page with `?page=` and `?pageSize=` (at most 100).
 - **Shared code** comes only from `packages/*`. Never import from `apps/dashboard` or
   `apps/staff`.
+- **Brand:** the logo files, colours and rules are in [docs/brand](../../docs/brand/README.md).
+  Make the store icon and splash screen from its SVGs.
 - **Secrets:** everything shipped in an app can be read by anyone who installs it. No secret
   goes in the app or in `EXPO_PUBLIC_*` variables: only public values such as the API's base
   URL. Signing keys (`.jks`, `.keystore`, `.p8`, `.p12`) and `.env` files never go in the

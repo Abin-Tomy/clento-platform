@@ -41,7 +41,7 @@ export function BookingCard({
           type="button"
           aria-haspopup="dialog"
           onClick={(e) => onOpen(row.id, e.currentTarget.closest('article')!)}
-          className="block w-full cursor-pointer truncate text-left outline-none after:absolute after:-inset-px after:rounded-board-card focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-violet"
+          className="block w-full cursor-pointer truncate text-left outline-none after:absolute after:-inset-px after:rounded-board-card focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-slate"
         >
           {row.customerName}
         </button>
