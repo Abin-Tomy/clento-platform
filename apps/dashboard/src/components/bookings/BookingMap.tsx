@@ -130,9 +130,16 @@ const ROADS = [
   ]),
 ];
 
-/** A map wider than the screen starts at its middle, where most areas are. */
-const centre = (el: HTMLDivElement | null) => {
-  if (el) el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
+/** On a map wider than the screen, brings a pin to the middle (its left is its centre). */
+const centreOn = (map: HTMLElement, pin: HTMLElement | null, behavior: ScrollBehavior) =>
+  map.scrollTo({
+    left: (pin?.offsetLeft ?? map.scrollWidth / 2) - map.clientWidth / 2,
+    behavior,
+  });
+
+/** Such a map starts at the chosen area. */
+const startAtChosen = (map: HTMLDivElement | null) => {
+  if (map) centreOn(map, map.querySelector<HTMLElement>('[aria-pressed="true"]'), 'instant');
 };
 
 /*
@@ -164,7 +171,7 @@ export function BookingMap({
   return (
     <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_320px] grid-rows-[minmax(0,1fr)] gap-[var(--card-gap)] phone:grid-cols-[minmax(0,1fr)] phone:grid-rows-none">
       <Card padded={false} fill="stretch" className="relative">
-        <div ref={centre} className="scroll-hidden min-h-0 flex-1 overflow-auto">
+        <div ref={startAtChosen} data-map className="scroll-hidden min-h-0 flex-1 overflow-auto">
           <div
             className="relative h-full w-full bg-silver-soft"
             style={{ minWidth: W, minHeight: H }}
@@ -211,13 +218,16 @@ export function BookingMap({
                   type="button"
                   aria-pressed={isSelected}
                   aria-label={`${p.area}, ${count} ${count === 1 ? 'booking' : 'bookings'}${need ? ', needs staff' : ''}`}
-                  onClick={() => {
+                  onClick={(event) => {
                     setPicked(p.area);
-                    if (isPhone())
-                      listRef.current?.scrollIntoView({
-                        block: 'nearest',
-                        behavior: scrollBehavior(),
-                      });
+                    if (!isPhone()) return;
+                    const pin = event.currentTarget;
+                    const map = pin.closest<HTMLElement>('[data-map]');
+                    if (map) centreOn(map, pin, scrollBehavior());
+                    listRef.current?.scrollIntoView({
+                      block: 'nearest',
+                      behavior: scrollBehavior(),
+                    });
                   }}
                   style={{ left: `${(p.x / W) * 100}%`, top: `${(p.y / H) * 100}%` }}
                   className={cn(
@@ -250,7 +260,7 @@ export function BookingMap({
             <span aria-hidden className="size-3 rounded-full bg-ice" />
             Staffed
           </span>
-          <span className="ml-auto">Positions are approximate.</span>
+          <span className="ml-auto phone:ml-0">Positions are approximate.</span>
         </p>
       </Card>
 
@@ -282,8 +292,10 @@ export function BookingMap({
                     )}
                   >
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate font-semibold">{r.customerName}</span>
-                      <span className="block truncate text-[12px] text-muted">
+                      <span className="block truncate font-semibold phone:whitespace-normal">
+                        {r.customerName}
+                      </span>
+                      <span className="block truncate text-[12px] text-muted phone:whitespace-normal">
                         {bookingTimeLabel(r)}, {r.serviceLabel}
                       </span>
                     </span>

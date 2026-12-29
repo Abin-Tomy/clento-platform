@@ -18,7 +18,7 @@ export function BookingStaff({ staff }: { staff: BookingRow['staff'] }) {
       {rest.length > 0 && (
         <span
           aria-hidden
-          className="inline-grid size-6 place-items-center rounded-full bg-ink text-[10px] leading-none font-bold text-on-ink"
+          className="inline-grid size-6 place-items-center rounded-full bg-ink text-[10px] leading-none font-bold text-on-ink phone:text-[11px]"
         >
           +{rest.length}
         </span>

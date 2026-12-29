@@ -72,10 +72,15 @@ export function InvoicesView({
           spacing="tight"
           actions={
             <>
-              <Button variant="secondary" href="/finance" aria-label="Back to Finance">
+              <Button
+                variant="secondary"
+                href="/finance"
+                aria-label="Back to Finance"
+                // Phones: an arrow alone, so both buttons fit beside the title.
+                className="phone:w-11 phone:px-0!"
+              >
                 <CaretLeft size={14} weight="bold" aria-hidden className="hidden phone:block" />
                 <span className="phone:hidden">Back to Finance</span>
-                <span className="hidden phone:inline">Finance</span>
               </Button>
               <Button href="/finance/invoices/new">
                 <Plus size={16} weight="bold" aria-hidden />

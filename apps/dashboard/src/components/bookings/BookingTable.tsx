@@ -22,7 +22,7 @@ const COLUMNS: DataTableColumn<BookingRow>[] = [
     header: 'Customer',
     render: (row) => (
       <span className="flex min-w-0 flex-col">
-        <span className="truncate">{row.customerName}</span>
+        <span className="truncate phone:font-semibold">{row.customerName}</span>
         <span className="truncate text-[11px] text-muted">{row.area}</span>
       </span>
     ),
@@ -38,18 +38,21 @@ const COLUMNS: DataTableColumn<BookingRow>[] = [
   },
   {
     key: 'staff',
-    phone: 'field',
+    phone: 'end',
     header: 'Staff',
     render: (row) =>
       row.staff.length > 0 ? (
         <BookingStaff staff={row.staff} />
       ) : (
-        <span className="text-muted">None</span>
+        <span className="text-muted">
+          <span className="phone:hidden">None</span>
+          <span className="hidden phone:inline">No staff yet</span>
+        </span>
       ),
   },
   {
     key: 'status',
-    phone: 'plain',
+    phone: 'foot',
     header: 'Status',
     render: (row) => {
       const chip = STATUS_CHIP[row.status];

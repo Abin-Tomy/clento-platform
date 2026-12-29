@@ -162,7 +162,8 @@ export function MediaUploader({
             </li>
           )}
           {(rest.length > 0 || !full) && (
-            <li className="shrink-0">
+            // Phones: with no photo yet the area below is the one button, across the whole card.
+            <li className={cn('shrink-0', !cover && 'phone:hidden')}>
               <ul className="grid grid-cols-[56px_56px] gap-x-[10px] gap-y-6">
                 {rest.map((item, i) => (
                   <li key={item.id} className="group relative size-14">
@@ -216,7 +217,7 @@ export function MediaUploader({
           onDragLeave={() => setDragging(false)}
           onDrop={onDrop}
           className={cn(
-            'flex min-h-[148px] min-w-[180px] flex-1 flex-col items-center justify-end rounded-[20px] border border-dashed border-sky px-3 pb-2.5 text-center',
+            'flex min-h-[148px] min-w-[180px] flex-1 flex-col items-center justify-end rounded-[20px] border border-dashed border-sky px-3 pb-2.5 text-center phone:pt-3',
             dragging ? 'bg-frost' : 'bg-frost-soft',
           )}
         >

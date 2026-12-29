@@ -341,6 +341,21 @@ Next:    the next concrete step
 Watch:   anything surprising, risky or easy to break
 ```
 
+**2026-12-29 · Ankith · `dev-ankith`** (Phones and a full check)
+
+- Did: went through every dashboard page and form on phone sizes by touch and fixed what was off:
+  the page moved 6px sideways behind every sheet, Record receipt did not go to its first error,
+  status chips jumped between lines in lists, cramped product variant and stock fields, the
+  bookings map opened with its chosen area cut off, tabs under 44px, text under 11px. Then ran the
+  whole system in API mode against a fresh database: sign-in, two-step set-up, recovery codes,
+  invite, roles, permissions, cities, token refresh, password reset, sign-out and lockout all work.
+- Left: nothing committed or reviewed. Checked in Chrome's phone emulation only: not yet on a real
+  phone, in Safari or in Firefox. These browser checks are not automated tests in the repository.
+- Next: try sign-in, one form and Assign staff on a real iPhone and a real Android phone.
+- Watch: a new list column with a status chip takes `phone: 'foot'` or `'end'`, not `'plain'`.
+  `npm audit` reports 4 high findings, all from mysql2 inside the Prisma CLI, which we do not use
+  (PostgreSQL only); the offered fix is a breaking Prisma upgrade.
+
 **2026-12-29 · Ankith · `dev-ankith`** (Dark theme)
 
 - Did: a dark theme for every dashboard screen, with a toggle in the top bar (in the phone menu,

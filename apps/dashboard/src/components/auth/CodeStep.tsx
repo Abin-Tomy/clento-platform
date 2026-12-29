@@ -102,7 +102,10 @@ export function CodeStep({
               message: 'Enter your email and password to start again.',
             })
           }
-          className={cn('rounded-full text-xs text-white/60 hover:underline', FOCUS_RING)}
+          className={cn(
+            'touch-area rounded-full text-xs text-white/60 hover:underline',
+            FOCUS_RING,
+          )}
         >
           Start again
         </button>

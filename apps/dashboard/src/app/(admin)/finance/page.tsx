@@ -65,14 +65,14 @@ export default async function FinancePage() {
           label={`Revenue, ${label}`}
           value={compact(f.revenue.total)}
           delta={signed(f.revenue.delta)}
-          footnote={`Services ${compact(f.revenue.services)} · Products ${compact(f.revenue.products)}`}
+          footnote={`Services ${compact(f.revenue.services)}\u00a0· Products ${compact(f.revenue.products)}`}
         />
         <StatCard
           shape="kpi"
           label={`Expenses, ${label}`}
           value={compact(f.expenses.total)}
           delta={signed(f.expenses.delta)}
-          footnote={`Wages ${compact(f.expenses.wages)} · Stock ${compact(f.expenses.stock)}`}
+          footnote={`Wages ${compact(f.expenses.wages)}\u00a0· Stock ${compact(f.expenses.stock)}`}
         />
         <StatCard
           shape="kpi"

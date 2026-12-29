@@ -58,7 +58,7 @@ const COLUMNS: DataTableColumn<OrderRow>[] = [
   },
   {
     key: 'payment',
-    phone: 'plain',
+    phone: 'foot',
     header: 'Payment',
     width: '13.3%',
     render: (row) => (
@@ -69,7 +69,7 @@ const COLUMNS: DataTableColumn<OrderRow>[] = [
   },
   {
     key: 'status',
-    phone: 'plain',
+    phone: 'foot',
     header: 'Fulfilment',
     render: (row) => (
       <Chip dot variant={STATUS_CHIP[row.status].variant}>
