@@ -13,8 +13,8 @@ export type ControlTone = 'light' | 'card' | 'dark';
 export type ControlSize = 'md' | 'lg';
 
 const SHELL_TONE: Record<ControlTone, string> = {
-  light: 'border border-line bg-white text-ink has-[[aria-invalid=true]]:outline-status-red',
-  card: 'border border-ice bg-white text-ink transition-colors hover:border-sky has-[:disabled]:hover:border-ice has-[[aria-invalid=true]]:outline-status-red',
+  light: 'border border-line bg-surface text-ink has-[[aria-invalid=true]]:outline-status-red',
+  card: 'border border-ice bg-surface text-ink transition-colors hover:border-sky has-[:disabled]:hover:border-ice has-[[aria-invalid=true]]:outline-status-red',
   dark: 'bg-white/10 text-white has-[[aria-invalid=true]]:outline-status-red-light',
 };
 

@@ -8,10 +8,10 @@ export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'accent';
 export type ButtonSize = 'lg' | 'md' | 'sm';
 
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary: 'bg-ink text-white hover:bg-navy',
+  primary: 'bg-ink text-on-ink hover:bg-ink-hover',
   secondary: 'bg-mist text-ink hover:bg-mist-strong',
   ghost: 'text-ink hover:bg-mist',
-  accent: 'bg-sky text-ink hover:bg-ice',
+  accent: 'bg-sky text-black hover:bg-sky-soft',
 };
 
 const SIZES: Record<ButtonSize, string> = {
@@ -127,7 +127,7 @@ export type IconButtonVariant = 'mist' | 'ink' | 'ghost' | 'ghost-dark';
 
 const ICON_VARIANTS: Record<IconButtonVariant, string> = {
   mist: 'bg-mist text-ink hover:bg-mist-strong',
-  ink: 'bg-ink text-white hover:bg-navy',
+  ink: 'bg-ink text-on-ink hover:bg-ink-hover',
   // No fill on light surfaces (18-settings row menus).
   ghost: 'text-ink hover:bg-mist',
   // No fill, for use on dark surfaces (e.g. the password toggle on the login panel).

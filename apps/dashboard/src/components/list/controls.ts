@@ -14,7 +14,7 @@ export function listControlShell(surface: ListSurface) {
     'relative flex h-9 phone:h-11 items-center rounded-full text-[13px] text-muted',
     surface === 'page'
       ? 'bg-mist'
-      : 'border border-ice bg-white transition-colors hover:border-sky',
+      : 'border border-ice bg-surface transition-colors hover:border-sky',
     FOCUS_WITHIN_RING,
   );
 }

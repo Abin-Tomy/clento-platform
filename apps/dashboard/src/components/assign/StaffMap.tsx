@@ -62,7 +62,7 @@ export function StaffMap({
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} className="block h-auto w-full">
         <rect width={W} height={H} className="fill-silver-soft" />
         <rect x={150} y={30} width={86} height={48} rx={10} className="fill-frost" />
-        <g className="fill-none stroke-white" strokeLinecap="round">
+        <g className="fill-none stroke-road" strokeLinecap="round">
           <path d="M-10 120 C 60 108, 120 98, 264 70" strokeWidth={9} />
           <path d="M62 -10 C 70 60, 84 140, 96 210" strokeWidth={7} />
           <path d="M150 -10 C 158 70, 170 140, 184 210" strokeWidth={5} />
@@ -79,25 +79,25 @@ export function StaffMap({
           >
             <circle
               r={11}
-              className={cn('stroke-white', p.selected ? 'fill-ink' : 'fill-muted')}
+              className={cn('stroke-card', p.selected ? 'fill-ink' : 'fill-muted')}
               strokeWidth={2}
             />
             <text
               textAnchor="middle"
               dominantBaseline="central"
-              className="fill-white text-[8px] font-bold"
+              className="fill-on-ink text-[8px] font-bold"
             >
               {p.initials}
             </text>
           </g>
         ))}
-        <circle cx={W / 2} cy={H / 2} r={13} className="fill-ink stroke-white" strokeWidth={2} />
+        <circle cx={W / 2} cy={H / 2} r={13} className="fill-ink stroke-card" strokeWidth={2} />
         <text
           x={W / 2}
           y={H / 2}
           textAnchor="middle"
           dominantBaseline="central"
-          className="fill-white text-[8px] font-bold"
+          className="fill-on-ink text-[8px] font-bold"
         >
           Job
         </text>

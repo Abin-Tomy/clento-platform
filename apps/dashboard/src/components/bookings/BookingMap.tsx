@@ -194,7 +194,7 @@ export function BookingMap({
                   <path
                     key={d}
                     d={d}
-                    className="stroke-white"
+                    className="stroke-road"
                     strokeWidth={i < 3 ? 7 : 4}
                     vectorEffect="non-scaling-stroke"
                   />
@@ -221,8 +221,8 @@ export function BookingMap({
                   }}
                   style={{ left: `${(p.x / W) * 100}%`, top: `${(p.y / H) * 100}%` }}
                   className={cn(
-                    'absolute flex h-[30px] -translate-1/2 cursor-pointer items-center gap-1.5 rounded-full border bg-white py-[3px] pr-2.5 pl-[3px] text-[11px] font-semibold whitespace-nowrap transition-colors motion-reduce:transition-none phone:h-9',
-                    isSelected ? 'z-[1] border-ink' : 'border-white hover:border-sky',
+                    'absolute flex h-[30px] -translate-1/2 cursor-pointer items-center gap-1.5 rounded-full border bg-surface py-[3px] pr-2.5 pl-[3px] text-[11px] font-semibold whitespace-nowrap transition-colors motion-reduce:transition-none phone:h-9',
+                    isSelected ? 'z-[1] border-ink' : 'border-surface hover:border-sky',
                     FOCUS_RING,
                   )}
                 >
@@ -230,7 +230,7 @@ export function BookingMap({
                     aria-hidden
                     className={cn(
                       'grid size-[22px] place-items-center rounded-full tabular-nums',
-                      need ? 'bg-ink text-white' : 'bg-frost text-slate-deep',
+                      need ? 'bg-ink text-on-ink' : 'bg-frost text-link',
                     )}
                   >
                     {count}

@@ -1,4 +1,7 @@
 import type { Metadata, Viewport } from 'next';
+import { InlineScript } from '@/components/session/InlineScript';
+import { ThemeSync } from '@/components/theme/ThemeSync';
+import { THEME_SCRIPT } from '@/lib/theme';
 import { plusJakartaSans } from './fonts';
 import './globals.css';
 
@@ -17,8 +20,19 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="en" className={`${plusJakartaSans.variable} h-full antialiased`}>
-      <body className="min-h-full font-sans">{children}</body>
+    // The script sets data-theme on <html> before React starts, hence suppressHydrationWarning.
+    <html
+      lang="en"
+      className={`${plusJakartaSans.variable} h-full antialiased`}
+      suppressHydrationWarning
+    >
+      <head>
+        <InlineScript html={THEME_SCRIPT} />
+      </head>
+      <body className="min-h-full font-sans">
+        <ThemeSync />
+        {children}
+      </body>
     </html>
   );
 }

@@ -328,7 +328,7 @@ export function ProductForm({ product: stored, options, illustration }: ProductF
                   <p className="flex h-[38px] items-center gap-1.5">
                     {profit ? (
                       <>
-                        <span className="text-[15px] font-bold text-slate-deep">
+                        <span className="text-[15px] font-bold text-link">
                           {`${profit.percent.toFixed(1)}%`}
                         </span>
                         <span className="text-[11px] text-muted">
@@ -598,7 +598,7 @@ function CellInput({
     <span className="flex flex-col">
       <span
         className={cn(
-          'flex h-8 items-center gap-0.5 rounded-full px-2.5 hover:bg-white has-[:focus-visible]:bg-white phone:h-11 phone:bg-white phone:px-2',
+          'flex h-8 items-center gap-0.5 rounded-full px-2.5 hover:bg-surface has-[:focus-visible]:bg-surface phone:h-11 phone:bg-surface phone:px-2',
           FOCUS_WITHIN_RING,
           align === 'right' && 'justify-end',
           error && 'outline-2 outline-offset-1 outline-status-red',
@@ -748,7 +748,7 @@ function VariantsTable({
                       onClick={() => onRemove(row.id)}
                       aria-label={`Remove variant ${name}`}
                       className={cn(
-                        'grid size-8 place-items-center rounded-full text-muted hover:bg-white hover:text-status-red',
+                        'grid size-8 place-items-center rounded-full text-muted hover:bg-surface hover:text-status-red',
                         FOCUS_RING,
                       )}
                     >

@@ -69,7 +69,7 @@ export function CardHeader({ title, action, as: Heading = 'h2', className }: Car
         <Link
           href={action.href}
           className={cn(
-            'touch-area shrink-0 rounded-sm text-xs font-semibold text-slate-deep underline underline-offset-[3px] hover:text-ink',
+            'touch-area shrink-0 rounded-sm text-xs font-semibold text-link underline underline-offset-[3px] hover:text-ink',
             FOCUS_RING,
           )}
         >

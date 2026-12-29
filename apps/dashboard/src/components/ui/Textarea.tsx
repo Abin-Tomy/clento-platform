@@ -21,7 +21,7 @@ export function Textarea({
       rows={rows}
       {...rest}
       className={cn(
-        'block min-h-[84px] w-full rounded-[22px] bg-white px-3 py-2.5 text-[13px] leading-relaxed text-ink placeholder:text-muted',
+        'block min-h-[84px] w-full rounded-[22px] bg-surface px-3 py-2.5 text-[13px] leading-relaxed text-ink placeholder:text-muted',
         resize ? 'resize-y' : 'resize-none',
         tone === 'light'
           ? 'border border-line'

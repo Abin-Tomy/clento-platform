@@ -150,7 +150,7 @@ export function SettingsBoard({ data, tab }: { data: SettingsData; tab: Settings
               {/* Ink pill behind the active row; slides to the new row (same easing as the rail). */}
               <span
                 aria-hidden
-                className="absolute inset-x-0 top-0 rounded-full bg-ink shadow-[0_6px_14px_-8px_var(--color-ink)] transition-transform duration-(--speed-move) ease-settle motion-reduce:transition-none phone:hidden"
+                className="absolute inset-x-0 top-0 rounded-full bg-ink shadow-[0_6px_14px_-8px_var(--color-black)] transition-transform duration-(--speed-move) ease-settle motion-reduce:transition-none phone:hidden"
                 style={{ height: ROW_H, transform: `translateY(${index * (ROW_H + ROW_GAP)}px)` }}
               />
               {SETTINGS_TABS.map((t) => {
@@ -170,7 +170,7 @@ export function SettingsBoard({ data, tab }: { data: SettingsData; tab: Settings
                       className={cn(
                         'group flex items-center gap-3 rounded-full px-3.5 text-[14px] transition-colors duration-200 phone:h-11! phone:gap-2 phone:text-[13px]',
                         active
-                          ? 'font-semibold text-white delay-100 phone:bg-ink phone:delay-0'
+                          ? 'font-semibold text-on-ink delay-100 phone:bg-ink phone:delay-0'
                           : 'text-ink/70 hover:bg-mist hover:text-ink',
                         FOCUS_RING,
                       )}

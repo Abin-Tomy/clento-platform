@@ -18,7 +18,7 @@ interface AppShellProps {
 }
 
 /*
- * Fixed shell (step 14): the document never scrolls. The rail is fixed on the left; the content
+ * Fixed shell (step 14): the document never scrolls. The rail stays on the left; the content
  * column is one ScrollArea that is exactly the viewport's height. Pages fill it with a
  * PageFrame, so it only scrolls as a fallback when a page's fixed parts and minimum card
  * heights do not fit (short viewports). The topbar sits inside it at the top right, over the
@@ -57,7 +57,7 @@ export function AppShell({ children, topbar, badges }: AppShellProps) {
 
   return (
     <>
-      <div className="page-glow flex h-dvh overflow-hidden phone:block phone:h-auto phone:min-h-dvh phone:overflow-visible phone:bg-white phone:bg-none">
+      <div className="page-glow flex h-dvh overflow-hidden phone:block phone:h-auto phone:min-h-dvh phone:overflow-visible phone:bg-page phone:bg-none">
         <Rail badges={badges} open={open} onToggle={toggle} animate={animate} />
         {/*
           The left margin and its transition sit on this wrapper, not on the ScrollArea: the
@@ -83,7 +83,7 @@ export function AppShell({ children, topbar, badges }: AppShellProps) {
             <div ref={contentRef} className="@container/content relative h-full">
               <div
                 ref={topbarRef}
-                className="absolute top-0 right-0 z-10 phone:sticky phone:z-20 phone:-mx-4 phone:flex phone:items-center phone:justify-between phone:border-b phone:border-line-soft phone:bg-white phone:px-4 phone:pt-[calc(8px+env(safe-area-inset-top))] phone:pb-2"
+                className="absolute top-0 right-0 z-10 phone:sticky phone:z-20 phone:-mx-4 phone:flex phone:items-center phone:justify-between phone:border-b phone:border-line-soft phone:bg-page phone:px-4 phone:pt-[calc(8px+env(safe-area-inset-top))] phone:pb-2"
               >
                 <MobileNav badges={badges} />
                 {topbar}

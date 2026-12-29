@@ -48,7 +48,7 @@ export function FigureLink({ href, label, value, delta, note, footnote }: Figure
           <span
             className={cn(
               'text-[11px] font-semibold whitespace-nowrap tabular-nums',
-              delta.trend === 'up' ? 'text-slate-deep' : 'text-muted',
+              delta.trend === 'up' ? 'text-link' : 'text-muted',
             )}
           >
             <span className="sr-only">{delta.trend === 'up' ? 'Up ' : 'Down '}</span>

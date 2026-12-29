@@ -63,7 +63,7 @@ export function NotificationsBell({ notifications }: { notifications: AppNotific
             onClick={() => setAllRead(true)}
             aria-disabled={unread === 0 || undefined}
             className={cn(
-              'mt-1 shrink-0 rounded-full text-[13px] font-semibold text-slate-deep underline underline-offset-[3px]',
+              'mt-1 shrink-0 rounded-full text-[13px] font-semibold text-link underline underline-offset-[3px]',
               unread === 0 && 'opacity-60',
               FOCUS_RING,
             )}

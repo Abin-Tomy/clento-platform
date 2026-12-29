@@ -108,7 +108,7 @@ export default async function FinancePage() {
                   href="/finance/invoices"
                   aria-label="View all invoices"
                   className={cn(
-                    'touch-area rounded-sm text-xs font-semibold text-slate-deep underline underline-offset-[3px] hover:text-ink',
+                    'touch-area rounded-sm text-xs font-semibold text-link underline underline-offset-[3px] hover:text-ink',
                     FOCUS_RING,
                   )}
                 >

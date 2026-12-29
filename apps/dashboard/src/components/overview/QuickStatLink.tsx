@@ -34,7 +34,7 @@ export function QuickStatLink({
       <span
         aria-hidden
         className={cn(
-          'grid shrink-0 place-items-center rounded-full bg-white',
+          'grid shrink-0 place-items-center rounded-full bg-page',
           compact ? 'size-10 phone:hidden' : 'size-[46px]',
         )}
       >

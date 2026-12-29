@@ -59,7 +59,7 @@ export function Checkbox({
             ? 'border-white/40 bg-white/10 checked:border-sky checked:bg-sky indeterminate:border-sky indeterminate:bg-sky'
             : cn(
                 solid ? 'border-silver-mid' : 'border-control-border',
-                'bg-white checked:border-ink checked:bg-ink indeterminate:border-ink indeterminate:bg-ink',
+                'bg-surface checked:border-ink checked:bg-ink indeterminate:border-ink indeterminate:bg-ink',
               ),
           'disabled:cursor-not-allowed disabled:opacity-40',
           FOCUS_RING,
@@ -71,7 +71,7 @@ export function Checkbox({
           size={12}
           weight="bold"
           aria-hidden
-          className={cn('pointer-events-none absolute', dark ? 'text-ink' : 'text-white')}
+          className={cn('pointer-events-none absolute', dark ? 'text-black' : 'text-on-ink')}
         />
       ) : solid ? null : (
         <Check
@@ -80,7 +80,7 @@ export function Checkbox({
           aria-hidden
           className={cn(
             'pointer-events-none absolute scale-50 opacity-0 transition-[opacity,scale] duration-150 ease-settle peer-checked:scale-100 peer-checked:opacity-100 motion-reduce:transition-none',
-            dark ? 'text-ink' : 'text-white',
+            dark ? 'text-black' : 'text-on-ink',
           )}
         />
       )}

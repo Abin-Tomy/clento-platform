@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { ArrowClockwise, House, WarningCircle } from '@phosphor-icons/react/ssr';
+import { ThemeSync } from '@/components/theme/ThemeSync';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -21,6 +22,7 @@ export default function GlobalError({ error, retry }: { error: unknown; retry: (
   return (
     <html lang="en" className={`${plusJakartaSans.variable} h-full antialiased`}>
       <body className="page-glow grid min-h-full place-items-center p-6 font-sans text-ink">
+        <ThemeSync />
         <title>Something went wrong · Clento Admin</title>
         <main className="w-full max-w-[480px]">
           <Card as="section" aria-label="Error">

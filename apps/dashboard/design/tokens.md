@@ -6,7 +6,7 @@ sizes, never for colour.
 
 ## Logo
 
-- components/brand/Logo.tsx holds the kit's flat logo. Logo: the full logo, 40px tall, light surfaces only (login). LogoMark: the icon tile, 44px, corner radius 11px (rail, phone menu). Wordmark: the letters in white, 18px tall, beside the LogoMark on Ink navy.
+- components/brand/Logo.tsx holds the kit's flat logo. Logo: the full logo, 40px tall (login); in the dark theme it becomes the icon tile with the white wordmark. LogoMark: the icon tile, 44px, corner radius 11px (rail, phone menu). Wordmark: the letters in white, 18px tall, beside the LogoMark on Ink navy.
 - browser tab: src/app/icon.svg and favicon.ico (16, 32, 48px). Phone home screen: src/app/apple-icon.png (180px, square, because iOS rounds it).
 
 ## Colour
@@ -14,11 +14,11 @@ sizes, never for colour.
 Token names are in globals.css. "Tint" is a kit colour mixed with white.
 
 - ink #000000 (True black): text, icons, primary buttons, selected tabs and controls
-- navy #1A222D (Ink navy): large dark surfaces: rail, phone menu, dark cards, form action bar, toasts, chart bars; also the primary button's hover
-- sky #76ABD5 (Sky blue): the accent: badges, dots, login button, focus on dark, the second chart line. Text on it is ink, never white; never use it for text on white
+- navy #1A222D (Ink navy): large dark surfaces: rail, phone menu, dark cards, form action bar, toasts; also the primary button's hover
+- sky #76ABD5 (Sky blue): the accent: badges, dots, login button, focus on dark, the second chart line. Text on it is black (text-black), never white; never use it for text on white
 - powder #ADC6E0 (Powder blue): logo tile, login blob
-- slate #526782 (Slate blue): focus rings on light, second dark fill
-- slate-deep #263857 (darkest blue in the kit's artwork): links, positive changes, accent chip text
+- slate #526782 (Slate blue): second dark fill
+- slate-deep #263857 (darkest blue in the kit's artwork): login panel, dark card
 - ice #CEE2F4 and frost #E7F1FA: pale fills (selected metric; selected rows, accent chips). frost-soft #F1F8FD: hovers and the card gradient
 - page background: white with ONE blue glow top right. Use OPAQUE stops only:
   radial-gradient(760px 460px at 100% -12%, ice 0%, frost 30%, frost-soft 48%, #FFFFFF 66%)
@@ -29,6 +29,30 @@ Token names are in globals.css. "Tint" is a kit colour mixed with white.
 - neutral greys are tints of Cool silver #BEC5CE: mist #F5F6F8 (15%), board #F2F3F5 (20%), mist-strong and silver-soft #EBEEF0 (30%), chip and chart-grid #E5E8EB (40%), silver-mid #E2E5E9 (45%), control-border the full colour
 - status: green text #1E8A5C on #DDF3E7, red #C93B3B on #FADFDF, amber #B7791F on #FBEFD2 (not in the kit; use sparingly, for meaning only)
 - No gradients on buttons, badges or chips.
+
+## Light and dark theme
+
+One set of classes serves both themes: components name a role, and `[data-theme='dark']` in globals.css changes what the role looks like. A `dark:` class is for the rare case a role cannot cover (Switch, Logo).
+
+| Role         | Light             | Dark              | Use                                                 |
+| ------------ | ----------------- | ----------------- | --------------------------------------------------- |
+| page         | #FFFFFF           | #0D1219           | the page, and what merges with it (active rail tab) |
+| card         | #FFFFFF           | #18202A           | a flat card; large cards use .card-surface          |
+| surface      | #FFFFFF           | #202A37           | fields, pills and tiles on a card                   |
+| popup        | #FFFFFF           | #1F2935           | menus, lists, tooltips                              |
+| ink / on-ink | #000000 / #FFFFFF | #EEF3F8 / #0D1219 | text and main buttons / what sits on an ink fill    |
+| ink-hover    | navy              | ice               | hover on an ink fill                                |
+| muted        | slate             | #93A3B6           | secondary text                                      |
+| link         | slate-deep        | #A9CBEA           | links, positive changes, accent chip text           |
+| focus        | slate             | sky               | focus rings                                         |
+| bar          | navy              | powder            | chart bars                                          |
+| feature      | navy              | #2B4059           | the highlighted stat tile                           |
+
+- Never bg-white for a surface, or text-white on ink: they do not follow the theme. White and black are for things that look the same in both (text on the rail, text on sky, shadows, masks).
+- Depth in dark is lightness: page, card, surface, then popups and dialogs, which also get a lighter edge because shadows do not show.
+- The rail, login panel, toasts and brand blues keep their character in both themes. Illustrations swap their greys and darks (--illus-*); skin and sky stay.
+- Text keeps 4.5 contrast in both, except the rail's small labels (4.1) and the help line on the login panel (3.3), which are the same in both themes. No pure white text on dark: ink is #EEF3F8.
+- Light is the default for everyone; the computer's own light or dark setting is ignored. Dark is chosen with the toggle (top bar; in the phone menu, under Settings) and kept in that browser (localStorage, clento.theme). An inline script sets it before the first paint. Code: src/lib/theme.ts, components/theme.
 
 ## Shape
 
@@ -148,6 +172,7 @@ Motion shows what a person's action changed. A page at rest does not move: no st
 - leaving: components/ui/Presence.tsx keeps an element until its CSS transition ends (usePresence; ModalPresence for a dialog mounted only while open). The page behind is usable at once.
 - dialogs (.modal): fade with a small settle from 97%, 180 to 260ms; fade out in 110ms. Browsers without the overlay property skip the exit.
 - booking card to details (board only): the card itself grows into the dialog and shrinks back, 300ms, a view transition named booking. The one showpiece; do not copy it to every list.
+- theme change: the new theme opens as a circle from the centre of the toggle's icon to the farthest corner, both ways, `--speed-theme` 520ms on `ease-reveal` cubic-bezier(0.4, 0, 0.7, 0.7): a soft start, then an even pace past the far corner, because slowing down there leaves a sliver of the old theme beside the rail. A view transition of the whole page, so every colour changes at the circle's edge and nothing fades by itself. A click while it runs turns the circle around where it is, back into the toggle; it never jumps to the end first. The browser sends presses to the page, not the toggle, while it runs: theme.ts catches them, so quick clicks count and do not select the breadcrumb as a double click. Text needs no z-index to sit above a picture: put the picture first in the markup. A z-index can give the text its own layer, and its edges then shimmer while the theme changes. Reduced motion: a 180ms fade. Without the API: an instant change.
 - menus and dropdown lists (.popup): grow from the edge that touches their button, 130 to 200ms; out in 90ms.
 - toasts (.toast-row): each opens its own space, so the others glide. Form action bar (.action-bar): up 20px from the bottom edge and back down.
 - errors, added form lines (.reveal): their height opens, so what is below slides instead of jumping. New table rows, board cards and messages (.row-enter) fade in, 150ms.

@@ -226,7 +226,7 @@ function QuickSearchDialog({ index, onClose }: { index: SearchIndex; onClose: ()
                     ) : r.initials !== undefined ? (
                       <span
                         aria-hidden
-                        className="grid size-[38px] shrink-0 place-items-center rounded-full bg-white text-xs font-bold"
+                        className="grid size-[38px] shrink-0 place-items-center rounded-full bg-surface text-xs font-bold"
                       >
                         {r.initials}
                       </span>

@@ -19,7 +19,14 @@ export function HeroCard({ firstName, ...line }: HeroCardProps) {
       aria-labelledby="overview-hero-title"
       className="relative h-[var(--hero-h)] rounded-hero bg-mist pt-[38px] pl-[34px] phone:h-auto phone:p-5! [@media(max-height:840px)]:pt-[24px]"
     >
-      <div className="relative z-10 max-w-[300px] phone:max-w-none">
+      {/* First in the markup, so the text sits above it without a z-index: that would give the text
+          its own layer, and its edges would flicker during the theme change. */}
+      <Illustration
+        name="clean-up"
+        height={194}
+        className="pointer-events-none absolute top-3 right-10 hidden aspect-473/359 h-[calc(var(--hero-h)-24px)]! w-auto! @min-[560px]:inline-block phone:top-auto phone:right-4 phone:bottom-2.5 phone:inline-block phone:h-[64px]!"
+      />
+      <div className="relative max-w-[300px] phone:max-w-none">
         <h2
           id="overview-hero-title"
           className="title text-[36px] phone:text-[28px]! [@media(max-height:840px)]:text-[32px]"
@@ -31,11 +38,6 @@ export function HeroCard({ firstName, ...line }: HeroCardProps) {
           Assign staff
         </Button>
       </div>
-      <Illustration
-        name="clean-up"
-        height={194}
-        className="pointer-events-none absolute top-3 right-10 hidden aspect-473/359 h-[calc(var(--hero-h)-24px)]! w-auto! @min-[560px]:inline-block phone:top-auto phone:right-4 phone:bottom-2.5 phone:inline-block phone:h-[64px]!"
-      />
     </section>
   );
 }

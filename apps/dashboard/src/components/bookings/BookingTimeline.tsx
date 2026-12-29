@@ -14,9 +14,9 @@ import { BookingCard } from './BookingCard';
 
 /** Bars darken with what they still need: new is ink, done is a quiet grey. */
 const BAR: Record<BookingStatus, string> = {
-  new: 'bg-ink text-white hover:bg-navy',
-  assigned: 'border border-sky bg-white text-ink hover:bg-frost-soft',
-  'in-progress': 'bg-sky text-ink hover:bg-ice',
+  new: 'bg-ink text-on-ink hover:bg-ink-hover',
+  assigned: 'border border-sky bg-surface text-ink hover:bg-frost-soft',
+  'in-progress': 'bg-sky text-black hover:bg-sky-soft',
   completed: 'bg-chip text-chip-ink hover:bg-mist-strong',
 };
 
@@ -85,7 +85,7 @@ export function BookingTimeline({
     <>
       <Agenda rows={rows} now={now} onOpen={onOpen} />
       {/* Plain white, not the card gradient: the hour and service headings stay put over it. */}
-      <Card fill="stretch" className="bg-white bg-none px-[29px] pt-[22px] pb-[18px] phone:hidden">
+      <Card fill="stretch" className="bg-card bg-none px-[29px] pt-[22px] pb-[18px] phone:hidden">
         <ul aria-label="Bar colours" className="mb-3 flex flex-wrap gap-x-5 gap-y-1 text-[12px]">
           {BOOKING_STATUSES.map((s) => (
             <li key={s} className="flex items-center gap-2">
@@ -98,9 +98,9 @@ export function BookingTimeline({
           <div className="relative min-w-[1040px]">
             <div
               aria-hidden
-              className="sticky top-0 z-20 flex h-8 border-b border-line bg-white text-[11px] text-muted tabular-nums"
+              className="sticky top-0 z-20 flex h-8 border-b border-line bg-card text-[11px] text-muted tabular-nums"
             >
-              <div className="sticky left-0 z-10 shrink-0 bg-white" style={{ width: LABEL_W }} />
+              <div className="sticky left-0 z-10 shrink-0 bg-card" style={{ width: LABEL_W }} />
               <div className="relative mr-6 ml-5 flex-1">
                 {hours.map((h) => (
                   <span
@@ -113,7 +113,7 @@ export function BookingTimeline({
                 ))}
                 {now && (
                   <span
-                    className="absolute top-1 -translate-x-1/2 rounded-full bg-slate-deep px-2 leading-[22px] font-semibold whitespace-nowrap text-white"
+                    className="absolute top-1 -translate-x-1/2 rounded-full bg-link px-2 leading-[22px] font-semibold whitespace-nowrap text-on-ink"
                     style={{ left: at(minutes(now)) }}
                   >
                     {formatTime(now)}
@@ -129,7 +129,7 @@ export function BookingTimeline({
                 className="flex border-b border-line-soft last:border-0"
               >
                 <h2
-                  className="sticky left-0 z-10 shrink-0 bg-white pt-4 pr-3 text-[12px] leading-4 font-semibold"
+                  className="sticky left-0 z-10 shrink-0 bg-card pt-4 pr-3 text-[12px] leading-4 font-semibold"
                   style={{ width: LABEL_W }}
                 >
                   {BOOKING_SERVICE_LABELS[group.service]}
@@ -153,7 +153,7 @@ export function BookingTimeline({
                   {now && (
                     <span
                       aria-hidden
-                      className="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-slate-deep"
+                      className="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-link"
                       style={{ left: at(minutes(now)) }}
                     />
                   )}
@@ -167,7 +167,7 @@ export function BookingTimeline({
                           title={b.row.customerName}
                           onClick={() => onOpen(b.row.id)}
                           className={cn(
-                            'absolute h-9 cursor-pointer overflow-hidden rounded-[12px] px-2.5 text-left transition-colors focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-slate motion-reduce:transition-none',
+                            'absolute h-9 cursor-pointer overflow-hidden rounded-[12px] px-2.5 text-left transition-colors focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus motion-reduce:transition-none',
                             BAR[b.row.status],
                           )}
                           style={{
@@ -217,7 +217,7 @@ function Agenda({
           <h2 className="mb-2 flex items-center gap-2 text-[13px] font-semibold">
             {hourLabel(Number(hour))}
             {now?.startsWith(hour) && (
-              <span className="rounded-full bg-slate-deep px-2 text-[11px] leading-[18px] text-white">
+              <span className="rounded-full bg-link px-2 text-[11px] leading-[18px] text-on-ink">
                 Now
               </span>
             )}

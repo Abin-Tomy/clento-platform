@@ -167,7 +167,7 @@ export function Menu({
           style={{ width }}
           // 19-overlays-states: 28px radius, 10px inset, a soft drop shadow so it floats.
           className={cn(
-            'popup absolute top-[calc(100%+8px)] z-40 rounded-[28px] border border-card-border bg-white p-2.5 text-[13px] text-ink shadow-xl shadow-ink/10',
+            'popup absolute top-[calc(100%+8px)] z-40 rounded-[28px] border border-card-border bg-popup p-2.5 text-[13px] text-ink shadow-xl shadow-black/10',
             align === 'end' ? 'right-0' : 'left-0',
           )}
         >

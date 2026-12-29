@@ -114,13 +114,13 @@ export function RailItem({ item, active, variant, badge, peek = false }: RailIte
                 aria-hidden
                 className={cn(
                   'absolute top-[calc(50%-10px)] left-[39px] size-[9px] rounded-full border-2 bg-sky transition-colors duration-200',
-                  active ? 'border-white' : 'border-navy',
+                  active ? 'border-page' : 'border-navy',
                 )}
               />
               <span
                 aria-hidden
                 className={cn(
-                  'mr-6 ml-auto rounded-full bg-sky px-1.5 text-[11px] leading-[15px] font-semibold text-ink',
+                  'mr-6 ml-auto rounded-full bg-sky px-1.5 text-[11px] leading-[15px] font-semibold text-black',
                   railReveal(peek),
                 )}
               >
@@ -160,7 +160,7 @@ export function RailItem({ item, active, variant, badge, peek = false }: RailIte
       {hasBadge && (
         // mr-4 on top of the item's 16px right padding puts the pill ~30px from the rail edge
         // (the item overhangs the rail by 2px), as in 03-overview.png. 15px tall: "24" is 27px wide.
-        <span className="mr-4 ml-auto rounded-full bg-sky px-1.5 text-[11px] leading-[15px] font-semibold text-ink">
+        <span className="mr-4 ml-auto rounded-full bg-sky px-1.5 text-[11px] leading-[15px] font-semibold text-black">
           {badge}
           <span className="sr-only"> need attention</span>
         </span>

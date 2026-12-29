@@ -55,10 +55,10 @@ export function StatCard({
           ? // Up to 840px tall the tile tightens so the Overview fits one screen.
             cn(
               'rounded-tile px-5 pt-[18px] pb-4 phone:h-full phone:px-3.5 phone:py-3.5! [@media(max-height:840px)]:pt-3 [@media(max-height:840px)]:pb-3',
-              dark ? 'bg-navy text-white' : 'bg-mist text-ink',
+              dark ? 'bg-feature text-white' : 'bg-mist text-ink',
             )
           : pill
-            ? 'min-w-0 rounded-[22px] bg-white px-3 pt-[9px] pb-[9px] text-ink'
+            ? 'min-w-0 rounded-[22px] bg-surface px-3 pt-[9px] pb-[9px] text-ink'
             : cn(
                 dark && 'rounded-[var(--radius-card-sm)]',
                 // 07: label glyphs 15px below the card top, value 1px under the label line.
@@ -82,7 +82,7 @@ export function StatCard({
                 ? tile
                   ? 'bg-toast-icon text-white'
                   : 'bg-white/10 text-white'
-                : 'bg-white text-ink',
+                : 'bg-page text-ink',
             )}
           >
             <IconComponent size={18} weight="duotone" />
@@ -121,7 +121,7 @@ export function StatCard({
               trend === 'up'
                 ? dark
                   ? 'text-sky'
-                  : 'text-slate-deep'
+                  : 'text-link'
                 : dark
                   ? 'text-white/60'
                   : 'text-muted',

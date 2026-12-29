@@ -48,17 +48,19 @@ export function LowStockCardView({
         className,
       )}
     >
+      {/* First, so the text sits above it without a z-index (see HeroCard). */}
+      {illustration}
       <h2
         id="low-stock-title"
-        className="relative z-10 max-w-[165px] text-[15px] leading-[19px] font-semibold tracking-[-0.01em] phone:max-w-[140px] [@media(min-height:880px)]:max-w-none"
+        className="relative max-w-[165px] text-[15px] leading-[19px] font-semibold tracking-[-0.01em] phone:max-w-[140px] [@media(min-height:880px)]:max-w-none"
       >
         {count} {count === 1 ? 'product is' : 'products are'} low on stock
       </h2>
       {/* The two lowest against their reorder level. */}
-      <p className="relative z-10 mt-[6px] max-w-[184px] text-[11px] leading-[17px] text-muted phone:max-w-[135px] [@media(min-height:880px)]:hidden">
+      <p className="relative mt-[6px] max-w-[184px] text-[11px] leading-[17px] text-muted phone:max-w-[135px] [@media(min-height:880px)]:hidden">
         {names(items.slice(0, 2))} below reorder level.
       </p>
-      <ul className="relative z-10 mt-2">
+      <ul className="relative mt-2">
         {items.slice(0, LISTED).map((line, i) => (
           <li
             key={line.productId}
@@ -67,7 +69,7 @@ export function LowStockCardView({
             <Link
               href={`/products/${line.productId}`}
               className={cn(
-                'flex h-[35px] items-center justify-between gap-4 rounded-sm text-[12px] hover:text-slate-deep phone:h-11 [@media(min-height:1000px)]:h-10',
+                'flex h-[35px] items-center justify-between gap-4 rounded-sm text-[12px] hover:text-link phone:h-11 [@media(min-height:1000px)]:h-10',
                 FOCUS_RING,
               )}
             >
@@ -83,11 +85,10 @@ export function LowStockCardView({
       <Button
         href="/goods-received"
         size="sm"
-        className="relative z-10 mt-[6px] self-start [@media(min-height:880px)]:mt-auto"
+        className="relative mt-[6px] self-start [@media(min-height:880px)]:mt-auto"
       >
         Reorder now
       </Button>
-      {illustration}
     </Card>
   );
 }

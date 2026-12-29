@@ -51,7 +51,7 @@ export function Switch({
       }}
       className={cn(
         'relative inline-flex h-[22px] w-10 shrink-0 cursor-pointer items-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-40',
-        on ? 'bg-ink' : 'bg-line',
+        on ? 'bg-ink dark:bg-sky' : 'bg-line',
         FOCUS_RING,
         !label && className,
       )}
@@ -60,7 +60,7 @@ export function Switch({
         aria-hidden
         className={cn(
           'absolute top-[3px] left-[3px] size-4 rounded-full transition-transform duration-150 motion-reduce:transition-none',
-          on ? 'translate-x-[18px] bg-sky' : 'translate-x-0 bg-white',
+          on ? 'translate-x-[18px] bg-sky dark:bg-navy' : 'translate-x-0 bg-white',
         )}
       />
     </button>
