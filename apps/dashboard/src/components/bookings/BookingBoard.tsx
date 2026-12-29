@@ -49,7 +49,7 @@ export function BookingBoard({
                 </h2>
                 <span
                   aria-hidden
-                  className="ml-2 rounded-full bg-silver-mid px-2 text-[10px] leading-[14px] font-semibold text-muted tabular-nums"
+                  className="ml-2 rounded-full bg-silver-mid px-2 text-[10px] leading-[14px] font-semibold text-muted tabular-nums phone:text-[11px] phone:leading-4"
                 >
                   {column.rows.length}
                 </span>

@@ -583,6 +583,7 @@ function CellInput({
   bold = false,
   prefix,
   numeric,
+  caption,
 }: {
   label: string;
   value: string;
@@ -592,13 +593,20 @@ function CellInput({
   bold?: boolean;
   prefix?: string;
   numeric?: 'decimal' | 'numeric';
+  /** Phones: the column's name over the field, where the table has no head. */
+  caption?: string;
 }) {
   const errorId = useId();
   return (
     <span className="flex flex-col">
+      {caption && (
+        <span aria-hidden className="mb-1 hidden text-[11px] text-muted phone:block">
+          {caption}
+        </span>
+      )}
       <span
         className={cn(
-          'flex h-8 items-center gap-0.5 rounded-full px-2.5 hover:bg-surface has-[:focus-visible]:bg-surface phone:h-11 phone:bg-surface phone:px-2',
+          'flex h-8 items-center gap-0.5 rounded-full px-2.5 hover:bg-surface has-[:focus-visible]:bg-surface phone:h-11 phone:border phone:border-ice phone:bg-surface phone:px-3',
           FOCUS_WITHIN_RING,
           align === 'right' && 'justify-end',
           error && 'outline-2 outline-offset-1 outline-status-red',
@@ -613,11 +621,12 @@ function CellInput({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           className={cn(
-            'min-w-0 bg-transparent outline-none focus-visible:outline-none',
+            'min-w-0 bg-transparent outline-none focus-visible:outline-none phone:h-full',
             // Right-aligned cells size to their value so a "₹" prefix sits next to it.
             align === 'right'
-              ? '[field-sizing:content] min-w-[2ch] text-right tabular-nums'
+              ? '[field-sizing:content] min-w-[2ch] text-right tabular-nums phone:w-full'
               : 'w-full',
+            caption && 'phone:text-left',
             bold && 'font-semibold',
           )}
         />
@@ -676,10 +685,11 @@ function VariantsTable({
       </p>
       {/* Step 15: fixed columns sized to their values, so the table fits its card in the
           three-column form (about 330px at its narrowest); SKU takes the rest. */}
-      <div className="mt-[13px] overflow-x-auto">
-        <table className="w-full min-w-[300px] table-fixed border-collapse text-[13px]">
+      {/* Phones: each variant is two lines of labelled fields. */}
+      <div className="mt-[13px] overflow-x-auto phone:overflow-visible">
+        <table className="w-full min-w-[300px] table-fixed border-collapse text-[13px] phone:block phone:min-w-0">
           <caption className="sr-only">Variants</caption>
-          <thead>
+          <thead className="phone:hidden">
             <tr className="border-b border-line">
               <th scope="col" className={cn(TH, 'w-[78px] text-left')}>
                 Variant
@@ -698,15 +708,19 @@ function VariantsTable({
               </th>
             </tr>
           </thead>
-          <tbody ref={bodyRef}>
+          <tbody ref={bodyRef} className="phone:block">
             {rows.map((row, index) => {
               const name = row.value.trim() || 'new variant';
               const key = (f: string) => errors[`variant-${row.id}-${f}`];
               return (
-                <tr key={row.id} className="border-b border-line-soft align-top last:border-0">
+                <tr
+                  key={row.id}
+                  className="border-b border-line-soft align-top last:border-0 phone:grid phone:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_44px] phone:gap-x-2 phone:py-1.5"
+                >
                   <td className="py-[5px]">
                     <CellInput
                       label={`${option || 'Option'} value, row ${index + 1}`}
+                      caption={option || 'Variant'}
                       value={row.value}
                       bold
                       error={key('value')}
@@ -716,6 +730,7 @@ function VariantsTable({
                   <td className="py-[5px]">
                     <CellInput
                       label={`Price for ${name}`}
+                      caption="Price"
                       value={row.price}
                       prefix="₹"
                       align="right"
@@ -724,9 +739,10 @@ function VariantsTable({
                       onChange={(price) => onChange(row.id, { price })}
                     />
                   </td>
-                  <td className="py-[5px]">
+                  <td className="py-[5px] phone:col-start-1">
                     <CellInput
                       label={`SKU for ${name}`}
+                      caption="SKU"
                       value={row.sku}
                       error={key('sku')}
                       onChange={(sku) => onChange(row.id, { sku })}
@@ -735,6 +751,7 @@ function VariantsTable({
                   <td className="py-[5px]">
                     <CellInput
                       label={`Stock for ${name}`}
+                      caption="Stock"
                       value={row.stock}
                       align="right"
                       numeric="numeric"
@@ -742,13 +759,13 @@ function VariantsTable({
                       onChange={(stock) => onChange(row.id, { stock })}
                     />
                   </td>
-                  <td className="py-[5px] text-right">
+                  <td className="py-[5px] text-right phone:col-start-3 phone:row-start-1 phone:pt-[26px]">
                     <button
                       type="button"
                       onClick={() => onRemove(row.id)}
                       aria-label={`Remove variant ${name}`}
                       className={cn(
-                        'grid size-8 place-items-center rounded-full text-muted hover:bg-surface hover:text-status-red',
+                        'grid size-8 place-items-center rounded-full text-muted hover:bg-surface hover:text-status-red phone:size-11',
                         FOCUS_RING,
                       )}
                     >

@@ -224,6 +224,7 @@
 [data-theme='dark'] :is(.popup, dialog:not(.nav-drawer)) {
   --card-from: #1f2935;
   --card-to: #1b2430;
+  --color-card: #1f2935; /* its sticky parts, such as a sheet's close button row */
   --color-card-border: #3b495a;
   --color-surface: #283341;
   --color-mist: #2e3a4a;
@@ -845,6 +846,14 @@ html:has(dialog[open]:modal) [data-scroll-root] {
   overflow: hidden;
 }
 
+/* Phones: the document scrolls and is locked above. Locking the shell too would turn on its
+   scrollbar gutter and move the page 6px sideways behind every sheet. */
+@variant phone {
+  html:has(dialog[open]:modal) [data-scroll-root] {
+    overflow: visible;
+  }
+}
+
 /*
  * Slim scrollbar (ScrollArea). The thumb colour is a registered property so it can fade:
  * shown while the area is hovered or scrolling, transparent otherwise. Chromium and Safari use
@@ -1366,6 +1375,23 @@ html:has(dialog[open]:modal) [data-scroll-root] {
   .data-table > tbody > tr > td[data-phone='end'] {
     order: 5;
     margin-left: auto;
+  }
+
+  /* A card's last line: starts on a new line, and end then sits at the end of this one. */
+  .data-table > tbody > tr:has(> td[data-phone='foot'])::after {
+    content: '';
+    order: 5;
+    flex-basis: 100%;
+    /* The break is an empty line of its own: take back its row gap. */
+    margin-top: -3px;
+  }
+
+  .data-table > tbody > tr > td[data-phone='foot'] {
+    order: 6;
+  }
+
+  .data-table > tbody > tr:has(> td[data-phone='foot']) > td[data-phone='end'] {
+    order: 7;
   }
 
   .data-table > tbody > tr > td[data-phone='hide'] {

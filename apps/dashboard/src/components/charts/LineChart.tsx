@@ -71,7 +71,7 @@ export function LineChart({
             <span
               key={tick.value}
               aria-hidden
-              className="absolute right-full mr-[15px] -translate-y-1/2 text-[10px] leading-none whitespace-nowrap text-muted tabular-nums"
+              className="absolute right-full mr-[15px] -translate-y-1/2 text-[10px] leading-none whitespace-nowrap text-muted tabular-nums phone:text-[11px]"
               style={{ top: `${(1 - tick.value / yMax) * 100}%` }}
             >
               {tick.label}
@@ -148,7 +148,7 @@ export function LineChart({
             p.xLabel ? (
               <span
                 key={p.key}
-                className="absolute top-0 -translate-x-1/2 text-[10px] leading-3 whitespace-nowrap text-muted max-[385px]:even:hidden"
+                className="absolute top-0 -translate-x-1/2 text-[10px] leading-3 whitespace-nowrap text-muted max-[479px]:even:hidden phone:text-[11px]"
                 style={{ left: `${(i / last) * 100}%` }}
               >
                 {p.xLabel}

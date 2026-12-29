@@ -170,7 +170,7 @@ function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () => void 
           type="button"
           onClick={copy}
           className={cn(
-            'inline-flex items-center gap-1.5 rounded-full text-xs text-sky hover:underline',
+            'touch-area inline-flex items-center gap-1.5 rounded-full text-xs text-sky hover:underline',
             FOCUS_RING,
           )}
         >

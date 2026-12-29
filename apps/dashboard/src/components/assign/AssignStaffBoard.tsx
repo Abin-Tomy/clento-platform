@@ -307,8 +307,12 @@ export function AssignStaffBoard({
           className="-mr-2 min-w-0 pr-0.5 @min-[1100px]:max-h-full @min-[1100px]:self-start"
         >
           <div className="grid min-w-0 gap-6 phone:gap-3.5">
-            <Card as="section" aria-labelledby="location-title" className="min-w-0 pr-[6px]">
-              <div className="flex items-center justify-between gap-3 pr-[22px]">
+            <Card
+              as="section"
+              aria-labelledby="location-title"
+              className="min-w-0 pr-[6px] phone:pr-4!"
+            >
+              <div className="flex items-center justify-between gap-3 pr-[22px] phone:pr-0">
                 <h2 id="location-title" className="text-[15px] leading-tight font-bold">
                   Location
                 </h2>
@@ -391,7 +395,9 @@ export function AssignStaffBoard({
           <span className="block font-bold">
             {formatNumber(picked.length)} of {formatNumber(need)} staff
           </span>
-          <span className="block truncate text-[12px] text-muted">{booking.customerName}</span>
+          <span className="block truncate text-[12px] text-muted phone:whitespace-normal">
+            {booking.customerName}
+          </span>
         </p>
         <Button
           disabled={picked.length === 0 || Boolean(done)}

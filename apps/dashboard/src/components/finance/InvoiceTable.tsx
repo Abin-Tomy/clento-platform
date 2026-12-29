@@ -102,7 +102,7 @@ export function InvoiceTable({
     },
     {
       key: 'status',
-      phone: 'plain',
+      phone: 'end',
       header: 'Status',
       width: page ? '13%' : undefined,
       render: (i) => (

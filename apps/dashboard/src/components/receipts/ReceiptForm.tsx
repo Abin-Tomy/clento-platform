@@ -3,6 +3,7 @@
 import { useId, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Plus, X } from '@phosphor-icons/react/ssr';
+import { focusFirstError } from '@/components/form/focusFirstError';
 import { FormSection } from '@/components/form/FormSection';
 import { PageFrame } from '@/components/layout/PageFrame';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -113,6 +114,7 @@ export function ReceiptForm({ meta, data }: { meta: PageMeta; data: GoodsReceive
         description: 'Some fields need attention.',
         variant: 'error',
       });
+      focusFirstError(formId);
       return;
     }
     const receiptLines = lines.map((l) => ({

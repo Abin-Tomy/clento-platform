@@ -39,7 +39,7 @@ export function PermissionsCard({
           : 'Edit what each role can see and change'}
       </p>
       <div className="mt-[13px] overflow-x-auto">
-        <table className="w-full min-w-[520px] border-collapse text-[13px] phone:min-w-[300px]">
+        <table className="w-full min-w-[520px] border-collapse text-[13px] phone:min-w-0">
           <caption className="sr-only">
             Role permissions: one row per area, one column per role
           </caption>
@@ -55,7 +55,7 @@ export function PermissionsCard({
                 <th
                   key={role}
                   scope="col"
-                  className="w-[20%] text-center text-[11px] font-semibold tracking-[0.08em] text-muted uppercase phone:w-[17%] phone:text-[10px] phone:tracking-normal phone:normal-case"
+                  className="w-[20%] text-center text-[11px] font-semibold tracking-[0.08em] text-muted uppercase max-[359px]:px-0 phone:w-auto phone:px-0.5 phone:tracking-normal phone:normal-case"
                 >
                   {ROLE_COLUMN_LABELS[role]}
                 </th>
@@ -72,7 +72,7 @@ export function PermissionsCard({
                   const locked = isLockedPermission(role, area);
                   return (
                     <td key={role} className="text-center">
-                      <label className="inline-flex phone:size-11 phone:items-center phone:justify-center">
+                      <label className="inline-flex max-[359px]:w-9! phone:size-11 phone:items-center phone:justify-center">
                         <Checkbox
                           size="sm"
                           look="solid"

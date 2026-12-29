@@ -64,8 +64,9 @@ export function CityMenu() {
             FOCUS_RING,
           )}
         >
-          <MapPin size={18} weight="duotone" aria-hidden />
-          {label}
+          {/* The smallest phones have no room for the pin beside the other buttons. */}
+          <MapPin size={18} weight="duotone" aria-hidden className="max-[359px]:hidden" />
+          <span className="truncate phone:max-w-[30vw]">{label}</span>
           <CaretDown size={14} weight="bold" aria-hidden />
         </button>
       )}

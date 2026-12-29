@@ -57,7 +57,7 @@ export function BarChart({
       </div>
       <div aria-hidden className="mt-[5px] flex gap-[23px] text-[11px] text-muted phone:gap-2">
         {points.map((p) => (
-          <span key={p.key} className="min-w-0 flex-1 text-center">
+          <span key={p.key} className="min-w-0 flex-1 text-center phone:flex phone:justify-center">
             {p.label}
           </span>
         ))}

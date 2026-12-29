@@ -62,7 +62,10 @@ export function StatCard({
             : cn(
                 dark && 'rounded-[var(--radius-card-sm)]',
                 // 07: label glyphs 15px below the card top, value 1px under the label line.
-                compact && (kpi ? 'px-[17px] pt-[8px] pb-[10px]' : 'px-[17px] pt-[10px] pb-[17px]'),
+                compact &&
+                  (kpi
+                    ? 'px-[17px] pt-[8px] pb-[10px] phone:px-3.5'
+                    : 'px-[17px] pt-[10px] pb-[17px] phone:px-3.5'),
               ),
         className,
       )}
@@ -92,7 +95,10 @@ export function StatCard({
       <div
         className={cn(
           'flex justify-between gap-3 phone:flex-wrap phone:gap-y-0.5',
-          compact ? 'mt-px items-center' : 'items-baseline',
+          compact
+            ? // The smallest phones: the change goes under every figure, not under some.
+              'mt-px items-center max-[359px]:flex-col max-[359px]:items-start phone:gap-x-2'
+            : 'items-baseline',
           tile
             ? 'mt-3 phone:mt-auto! phone:pt-2 [@media(max-height:840px)]:mt-2'
             : pill
@@ -104,7 +110,7 @@ export function StatCard({
           className={cn(
             'leading-none font-bold tracking-[-0.04em] tabular-nums',
             pill ? 'text-[20px]' : 'text-[28px]',
-            tile && 'phone:text-[24px]',
+            (tile || compact) && 'phone:text-[24px]',
           )}
         >
           {value}
@@ -136,7 +142,7 @@ export function StatCard({
         <p
           className={cn(
             'text-[11px]',
-            tile ? 'mt-1.5' : kpi ? 'mt-[5px]' : 'mt-2',
+            tile ? 'mt-1.5' : kpi ? 'mt-[5px] phone:text-balance' : 'mt-2',
             dark ? 'text-white/60' : 'text-muted',
           )}
         >

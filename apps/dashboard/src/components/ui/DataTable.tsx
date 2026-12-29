@@ -15,9 +15,10 @@ export interface DataTableColumn<Row> {
    * The cell's place when a row is a card, on phones. title: first line, the default for the
    * first column. aside: at the end of the first line. field (default): on the line below, with
    * the column's name before it. plain: the same without the name, for values that explain
-   * themselves. end: at the end of that line. hide: left out.
+   * themselves. foot: like plain, but on a last line of its own, so status chips sit in the same
+   * spot on every card. end: at the end of the last line. hide: left out.
    */
-  phone?: 'title' | 'aside' | 'field' | 'plain' | 'end' | 'hide';
+  phone?: 'title' | 'aside' | 'field' | 'plain' | 'foot' | 'end' | 'hide';
   /** Cell content. Defaults to row[key]. */
   render?: (row: Row) => ReactNode;
 }

@@ -61,24 +61,33 @@ const COLUMNS: DataTableColumn<StaffRow>[] = [
   },
   {
     key: 'attendance',
-    phone: 'field',
+    phone: 'foot',
     header: 'Attendance',
     width: '14%',
     render: (row) =>
       row.attendance === null ? (
-        <span className="text-muted">Not yet</span>
+        <span className="text-muted">
+          <span className="phone:hidden">Not yet</span>
+          <span className="hidden phone:inline">No attendance yet</span>
+        </span>
       ) : (
-        <span className="tabular-nums">{row.attendance}%</span>
+        <span className="tabular-nums">
+          <span className="hidden text-muted phone:inline">Attendance </span>
+          {row.attendance}%
+        </span>
       ),
   },
   {
     key: 'rating',
-    phone: 'plain',
+    phone: 'foot',
     header: 'Rating',
     width: '9%',
     render: (row) =>
       row.rating === null ? (
-        <span className="whitespace-nowrap text-muted">Not yet</span>
+        <span className="whitespace-nowrap text-muted">
+          <span className="phone:hidden">Not yet</span>
+          <span className="hidden phone:inline">No rating yet</span>
+        </span>
       ) : (
         <span className="inline-flex items-center gap-1 tabular-nums">
           <Star size={13} weight="fill" aria-hidden className="text-status-amber" />

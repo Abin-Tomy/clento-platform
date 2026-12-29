@@ -159,10 +159,10 @@ Below 768px wide, or below 480px tall (a phone held sideways). In classes: the `
 - top bar: sticky, with a menu button. The menu is a navy drawer from the left (MobileNav.tsx), 320px or 84% of the screen; swipe, Escape or a tap beside it closes it.
 - controls: 44px tall. Small text links take `.touch-area`, which widens the tap area without moving anything. Inputs use 16px text, or iOS zooms the page in.
 - tabs and filters: one row that scrolls sideways (`.phone-row`; Tabs does it itself), with search on its own line above.
-- tables: each row is a card. A DataTable column says where its cell goes with `phone`: title, aside (right of the title), plain, field (with its column name, the default), end or hide. The title's link covers the whole card.
+- tables: each row is a card. A DataTable column says where its cell goes with `phone`: title, aside (right of the title), plain, field (with its column name, the default), foot (a last line of its own, for status chips, so they sit in the same spot on every card), end (the end of the last line) or hide. A table of inputs shows each input's column name above it (ProductForm.tsx, variants). The title's link covers the whole card.
 - side panels: a sheet from the bottom (SidePanel.tsx). Dialogs are bottom sheets too; quick search drops from the top.
 - forms: Save and Cancel sit in a bar fixed to the bottom (PhoneBar.tsx; `phoneActions="bar"` on PageHeader). Toasts appear above it.
-- bookings: board columns are 84% of the screen and swipe; the calendar is a list by hour; the map starts at its middle with the list below.
+- bookings: board columns are 84% of the screen and swipe; the calendar is a list by hour; the map starts at the chosen area with the list below.
 
 ## Motion
 
