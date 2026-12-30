@@ -52,6 +52,12 @@ invite already has (remove or cancel it in Settings first). To give the same per
 details instead, use `--reset-password` and `--reset-two-factor`. `npm run dev:api` can keep
 running during any seed.
 
+Lost authenticator, or to show the QR code setup again (for a demo): run
+`npm run db:seed -w api -- --reset-two-factor`. It clears the Super admin's authenticator and
+recovery codes and ends their sessions; the email and password stay the same, and the next
+sign-in sets up the authenticator again. Keep the `--` on its own before the flag: without it npm
+takes the flag for itself and the seed never sees it.
+
 Real invite and reset emails: set `EMAIL_SENDER=smtp` and the `SMTP_*` and `EMAIL_FROM` lines
 from `.env.example` (Gmail with an app password for now; Amazon SES's SMTP endpoint later), then
 restart `npm run dev:api`. The worker sends them through the [outbox](#outbox), so the request
