@@ -341,6 +341,15 @@ Next:    the next concrete step
 Watch:   anything surprising, risky or easy to break
 ```
 
+**2026-12-31 · Ankith · `dev-ankith`** (Vercel settings for the dashboard)
+
+- Did: `apps/dashboard/vercel.json`, for deploying the dashboard with the Vercel CLI. Its install
+  and build commands were run in a clean copy of the repository and pass.
+- Left: not deployed yet, not committed. Only the dashboard: the API and workers do not run there.
+- Next: link the project from the repository root, with Root Directory `apps/dashboard`.
+- Watch: deploy from the repository root, because the build needs `packages/` and
+  `apps/api/openapi.json`. Sign-in is off, so the production address is open to anyone.
+
 **2026-12-31 · Ankith · `dev-ankith`** (Every screen size)
 
 - Did: went through every dashboard page from 320px to 2560px wide. Upright tablets and half-screen
