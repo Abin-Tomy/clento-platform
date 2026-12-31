@@ -1,3 +1,6 @@
+import type { CustomerChoice, CustomerKind } from './customer';
+import type { StaffStatus } from './staff';
+
 /** As stored: status is worked out from the dates (see src/lib/data/contracts.ts). */
 export interface ContractRecord {
   /** Display id, e.g. "CT-118". */
@@ -43,4 +46,53 @@ export interface ContractSummary {
   monthlyRecurring: number;
   /** Monthly value of contracts renewing in 30 days. */
   renewingValue: number;
+}
+
+/** One site a contract covers. */
+export interface ContractSiteDetail {
+  id: string;
+  label: string;
+  address: string;
+  serviceLabel: string;
+  /** Crew size. */
+  staff: number;
+  /** Rupees per month. */
+  monthly: number;
+  /** null: made in this session, so nothing is known yet. */
+  status: 'active' | 'paused' | null;
+}
+
+/** The contractor: the customer the contract is with. */
+export interface ContractParty {
+  id: string;
+  name: string;
+  kind: CustomerKind | null;
+  area: string;
+  contactName: string | null;
+  email: string | null;
+  phone: string | null;
+  address: string | null;
+  gstin: string | null;
+  /** ISO date they became a customer. */
+  joinedOn: string | null;
+}
+
+/** Someone of Clento's staff at one of the contract's sites. */
+export interface ContractPerson {
+  id: string;
+  name: string;
+  role: string;
+  status: StaffStatus;
+  siteId: string;
+}
+
+/** What the contract page needs from the server; session contracts are matched in the browser. */
+export interface ContractPageData {
+  contracts: ContractRow[];
+  /** Ids of contracts already renewed. */
+  renewed: string[];
+  parties: ContractParty[];
+  sites: (CustomerChoice['sites'][number] & { customerId: string; status: 'active' | 'paused' })[];
+  people: ContractPerson[];
+  today: string;
 }

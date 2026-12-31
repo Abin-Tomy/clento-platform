@@ -23,7 +23,11 @@ import type { Invoice } from '@/types/finance';
 import type { NewOrder, PackedOrder } from '@/types/order';
 import type { SavedProduct } from '@/types/product';
 import type { GoodsReceipt } from '@/types/receipt';
-import type { StaffDetail } from '@/types/staff';
+import type { Discount } from '@/types/discount';
+import type { CustomerStaffChange, StaffDetail } from '@/types/staff';
+import type { StoreBatch, StoreIntimation, StoreProduct } from '@/types/store';
+import type { RolePermissions, TeamMember } from '@/types/team';
+import type { PurchaseOrder, Vendor, VendorBill } from '@/types/vendor';
 
 export const LOCATION_IDS: readonly LocationId[] = ['main', 'hitec'];
 
@@ -62,6 +66,26 @@ export interface SessionChanges {
   invoices: Invoice[];
   /** Products added or edited here, by id. */
   products: Record<string, SavedProduct>;
+  /** Vendors added or edited here, by id. */
+  vendors: Record<string, Vendor>;
+  /** Orders placed with vendors, or changed here, by id. */
+  purchases: Record<string, PurchaseOrder>;
+  /** Vendors' bills added here, oldest first. */
+  bills: VendorBill[];
+  /** Batches scanned into a store here, oldest first. */
+  storeBatches: StoreBatch[];
+  /** Products a store added itself here. */
+  storeProducts: StoreProduct[];
+  /** Restock messages sent from stores here, oldest first. */
+  intimations: StoreIntimation[];
+  /** Discounts added or changed here, by id. */
+  discounts: Record<string, Discount>;
+  /** Enrolments and invitations of customers' staff changed here, by id. */
+  customerStaff: Record<string, CustomerStaffChange>;
+  /** The team after changes in Settings; null while there are none. Mock mode only. */
+  team: TeamMember[] | null;
+  /** Role permissions saved in Settings; null while there are none. Mock mode only. */
+  permissions: RolePermissions | null;
 }
 
 export const NO_CHANGES: SessionChanges = {
@@ -78,6 +102,16 @@ export const NO_CHANGES: SessionChanges = {
   ticketChanges: {},
   invoices: [],
   products: {},
+  vendors: {},
+  purchases: {},
+  bills: [],
+  storeBatches: [],
+  storeProducts: [],
+  intimations: [],
+  discounts: {},
+  customerStaff: {},
+  team: null,
+  permissions: null,
 };
 
 /**

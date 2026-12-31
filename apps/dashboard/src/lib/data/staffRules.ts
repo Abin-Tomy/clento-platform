@@ -3,7 +3,17 @@
  * here, so people added in this session show with the stored ones). Pure functions over plain
  * records: no mock imports and no 'server-only'.
  */
-import type { StaffDetail, StaffRow, StaffStatus, StaffSummary, StaffTab } from '@/types/staff';
+import type {
+  CustomerStaff,
+  CustomerStaffChange,
+  CustomerStaffTab,
+  StaffDetail,
+  StaffGroup,
+  StaffRow,
+  StaffStatus,
+  StaffSummary,
+  StaffTab,
+} from '@/types/staff';
 
 export const STAFF_TABS: readonly StaffTab[] = [
   'all',
@@ -121,3 +131,63 @@ export function nextStaffIds(rows: Pick<StaffDetail, 'id' | 'code'>[]): {
     ).padStart(4, '0')}`,
   };
 }
+
+/** The two lists of the Staff page: ?group=customer shows the second. */
+export const STAFF_GROUPS: readonly StaffGroup[] = ['clento', 'customer'];
+export const STAFF_GROUP_LABELS: Record<StaffGroup, string> = {
+  clento: 'Clento staff',
+  customer: 'Customers’ staff',
+};
+
+/** "Morning" before 9, "Day" before 12, then "Evening". */
+export const shiftName = (start: string) =>
+  start < '09:00' ? 'Morning' : start < '12:00' ? 'Day' : 'Evening';
+
+export const CUSTOMER_STAFF_TABS: readonly CustomerStaffTab[] = [
+  'all',
+  'not-enrolled',
+  'to-invite',
+  'invited',
+  'interested',
+];
+export const CUSTOMER_STAFF_TAB_LABELS: Record<CustomerStaffTab, string> = {
+  all: 'All',
+  'not-enrolled': 'Not enrolled',
+  'to-invite': 'Ready to invite',
+  invited: 'Invited',
+  interested: 'Interested',
+};
+
+/** Enrolled in the staff app first, then invited: nobody is asked before they enrolled. */
+export const canInvite = (p: Pick<CustomerStaff, 'enrolledOn' | 'invitation'>) =>
+  p.enrolledOn !== null &&
+  (p.invitation.status === 'not-sent' || p.invitation.status === 'declined');
+
+export function inCustomerStaffTab(p: CustomerStaff, tab: CustomerStaffTab): boolean {
+  if (tab === 'all') return true;
+  if (tab === 'not-enrolled') return p.enrolledOn === null;
+  if (tab === 'to-invite') return p.enrolledOn !== null && p.invitation.status === 'not-sent';
+  return p.invitation.status === (tab === 'invited' ? 'sent' : 'interested');
+}
+
+export function customerStaffMatches(p: CustomerStaff, q: string): boolean {
+  const needle = q.trim().toLowerCase();
+  return (
+    !needle ||
+    [p.name, p.role, p.customerName, p.phone].some((t) => t.toLowerCase().includes(needle))
+  );
+}
+
+/** The stored people with this session's enrolments and invitations. */
+export const withStaffChanges = (
+  people: CustomerStaff[],
+  changes: Record<string, CustomerStaffChange>,
+): CustomerStaff[] => people.map((p) => (changes[p.id] ? { ...p, ...changes[p.id] } : p));
+
+/** What the invitation says, ready to edit. */
+export const invitationMessage = (p: Pick<CustomerStaff, 'name' | 'customerName'>) =>
+  [
+    `Hello ${p.name.split(' ')[0]},`,
+    `You are enrolled in the Clento staff app through ${p.customerName}. Would you like to work with Clento too?`,
+    'Reply YES if you are interested, or NO if not.',
+  ].join('\n\n');

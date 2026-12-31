@@ -11,7 +11,7 @@
  * Scope and monthly value follow from the sites covered: their services and crew sizes, at a
  * monthly rate per person per service.
  */
-import { shiftDays } from '@/lib/dates';
+import { daysBetween, shiftDays } from '@/lib/dates';
 import type { ServiceId } from '@/types/booking';
 import type { ContractRow, ContractStatus, ContractSummary } from '@/types/contract';
 import { BOOKING_SERVICE_LABELS } from './bookingRules';
@@ -124,3 +124,25 @@ export function overlappingContract(
 export function nextContractId(ids: string[]): string {
   return `CT-${Math.max(0, ...ids.map((id) => Number(id.replace('CT-', '')) || 0)) + 1}`;
 }
+
+/** Whole months a term covers, both days included: 16 Dec 2025 to 15 Dec 2026 is 12. */
+export function termMonths(start: string, end: string): number {
+  const [y1, m1, d1] = start.split('-').map(Number);
+  const [y2, m2, d2] = end.split('-').map(Number);
+  return Math.max(1, (y2 - y1) * 12 + (m2 - m1) + (d2 >= d1 ? 1 : 0));
+}
+
+/** How much of the term has passed today, 0 to 100. */
+export function termProgress(start: string, end: string, today: string): number {
+  const days = daysBetween(start, end) + 1;
+  return Math.min(100, Math.max(0, (daysBetween(start, today) / days) * 100));
+}
+
+/** The first of the next month: contracts are billed on the 1st. null once the term is over. */
+export function nextBilling(c: Pick<ContractRow, 'start' | 'end'>, today: string): string | null {
+  const from = c.start > today ? shiftDays(c.start, -1) : today;
+  const [y, m] = from.split('-').map(Number);
+  const next = m === 12 ? `${y + 1}-01-01` : `${y}-${pad(m + 1)}-01`;
+  return next <= c.end ? next : null;
+}
+const pad = (n: number) => String(n).padStart(2, '0');

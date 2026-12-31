@@ -45,6 +45,15 @@ export const ORDER_RANGES: readonly OrderRange[] = ['today', '7d', '30d'];
 export const ORDER_SORTS: readonly OrderSort[] = ['newest', 'oldest', 'total-desc', 'total-asc'];
 export const PAYMENT_STATUSES: readonly PaymentStatus[] = ['paid', 'pending', 'overdue'];
 
+/**
+ * The least a product order may come to, in rupees, GST included (the client's rule, Dec 2026).
+ * Orders stored before the rule keep their totals.
+ */
+export const MIN_ORDER_VALUE = 3000;
+
+/** Rupees still to add before an order reaches the minimum; 0 once it does. */
+export const shortOfMinimum = (total: number) => Math.max(0, MIN_ORDER_VALUE - total);
+
 /** GST in percent when a product has no rate of its own. Catalogue prices include GST. */
 export const GST_RATE = 18;
 

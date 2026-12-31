@@ -333,6 +333,17 @@ export function ToolbarRowSkeleton() {
   );
 }
 
+/** SectionTabs: the 32px tabs that pick a page's section, 11px under the header. */
+export function SectionTabsSkeleton({ count = 2 }: { count?: number }) {
+  return (
+    <div aria-hidden className="mt-[11px] flex h-8 items-center gap-2 touch:h-11">
+      {range(count).map((i) => (
+        <Bar key={i} className={cn('h-8 touch:h-11', i % 2 ? 'w-[140px]' : 'w-[112px]')} />
+      ))}
+    </div>
+  );
+}
+
 /** A form-like card: section heading, then label and 38px field pairs. */
 function FieldsCard({ height, small = false }: { height: number; small?: boolean }) {
   const Surface = small ? CardSm : Card;

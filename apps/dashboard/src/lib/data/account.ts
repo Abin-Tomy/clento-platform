@@ -3,6 +3,7 @@ import { cache } from 'react';
 import { currentAdmin } from '@/mocks/admin';
 import type { AccountData, CurrentUser } from '@/types/account';
 import { api, authed, call } from './api/client';
+import { toPermissions } from './api/map';
 import { apiBaseUrl } from './api/session';
 import { getCities } from './team';
 import { PERMISSION_AREAS, ROLE_LABELS, managesOwners } from './teamRules';
@@ -22,7 +23,10 @@ export const getAccount = cache(async (): Promise<AccountData> => {
       cities: all,
       cityId: live.id,
       permissions: [...PERMISSION_AREAS],
+      role: 'super-admin',
+      storeId: null,
       managesOwners: true,
+      canViewAs: true,
     };
   }
 
@@ -33,8 +37,12 @@ export const getAccount = cache(async (): Promise<AccountData> => {
     user: shellUser(me.name ?? me.email ?? 'Admin', ROLE_LABELS[me.role]),
     cities,
     cityId: start?.id ?? 'all',
-    permissions: me.permissions,
+    permissions: toPermissions(me.permissions),
+    role: me.role,
+    // The API does not keep a Store manager's store yet (docs/routes/login-and-roles.md).
+    storeId: null,
     managesOwners: managesOwners(me.role),
+    canViewAs: false,
   };
 });
 

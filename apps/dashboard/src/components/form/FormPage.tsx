@@ -14,6 +14,7 @@ export function FormPage({
   meta,
   formId,
   cancelHref,
+  cancelLabel = 'Cancel',
   submitLabel,
   onSubmit,
   children,
@@ -21,6 +22,7 @@ export function FormPage({
   meta: PageMeta;
   formId: string;
   cancelHref: string;
+  cancelLabel?: string;
   submitLabel: string;
   onSubmit: () => void;
   children: ReactNode;
@@ -38,7 +40,7 @@ export function FormPage({
           actions={
             <>
               <Button variant="secondary" href={cancelHref}>
-                Cancel
+                {cancelLabel}
               </Button>
               <Button type="submit" form={formId}>
                 {submitLabel}

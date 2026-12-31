@@ -1,6 +1,8 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { useRouter } from 'next/navigation';
+import { TextLink } from '@/components/detail/parts';
 import { useSession } from '@/components/session/SessionProvider';
 import { Chip, type ChipVariant } from '@/components/ui/Chip';
 import { DataTable, type DataTableColumn } from '@/components/ui/DataTable';
@@ -20,7 +22,11 @@ const COLUMNS: DataTableColumn<ContractRow>[] = [
     key: 'id',
     header: 'Contract',
     width: '9.8%',
-    render: (row) => <span className="font-bold whitespace-nowrap">{row.id}</span>,
+    render: (row) => (
+      <TextLink href={`/contracts/${row.id}`} quiet className="font-bold whitespace-nowrap">
+        {row.id}
+      </TextLink>
+    ),
   },
   {
     key: 'customer',
@@ -65,7 +71,7 @@ const COLUMNS: DataTableColumn<ContractRow>[] = [
   },
 ];
 
-/** Contracts list (13). No row action yet: there is no contract detail screen. */
+/** Contracts list (13). A row opens the contract's page. */
 export function ContractTable({
   rows,
   caption,
@@ -75,6 +81,7 @@ export function ContractTable({
   caption: string;
   empty: ReactNode;
 }) {
+  const router = useRouter();
   const { freshId } = useSession();
   return (
     <DataTable
@@ -86,6 +93,7 @@ export function ContractTable({
       getRowId={(row) => row.id}
       freshId={freshId}
       caption={caption}
+      onRowClick={(row) => router.push(`/contracts/${row.id}`)}
       empty={empty}
     />
   );

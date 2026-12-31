@@ -1,10 +1,10 @@
-import type { City, PermissionArea } from './team';
+import type { City, PermissionArea, TeamRole } from './team';
 
 /** The signed-in admin as the shell shows them (rail profile, topbar avatar). */
 export interface CurrentUser {
   name: string;
   role: string;
-  /** "AT". */
+  /** "CA". */
   initials: string;
 }
 
@@ -17,6 +17,11 @@ export interface AccountData {
   cityId: string;
   /** The areas this admin may open now; the rail hides the rest. Every area in mock mode. */
   permissions: PermissionArea[];
-  /** The Super admin and Owners: may manage Owners and change role permissions. */
+  role: TeamRole;
+  /** The one store a Store manager runs; null for everyone else, who see them all. */
+  storeId: string | null;
+  /** The Super admin and the Main admins (owner): may give roles and change permissions. */
   managesOwners: boolean;
+  /** Mock data: Settings can show the dashboard as another team member sees it. */
+  canViewAs: boolean;
 }

@@ -2,7 +2,8 @@ import 'server-only';
 import { contracts } from '@/mocks/contracts';
 import { customers } from '@/mocks/customers';
 import { sites } from '@/mocks/sites';
-import type { ContractRow, ContractSummary } from '@/types/contract';
+import { staff } from '@/mocks/staff';
+import type { ContractPageData, ContractRow, ContractSummary } from '@/types/contract';
 import type { CustomerKind } from '@/types/customer';
 import { byEnd, contractStatus, contractSummary, contractTerms, isInForce } from './contractRules';
 import { TODAY } from './today';
@@ -56,4 +57,31 @@ export async function getContracts(): Promise<ContractRow[]> {
 
 export async function getContractSummary(): Promise<ContractSummary> {
   return contractSummary(rows);
+}
+
+/** What a contract's page needs, for the stored contracts and those made in this session. */
+export async function getContractPageData(): Promise<ContractPageData> {
+  return {
+    contracts: rows,
+    renewed: contracts.filter((c) => c.renewed).map((c) => c.id),
+    parties: customers.map((c) => ({
+      id: c.id,
+      name: c.name,
+      kind: customerKind(c.id),
+      area: c.area,
+      contactName: null,
+      email: c.email ?? null,
+      phone: c.phone ?? null,
+      address: c.address ?? null,
+      gstin: null,
+      joinedOn: c.joinedOn,
+    })),
+    sites,
+    people: staff.flatMap((s) =>
+      s.siteId === null
+        ? []
+        : [{ id: s.id, name: s.name, role: s.role, status: s.status, siteId: s.siteId }],
+    ),
+    today: TODAY,
+  };
 }

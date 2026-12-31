@@ -3,7 +3,12 @@
  * session join the list there). Pure functions: no mock imports and no 'server-only'.
  */
 import { formatTime } from '@/lib/format';
-import type { AssignStaffData, NeedsStaffBooking, StaffCandidate } from '@/types/assign';
+import type {
+  AssignPlan,
+  AssignStaffData,
+  NeedsStaffBooking,
+  StaffCandidate,
+} from '@/types/assign';
 import type { StaffRow } from '@/types/staff';
 import type { NewBooking, ServiceId } from '@/types/booking';
 import { BOOKING_SERVICE_LABELS, bookingRef } from './bookingRules';
@@ -131,4 +136,66 @@ export function withSessionBookings(
     bookings: [...data.bookings, ...added].sort(byUrgencyThenStart),
     candidates,
   };
+}
+
+/** Roles that suit a service, best first. Anyone else who cleans comes after them. */
+const BEST_ROLES: Record<ServiceId, readonly string[]> = {
+  'daily-housekeeping': ['Housekeeper', 'Housekeeping lead'],
+  'deep-cleaning': ['Deep-cleaning specialist', 'Housekeeping lead'],
+  'washroom-care': ['Washroom technician', 'Housekeeper'],
+};
+
+/** Km of travel that a step down in role, and a whole star of rating, are worth. */
+const ROLE_STEP_KM = 4;
+const STAR_KM = 3;
+
+/** Lower is better: how far they travel, plus how far they are from the right role and rating. */
+function matchScore(c: StaffCandidate, service: ServiceId): number {
+  const at = BEST_ROLES[service].indexOf(c.role);
+  const step = at < 0 ? BEST_ROLES[service].length : at;
+  return c.distanceKm + step * ROLE_STEP_KM + (5 - (c.rating ?? 4)) * STAR_KM;
+}
+
+const overlaps = (a: { start: string; end: string }, b: { start: string; end: string }) =>
+  a.start < b.end && b.start < a.end;
+
+/**
+ * Automatic assigning. Bookings without staff are filled in order, urgent ones first, each with
+ * the best matches for its service (role, distance, rating) among the people who are free for
+ * all of it: nobody on leave, still on a job when it starts, or already on another booking at that
+ * time. A booking that cannot get everyone it needs takes nobody, so its people can go to the
+ * next one, and `missing` says how many are short.
+ */
+export function planAssignments(
+  data: Pick<AssignStaffData, 'bookings' | 'candidates'>,
+  assigned: Record<string, { id: string }[]>,
+): AssignPlan[] {
+  const taken = new Map<string, NeedsStaffBooking[]>();
+  const take = (b: NeedsStaffBooking, ids: string[]) =>
+    ids.forEach((id) => taken.set(id, [...(taken.get(id) ?? []), b]));
+  for (const b of data.bookings)
+    take(
+      b,
+      (assigned[b.id] ?? []).map((p) => p.id),
+    );
+
+  return data.bookings
+    .filter((b) => !assigned[b.id])
+    .map((booking) => {
+      const free = (data.candidates[booking.id] ?? [])
+        .filter(
+          (c) =>
+            c.status !== 'on-leave' &&
+            (c.busyUntil === null || c.busyUntil <= booking.start) &&
+            !taken.get(c.id)?.some((b) => overlaps(b, booking)),
+        )
+        .sort((a, b) => matchScore(a, booking.service) - matchScore(b, booking.service));
+      const missing = Math.max(0, booking.staffNeeded - free.length);
+      const people = missing > 0 ? [] : free.slice(0, booking.staffNeeded);
+      take(
+        booking,
+        people.map((p) => p.id),
+      );
+      return { booking, people, missing };
+    });
 }

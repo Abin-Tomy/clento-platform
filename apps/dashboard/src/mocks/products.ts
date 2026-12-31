@@ -69,6 +69,7 @@ export const products: Product[] = [
     status: 'active',
     category: 'Consumables',
     vendor: 'Hyd Polymers',
+    barcode: '8901234110072',
     options: '4 sizes',
   },
   {
@@ -84,6 +85,7 @@ export const products: Product[] = [
     status: 'active',
     category: 'Glass & surfaces',
     vendor: 'Aqua Fresh Industries',
+    barcode: '8901234210147',
     options: '2 variants',
   },
   {
@@ -99,6 +101,7 @@ export const products: Product[] = [
     status: 'active',
     category: 'Safety',
     vendor: 'CleanPro Supplies',
+    barcode: '8901234310212',
     options: '3 sizes',
   },
   {
@@ -114,6 +117,7 @@ export const products: Product[] = [
     status: 'active',
     category: 'Washroom',
     vendor: 'Shine Chem Pvt Ltd',
+    barcode: '8901234410288',
     options: '2 variants',
   },
   {
@@ -129,6 +133,7 @@ export const products: Product[] = [
     status: 'active',
     category: 'Tools',
     vendor: 'CleanPro Supplies',
+    barcode: '8901234510353',
     options: '3 colours',
   },
   {
@@ -144,6 +149,7 @@ export const products: Product[] = [
     status: 'active',
     category: 'Floor care',
     vendor: 'Aqua Fresh Industries',
+    barcode: '8901234610428',
   },
   {
     id: 'toilet-cleaner',
@@ -158,6 +164,7 @@ export const products: Product[] = [
     status: 'active',
     category: 'Washroom',
     vendor: 'Shine Chem Pvt Ltd',
+    barcode: '8901234710494',
     options: '2 variants',
   },
   {
@@ -174,6 +181,7 @@ export const products: Product[] = [
     status: 'active',
     category: 'Tools',
     vendor: 'CleanPro Supplies',
+    barcode: '8901234810569',
     options: '2 sizes',
   },
   {
@@ -190,6 +198,7 @@ export const products: Product[] = [
     status: 'active',
     category: 'Kitchen',
     vendor: 'CleanPro Supplies',
+    barcode: '8901234910634',
   },
   {
     id: 'dishwash-liquid',
@@ -205,6 +214,7 @@ export const products: Product[] = [
     status: 'active',
     category: 'Kitchen',
     vendor: 'Shine Chem Pvt Ltd',
+    barcode: '8901235010708',
     options: '2 variants',
   },
   {
@@ -221,6 +231,7 @@ export const products: Product[] = [
     status: 'active',
     category: 'Air care',
     vendor: 'Aqua Fresh Industries',
+    barcode: '8901235110774',
     options: '4 fragrances',
   },
   {
@@ -237,6 +248,7 @@ export const products: Product[] = [
     status: 'active',
     category: 'Washroom',
     vendor: 'Aqua Fresh Industries',
+    barcode: '8901235210849',
   },
   {
     id: 'tissue-rolls',
@@ -252,6 +264,7 @@ export const products: Product[] = [
     status: 'active',
     category: 'Consumables',
     vendor: 'Hyd Polymers',
+    barcode: '8901235310914',
   },
   {
     id: 'paper-towels',
@@ -267,6 +280,7 @@ export const products: Product[] = [
     status: 'active',
     category: 'Consumables',
     vendor: 'Hyd Polymers',
+    barcode: '8901235410980',
   },
   {
     id: 'floor-squeegee',
@@ -282,6 +296,7 @@ export const products: Product[] = [
     status: 'active',
     category: 'Tools',
     vendor: 'CleanPro Supplies',
+    barcode: '8901235511052',
   },
   {
     id: 'surface-disinfectant',
@@ -297,6 +312,7 @@ export const products: Product[] = [
     status: 'active',
     category: 'Floor care',
     vendor: 'Shine Chem Pvt Ltd',
+    barcode: '8901235611127',
     options: '2 variants',
   },
   {
@@ -313,6 +329,7 @@ export const products: Product[] = [
     status: 'active',
     category: 'Kitchen',
     vendor: 'Shine Chem Pvt Ltd',
+    barcode: '8901235711193',
   },
   {
     id: 'face-masks',
@@ -328,6 +345,7 @@ export const products: Product[] = [
     status: 'active',
     category: 'Safety',
     vendor: 'CleanPro Supplies',
+    barcode: '8901235811268',
   },
   {
     id: 'hand-sanitiser',
@@ -343,6 +361,7 @@ export const products: Product[] = [
     status: 'active',
     category: 'Washroom',
     vendor: 'Aqua Fresh Industries',
+    barcode: '8901235911333',
     options: '2 variants',
   },
   {
@@ -359,6 +378,7 @@ export const products: Product[] = [
     status: 'active',
     category: 'Consumables',
     vendor: 'Hyd Polymers',
+    barcode: '8901236011407',
     options: '3 sizes',
   },
   {
@@ -375,6 +395,7 @@ export const products: Product[] = [
     status: 'active',
     category: 'Glass & surfaces',
     vendor: 'Aqua Fresh Industries',
+    barcode: '8901236111473',
   },
   {
     id: 'diffuser-refill',
@@ -390,6 +411,7 @@ export const products: Product[] = [
     status: 'active',
     category: 'Air care',
     vendor: 'Aqua Fresh Industries',
+    barcode: '8901236211548',
     options: '3 fragrances',
   },
   {
@@ -406,6 +428,7 @@ export const products: Product[] = [
     status: 'active',
     category: 'Safety',
     vendor: 'CleanPro Supplies',
+    barcode: '8901236311613',
   },
   {
     id: 'toilet-brush',
@@ -421,6 +444,7 @@ export const products: Product[] = [
     status: 'active',
     category: 'Washroom',
     vendor: 'CleanPro Supplies',
+    barcode: '8901236411689',
   },
   {
     id: 'eco-floor-cleaner',
@@ -436,6 +460,7 @@ export const products: Product[] = [
     status: 'draft',
     category: 'Floor care',
     vendor: 'Shine Chem Pvt Ltd',
+    barcode: '8901236511754',
   },
   {
     id: 'compostable-bags',
@@ -451,6 +476,7 @@ export const products: Product[] = [
     status: 'draft',
     category: 'Consumables',
     vendor: 'Hyd Polymers',
+    barcode: '8901236611829',
     options: '2 sizes',
   },
   {
@@ -467,6 +493,7 @@ export const products: Product[] = [
     status: 'draft',
     category: 'Washroom',
     vendor: 'Aqua Fresh Industries',
+    barcode: '8901236711895',
   },
   {
     id: 'bleach',
@@ -482,6 +509,7 @@ export const products: Product[] = [
     status: 'archived',
     category: 'Washroom',
     vendor: 'Aqua Fresh Industries',
+    barcode: '8901236811960',
   },
   {
     id: 'cotton-mop',
@@ -497,6 +525,7 @@ export const products: Product[] = [
     status: 'archived',
     category: 'Tools',
     vendor: 'CleanPro Supplies',
+    barcode: '8901236912032',
   },
   {
     id: 'naphthalene-balls',
@@ -512,6 +541,7 @@ export const products: Product[] = [
     status: 'archived',
     category: 'Washroom',
     vendor: 'Aqua Fresh Industries',
+    barcode: '8901237012106',
   },
   {
     id: 'glass-wiper',
@@ -527,5 +557,6 @@ export const products: Product[] = [
     status: 'archived',
     category: 'Glass & surfaces',
     vendor: 'CleanPro Supplies',
+    barcode: '8901237112172',
   },
 ];

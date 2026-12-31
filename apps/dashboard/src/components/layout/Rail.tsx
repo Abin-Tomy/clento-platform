@@ -10,6 +10,7 @@ import {
   type PointerEvent,
   type RefObject,
 } from 'react';
+import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { MapPin, SidebarSimple } from '@phosphor-icons/react/ssr';
 import {
@@ -24,7 +25,7 @@ import {
   navFor,
   isActive,
 } from '@/config/nav';
-import { LogoMark, Wordmark } from '@/components/brand/Logo';
+import { LogoSilver, Wordmark } from '@/components/brand/Logo';
 import { useQuickSearch } from '@/components/overlays/QuickSearch';
 import { useAccount } from '@/components/session/AccountProvider';
 import { SIGN_IN_ENABLED } from '@/config/access';
@@ -49,6 +50,10 @@ interface RailProps {
 export const badgeFor = (item: NavItem, badges: NavBadges) =>
   item.badgeKey ? badges[item.badgeKey] : item.badge;
 
+/** A category's name in the menu. */
+export const GROUP_LABEL =
+  'text-[11px] leading-3 font-medium tracking-[0.08em] whitespace-nowrap text-rail-label uppercase';
+
 const RAIL_ID = 'app-rail';
 const NAV_REGION_ID = 'app-rail-nav';
 /** Room kept around the active open-rail tab when the nav scrolls it into view (fillet size). */
@@ -57,14 +62,14 @@ const ACTIVE_EDGE = 24;
 const PEEK_DELAY_MS = 200;
 /** After the pointer leaves, the peek waits this long before closing (forgives a brief slip). */
 const PEEK_CLOSE_MS = 250;
-/** Keeps the menu open or collapses it, like clicking the logo. */
+/** Keeps the menu open or collapses it, like the sidebar button. */
 const TOGGLE_KEY = '[';
 
 /*
  * Peek: with a mouse, resting on the closed rail widens it over the page (the page keeps its
  * width) and slides the labels out beside the icons, which stay where they are, so a click
  * aimed at an icon never misses. It closes when the pointer leaves or on Escape. Not on touch,
- * where the logo is the way in. After a pin or unpin under the pointer it waits until the
+ * where the sidebar button is the way in. After a pin or unpin under the pointer it waits until the
  * pointer has left, so the rail does not pop straight back.
  */
 function usePeek(open: boolean) {
@@ -145,7 +150,7 @@ export function Rail({ badges: serverBadges, open, onToggle, animate }: RailProp
   // Server counts, updated by this session's packing and stock adjustments.
   const badges = useLiveBadges(serverBadges);
   const pathname = usePathname();
-  // The closed and open logos are different buttons, so after a click the new one takes focus.
+  // The closed and open rails have different toggle buttons, so after a click the new one takes focus.
   const refocusToggleRef = useRef(false);
   const { peek, peekProps, endPeek } = usePeek(open);
   // What last changed the width: a pin (the page moves too, 400ms) or a peek (the rail alone,
@@ -226,71 +231,84 @@ function useActiveTabInView(pathname: string) {
   }, [pathname]);
 }
 
-/*
- * The logo is the menu toggle (there is no separate expand or collapse button): click it, or
- * press [, to keep the menu open (the page makes room) or to collapse it. On hover or keyboard
- * focus the mark turns into a sidebar icon so it reads as a control. Tooltip: always in the open
- * rail; in the closed one only on keyboard focus, since a hover there starts the peek, which
- * shows its own hint.
- */
-function RailLogoToggle({
-  open,
-  onToggle,
-  refocusRef,
+/* The logo, mark and letters, opens the Overview page. */
+function RailLogo({
+  peek,
+  showName,
   className,
 }: {
-  open: boolean;
-  onToggle: () => void;
-  refocusRef: RefObject<boolean>;
+  /** Closed rail: the letters slide in while it peeks. */
+  peek?: boolean;
+  /** Open rail: the letters always show. */
+  showName?: boolean;
   className?: string;
 }) {
-  const label = open ? NAV_COLLAPSE_LABEL : NAV_EXPAND_LABEL;
-  const { triggerProps, tooltip } = useTooltip(`${label} · [`);
+  const { home } = useAccount();
+  return (
+    <Link
+      href={home.href}
+      aria-label={`Clento, go to ${home.label}`}
+      className={cn(
+        'group/logo flex shrink-0 items-center gap-2.5 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky',
+        className,
+      )}
+    >
+      <LogoSilver className="transition-transform duration-200 group-hover/logo:scale-105 group-active/logo:scale-95 motion-reduce:transition-none motion-reduce:group-hover/logo:scale-100" />
+      <Wordmark className={cn('whitespace-nowrap', !showName && railReveal(peek ?? false))} />
+    </Link>
+  );
+}
+
+/** After a pin or a collapse the other rail's toggle takes the focus. */
+function useRefocus(refocusRef: RefObject<boolean>) {
   const ref = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!refocusRef.current) return;
     refocusRef.current = false;
     ref.current?.focus();
   }, [refocusRef]);
-  const tooltipProps = open
-    ? triggerProps
-    : { onFocus: triggerProps.onFocus, onBlur: triggerProps.onBlur };
+  return ref;
+}
+
+/** Open rail: the sidebar button at the right of the logo collapses the menu (so does [). */
+function CollapseButton({
+  onToggle,
+  refocusRef,
+}: {
+  onToggle: () => void;
+  refocusRef: RefObject<boolean>;
+}) {
+  const { triggerProps, tooltip } = useTooltip(`${NAV_COLLAPSE_LABEL} · [`);
+  const ref = useRefocus(refocusRef);
   return (
     <>
       <button
         ref={ref}
         type="button"
         onClick={onToggle}
-        aria-label={label}
-        aria-expanded={open}
+        aria-label={NAV_COLLAPSE_LABEL}
+        aria-expanded
         aria-controls={RAIL_ID}
         aria-keyshortcuts={TOGGLE_KEY}
-        {...tooltipProps}
-        className={cn(
-          'group/logo relative shrink-0 rounded-[11px] transition-transform duration-200 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100',
-          className,
-        )}
+        {...triggerProps}
+        className="ml-auto grid size-9 shrink-0 place-items-center rounded-full text-rail-text-open transition-colors duration-200 hover:bg-rail-surface hover:text-white focus-visible:outline-2 focus-visible:outline-sky motion-reduce:transition-none touch:size-10"
       >
-        <LogoMark />
-        <span
-          aria-hidden
-          className="absolute inset-0 grid scale-75 place-items-center rounded-[11px] bg-white text-black opacity-0 transition-[opacity,scale] duration-200 group-hover/logo:scale-100 group-hover/logo:opacity-100 group-focus-visible/logo:scale-100 group-focus-visible/logo:opacity-100 motion-reduce:transition-none"
-        >
-          <SidebarSimple size={20} weight={NAV_ICON_WEIGHT} />
-        </span>
+        <SidebarSimple size={20} weight={NAV_ICON_WEIGHT} aria-hidden />
       </button>
       {tooltip}
     </>
   );
 }
 
-/** Closed-rail icon button (search, sign out) with a portal tooltip. */
+/** Closed-rail icon button (search, keep open, sign out) with a portal tooltip. */
 function ClosedIconButton({
   label,
   icon: Icon,
   onClick,
   peek,
   className,
+  hint,
+  buttonRef,
   ...rest
 }: {
   label: string;
@@ -299,13 +317,19 @@ function ClosedIconButton({
   /** The rail is peeking: show the label instead of a tooltip. */
   peek: boolean;
   className?: string;
+  /** A key shown at the end of the row while the rail peeks. */
+  hint?: string;
+  buttonRef?: RefObject<HTMLButtonElement | null>;
+  'aria-expanded'?: boolean;
+  'aria-controls'?: string;
   'aria-haspopup'?: 'dialog';
   'aria-keyshortcuts'?: string;
 }) {
-  const { triggerProps, tooltip } = useTooltip(label);
+  const { triggerProps, tooltip } = useTooltip(hint ? `${label} · ${hint}` : label);
   return (
     <>
       <button
+        ref={buttonRef}
         type="button"
         onClick={onClick}
         aria-label={label}
@@ -330,6 +354,17 @@ function ClosedIconButton({
         >
           {label}
         </span>
+        {hint && (
+          <kbd
+            aria-hidden
+            className={cn(
+              'mr-6 ml-auto rounded-full bg-rail-kbd px-[7px] font-sans text-[10px] leading-[17px] text-white/70',
+              railReveal(peek),
+            )}
+          >
+            {hint}
+          </kbd>
+        )}
       </button>
       {!peek && tooltip}
     </>
@@ -338,25 +373,22 @@ function ClosedIconButton({
 
 /** The rail's groups and footer items this admin may open (role permissions, Settings). */
 export function useNav() {
-  const { permissions } = useAccount();
+  const { permissions, home } = useAccount();
   return useMemo(
     () => ({
-      middle: navFor(NAV_MIDDLE_GROUPS, permissions),
-      footer: navFor([{ label: 'Account', items: NAV_FOOTER }], permissions).flatMap(
+      middle: navFor(NAV_MIDDLE_GROUPS, permissions, home.href),
+      footer: navFor([{ label: 'Account', items: NAV_FOOTER }], permissions, home.href).flatMap(
         (g) => g.items,
       ),
     }),
-    [permissions],
+    [permissions, home.href],
   );
 }
 
 /*
- * Closed rail, 1440x900: logo 44px at the top (14px in), the search row under it, then the
- * groups split by separators, then Settings and sign out pinned at the bottom. Rows are 42px
- * apart at 900px and taller (09-products drew 46px; steps 13 and 14 tightened them to fit
- * Assign staff and the pinned footer), 40px up to 890px tall and 38px up to 858px tall. Below 800px
- * the tabs themselves shrink in steps (.app-rail in globals.css), so the whole menu shows down to
- * 600px tall.
+ * Closed rail: logo 44px at the top (14px in), the search row under it on tall screens (the topbar
+ * has search too), then the groups split by separators, then Settings and the menu button pinned at
+ * the bottom. Sizes step down on shorter screens (.app-rail in globals.css).
  */
 function ClosedRail({
   pathname,
@@ -376,35 +408,15 @@ function ClosedRail({
   const openSearch = useQuickSearch();
   const [signOut, signOutDialog] = useConfirmSignOut();
   const nav = useNav();
+  const toggleRef = useRefocus(refocusRef);
   useActiveTabInView(pathname);
 
   return (
     // After a collapse the closed content fades in while the rail narrows (it already fits).
     <div className={cn('flex min-h-0 flex-1 flex-col', animate && 'rail-fade-in-fast')}>
       <div className="flex shrink-0 flex-col">
-        {/* While peeking: the wordmark, and a hint that the logo (or [) keeps the menu open. */}
-        <div className="flex items-center gap-2.5 pr-3.5">
-          <RailLogoToggle
-            open={false}
-            onToggle={onToggle}
-            refocusRef={refocusRef}
-            className="ml-2"
-          />
-          <Wordmark className={cn('whitespace-nowrap', railReveal(peek))} />
-          <span
-            aria-hidden
-            className={cn(
-              'ml-auto flex items-center gap-1.5 text-[11px] whitespace-nowrap text-rail-label',
-              railReveal(peek),
-            )}
-          >
-            Keep open
-            <kbd className="rounded-full bg-rail-kbd px-[7px] font-sans text-[10px] leading-[17px] text-white/70">
-              [
-            </kbd>
-          </span>
-        </div>
-        <div className="mt-1.5 flex h-[var(--rail-pitch)] items-center">
+        <RailLogo peek={peek} className="mr-3.5 ml-2 self-start" />
+        <div className="mt-1.5 flex h-[var(--rail-pitch)] items-center [@media(max-height:960px)]:hidden">
           <ClosedIconButton
             label={NAV_SEARCH.label}
             icon={NAV_SEARCH.icon}
@@ -417,9 +429,10 @@ function ClosedRail({
       </div>
 
       {/*
-        Flexible rhythm: rows prefer 44px (at least --rail-row, at most 46px) and separators 19px
-        (at least --rail-sep-min), so tall screens spread out and short ones tighten; below those floors
-        the region scrolls (the active tab is kept in view).
+        Flexible rhythm: the room left over goes to the gaps between the categories first, so the
+        groups stay apart; rows only loosen on tall screens. The gaps never go below --rail-sep-min,
+        the room a category's name needs while the rail peeks: past that the region scrolls (the
+        active tab is kept in view).
       */}
       <ScrollArea
         id={NAV_REGION_ID}
@@ -429,7 +442,7 @@ function ClosedRail({
       >
         {nav.middle.map((group, index) => (
           <Fragment key={group.label}>
-            {index > 0 && <FlexSeparator className="flex" />}
+            {index > 0 && <GroupBreak label={group.label} peek={peek} />}
             <ul
               aria-label={group.label}
               className="flex shrink flex-col"
@@ -438,7 +451,7 @@ function ClosedRail({
               {group.items.map((item) => (
                 <li
                   key={item.href}
-                  className="flex max-h-[46px] min-h-(--rail-row) flex-[1_1_44px] items-center"
+                  className="flex max-h-11 min-h-(--rail-row) flex-[1_1_var(--rail-row)] items-center"
                 >
                   <RailItem
                     item={item}
@@ -468,6 +481,19 @@ function ClosedRail({
               />
             </li>
           ))}
+          <li className="flex h-[var(--rail-pitch)] items-center">
+            <ClosedIconButton
+              buttonRef={toggleRef}
+              label={NAV_EXPAND_LABEL}
+              icon={SidebarSimple}
+              onClick={onToggle}
+              peek={peek}
+              hint={TOGGLE_KEY}
+              aria-expanded={false}
+              aria-controls={RAIL_ID}
+              aria-keyshortcuts={TOGGLE_KEY}
+            />
+          </li>
           {SIGN_IN_ENABLED && (
             <li className="flex h-[var(--rail-pitch)] items-center">
               <ClosedIconButton
@@ -486,17 +512,25 @@ function ClosedRail({
 }
 
 /**
- * A group separator whose spacing flexes with the room (closed rail; open rail on short
- * screens). className must set its display (flex, or hidden with a variant that shows it).
+ * Between two categories of the closed rail: a short line, which gives way to the category's name
+ * while the rail peeks. Its height flexes with the room.
  */
-function FlexSeparator({ className }: { className: string }) {
+function GroupBreak({ label, peek }: { label: string; peek: boolean }) {
   return (
     <div
       aria-hidden
-      className={cn('max-h-[22px] min-h-(--rail-sep-min) flex-[1_1_19px] items-center', className)}
+      className="relative flex max-h-9 min-h-(--rail-sep-min) flex-[8_1_var(--rail-sep-min)] items-center"
     >
       {/* z-index below the sliding tab (.rail-tab is -1), so the tab passes over the line. */}
-      <span className="relative -z-10 ml-[18px] h-px w-[30px] bg-rail-sep" />
+      <span
+        className={cn(
+          'relative -z-10 ml-[18px] h-px w-[30px] bg-rail-sep transition-opacity duration-150 motion-reduce:transition-none',
+          peek && 'opacity-0',
+        )}
+      />
+      <span className={cn('absolute bottom-0.5 left-5', GROUP_LABEL, railReveal(peek))}>
+        {label}
+      </span>
     </div>
   );
 }
@@ -511,11 +545,10 @@ function Separator({ className }: { className?: string }) {
 }
 
 /*
- * Open rail, 1440x900 (03-overview, 05-bookings, 07-orders): logo 44px with the collapse button
- * beside it, the city and search pills, then the five groups, each with its label and the same
- * gap before it, then Settings and the profile pill pinned at the bottom. Tabs are 36px (the
- * floor), 37px apart; labels 18px, then 16px and 14px. Shorter screens step down further, see
- * .app-rail in globals.css.
+ * Open rail: logo 44px with the collapse button at its right, the city and search pills on tall
+ * screens, Overview on its own, then the categories, each with its name, then a line, Settings and
+ * the profile pill pinned at the bottom. Sizes step down on shorter screens (.app-rail in
+ * globals.css).
  */
 function OpenRail({
   pathname,
@@ -551,18 +584,18 @@ function OpenRail({
     >
       <div className="flex shrink-0 flex-col">
         <div className="flex items-center gap-2.5 pr-3.5">
-          <RailLogoToggle open onToggle={onToggle} refocusRef={refocusRef} className="ml-3" />
-          <Wordmark />
+          <RailLogo showName className="ml-3" />
+          <CollapseButton onToggle={onToggle} refocusRef={refocusRef} />
         </div>
 
         {/*
-          The current city (AccountProvider); the topbar city menu changes it. Hidden up to 800px
-          tall, where the topbar menu is enough.
+          The current city (AccountProvider); the topbar city menu changes it. The city (up to
+          1040px tall) and the search (up to 960px) give their room to the menu: the topbar has both.
         */}
         <div
           className={cn(
             pill,
-            'mt-2 h-[44px] shrink-0 gap-2.5 pr-3.5 pl-[11px] [@media(max-height:860px)]:hidden',
+            'mt-2 h-[44px] shrink-0 gap-2.5 pr-3.5 pl-[11px] [@media(max-height:1040px)]:hidden',
           )}
         >
           <MapPin
@@ -588,7 +621,7 @@ function OpenRail({
           aria-keyshortcuts="Control+K Meta+K"
           className={cn(
             pill,
-            'mt-[var(--rail-open-gap)] h-9 shrink-0 gap-[7px] pr-[10px] pl-[11px] text-[13px] text-rail-text-open',
+            'mt-[var(--rail-open-gap)] h-9 shrink-0 gap-[7px] pr-[10px] pl-[11px] text-[13px] text-rail-text-open [@media(max-height:960px)]:hidden',
           )}
         >
           <SearchIcon size={18} weight={NAV_ICON_WEIGHT} aria-hidden />
@@ -600,32 +633,32 @@ function OpenRail({
       </div>
 
       {/*
-        pt-1.5: the first group label already leaves room for a fillet above Overview (pt-6 when
-        the labels give way to separators). pb-6 is the fillet room below Finance; on short
-        screens the region reaches into the Settings row by --rail-open-overlap (that row has no
-        fill), so less of it costs height.
-        Flexible rhythm: rows prefer 39px (36px tab and a gap, at most 40px, at least 36px) and
-        group labels 28px with the text sitting low, next to its group (at least 16px). Up to
-        860px tall the labels give way to thin separators, which keeps the rows from crowding;
-        each list is still named by its (hidden) label. Below the floors the region scrolls.
+        The padding above and below is the room the active tab's fillets need.
+        Flexible rhythm: the room left over goes to the gap above each category's name first, so
+        the groups stay apart; rows only loosen on tall screens. The name sits low, next to its
+        group, and its row never goes below --rail-label-min: past that the region scrolls.
       */}
       <ScrollArea
         id={NAV_REGION_ID}
         scrollbar="hidden"
         fade="both"
-        className="-mr-2 mb-[calc(0px-var(--rail-open-overlap))] flex min-h-0 flex-1 flex-col pt-1.5 pr-2 pb-(--rail-fillet) [@media(max-height:860px)]:pt-(--rail-fillet)"
+        className="-mr-2 flex min-h-0 flex-1 flex-col py-(--rail-fillet) pr-2"
       >
         {nav.middle.map((group, index) => {
-          const labelId = `rail-group-${group.label.toLowerCase()}`;
+          const labelId = `rail-group-${index}`;
           return (
             <Fragment key={group.label}>
               <p
                 id={labelId}
-                className="ml-[18px] flex max-h-[30px] min-h-4 flex-[1_1_28px] shrink items-end pb-[5px] text-[10px] leading-3 tracking-[0.12em] text-rail-label uppercase [@media(max-height:860px)]:hidden"
+                className={cn(
+                  group.hideLabel
+                    ? 'sr-only'
+                    : 'ml-5 flex max-h-11 min-h-(--rail-label-min) flex-[8_1_var(--rail-label-min)] items-end pb-1.5',
+                  GROUP_LABEL,
+                )}
               >
                 {group.label}
               </p>
-              {index > 0 && <FlexSeparator className="hidden [@media(max-height:860px)]:flex" />}
               <ul
                 aria-labelledby={labelId}
                 className="flex shrink flex-col"
@@ -634,7 +667,7 @@ function OpenRail({
                 {group.items.map((item) => (
                   <li
                     key={item.href}
-                    className="flex max-h-10 min-h-(--rail-open-tab) flex-[1_1_39px] flex-col"
+                    className="flex max-h-10 min-h-(--rail-open-tab) flex-[1_1_var(--rail-open-tab)] flex-col"
                   >
                     <RailItem
                       item={item}
@@ -651,6 +684,7 @@ function OpenRail({
       </ScrollArea>
 
       <div className="flex shrink-0 flex-col">
+        <div aria-hidden className="mr-3.5 mb-[var(--rail-open-gap)] ml-1 h-px bg-rail-sep" />
         <ul aria-label="Account">
           {nav.footer.map((item) => (
             <li key={item.href}>

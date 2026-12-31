@@ -27,6 +27,8 @@ export type NavBadges = Record<NavBadgeKey, number>;
 
 export interface NavGroup {
   label: string;
+  /** The name is only for screen readers: a group of one needs no heading. */
+  hideLabel?: boolean;
   items: NavItem[];
 }
 

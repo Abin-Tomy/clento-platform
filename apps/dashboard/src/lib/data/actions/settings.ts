@@ -10,9 +10,17 @@ import type {
   TeamMember,
 } from '@/types/team';
 import { api, authed, call } from '../api/client';
-import { accessToApi, toCity, toRolePermissions, toTeamMember } from '../api/map';
+import {
+  API_AREAS,
+  API_ROLES,
+  accessToApi,
+  isApiRole,
+  toCity,
+  toRolePermissions,
+  toTeamMember,
+} from '../api/map';
 import { apiBaseUrl } from '../api/session';
-import { ASSIGNABLE_ROLES, PERMISSION_AREAS, inviteName } from '../teamRules';
+import { inviteName } from '../teamRules';
 import { failed, ok, text } from './result';
 
 /*
@@ -30,10 +38,19 @@ async function attempt<T>(run: () => Promise<T>): Promise<ActionResult<T>> {
   }
 }
 
+/** The API has no Inventory manager yet; Settings does not offer it there. */
+const NO_SUCH_ROLE = {
+  ok: false as const,
+  code: 'ROLE_NOT_AVAILABLE',
+  error: 'This role is not available yet.',
+};
+
 export async function inviteMember(input: {
   email: string;
   role: AssignableRole;
   access: TeamAccess;
+  /** Store managers: the store they run. Not in the API yet. */
+  storeId?: string;
 }): Promise<ActionResult<TeamMember>> {
   const email = text(input.email).trim();
   if (!apiBaseUrl()) {
@@ -43,15 +60,18 @@ export async function inviteMember(input: {
       email,
       role: input.role,
       access: input.access,
+      ...(input.role === 'store' && input.storeId ? { storeId: input.storeId } : {}),
       invited: true,
     });
   }
+  const { role } = input;
+  if (!isApiRole(role)) return NO_SUCH_ROLE;
   return attempt(async () =>
     toTeamMember(
       await call(
         api().POST('/v1/admin/team/invites', {
           ...(await authed()),
-          body: { email, role: input.role, ...accessToApi(text(input.access)) },
+          body: { email, role, ...accessToApi(text(input.access)) },
         }),
       ),
     ),
@@ -61,8 +81,12 @@ export async function inviteMember(input: {
 export async function changeMemberRole(
   member: TeamMember,
   role: AssignableRole,
+  storeId?: string,
 ): Promise<ActionResult<TeamMember>> {
-  if (!apiBaseUrl()) return ok({ ...member, role });
+  if (!apiBaseUrl()) {
+    return ok({ ...member, role, storeId: role === 'store' ? storeId : undefined });
+  }
+  if (!isApiRole(role)) return NO_SUCH_ROLE;
   return attempt(async () =>
     toTeamMember(
       await call(
@@ -130,9 +154,9 @@ export async function savePermissions(
   if (!apiBaseUrl()) return ok(matrix);
   return attempt(async () => {
     const current = await call(api().GET('/v1/admin/roles/permissions', await authed()));
-    const roles = toRolePermissions(current.roles);
-    for (const role of ASSIGNABLE_ROLES) {
-      for (const area of PERMISSION_AREAS) {
+    const { roles } = current;
+    for (const role of API_ROLES) {
+      for (const area of API_AREAS) {
         if (matrix[role][area] !== opened[role][area]) roles[role][area] = matrix[role][area];
       }
     }

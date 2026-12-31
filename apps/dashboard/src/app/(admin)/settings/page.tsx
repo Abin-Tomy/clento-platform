@@ -45,8 +45,8 @@ export default async function SettingsPage() {
         <Card className="mt-1">
           <EmptyState
             icon={LockKey}
-            title="Settings are for Owners"
-            description="Your role does not include Settings. Ask an Owner if you need to change the team, roles or cities."
+            title="Settings are for Main admins"
+            description="Your role does not include Settings. Ask a Main admin if you need to change the team, roles or cities."
           />
         </Card>
       )}

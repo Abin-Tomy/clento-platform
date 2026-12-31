@@ -39,7 +39,10 @@ export const SEARCH_ACTIONS: SearchResult[] = [
   action('ticket', 'New ticket', '/complaints/new'),
   action('staff', 'Add staff', '/staff/new'),
   action('invoice', 'Create invoice', '/finance/invoices/new'),
-  action('receipt', 'Record receipt', '/goods-received/new'),
+  action('receipt', 'Record receipt', '/vendors/receipts/new'),
+  action('purchase', 'New purchase order', '/vendors/orders/new'),
+  action('vendor', 'Add vendor', '/vendors/new'),
+  action('discount', 'Create discount', '/discounts/new'),
 ];
 
 function rank(name: string, needle: string): number {

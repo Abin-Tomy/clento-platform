@@ -171,7 +171,7 @@ export function ContractsView({
         />
         <ContractTable
           rows={pageSlice(inTab, info)}
-          caption={`Contracts, ${CONTRACT_TAB_LABELS[status]}, page ${info.page} of ${info.pageCount}`}
+          caption={`Contracts, ${CONTRACT_TAB_LABELS[status]}, page ${info.page} of ${info.pageCount}. Select a row to open the contract.`}
           empty={
             <ListEmptyState
               noun="contracts"

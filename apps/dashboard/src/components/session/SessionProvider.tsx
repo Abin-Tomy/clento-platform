@@ -30,9 +30,14 @@ import type { NavBadges } from '@/types/nav';
 import type { Driver, NewOrder, PackedOrder } from '@/types/order';
 import type { SavedProduct } from '@/types/product';
 import type { GoodsReceipt } from '@/types/receipt';
-import type { StaffDetail } from '@/types/staff';
+import type { Discount } from '@/types/discount';
+import type { CustomerStaffChange, StaffDetail } from '@/types/staff';
+import type { StoreBatch, StoreIntimation, StoreProduct } from '@/types/store';
+import type { RolePermissions, TeamMember } from '@/types/team';
+import type { PurchaseOrder, Vendor, VendorBill } from '@/types/vendor';
 import { openTicketsAfter } from '@/lib/data/complaintRules';
 import { DRIVER_ROLE } from '@/lib/data/staffRules';
+import { mergePurchases } from '@/lib/data/purchaseRules';
 import { mergeReceipts, receiptAdjustments } from '@/lib/data/receiptRules';
 
 /*
@@ -58,6 +63,16 @@ type Action =
   | { type: 'invoice'; invoice: Invoice }
   | { type: 'remove-invoice'; number: string }
   | { type: 'product'; product: SavedProduct; adjustments: StockAdjustment[] }
+  | { type: 'vendor'; vendor: Vendor }
+  | { type: 'purchase'; order: PurchaseOrder }
+  | { type: 'bill'; bill: VendorBill }
+  | { type: 'remove-bill'; id: string }
+  | { type: 'store-stock'; batch: StoreBatch; product: StoreProduct | null }
+  | { type: 'intimation'; intimation: StoreIntimation }
+  | { type: 'discount'; discount: Discount }
+  | { type: 'customer-staff'; id: string; change: CustomerStaffChange }
+  | { type: 'team'; team: TeamMember[] }
+  | { type: 'permissions'; permissions: RolePermissions }
   | { type: 'clear' };
 
 /** One change to a ticket: a new status or assignee, or messages added. */
@@ -110,6 +125,32 @@ function reducer(state: SessionChanges, action: Action): SessionChanges {
       products: { ...state.products, [action.product.id]: action.product },
       adjustments: [...state.adjustments, ...action.adjustments],
     };
+  if (action.type === 'vendor')
+    return { ...state, vendors: { ...state.vendors, [action.vendor.id]: action.vendor } };
+  if (action.type === 'purchase')
+    return { ...state, purchases: { ...state.purchases, [action.order.id]: action.order } };
+  if (action.type === 'bill') return { ...state, bills: [...state.bills, action.bill] };
+  if (action.type === 'remove-bill')
+    return { ...state, bills: state.bills.filter((b) => b.id !== action.id) };
+  if (action.type === 'store-stock')
+    return {
+      ...state,
+      storeBatches: [...state.storeBatches, action.batch],
+      storeProducts: action.product
+        ? [...state.storeProducts, action.product]
+        : state.storeProducts,
+    };
+  if (action.type === 'intimation')
+    return { ...state, intimations: [...state.intimations, action.intimation] };
+  if (action.type === 'discount')
+    return { ...state, discounts: { ...state.discounts, [action.discount.id]: action.discount } };
+  if (action.type === 'customer-staff')
+    return {
+      ...state,
+      customerStaff: { ...state.customerStaff, [action.id]: action.change },
+    };
+  if (action.type === 'team') return { ...state, team: action.team };
+  if (action.type === 'permissions') return { ...state, permissions: action.permissions };
   // A receipt is received once: only then do its lines go into stock.
   const { receipt, receive } = action;
   if (state.receipts[receipt.id]?.status === 'received') return state;
@@ -159,6 +200,25 @@ interface SessionValue {
   removeInvoice: (number: string) => void;
   /** Saves a product (Add or Edit product) and the changes to its stock. */
   saveProduct: (product: SavedProduct, adjustments: StockAdjustment[]) => void;
+  /** Adds or changes a vendor. */
+  saveVendor: (vendor: Vendor) => void;
+  /** Places an order with a vendor, or changes one (status, transit, tracking). */
+  savePurchase: (order: PurchaseOrder) => void;
+  /** Adds a vendor's bill (a PDF kept in this tab). */
+  addBill: (bill: VendorBill) => void;
+  removeBill: (id: string) => void;
+  /** Puts a scanned batch on a store's shelves, with the store's own product when it is new. */
+  addStoreStock: (batch: StoreBatch, product: StoreProduct | null) => void;
+  /** Keeps a restock message sent from a store. */
+  addIntimation: (intimation: StoreIntimation) => void;
+  /** Adds or changes a discount. */
+  saveDiscount: (discount: Discount) => void;
+  /** Records an enrolment or an invitation of a customer's staff member. */
+  changeCustomerStaff: (id: string, change: CustomerStaffChange) => void;
+  /** Keeps the team as changed in Settings (mock mode). */
+  setTeam: (team: TeamMember[]) => void;
+  /** Keeps the role permissions saved in Settings (mock mode). */
+  setPermissions: (permissions: RolePermissions) => void;
   /** Forgets every change (sign out). */
   clear: () => void;
 }
@@ -204,6 +264,17 @@ export function SessionProvider({
       removeInvoice: (number) => dispatch({ type: 'remove-invoice', number }),
       saveProduct: (product, adjustments) =>
         add(product.id, { type: 'product', product, adjustments }),
+      saveVendor: (vendor) => add(vendor.id, { type: 'vendor', vendor }),
+      savePurchase: (order) => add(order.id, { type: 'purchase', order }),
+      addBill: (bill) => dispatch({ type: 'bill', bill }),
+      removeBill: (id) => dispatch({ type: 'remove-bill', id }),
+      addStoreStock: (batch, product) =>
+        add(batch.productId, { type: 'store-stock', batch, product }),
+      addIntimation: (intimation) => dispatch({ type: 'intimation', intimation }),
+      saveDiscount: (discount) => add(discount.id, { type: 'discount', discount }),
+      changeCustomerStaff: (id, change) => add(id, { type: 'customer-staff', id, change }),
+      setTeam: (team) => dispatch({ type: 'team', team }),
+      setPermissions: (permissions) => dispatch({ type: 'permissions', permissions }),
       clear: () => dispatch({ type: 'clear' }),
     }),
     [baseline, changes, freshId, add],
@@ -227,6 +298,15 @@ export function useLiveStock(): StockLine[] {
 export function useLiveReceipts(base: GoodsReceipt[]): GoodsReceipt[] {
   const { changes } = useSession();
   return useMemo(() => mergeReceipts(base, Object.values(changes.receipts)), [base, changes]);
+}
+
+/** The orders placed with vendors, this session's included, newest first. */
+export function useLivePurchases(base: PurchaseOrder[], receipts: GoodsReceipt[]): PurchaseOrder[] {
+  const { changes } = useSession();
+  return useMemo(
+    () => mergePurchases(base, changes.purchases, receipts),
+    [base, changes.purchases, receipts],
+  );
 }
 
 /** Live available stock and low flag per product id. */

@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import { cn } from '@/lib/cn';
 
 /*
@@ -52,7 +53,27 @@ export function LogoMark({ className }: { className?: string }) {
 }
 
 /**
- * The letters alone in white, beside the LogoMark on the dark rail and drawer. The kit has no
+ * The rail's and the phone drawer's mark: the silver symbol on its blue background, cut to a
+ * circle (44px). Rendered from the kit's Clento_Silver_Icon.svg (docs/brand/README.md says how):
+ * its gradients and grain are too heavy to draw live in a menu that animates.
+ */
+export function LogoSilver({ className }: { className?: string }) {
+  return (
+    <Image
+      src="/brand/clento-silver-round.png"
+      alt=""
+      width={44}
+      height={44}
+      unoptimized
+      priority
+      draggable={false}
+      className={cn('block size-11 shrink-0 rounded-full', className)}
+    />
+  );
+}
+
+/**
+ * The letters alone in white, beside the mark on the dark rail and drawer. The kit has no
  * light version; white was accepted (docs/brand). On a light surface use Logo.
  */
 export function Wordmark({ className }: { className?: string }) {
@@ -70,7 +91,7 @@ export function Wordmark({ className }: { className?: string }) {
 
 /**
  * The full logo (Clento_Flat_Logo.svg): symbol and wordmark. On the dark theme its navy letters
- * would disappear, so there it is the icon tile with the white wordmark, as on the rail.
+ * would disappear, so there it is the icon tile with the white wordmark.
  */
 export function Logo({ className }: { className?: string }) {
   return (

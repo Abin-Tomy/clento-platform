@@ -1044,87 +1044,74 @@ html:has(dialog[open]:modal) [data-scroll-root] {
 }
 
 /*
- * Rail sizing (step 14). The middle nav rows and group labels or separators flex with the
- * room (Rail.tsx: preferred sizes, floors, and a scroll below the floors). These variables size
- * the rest:
+ * Rail sizing. The rows, and the gaps that split the categories, flex with the room (Rail.tsx).
+ * These variables are the floors and the fixed sizes:
  * - closed rail: --rail-tab is the tab, --rail-row the least height of its row, --rail-pitch the
- *   search, Settings and sign out rows, --rail-pad the rail's own padding.
- * - open rail: --rail-open-tab is the tab and its row's least height, then the padding, the pill
- *   gaps and the profile pill. The decorative city pill goes at 860px (Rail.tsx).
- *   --rail-open-overlap lets the nav region reach into the Settings row.
+ *   search, Settings and menu button rows, --rail-pad the rail's own padding, --rail-sep-min the
+ *   least gap between two categories, --rail-sep the gap under the footer's line.
+ * - open rail: --rail-open-tab is the tab and its row's least height, --rail-label-min the least
+ *   height of a category's name with the gap above it, then the padding, the gaps between the
+ *   blocks and the profile pill.
  * - both: --rail-fillet is the active tab's curve and the room for it above the first item and
- *   below the last; --rail-sep-min is the least height of a separator, --rail-sep the gap under
- *   the footer's.
+ *   below the last.
  *
- * Each step down keeps the whole menu in view without scrolling, to 600px tall. Tabs stay at
- * least 28px tall.
+ * Shorter screens get smaller rows, never crowded categories. The whole menu fits down to about
+ * 680px tall; below that its middle scrolls. Tabs stay at least 28px tall.
  */
 .app-rail {
   --rail-pad: 14px;
   --rail-tab: 38px;
-  --rail-row: 40px;
-  --rail-pitch: 42px;
+  --rail-row: 38px;
+  --rail-pitch: 40px;
   --rail-fillet: 24px;
   --rail-sep: 6px;
-  --rail-sep-min: 11px;
+  --rail-sep-min: 20px;
   --rail-open-tab: 36px;
   --rail-open-pad: 16px;
   --rail-open-gap: 8px;
-  --rail-open-profile: 54px;
-  --rail-open-overlap: 0px;
+  --rail-open-profile: 52px;
+  --rail-label-min: 26px;
 }
 
-@media (max-height: 890px) {
-  .app-rail {
-    --rail-pitch: 40px;
-  }
-}
-
-@media (max-height: 858px) {
-  .app-rail {
-    --rail-pitch: 38px;
-    --rail-sep: 4px;
-  }
-}
-
-@media (max-height: 800px) {
+@media (max-height: 860px) {
   .app-rail {
     --rail-pad: 12px;
     --rail-tab: 34px;
-    --rail-row: 35px;
+    --rail-row: 34px;
     --rail-pitch: 36px;
     --rail-fillet: 20px;
-    --rail-sep-min: 9px;
-    --rail-open-pad: 10px;
-    --rail-open-gap: 6px;
-    --rail-open-profile: 44px;
-    --rail-open-overlap: 10px;
+    --rail-open-tab: 32px;
+    --rail-open-pad: 12px;
+    --rail-open-profile: 48px;
   }
 }
 
-@media (max-height: 740px) {
+@media (max-height: 760px) {
   .app-rail {
     --rail-pad: 10px;
     --rail-tab: 30px;
-    --rail-row: 31px;
+    --rail-row: 30px;
     --rail-pitch: 32px;
     --rail-fillet: 16px;
-    --rail-sep-min: 7px;
-    --rail-open-tab: 32px;
-    --rail-open-pad: 8px;
-    --rail-open-gap: 4px;
-    --rail-open-profile: 40px;
-    --rail-open-overlap: 0px;
+    --rail-sep: 4px;
+    --rail-sep-min: 18px;
+    --rail-open-tab: 30px;
+    --rail-open-pad: 10px;
+    --rail-open-gap: 6px;
+    --rail-open-profile: 44px;
+    --rail-label-min: 24px;
   }
 }
 
-@media (max-height: 660px) {
+@media (max-height: 700px) {
   .app-rail {
     --rail-tab: 28px;
     --rail-row: 28px;
     --rail-pitch: 30px;
+    --rail-fillet: 12px;
     --rail-open-tab: 28px;
-    --rail-open-profile: 36px;
+    --rail-label-min: 22px;
+    --rail-open-profile: 40px;
   }
 }
 

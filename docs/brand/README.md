@@ -19,7 +19,9 @@ The kit has no written usage rules. These are ours, taken from how the kit uses 
 
 - Do not redraw, stretch, rotate, outline or recolour the logo, or type "Clento" in a font in its
   place.
-- Use flat below about 80px tall. Silver's shading and shadows turn muddy when small.
+- Use flat below about 80px tall. Silver's shading and shadows turn muddy when small. The one
+  exception is the dashboard's menu, where the client asked for the silver icon, cut round (31 Dec
+  2026): `apps/dashboard/public/brand/clento-silver-round.png`, made from `Clento_Silver_Icon.svg`.
 - Keep the wordmark Ink navy on light surfaces. The kit has no version for dark
   surfaces, so there the wordmark is white, beside the icon tile (accepted 29 Dec 2026, Ankith).
 - An iOS icon needs a full square: fill the tile to its corners, because iOS rounds them itself.

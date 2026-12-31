@@ -1,6 +1,7 @@
 'use client';
 
 import { useImperativeHandle, useRef, useState, type Ref } from 'react';
+import { TextLink } from '@/components/detail/parts';
 import { FormSection } from '@/components/form/FormSection';
 import { useSession } from '@/components/session/SessionProvider';
 import { Avatar, initialsOf } from '@/components/ui/Avatar';
@@ -11,7 +12,7 @@ import { Select } from '@/components/ui/Select';
 import { useToast } from '@/components/ui/Toast';
 import { cn } from '@/lib/cn';
 import { ADJUST_REASONS, parseChange, stockAt } from '@/lib/data/rules';
-import { formatNumber } from '@/lib/format';
+import { formatDate, formatNumber } from '@/lib/format';
 import type { AdjustReason, StockLine, StockLocation } from '@/types/inventory';
 import type { AdjustTarget } from './InventoryView';
 
@@ -38,12 +39,15 @@ export function AdjustPanel({
   lines,
   locations,
   target,
+  incoming,
   onSaved,
 }: {
   ref: Ref<AdjustPanelHandle>;
   lines: StockLine[];
   locations: StockLocation[];
   target: AdjustTarget | null;
+  /** Units of a product still to come from its vendor, and the order bringing them first. */
+  incoming: (productId: string) => { units: number; orderId: string; expectedOn: string } | null;
   /** After a saved adjustment: closes the panel's sheet on phones. */
   onSaved: () => void;
 }) {
@@ -82,6 +86,7 @@ export function AdjustPanel({
     );
   }
 
+  const coming = incoming(line.productId);
   const location = locations.find((l) => l.id === target.location);
   const current = stockAt(line, target.location).available;
   const delta = parseChange(change);
@@ -141,6 +146,12 @@ export function AdjustPanel({
           <p className="text-[11px] text-muted">{location?.short ?? target.location}</p>
         </div>
       </div>
+      {coming && (
+        <p className="mt-[13px] rounded-[18px] bg-mist px-3.5 py-2.5 text-[11px] leading-4">
+          {`${formatNumber(coming.units)} on the way, expected ${formatDate(coming.expectedOn, 'day')}. `}
+          <TextLink href={`/inventory?view=incoming&o=${coming.orderId}`}>Track</TextLink>
+        </p>
+      )}
       <form noValidate onSubmit={save} className="mt-[13px] flex flex-col gap-3">
         <Field spacing="none" label="Reason" error={errors.reason}>
           {(p) => (

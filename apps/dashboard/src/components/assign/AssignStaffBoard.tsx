@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useRef, useState } from 'react';
-import { Clock, Star } from '@phosphor-icons/react/ssr';
+import { Clock, MagicWand, Star } from '@phosphor-icons/react/ssr';
 import { useSession } from '@/components/session/SessionProvider';
 import { PhoneBar } from '@/components/layout/PhoneBar';
 import { Avatar } from '@/components/ui/Avatar';
@@ -13,13 +13,19 @@ import { DataTable, type DataTableColumn } from '@/components/ui/DataTable';
 import { SearchInput } from '@/components/ui/SearchInput';
 import { useToast } from '@/components/ui/Toast';
 import { cn } from '@/lib/cn';
-import { withSessionBookings, withSessionStaff } from '@/lib/data/assignRules';
+import { planAssignments, withSessionBookings, withSessionStaff } from '@/lib/data/assignRules';
 import { formatNumber, formatTime } from '@/lib/format';
 import { scrollBehavior } from '@/lib/motion';
 import { FOCUS_RING } from '@/lib/ui';
 import { setUrlParams } from '@/lib/url';
 import { isPhone } from '@/lib/use-phone';
-import type { AssignStaffData, NeedsStaffBooking, StaffCandidate } from '@/types/assign';
+import type {
+  AssignPlan,
+  AssignStaffData,
+  NeedsStaffBooking,
+  StaffCandidate,
+} from '@/types/assign';
+import { AutoAssignDialog } from './AutoAssignDialog';
 import { StaffMap } from './StaffMap';
 
 const NOTIFY_MS = 200;
@@ -61,7 +67,9 @@ function statusChip(c: StaffCandidate) {
 
 /**
  * Assign staff (06). Pick a booking on the left, tick people in the middle, then Assign and
- * notify. Assignments are kept for the session (SessionProvider), so the booking moves to
+ * notify. Or let the rules choose (planAssignments): Pick for me ticks the best people for this
+ * booking, and Auto-assign all proposes a team for every booking left, to check before it goes out.
+ * Assignments are kept for the session (SessionProvider), so the booking moves to
  * Assigned on the Bookings page and leaves Overview's count. The selected booking is mirrored in ?b= (replaceState: picking a booking is not a back step).
  */
 export function AssignStaffBoard({
@@ -92,6 +100,9 @@ export function AssignStaffBoard({
   const [query, setQuery] = useState('');
   const [sending, setSending] = useState(false);
   const [showAll, setShowAll] = useState(false);
+  /** What Auto-assign all proposed; kept while its dialog fades out. */
+  const [plan, setPlan] = useState<AssignPlan[]>([]);
+  const [planOpen, setPlanOpen] = useState(false);
   const staffRef = useRef<HTMLDivElement>(null);
 
   const booking = data.bookings.find((b) => b.id === selectedId) ?? null;
@@ -172,6 +183,45 @@ export function AssignStaffBoard({
     }, NOTIFY_MS);
   }
 
+  /** Ticks the best people for this booking; they can still be changed by hand. */
+  function pickForMe() {
+    if (!booking || done) return;
+    const best = planAssignments(data, onlyOpen(booking.id))[0];
+    if (!best || best.missing > 0) {
+      toast({
+        title: 'Not enough free staff',
+        description: `${booking.customerName} needs ${need}. Pick someone who is busy, or change the time.`,
+        variant: 'error',
+      });
+      return;
+    }
+    setQuery('');
+    setPicks((p) => ({ ...p, [booking.id]: best.people.map((c) => c.id) }));
+  }
+
+  /** The assignments so far with every other open booking marked as taken by nobody. */
+  function onlyOpen(id: string): Record<string, { id: string }[]> {
+    return Object.fromEntries(
+      data.bookings.filter((b) => b.id !== id).map((b) => [b.id, assigned[b.id] ?? []]),
+    );
+  }
+
+  function assignPlan() {
+    const ready = plan.filter((p) => p.people.length > 0);
+    for (const { booking: b, people } of ready)
+      assignStaff(
+        b.id,
+        people.map(({ id, name }) => ({ id, name })),
+      );
+    setPlanOpen(false);
+    toast({
+      title: 'Staff notified',
+      description: `${formatNumber(ready.length)} ${ready.length === 1 ? 'booking has' : 'bookings have'} staff now.`,
+    });
+    const left = plan.find((p) => p.missing > 0);
+    if (left) select(left.booking.id);
+  }
+
   const columns: DataTableColumn<StaffCandidate>[] = [
     {
       key: 'name',
@@ -236,6 +286,19 @@ export function AssignStaffBoard({
               {formatNumber(remaining)} {remaining === 1 ? 'booking' : 'bookings'}
             </Chip>
           </div>
+          <Button
+            size="sm"
+            variant="secondary"
+            icon={MagicWand}
+            className="mt-3 w-full @min-[700px]:@max-[1100px]:w-auto @min-[700px]:@max-[1100px]:self-start"
+            disabled={remaining === 0}
+            onClick={() => {
+              setPlan(planAssignments(data, assigned));
+              setPlanOpen(true);
+            }}
+          >
+            Auto-assign all
+          </Button>
           {/* pt and pl keep the cards' focus rings inside the scroll area. */}
           <CardBody className="mt-[11px] -ml-1 pt-1 pl-1">
             <ul
@@ -269,7 +332,16 @@ export function AssignStaffBoard({
                 </p>
               </div>
               <div className="flex items-center gap-2.5 phone:w-full">
-                <div className="w-[156px] phone:w-full">
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  icon={MagicWand}
+                  disabled={Boolean(done)}
+                  onClick={pickForMe}
+                >
+                  Pick for me
+                </Button>
+                <div className="w-[156px] phone:w-auto phone:min-w-0 phone:flex-1">
                   <SearchInput
                     tone="card"
                     value={query}
@@ -398,6 +470,12 @@ export function AssignStaffBoard({
           </div>
         </ScrollArea>
       </div>
+      <AutoAssignDialog
+        open={planOpen}
+        plan={plan}
+        onClose={() => setPlanOpen(false)}
+        onConfirm={assignPlan}
+      />
       <PhoneBar label="Selected staff">
         <p className="min-w-0 flex-1 text-[13px] leading-[18px]" aria-live="polite">
           <span className="block font-bold">
@@ -465,16 +543,17 @@ function BookingCard({
           <Clock size={12} weight="duotone" aria-hidden className="mt-px shrink-0" />
           {b.window}
         </span>
-        <span className="shrink-0 text-right">
-          {isAssigned ? (
-            <span className="block max-w-[120px] truncate">{joinNames(assignedNames)}</span>
-          ) : (
-            <>
-              Needs <span className="font-bold">{b.staffNeeded}</span> staff
-            </>
-          )}
-        </span>
+        {!isAssigned && (
+          <span className="shrink-0 text-right">
+            Needs <span className="font-bold">{b.staffNeeded}</span> staff
+          </span>
+        )}
       </span>
+      {isAssigned && (
+        <span className="mt-1.5 block text-[11px] leading-[15px] font-semibold">
+          {joinNames(assignedNames)}
+        </span>
+      )}
     </button>
   );
 }
