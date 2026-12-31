@@ -58,7 +58,7 @@ export default async function FinancePage() {
     >
       <section
         aria-label={`Finance figures, ${windowText}`}
-        className="mt-[3px] grid grid-cols-2 gap-[23px] lg:grid-cols-4 phone:gap-3.5"
+        className="mt-[3px] grid grid-cols-2 gap-[23px] @min-[680px]/content:grid-cols-4 phone:gap-3.5"
       >
         <StatCard
           shape="kpi"

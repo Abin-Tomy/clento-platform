@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 import { setRailOpen, useRailOpen } from '@/lib/rail-state';
+import { SIGN_IN_ENABLED } from '@/config/access';
 import { BackGuard } from '@/components/session/BackGuard';
 import type { NavBadges } from '@/types/nav';
 import { ScrollArea } from '@/components/ui/ScrollArea';
@@ -80,7 +81,10 @@ export function AppShell({ children, topbar, badges }: AppShellProps) {
             data-scroll-root
             className="h-full pt-[var(--content-top)] pr-[calc(var(--content-right)-6px)] phone:h-auto phone:overflow-visible phone:pr-[max(16px,env(safe-area-inset-right))] phone:pb-[max(24px,env(safe-area-inset-bottom))] phone:pl-[max(16px,env(safe-area-inset-left))]"
           >
-            <div ref={contentRef} className="@container/content relative h-full">
+            <div
+              ref={contentRef}
+              className="@container/content relative mx-auto h-full max-w-[2160px]"
+            >
               <div
                 ref={topbarRef}
                 className="absolute top-0 right-0 z-10 phone:sticky phone:z-20 phone:-mx-4 phone:flex phone:items-center phone:justify-between phone:border-b phone:border-line-soft phone:bg-page phone:px-4 phone:pt-[calc(8px+env(safe-area-inset-top))] phone:pb-2"
@@ -93,7 +97,7 @@ export function AppShell({ children, topbar, badges }: AppShellProps) {
           </ScrollArea>
         </div>
       </div>
-      <BackGuard />
+      {SIGN_IN_ENABLED && <BackGuard />}
     </>
   );
 }

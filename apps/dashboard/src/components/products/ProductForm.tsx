@@ -606,7 +606,7 @@ function CellInput({
       )}
       <span
         className={cn(
-          'flex h-8 items-center gap-0.5 rounded-full px-2.5 hover:bg-surface has-[:focus-visible]:bg-surface phone:h-11 phone:border phone:border-ice phone:bg-surface phone:px-3',
+          'flex h-8 items-center gap-0.5 rounded-full px-2.5 hover:bg-surface has-[:focus-visible]:bg-surface phone:border phone:border-ice phone:bg-surface phone:px-3 touch:h-11',
           FOCUS_WITHIN_RING,
           align === 'right' && 'justify-end',
           error && 'outline-2 outline-offset-1 outline-status-red',
@@ -621,7 +621,7 @@ function CellInput({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           className={cn(
-            'min-w-0 bg-transparent outline-none focus-visible:outline-none phone:h-full',
+            'min-w-0 bg-transparent outline-none focus-visible:outline-none touch:h-full',
             // Right-aligned cells size to their value so a "₹" prefix sits next to it.
             align === 'right'
               ? '[field-sizing:content] min-w-[2ch] text-right tabular-nums phone:w-full'
@@ -703,7 +703,7 @@ function VariantsTable({
               <th scope="col" className={cn(TH, 'w-[68px] text-right')}>
                 Stock
               </th>
-              <th scope="col" className="w-8">
+              <th scope="col" className="w-8 touch:w-11">
                 <span className="sr-only">Remove</span>
               </th>
             </tr>
@@ -765,7 +765,7 @@ function VariantsTable({
                       onClick={() => onRemove(row.id)}
                       aria-label={`Remove variant ${name}`}
                       className={cn(
-                        'grid size-8 place-items-center rounded-full text-muted hover:bg-surface hover:text-status-red phone:size-11',
+                        'grid size-8 place-items-center rounded-full text-muted hover:bg-surface hover:text-status-red touch:size-11',
                         FOCUS_RING,
                       )}
                     >

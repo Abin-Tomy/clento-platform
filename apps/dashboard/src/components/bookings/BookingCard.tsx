@@ -50,9 +50,9 @@ export function BookingCard({
         {row.serviceLabel}
         {row.area && ` · ${row.area}`}
       </p>
-      <div className="mt-[4px] flex min-h-6 items-center gap-1.5">
+      <div className="mt-[4px] flex min-h-6 flex-wrap items-center gap-x-1.5 gap-y-1">
         <Clock size={13} weight="duotone" aria-hidden className="shrink-0 text-muted" />
-        <p className="mr-auto min-w-0 text-[12px] leading-[14px] text-muted">
+        <p className="min-w-[52px] flex-[1_1_52px] text-[12px] leading-[14px] text-muted">
           {bookingTimeLabel(row)}
         </p>
         {row.status === 'new' ? (

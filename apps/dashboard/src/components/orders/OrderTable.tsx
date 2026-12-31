@@ -47,6 +47,7 @@ const COLUMNS: DataTableColumn<OrderRow>[] = [
   },
   {
     key: 'items',
+    hideBelow: 680,
     phone: 'plain',
     header: 'Items',
     width: '8.8%',

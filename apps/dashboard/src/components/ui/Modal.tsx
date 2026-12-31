@@ -29,9 +29,10 @@ export interface ModalProps {
   maxWidth?: number;
   /**
    * center (default). top: centred, 12vh from the top (quick search). top-end: under the top
-   * bar on the right, like a drawer from the bell (19-overlays-states).
+   * bar on the right, like a drawer from the bell (19-overlays-states). side: the full height
+   * of the screen at its right edge (SidePanel).
    */
-  placement?: 'center' | 'top' | 'top-end';
+  placement?: 'center' | 'top' | 'top-end' | 'side';
   /** dim (default) darkens the page; clear keeps it visible (drawers and quick search). */
   backdrop?: 'dim' | 'clear';
   /**
@@ -56,6 +57,7 @@ const PLACEMENT = {
   top: 'modal-top mx-auto mt-[12vh] mb-auto',
   // Under the 40px top bar (content top 18px) with an 8px gap, lined up with the content edge.
   'top-end': 'mt-[66px] mr-[var(--content-right)] mb-auto ml-auto',
+  side: 'modal-side',
 } as const;
 
 /**
@@ -179,7 +181,8 @@ export function Modal({
       style={{ maxWidth }}
       data-animate={animate && !morphName ? '' : undefined}
       className={cn(
-        'modal w-[calc(100%-32px)] overflow-visible bg-transparent p-0 text-ink',
+        'modal overflow-visible bg-transparent p-0 text-ink',
+        placement === 'side' ? 'w-full' : 'w-[calc(100%-32px)]',
         PLACEMENT[placement],
         backdrop === 'dim'
           ? 'backdrop:bg-black/40 dark:backdrop:bg-black/60'

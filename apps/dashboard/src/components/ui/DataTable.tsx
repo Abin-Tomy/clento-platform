@@ -19,6 +19,11 @@ export interface DataTableColumn<Row> {
    * spot on every card. end: at the end of the last line. hide: left out.
    */
   phone?: 'title' | 'aside' | 'field' | 'plain' | 'foot' | 'end' | 'hide';
+  /**
+   * Leaves the column out where the table is narrower than this (px) but still a table: a small
+   * laptop, or a tablet on its side. Only for something the record itself also shows.
+   */
+  hideBelow?: 840 | 740 | 680;
   /** Cell content. Defaults to row[key]. */
   render?: (row: Row) => ReactNode;
 }
@@ -56,10 +61,12 @@ export interface DataTableProps<Row> {
   /** Shown in place of the body when rows is empty. */
   empty?: ReactNode;
   /**
-   * Narrowest the table gets before it scrolls in its card. Default 640px; 520px (06 staff);
+   * Narrowest the table gets before it scrolls in its card. Default 560px; 440px (06 staff);
    * 400px (17 invoices, which fit a half-width card from a 960px content area up).
    */
-  minWidth?: 'min-w-[640px]' | 'min-w-[520px]' | 'min-w-[400px]';
+  minWidth?: 'min-w-[560px]' | 'min-w-[520px]' | 'min-w-[440px]' | 'min-w-[400px]';
+  /** For a table of many columns: its cells sit closer together from this width down, not 780px. */
+  tightBelow?: 880;
   /**
    * Row pitch: default 51px (07-orders), media 76px for rows with a TableCell.Product
    * thumbnail (09-products), roomy 65px (08-order-detail items), comfortable 57px
@@ -130,7 +137,8 @@ export function DataTable<Row>({
   freshId = null,
   empty,
   rowSize = 'default',
-  minWidth = 'min-w-[640px]',
+  minWidth = 'min-w-[560px]',
+  tightBelow,
   fill = false,
   className,
 }: DataTableProps<Row>) {
@@ -160,7 +168,10 @@ export function DataTable<Row>({
   const controlled = onSelectionChange !== undefined;
 
   const table = (
-    <table className={cn('data-table w-full border-collapse text-[13px]', minWidth)}>
+    <table
+      data-tight={tightBelow}
+      className={cn('data-table w-full border-collapse text-[13px]', minWidth)}
+    >
       <caption className="sr-only">{caption}</caption>
       <thead>
         <tr className={cn(fill ? '' : 'border-b border-line', HEADER_HEIGHT[rowSize])}>
@@ -187,6 +198,7 @@ export function DataTable<Row>({
             <th
               key={col.key}
               scope="col"
+              data-hide-below={col.hideBelow}
               style={col.width ? { width: col.width } : undefined}
               className={cn(
                 // 07-orders: the table's outer cells keep 10px to its edges, inner cells 12px.
@@ -226,8 +238,9 @@ export function DataTable<Row>({
                   'row-enter border-b border-line-soft',
                   ROW_HEIGHT[rowSize],
                   isActive
-                    ? // Phones: the record opens in a sheet, so no row is marked behind it.
-                      'bg-frost phone:bg-transparent'
+                    ? // Where the record opens in a sheet no row is marked behind it: on phones, and
+                      // where the page sets --row-active.
+                      'bg-(--row-active,var(--color-frost)) phone:bg-transparent'
                     : isDisabled
                       ? 'text-muted'
                       : cn('hover:bg-mist/70', isSelected && 'bg-mist'),
@@ -259,6 +272,7 @@ export function DataTable<Row>({
                   <td
                     key={col.key}
                     data-phone={col.phone ?? (index === 0 ? 'title' : 'field')}
+                    data-hide-below={col.hideBelow}
                     data-label={
                       index > 0 &&
                       (col.phone ?? 'field') === 'field' &&
@@ -287,7 +301,11 @@ export function DataTable<Row>({
 
   if (!fill)
     return (
-      <div className={cn('w-full overflow-x-auto phone:overflow-visible', className)}>{table}</div>
+      <div
+        className={cn('data-table-box w-full overflow-x-auto phone:overflow-visible', className)}
+      >
+        {table}
+      </div>
     );
   // -mr-[6px]: the scrollbar gutter sits in the card padding, so columns keep their widths.
   return (
@@ -298,7 +316,10 @@ export function DataTable<Row>({
       // 57px, controls about 16px), so the sticky header never covers the focused row.
       scrollPaddingTop={HEADER_PX[rowSize] + 24}
       // scroll-pb: a focused row's control scrolls clear of the bottom fade, row and all.
-      className={cn('-mr-[6px] min-h-0 w-[calc(100%+6px)] flex-1 scroll-pb-8', className)}
+      className={cn(
+        'data-table-box -mr-[6px] min-h-0 w-[calc(100%+6px)] flex-1 scroll-pb-8',
+        className,
+      )}
     >
       {table}
     </ScrollArea>

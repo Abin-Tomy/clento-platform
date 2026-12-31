@@ -106,7 +106,7 @@ export function StaffView({
     >
       {/* 15 at 1440, rail closed: 846px list and 428px panel, 24px apart, from y 140. */}
       <div className="@container mt-[3px] flex min-h-0 flex-1 flex-col">
-        <div className="grid min-h-0 flex-[0_1_auto] grid-cols-[minmax(0,1fr)] gap-[24px] @max-[960px]:shrink-0 @max-[960px]:pb-[18px] @min-[960px]:grid-cols-[minmax(0,846fr)_minmax(0,428fr)] @min-[960px]:grid-rows-[minmax(0,1fr)] phone:gap-3.5">
+        <div className="grid min-h-0 flex-[0_1_auto] grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] gap-[24px] @max-[960px]:[--row-active:transparent] @min-[960px]:grid-cols-[minmax(0,1fr)_340px] @min-[1280px]:grid-cols-[minmax(0,846fr)_minmax(0,428fr)] phone:gap-3.5">
           <Card fill as="section" aria-label="Staff" className="min-w-0 pb-[28px]">
             <FilterTabs
               param="tab"

@@ -195,7 +195,7 @@ export function Menu({
                   onClick={() => pick(item)}
                   onMouseEnter={() => setActive(index)}
                   className={cn(
-                    'flex h-9 w-full items-center gap-2.5 rounded-2xl px-2.5 text-left font-medium phone:h-11',
+                    'flex h-9 w-full items-center gap-2.5 rounded-2xl px-2.5 text-left font-medium touch:h-11',
                     item.checked ? 'bg-chip font-bold' : 'hover:bg-mist',
                     item.disabled && 'cursor-not-allowed text-muted hover:bg-transparent',
                     item.danger && !item.disabled && 'text-status-red',

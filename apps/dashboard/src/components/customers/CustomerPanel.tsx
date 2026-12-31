@@ -84,7 +84,7 @@ export function CustomerPanel({ customer: c }: { customer: CustomerDetail }) {
                   {event.href ? (
                     <Link
                       href={event.href}
-                      className={cn('rounded-sm font-bold hover:underline', FOCUS_RING)}
+                      className={cn('touch-area rounded-sm font-bold hover:underline', FOCUS_RING)}
                     >
                       {event.subject}
                     </Link>

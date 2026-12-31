@@ -148,7 +148,7 @@ function QuickSearchDialog({ index, onClose }: { index: SearchIndex; onClose: ()
       className="overflow-hidden"
     >
       {/* 19: 48px input row, 28px inset, 18px text, Esc key chip. */}
-      <div className="flex h-12 items-center gap-2.5 border-b border-line px-7 phone:h-14 phone:px-4">
+      <div className="flex h-12 items-center gap-2.5 border-b border-line px-7 phone:px-4 touch:h-14">
         <MagnifyingGlass size={20} weight="duotone" aria-hidden className="shrink-0" />
         <input
           autoFocus
@@ -217,7 +217,7 @@ function QuickSearchDialog({ index, onClose }: { index: SearchIndex; onClose: ()
                     onClick={() => go(r)}
                     className={cn(
                       'flex cursor-pointer items-center gap-3 rounded-2xl px-2.5',
-                      group === 'actions' ? 'h-9 phone:h-12' : 'h-14',
+                      group === 'actions' ? 'h-9 touch:h-12' : 'h-14',
                       isActive && 'bg-chip',
                     )}
                   >

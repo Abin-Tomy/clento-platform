@@ -40,6 +40,8 @@ export function ListToolbar({
           'ml-auto flex flex-wrap items-center justify-end gap-[9px]',
           grow && 'min-w-0 flex-1',
           'phone:ml-0 phone:block phone:space-y-2',
+          // Tablets: one line again while everything fits on it.
+          'tablet:flex tablet:justify-start tablet:space-y-0 tablet:[--row-bleed:4px] tablet:*:first:min-w-[220px] tablet:*:first:flex-1',
         )}
       >
         {search}

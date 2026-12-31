@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from 'react';
 
 /** The same query as the phone: variant in globals.css. Change both together. */
-const QUERY = '(width < 48rem), (height < 30rem)';
+const QUERY = '(width < 61.25rem), (height < 30rem)';
 
 function subscribe(onChange: () => void) {
   const query = window.matchMedia(QUERY);

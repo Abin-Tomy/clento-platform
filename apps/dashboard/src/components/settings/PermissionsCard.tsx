@@ -72,7 +72,7 @@ export function PermissionsCard({
                   const locked = isLockedPermission(role, area);
                   return (
                     <td key={role} className="text-center">
-                      <label className="inline-flex max-[359px]:w-9! phone:size-11 phone:items-center phone:justify-center">
+                      <label className="inline-flex max-[359px]:w-9! touch:size-11 touch:items-center touch:justify-center">
                         <Checkbox
                           size="sm"
                           look="solid"

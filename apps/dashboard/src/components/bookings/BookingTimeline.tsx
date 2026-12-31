@@ -95,7 +95,7 @@ export function BookingTimeline({
           ))}
         </ul>
         <ScrollArea axis="both" aria-label="Timeline" className="-mr-[6px] min-h-0 flex-1">
-          <div className="relative min-w-[1040px]">
+          <div className="relative min-w-[980px]">
             <div
               aria-hidden
               className="sticky top-0 z-20 flex h-8 border-b border-line bg-card text-[11px] text-muted tabular-nums"
@@ -223,7 +223,7 @@ function Agenda({
             )}
             <span aria-hidden className="h-px flex-1 bg-line" />
           </h2>
-          <ul className="grid gap-[9px]">
+          <ul className="grid gap-[9px] tablet:grid-cols-2">
             {[...list]
               .sort((a, b) => start(a).localeCompare(start(b)))
               .map((row) => (

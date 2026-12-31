@@ -24,7 +24,7 @@ export function TopbarSearch() {
         aria-keyshortcuts="Control+K Meta+K"
         onClick={openSearch}
         className={cn(
-          'grid size-10 place-items-center rounded-full bg-mist text-ink @min-[1100px]/content:hidden phone:size-11',
+          'grid size-10 place-items-center rounded-full bg-mist text-ink @min-[1100px]/content:hidden touch:size-11',
           FOCUS_RING,
         )}
       >

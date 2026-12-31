@@ -68,6 +68,7 @@ const COLUMNS: DataTableColumn<ProductRow>[] = [
   },
   {
     key: 'vendor',
+    hideBelow: 740,
     phone: 'hide',
     header: 'Vendor',
     width: '19%',

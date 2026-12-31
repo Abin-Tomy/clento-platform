@@ -67,6 +67,7 @@ const COLUMNS: DataTableColumn<GoodsReceipt>[] = [
   },
   {
     key: 'receivedBy',
+    hideBelow: 740,
     phone: 'field',
     header: 'Received by',
     width: '14%',

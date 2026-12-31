@@ -11,4 +11,6 @@ export const OVERVIEW_FRAME = [
   '[@media(max-height:840px)]:[--ov-gap:14px]',
   '[@media(max-height:840px)]:[--hero-h:172px]',
   '[@media(max-height:840px)]:[--plot-h:clamp(210px,calc(100dvh-507px),500px)]',
+  // Upright tablets: a set height, not one from their tall screen.
+  'tablet:[--plot-h:320px]',
 ].join(' ');

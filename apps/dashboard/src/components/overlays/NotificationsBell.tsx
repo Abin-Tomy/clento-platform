@@ -35,7 +35,7 @@ export function NotificationsBell({ notifications }: { notifications: AppNotific
         aria-expanded={open}
         onClick={() => setOpen(true)}
         className={cn(
-          'relative grid size-10 place-items-center rounded-full bg-mist phone:size-11',
+          'relative grid size-10 place-items-center rounded-full bg-mist touch:size-11',
           FOCUS_RING,
         )}
       >

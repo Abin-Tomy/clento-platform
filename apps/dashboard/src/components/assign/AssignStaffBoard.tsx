@@ -102,7 +102,7 @@ export function AssignStaffBoard({
     setQuery('');
     setShowAll(false);
     setUrlParams({ b: id });
-    // Phones: the staff to pick from are below the bookings.
+    // Phones: the staff to pick from are below the bookings, out of sight.
     if (isPhone()) staffRef.current?.scrollIntoView({ block: 'start', behavior: scrollBehavior() });
   }
 
@@ -220,9 +220,14 @@ export function AssignStaffBoard({
 
   return (
     <div className="@container mt-[3px] flex min-h-0 flex-1 flex-col">
-      <div className="grid min-h-0 flex-[0_1_auto] grid-cols-[minmax(0,1fr)] gap-6 @max-[1100px]:shrink-0 @max-[1100px]:pb-[18px] @min-[1100px]:grid-cols-[minmax(0,288fr)_minmax(0,674fr)_minmax(0,288fr)] @min-[1100px]:grid-rows-[minmax(0,1fr)] phone:gap-3.5">
+      <div className="grid min-h-0 flex-[0_1_auto] grid-cols-[minmax(0,1fr)] gap-6 @max-[1100px]:shrink-0 @max-[1100px]:pb-[18px] @min-[700px]:@max-[1100px]:grid-cols-[minmax(0,1fr)_280px] @min-[700px]:@max-[1100px]:items-start @min-[1100px]:grid-cols-[minmax(0,288fr)_minmax(0,674fr)_minmax(0,288fr)] @min-[1100px]:grid-rows-[minmax(0,1fr)] phone:gap-3.5">
         {/* Needs staff */}
-        <Card fill as="section" aria-labelledby="needs-staff-title" className="min-w-0 pb-[36px]">
+        <Card
+          fill
+          as="section"
+          aria-labelledby="needs-staff-title"
+          className="min-w-0 pb-[36px] @min-[700px]:@max-[1100px]:col-span-2 @min-[700px]:@max-[1100px]:pb-[26px]"
+        >
           <div className="flex items-center justify-between gap-3">
             <h2 id="needs-staff-title" className="text-[15px] leading-tight font-bold">
               Needs staff
@@ -233,7 +238,10 @@ export function AssignStaffBoard({
           </div>
           {/* pt and pl keep the cards' focus rings inside the scroll area. */}
           <CardBody className="mt-[11px] -ml-1 pt-1 pl-1">
-            <ul className="grid gap-[11px] pb-1" aria-label="Bookings that need staff">
+            <ul
+              className="grid gap-[11px] pb-1 @min-[700px]:@max-[1100px]:grid-cols-3"
+              aria-label="Bookings that need staff"
+            >
               {data.bookings.map((b) => (
                 <li key={b.id}>
                   <BookingCard
@@ -289,7 +297,7 @@ export function AssignStaffBoard({
                 c.status === 'on-leave' || Boolean(done) || (full && !picked.includes(c.id))
               }
               rowSize="airy"
-              minWidth="min-w-[520px]"
+              minWidth="min-w-[440px]"
               empty={needle ? `No staff match "${query.trim()}".` : 'No staff to show.'}
             />
             {hidden > 0 && (

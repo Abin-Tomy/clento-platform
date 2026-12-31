@@ -31,7 +31,7 @@ export function FigureLink({ href, label, value, delta, note, footnote }: Figure
         FOCUS_RING,
       )}
     >
-      <span className="flex items-center justify-between gap-2">
+      <span className="flex items-center justify-between gap-1">
         <span className="truncate text-[11px] text-muted phone:whitespace-normal">{label}</span>
         <CaretRight
           aria-hidden

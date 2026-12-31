@@ -71,6 +71,7 @@ export function InvoiceTable({
       ? [
           {
             key: 'order',
+            hideBelow: 680 as const,
             header: 'Order',
             width: '12%',
             render: (i: Invoice) =>
@@ -125,7 +126,7 @@ export function InvoiceTable({
         caption={caption}
         empty={empty}
         rowSize="tight"
-        minWidth={page ? 'min-w-[640px]' : 'min-w-[400px]'}
+        minWidth={page ? 'min-w-[560px]' : 'min-w-[400px]'}
         className={className}
       />
       <DraftInvoice draft={draft} onClose={() => setDraft(null)} />
