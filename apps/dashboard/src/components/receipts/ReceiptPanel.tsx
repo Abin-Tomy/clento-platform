@@ -17,12 +17,12 @@ import type { GoodsReceipt } from '@/types/receipt';
  */
 export function ReceiptPanel({
   receipt: r,
-  productNames,
+  products,
   locationNames,
   onReceived,
 }: {
   receipt: GoodsReceipt;
-  productNames: Record<string, { name: string; sku: string; unit: string }>;
+  products: ReadonlyMap<string, { name: string; sku: string; unit: string }>;
   locationNames: Record<string, string>;
   /** After Mark received: closes the panel's sheet on phones. */
   onReceived: () => void;
@@ -41,7 +41,7 @@ export function ReceiptPanel({
   }
 
   const facts: [string, string][] = [
-    ['Supplier', r.supplierName],
+    ['Vendor', r.supplierName],
     ['Reference', r.reference],
     ['Date', formatDate(r.date)],
     ['Location', locationNames[r.location] ?? r.location],
@@ -86,7 +86,7 @@ export function ReceiptPanel({
         <h3 className="mt-[18px] text-[13px] font-semibold">Lines</h3>
         <ul className="mt-[5px]">
           {r.lines.map((line) => {
-            const product = productNames[line.productId];
+            const product = products.get(line.productId);
             return (
               <li
                 key={line.productId}

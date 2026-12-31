@@ -4,8 +4,10 @@ import { currentAdmin } from '@/mocks/admin';
 import { cities, rolePermissions, teamMembers } from '@/mocks/team';
 import type { City, RolePermissions, SettingsData, TeamMember } from '@/types/team';
 import { api, authed, call } from './api/client';
-import { toCity, toRolePermissions, toTeamMember } from './api/map';
+import { API_AREAS, API_ROLES, toCity, toRolePermissions, toTeamMember } from './api/map';
 import { apiBaseUrl } from './api/session';
+import { getStoreNames } from './stores';
+import { ASSIGNABLE_ROLES, PERMISSION_AREAS } from './teamRules';
 
 /*
  * Settings (18): the team, role permissions and cities. With CLENTO_API_URL set they come from
@@ -56,10 +58,20 @@ export const getCities = cache(async (): Promise<City[]> => {
 
 /** Everything Settings shows, except who is looking (the page adds that from the account). */
 export async function getSettingsData(): Promise<Omit<SettingsData, 'managesOwners'>> {
-  const [team, permissions, list] = await Promise.all([
+  const [team, permissions, list, stores] = await Promise.all([
     getTeam(),
     getRolePermissions(),
     getCities(),
+    getStoreNames(),
   ]);
-  return { team, permissions, cities: list };
+  const live = apiBaseUrl() !== null;
+  return {
+    team,
+    permissions,
+    cities: list,
+    roles: live ? API_ROLES : ASSIGNABLE_ROLES,
+    areas: live ? API_AREAS : PERMISSION_AREAS,
+    // Which store a manager runs is not in the API yet.
+    stores: live ? [] : stores,
+  };
 }

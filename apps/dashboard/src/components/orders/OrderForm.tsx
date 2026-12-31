@@ -13,10 +13,12 @@ import { useLiveAvailability, useSession } from '@/components/session/SessionPro
 import { Button, IconButton } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
 import { Input } from '@/components/ui/Input';
+import { Modal } from '@/components/ui/Modal';
+import { ProgressBar } from '@/components/ui/ProgressBar';
 import { Select } from '@/components/ui/Select';
 import { useToast } from '@/components/ui/Toast';
 import { cn } from '@/lib/cn';
-import { gstIn, nextOrderId } from '@/lib/data/orderRules';
+import { MIN_ORDER_VALUE, gstIn, nextOrderId, shortOfMinimum } from '@/lib/data/orderRules';
 import { parseQuantity } from '@/lib/data/receiptRules';
 import { formatINR, formatNumber } from '@/lib/format';
 import type { PageMeta } from '@/config/pages';
@@ -48,7 +50,8 @@ const LINE_GRID =
  * Create order: customer and delivery address, product lines (variant where the product has
  * them, quantity; price and GST from the catalogue), delivery slot and payment. Totals follow
  * every change. Saved for the session only (SessionProvider): the order joins the Orders list
- * and figures to pack, and its units are reserved (committed) in the main warehouse.
+ * and figures to pack, and its units are reserved (committed) in the main warehouse. An order
+ * below the minimum (MIN_ORDER_VALUE) is not created: a pop-up says how much is missing.
  */
 export function OrderForm({
   meta,
@@ -79,6 +82,8 @@ export function OrderForm({
   const [slotId, setSlotId] = useState('');
   const [payment, setPayment] = useState<PaymentStatus>('pending');
   const [submitted, setSubmitted] = useState(false);
+  /** The minimum order pop-up is open. */
+  const [tooSmall, setTooSmall] = useState(false);
 
   const customer = customers.find((c) => c.id === customerId);
   const addresses = customer
@@ -107,6 +112,16 @@ export function OrderForm({
   const grandTotal = pricedLines.reduce((sum, p) => sum + (p?.total ?? 0), 0);
   const gstTotal = pricedLines.reduce((sum, p) => sum + (p?.gst ?? 0), 0);
   const units = pricedLines.reduce((sum, p) => sum + (p?.quantity ?? 0), 0);
+
+  const short = shortOfMinimum(grandTotal);
+
+  function addLine() {
+    setLines((current) => [
+      ...current,
+      { key: nextKey, productId: '', variantId: '', quantity: '1' },
+    ]);
+    setNextKey((k) => k + 1);
+  }
 
   function changeCustomer(id: string) {
     setCustomerId(id);
@@ -165,6 +180,10 @@ export function OrderForm({
         variant: 'error',
       });
       focusFirstError(formId);
+      return;
+    }
+    if (shortOfMinimum(grandTotal) > 0) {
+      setTooSmall(true);
       return;
     }
     const id = nextOrderId(maxId, changes.orders);
@@ -293,17 +312,7 @@ export function OrderForm({
             title="Items"
             description="Prices and GST come from the catalogue. Prices include GST."
             action={
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  setLines((current) => [
-                    ...current,
-                    { key: nextKey, productId: '', variantId: '', quantity: '1' },
-                  ]);
-                  setNextKey((k) => k + 1);
-                }}
-              >
+              <Button variant="ghost" size="sm" onClick={addLine}>
                 <Plus size={14} weight="bold" aria-hidden />
                 Add item
               </Button>
@@ -439,9 +448,55 @@ export function OrderForm({
               <dt className="font-semibold">Grand total</dt>
               <dd className="text-right text-[17px] font-bold">{formatINR(grandTotal)}</dd>
             </dl>
+            {/* The minimum order, while the items do not reach it. */}
+            {short > 0 && (
+              <div className="mt-3 ml-auto max-w-[320px] rounded-[18px] bg-mist px-4 py-3">
+                <p className="text-xs leading-[18px]" aria-live="polite">
+                  {grandTotal > 0 && (
+                    <span className="font-semibold">Add {formatINR(short)} more. </span>
+                  )}
+                  The minimum order is {formatINR(MIN_ORDER_VALUE)}.
+                </p>
+                <ProgressBar
+                  className="mt-2"
+                  tone="sky"
+                  value={(grandTotal / MIN_ORDER_VALUE) * 100}
+                  aria-label={`${formatINR(grandTotal)} of the ${formatINR(MIN_ORDER_VALUE)} minimum order`}
+                />
+              </div>
+            )}
           </FormSection>
         </div>
       </form>
+      <Modal
+        open={tooSmall}
+        onClose={() => setTooSmall(false)}
+        maxWidth={420}
+        title={`The minimum order is ${formatINR(MIN_ORDER_VALUE)}`}
+        description={`This order comes to ${formatINR(grandTotal)}. Add ${formatINR(short)} more to create it.`}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setTooSmall(false)}>
+              Change quantities
+            </Button>
+            <Button
+              onClick={() => {
+                setTooSmall(false);
+                addLine();
+              }}
+            >
+              <Plus size={16} weight="bold" aria-hidden />
+              Add an item
+            </Button>
+          </>
+        }
+      >
+        <ProgressBar
+          tone="sky"
+          value={(grandTotal / MIN_ORDER_VALUE) * 100}
+          aria-label={`${formatINR(grandTotal)} of ${formatINR(MIN_ORDER_VALUE)}`}
+        />
+      </Modal>
     </PageFrame>
   );
 }

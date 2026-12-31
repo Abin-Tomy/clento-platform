@@ -571,6 +571,22 @@ Found while building; each is in the code and has a test. Agree, change or drop 
     install script, so it adds nothing to decision 13). TOTP is about 40 lines on `node:crypto`,
     checked against the RFC 6238 test values, instead of a library.
 
+## Proposed, 31 Dec 2026: store and inventory managers
+
+The client asked for more roles, and for only the main admin and Super admin to give them. The
+dashboard shows this on sample data; **none of it is in the API yet**. Agree it before building.
+
+1. **A new role, `inventory`** (Inventory manager): warehouse stock, vendors and every store's stock.
+2. **Two new permission areas, `stores` and `discounts`**, each on or off per role like the others.
+3. **A Store manager has a store.** `store` members carry `storeId`, required when inviting someone
+   or giving them the role. Every store route is limited to that store for them.
+4. **Only the Super admin and Owners give roles:** inviting, changing a role and removing someone
+   would need one of those two, as saving the permissions matrix already does. Today the `settings`
+   area is enough, except for Owners (question 12).
+5. **"Owner" is shown as "Main admin"** in the dashboard. The API's role stays `owner`.
+6. **A Store manager has no Overview.** The dashboard opens their store after sign-in, so the
+   Overview's routes should refuse the `store` role.
+
 ## Notes for building it
 
 Not part of the agreement; the builder decides. Recorded so the review knows what to expect.

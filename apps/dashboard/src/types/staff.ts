@@ -70,3 +70,120 @@ export interface StaffSummary {
   /** Sites people are at, for the Site filter. */
   siteOptions: { id: string; name: string }[];
 }
+
+/** What a shift was for. Customers pick it in their app. */
+export type WorkSection =
+  | 'Cleaning'
+  | 'Grooming'
+  | 'Washroom'
+  | 'Pantry'
+  | 'Laundry'
+  | 'Deep cleaning'
+  | 'Supervision'
+  | 'Packing'
+  | 'Delivery';
+
+/** Which pair of sample pictures a shift shows (public/mock/work). */
+export type WorkScene = 'floor' | 'washroom' | 'pantry' | 'room' | 'glass';
+
+/** done, missed (absent), in-progress (now) or upcoming. */
+export type ShiftState = 'done' | 'missed' | 'in-progress' | 'upcoming';
+
+/** One shift as stored (src/mocks/staffProfiles.ts). */
+export interface ShiftRecord {
+  date: string;
+  /** HH:MM, 24-hour. */
+  start: string;
+  end: string;
+  section: WorkSection;
+  /** The customer's site; null for warehouse and delivery shifts. */
+  siteId: string | null;
+  state: ShiftState;
+  /** Pictures taken before and after the work; null when none were asked for. */
+  scene: WorkScene | null;
+}
+
+export interface StaffShift extends Omit<ShiftRecord, 'siteId'> {
+  id: string;
+  /** "Morning", "Day" or "Evening", from the start time. */
+  name: string;
+  /** Customer name, or "Clento warehouse". */
+  place: string;
+  /** Who gave them the shift: the customer (from the customer app), or Clento. */
+  assignedBy: string;
+  /** The assigner is a customer, in the customer app. */
+  byCustomer: boolean;
+}
+
+/** General details kept about a person. */
+export interface StaffFacts {
+  email: string;
+  address: string;
+  bornOn: string;
+  bloodGroup: string;
+  languages: string[];
+  /** Years of work before and with Clento. */
+  experience: number;
+  emergency: { name: string; relation: string; phone: string };
+}
+
+export interface StaffProfileRecord extends StaffFacts {
+  staffId: string;
+  shifts: ShiftRecord[];
+}
+
+/** Everything the staff page of one person shows. facts null: added here, nothing filled in. */
+export interface StaffProfile {
+  person: StaffDetail;
+  facts: StaffFacts | null;
+  shifts: StaffShift[];
+  /** Set for a customer's own staff. */
+  customerStaff: CustomerStaff | null;
+}
+
+export type InviteChannel = 'whatsapp' | 'email';
+
+/**
+ * Clento's question whether they want to work with Clento too. It can go out once they are
+ * enrolled in the staff app.
+ */
+export type InvitationStatus = 'not-sent' | 'sent' | 'interested' | 'declined';
+
+export interface StaffInvitation {
+  status: InvitationStatus;
+  channel: InviteChannel | null;
+  /** ISO date it was sent; null while it was not. */
+  sentOn: string | null;
+}
+
+/** Someone a customer added as their own worker, in the customer app. */
+export interface CustomerStaffRecord {
+  id: string;
+  name: string;
+  role: string;
+  phone: string;
+  email: string;
+  customerId: string;
+  siteId: string;
+  /** ISO date the customer added them. */
+  addedOn: string;
+  /** ISO date they enrolled in the Clento staff app; null: not yet. */
+  enrolledOn: string | null;
+  invitation: StaffInvitation;
+  skills: string[];
+  documents: StaffDocument[];
+  rating: number | null;
+}
+
+export interface CustomerStaff extends CustomerStaffRecord {
+  customerName: string;
+  siteName: string;
+}
+
+/** What this session changed about a customer's staff member. */
+export type CustomerStaffChange = Pick<CustomerStaffRecord, 'enrolledOn' | 'invitation'>;
+
+export type CustomerStaffTab = 'all' | 'not-enrolled' | 'to-invite' | 'invited' | 'interested';
+
+/** Clento's own workers, or the ones customers added themselves. */
+export type StaffGroup = 'clento' | 'customer';

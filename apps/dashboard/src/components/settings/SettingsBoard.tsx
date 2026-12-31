@@ -15,6 +15,8 @@ import {
 } from '@phosphor-icons/react/ssr';
 import { ActionBar } from '@/components/form/ActionBar';
 import { useBeforeUnload } from '@/components/form/useBeforeUnload';
+import { useAccount } from '@/components/session/AccountProvider';
+import { useSession } from '@/components/session/SessionProvider';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Modal } from '@/components/ui/Modal';
@@ -34,6 +36,7 @@ import type {
   PermissionArea,
   RolePermissions,
   SettingsData,
+  TeamMember,
 } from '@/types/team';
 import { CitiesCard } from './CitiesCard';
 import { PermissionsCard } from './PermissionsCard';
@@ -78,19 +81,28 @@ function samePermissions(a: RolePermissions, b: RolePermissions): boolean {
 /*
  * Settings (18). Team, permissions, cities and unsaved permission edits live here, above the
  * tabs, so moving between tabs keeps them. Changes go through src/lib/data/actions/settings.ts:
- * to the API with CLENTO_API_URL set; in mock mode a reload restores the mock data.
+ * to the API with CLENTO_API_URL set; in mock mode the session keeps them until a reload, so View
+ * as this person and a second visit use them.
  */
 export function SettingsBoard({ data, tab }: { data: SettingsData; tab: SettingsTab }) {
   const { toast } = useToast();
   const router = useRouter();
-  const [team, setTeam] = useState(data.team);
+  const { changes, setTeam: keepTeam, setPermissions } = useSession();
+  const { canViewAs: mock, viewAs, setViewAs, managesOwners } = useAccount();
+  const [team, setTeam] = useState(changes.team ?? data.team);
   const [cities, setCities] = useState(data.cities);
-  const [saved, setSaved] = useState(data.permissions);
-  const [draft, setDraft] = useState(data.permissions);
+  const [saved, setSaved] = useState(changes.permissions ?? data.permissions);
+  const [draft, setDraft] = useState(saved);
   const [saving, setSaving] = useState(false);
   const [discardOpen, setDiscardOpen] = useState(false);
   const dirty = !samePermissions(saved, draft);
   useBeforeUnload(dirty);
+
+  function changeTeam(update: (list: TeamMember[]) => TeamMember[]) {
+    const next = update(team);
+    setTeam(next);
+    if (mock) keepTeam(next);
+  }
 
   /** A new city: listed here at once; the refresh brings it to the topbar city switcher. */
   function cityAdded(city: City) {
@@ -113,6 +125,8 @@ export function SettingsBoard({ data, tab }: { data: SettingsData; tab: Settings
     }
     setSaved(result.value);
     setDraft(result.value);
+    if (mock) setPermissions(result.value);
+    if (viewAs) setViewAs(viewAs, result.value);
     // Permissions are read on every request (route list, question 4), not kept in the token.
     toast({
       title: 'Permissions saved',
@@ -198,10 +212,19 @@ export function SettingsBoard({ data, tab }: { data: SettingsData; tab: Settings
                 <TeamCard
                   team={team}
                   cities={cities}
-                  managesOwners={data.managesOwners}
-                  onChange={setTeam}
+                  roles={data.roles}
+                  stores={data.stores}
+                  managesOwners={managesOwners}
+                  permissions={saved}
+                  onChange={changeTeam}
                 />
-                <PermissionsCard value={draft} readOnly={!data.managesOwners} onToggle={toggle} />
+                <PermissionsCard
+                  value={draft}
+                  roles={data.roles}
+                  areas={data.areas}
+                  readOnly={!managesOwners}
+                  onToggle={toggle}
+                />
               </div>
               <div className="pane-enter min-w-0 @min-[760px]:col-start-2 @min-[1180px]:col-start-3 @min-[1180px]:row-start-1 phone:col-start-1!">
                 <CitiesCard cities={cities} onAdd={cityAdded} />

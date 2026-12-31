@@ -124,19 +124,25 @@ decisions is in [decisions/README.md](decisions/README.md).
 
 ## Terms
 
-| Term            | Meaning                                                                                                   |
-| --------------- | --------------------------------------------------------------------------------------------------------- |
-| Booking         | A customer's request for a housekeeping service (regular, deep, laundry, instant, hourly, daily, monthly) |
-| Urgent request  | A booking that needs a response in about 45 minutes. Dispatched the same way as an instant job            |
-| Job             | The work a staff member does for a booking. Assigned by the admin or won through dispatch                 |
-| Dispatch        | Broadcasting an urgent or instant job to available staff nearby. First to accept gets it                  |
-| Order           | A customer's purchase of products, delivered by the client's own team                                     |
-| Quotation       | A bulk price request. The admin sets the price, the customer approves, and it becomes an order            |
-| Contract        | A recurring service agreement: included services, billing schedule, renewals, credit terms                |
-| Daily record    | The record of one day's contract service: staff, arrival and completion times                             |
-| Goods received  | Stock received from manufacturers into a warehouse (the dashboard screen was once called Purchase orders) |
-| Available stock | On hand minus units reserved by orders still to pack. Every stock figure in the dashboard uses it         |
-| Paise           | How money is stored: integer paise, never rupees as decimals                                              |
-| `city_id`       | Carried on every address, warehouse, staff, order and booking record from the first migration             |
-| Outbox          | The table where each event is saved in the same database step as the order or booking it belongs to       |
-| Route group     | `/v1/customer`, `/v1/staff` or `/v1/admin`. The role in the login token decides which one answers         |
+| Term             | Meaning                                                                                                   |
+| ---------------- | --------------------------------------------------------------------------------------------------------- |
+| Booking          | A customer's request for a housekeeping service (regular, deep, laundry, instant, hourly, daily, monthly) |
+| Urgent request   | A booking that needs a response in about 45 minutes. Dispatched the same way as an instant job            |
+| Job              | The work a staff member does for a booking. Assigned by the admin or won through dispatch                 |
+| Dispatch         | Broadcasting an urgent or instant job to available staff nearby. First to accept gets it                  |
+| Order            | A customer's purchase of products, delivered by the client's own team                                     |
+| Quotation        | A bulk price request. The admin sets the price, the customer approves, and it becomes an order            |
+| Contract         | A recurring service agreement: included services, billing schedule, renewals, credit terms                |
+| Daily record     | The record of one day's contract service: staff, arrival and completion times                             |
+| Goods received   | Stock received from vendors into a warehouse. A tab of the dashboard's Vendors page                       |
+| Vendor           | A company Clento buys products from. The API calls it a supplier                                          |
+| Purchase order   | What Clento orders from a vendor to restock its own warehouses. Not a customer's order                    |
+| Store            | A physical Clento shop with its own stock by batch, run by a Store manager. Not a warehouse               |
+| Intimation       | A message a store sends by hand to ask for stock                                                          |
+| Customers' staff | Workers a customer chose. They enrol in the staff app, then Clento invites them to work with it too       |
+| Minimum order    | ₹3,000 for an order of products, GST included                                                             |
+| Available stock  | On hand minus units reserved by orders still to pack. Every stock figure in the dashboard uses it         |
+| Paise            | How money is stored: integer paise, never rupees as decimals                                              |
+| `city_id`        | Carried on every address, warehouse, staff, order and booking record from the first migration             |
+| Outbox           | The table where each event is saved in the same database step as the order or booking it belongs to       |
+| Route group      | `/v1/customer`, `/v1/staff` or `/v1/admin`. The role in the login token decides which one answers         |

@@ -8,10 +8,12 @@ import { ListSearch } from '@/components/list/ListSearch';
 import { ListToolbar } from '@/components/list/ListToolbar';
 import { Pagination } from '@/components/list/Pagination';
 import { useSelectedRow } from '@/components/list/useSelectedRow';
+import { useSession } from '@/components/session/SessionProvider';
 import { Card } from '@/components/ui/Card';
 import { Chip } from '@/components/ui/Chip';
 import { DataTable, type DataTableColumn } from '@/components/ui/DataTable';
 import { SidePanel, useSheet } from '@/components/ui/SidePanel';
+import type { LiveVendors } from '@/components/vendors/useVendors';
 import {
   RECEIPT_STATUS_LABELS,
   RECEIPT_TABS,
@@ -25,7 +27,8 @@ import { hrefWith, paginate, pageSlice, parseEnum, parsePage, parseQuery } from 
 import type { GoodsReceipt } from '@/types/receipt';
 import { ReceiptPanel } from './ReceiptPanel';
 
-const PATH = '/goods-received';
+const PATH = '/vendors';
+const SECTION_HREF = '/vendors?tab=received';
 /** Six rows on the card, like Customers. */
 const PAGE_SIZE = 6;
 
@@ -39,8 +42,8 @@ const COLUMNS: DataTableColumn<GoodsReceipt>[] = [
   {
     key: 'supplier',
     phone: 'plain',
-    header: 'Supplier',
-    // Supplier names may wrap to two lines so every column fits beside the panel.
+    header: 'Vendor',
+    // Vendor names may wrap to two lines so every column fits beside the panel.
     render: (r) => <span className="line-clamp-2">{r.supplierName}</span>,
   },
   {
@@ -88,27 +91,23 @@ const COLUMNS: DataTableColumn<GoodsReceipt>[] = [
 ];
 
 export interface ReceiptListProps {
-  /** Every receipt, this session's included, newest first. */
-  receipts: GoodsReceipt[];
-  productNames: Record<string, { name: string; sku: string; unit: string }>;
-  locationNames: Record<string, string>;
+  /** Every receipt, product and location, this session's included. */
+  live: LiveVendors;
   /** The no receipts at all illustration, rendered by the server page. */
   noDataIllustration: ReactNode;
 }
 
 /*
- * URL state: ?status= (all; draft, received), ?q=, ?page= (1) and ?r= (the receipt in the
+ * Vendors' Goods received tab: stock from vendors, newest first, with the selected receipt's
+ * lines in the panel. URL state next to ?tab=received: ?status= (all; draft, received), ?q=, ?page= (1) and ?r= (the receipt in the
  * panel). Defaults stay out of the URL. Filtering happens here, in the browser, so the list
  * follows the receipts recorded in this session and the page stays static. An unknown ?r= falls
  * back to the first row; with ?r= and no ?page=, the page holding that receipt opens (saving a
  * receipt lands on it).
  */
-export function ReceiptList({
-  receipts,
-  productNames,
-  locationNames,
-  noDataIllustration,
-}: ReceiptListProps) {
+export function ReceiptList({ live, noDataIllustration }: ReceiptListProps) {
+  const { receipts, productById, locationNames } = live;
+  const { freshId } = useSession();
   const params = useSearchParams();
   const tab = parseEnum(params.get('status') ?? undefined, RECEIPT_TABS) ?? 'all';
   const q = parseQuery(params.get('q') ?? undefined);
@@ -151,7 +150,7 @@ export function ReceiptList({
             <ListSearch
               surface="card"
               value={q}
-              placeholder="Search receipt, supplier or reference"
+              placeholder="Search receipt, vendor or reference"
               label="Search receipts"
               className="min-w-[200px] flex-1"
             />
@@ -163,6 +162,7 @@ export function ReceiptList({
           columns={COLUMNS}
           rows={rows}
           rowSize="airy"
+          freshId={freshId}
           getRowId={(r) => r.id}
           caption={`Goods received, ${RECEIPT_TAB_LABELS[tab]}, page ${info.page} of ${info.pageCount}. Select a row to see its lines in the panel.`}
           onRowClick={(r) => {
@@ -176,7 +176,7 @@ export function ReceiptList({
               query={q}
               clearSearch={{ href: hrefWith(PATH, searchParams, { q: null, page: null, r: null }) }}
               filtered={tab !== 'all'}
-              clearFilters={{ href: PATH }}
+              clearFilters={{ href: SECTION_HREF }}
               hasData={receipts.length > 0}
               noData={{
                 description: 'Receipts show here once stock from a manufacturer is recorded.',
@@ -198,7 +198,7 @@ export function ReceiptList({
         <SidePanel sheet={sheet} title={panelReceipt.id}>
           <ReceiptPanel
             receipt={panelReceipt}
-            productNames={productNames}
+            products={productById}
             locationNames={locationNames}
             onReceived={sheet.close}
           />

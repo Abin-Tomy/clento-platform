@@ -1,4 +1,4 @@
-import type { KeyboardEvent, ReactNode } from 'react';
+import type { KeyboardEvent, MouseEvent, ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 import { Checkbox } from './Checkbox';
 import { ScrollArea } from './ScrollArea';
@@ -157,6 +157,11 @@ export function DataTable<Row>({
     else next.add(id);
     onSelectionChange?.(allIds.filter((rowId) => next.has(rowId)));
   }
+  /** A link or button inside the row does its own job, not the row's. */
+  function onRowPress(event: MouseEvent<HTMLTableRowElement>, row: Row) {
+    if ((event.target as Element).closest('a, button')) return;
+    onRowClick?.(row);
+  }
   function onRowKeyDown(event: KeyboardEvent<HTMLTableRowElement>, row: Row) {
     if (event.target !== event.currentTarget) return;
     if (event.key === 'Enter' || event.key === ' ') {
@@ -232,7 +237,7 @@ export function DataTable<Row>({
                 data-fresh={(freshId !== null && id === freshId) || undefined}
                 aria-current={isActive ? 'true' : undefined}
                 tabIndex={onRowClick ? 0 : undefined}
-                onClick={onRowClick ? () => onRowClick(row) : undefined}
+                onClick={onRowClick ? (e) => onRowPress(e, row) : undefined}
                 onKeyDown={onRowClick ? (e) => onRowKeyDown(e, row) : undefined}
                 className={cn(
                   'row-enter border-b border-line-soft',

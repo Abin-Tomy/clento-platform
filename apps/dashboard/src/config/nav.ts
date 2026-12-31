@@ -11,6 +11,8 @@ import {
   Package,
   SignOut,
   SquaresFour,
+  Storefront,
+  Tag,
   Tray,
   Truck,
   UserCircle,
@@ -20,7 +22,7 @@ import {
   Warehouse,
 } from '@phosphor-icons/react/ssr';
 import type { NavAction, NavGroup, NavItem } from '@/types/nav';
-import type { PermissionArea } from '@/types/team';
+import type { PermissionArea, TeamRole } from '@/types/team';
 
 export const NAV_ICON_SIZE = 22;
 /** Closed rail icons: 22px, lighter than the 24px of 09-products so the column reads less dense. */
@@ -33,14 +35,27 @@ export const NAV_SEARCH: NavAction = { label: 'Search', icon: MagnifyingGlass };
 /** Sign out (rail footer, both states): ends the session and opens /login. */
 export const NAV_SIGN_OUT: NavAction = { label: 'Sign out', icon: SignOut };
 
-/** Rail toggle (the logo in both states, or the [ key): keeps the menu open or collapses it. */
+/** Where the logo goes. */
+export const NAV_HOME = '/overview';
+
+/**
+ * Each role's first page. A Store manager works in one store, so theirs is that store: the
+ * Overview, with the whole company's figures, is not theirs to see.
+ */
+export const homeOf = (role: TeamRole) =>
+  role === 'store'
+    ? { href: '/stores', label: 'your store' }
+    : { href: NAV_HOME, label: 'Overview' };
+
+/** Rail toggle (the sidebar button, or the [ key): keeps the menu open or collapses it. */
 export const NAV_COLLAPSE_LABEL = 'Collapse menu';
-export const NAV_EXPAND_LABEL = 'Expand menu';
+export const NAV_EXPAND_LABEL = 'Keep menu open';
 
 /// badgeKey: the count comes from getNavBadges() (src/lib/data/nav.ts), passed to the Rail.
 export const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Workspace',
+    hideLabel: true,
     items: [
       // Analytics comes in a later phase; until then it is not in the menu.
       { label: 'Overview', href: '/overview', icon: SquaresFour },
@@ -62,9 +77,16 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    label: 'Store',
+    label: 'Sales & finance',
     items: [
       { label: 'Orders', href: '/orders', icon: Tray, badgeKey: 'orders', area: 'orders' },
+      { label: 'Discounts', href: '/discounts', icon: Tag, area: 'discounts' },
+      { label: 'Finance', href: '/finance', icon: Wallet, area: 'finance' },
+    ],
+  },
+  {
+    label: 'Stock',
+    items: [
       { label: 'Products', href: '/products', icon: Package, area: 'products' },
       {
         label: 'Inventory',
@@ -73,7 +95,10 @@ export const NAV_GROUPS: NavGroup[] = [
         badgeKey: 'inventory',
         area: 'inventory',
       },
-      { label: 'Goods received', href: '/goods-received', icon: Truck, area: 'inventory' },
+      // The physical shops. A store manager sees only their own (src/lib/data/storeRules.ts).
+      { label: 'Stores', href: '/stores', icon: Storefront, area: 'stores' },
+      // Vendor details, goods received and purchase orders, one tab each.
+      { label: 'Vendors', href: '/vendors', icon: Truck, area: 'inventory' },
     ],
   },
   {
@@ -91,11 +116,8 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    label: 'Business',
-    items: [
-      { label: 'Finance', href: '/finance', icon: Wallet, area: 'finance' },
-      { label: 'Settings', href: '/settings', icon: Gear, area: 'settings' },
-    ],
+    label: 'Account',
+    items: [{ label: 'Settings', href: '/settings', icon: Gear, area: 'settings' }],
   },
 ];
 
@@ -128,12 +150,23 @@ export function findNavItem(href: string): { group: NavGroup; item: NavItem } | 
   return undefined;
 }
 
-/** The groups with only the items these permissions open; groups left empty are dropped. */
-export function navFor(groups: NavGroup[], permissions: readonly PermissionArea[]): NavGroup[] {
+/**
+ * The groups with only the items these permissions open, and Overview only for the roles whose
+ * first page it is; groups left empty are dropped.
+ */
+export function navFor(
+  groups: NavGroup[],
+  permissions: readonly PermissionArea[],
+  home: string,
+): NavGroup[] {
   return groups
     .map((g) => ({
       ...g,
-      items: g.items.filter((i) => i.area === undefined || permissions.includes(i.area)),
+      items: g.items.filter(
+        (i) =>
+          (i.area === undefined || permissions.includes(i.area)) &&
+          (i.href !== NAV_HOME || home === NAV_HOME),
+      ),
     }))
     .filter((g) => g.items.length > 0);
 }

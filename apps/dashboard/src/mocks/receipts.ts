@@ -6,7 +6,7 @@ import type { ReceiptRecord } from '@/types/receipt';
  * of the on-hand figures in stock.ts, so they do not move stock again; the two drafts are
  * deliveries expected today and tomorrow, not yet counted in. Every line's product is made by
  * the receipt's supplier, and hub receipts only carry products the hub stocks.
- * receivedBy is a team member id (team.ts): Venu N. runs the store, Abin Tomy covers for him.
+ * receivedBy is a team member id (team.ts): Venu N. runs the store, Clento Admin covers for him.
  */
 export const receipts: ReceiptRecord[] = [
   {

@@ -60,3 +60,12 @@ export interface AssignStaffData {
   /** The hub's area name: where people without a site start from. */
   hubArea: string;
 }
+
+/** What automatic assigning proposes for one booking. */
+export interface AssignPlan {
+  booking: NeedsStaffBooking;
+  /** Everyone it needs, or nobody while people are missing. */
+  people: StaffCandidate[];
+  /** How many people short; 0 when it can be assigned. */
+  missing: number;
+}

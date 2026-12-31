@@ -1,5 +1,5 @@
 /** Sign-in roles (18-settings). Super admin is the account owner and sits outside the matrix. */
-export type TeamRole = 'super-admin' | 'owner' | 'operations' | 'store' | 'finance';
+export type TeamRole = 'super-admin' | 'owner' | 'operations' | 'inventory' | 'store' | 'finance';
 
 /** Roles the permissions matrix and the role selects offer (one Super admin, never assignable). */
 export type AssignableRole = Exclude<TeamRole, 'super-admin'>;
@@ -13,6 +13,8 @@ export interface TeamMember {
   email: string;
   role: TeamRole;
   access: TeamAccess;
+  /** Store managers: the one store they run. They see no other. */
+  storeId?: string;
   /** Invited, not signed in yet. */
   invited?: boolean;
 }
@@ -20,8 +22,10 @@ export interface TeamMember {
 /** Dashboard areas a role can be allowed into, in matrix order. */
 export type PermissionArea =
   | 'orders'
+  | 'discounts'
   | 'products'
   | 'inventory'
+  | 'stores'
   | 'bookings'
   | 'customers'
   | 'staff'
@@ -45,6 +49,11 @@ export interface SettingsData {
   team: TeamMember[];
   permissions: RolePermissions;
   cities: City[];
-  /** The Super admin and Owners: may manage Owners and change role permissions. */
+  /** Roles that can be given, and the areas of the matrix (fewer with the API: see api/map.ts). */
+  roles: readonly AssignableRole[];
+  areas: readonly PermissionArea[];
+  /** For the Store manager role. */
+  stores: { id: string; name: string }[];
+  /** The Super admin and the Main admins (owner): may give roles and change permissions. */
   managesOwners: boolean;
 }

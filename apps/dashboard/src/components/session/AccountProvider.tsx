@@ -3,7 +3,10 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import { signOut } from '@/lib/data/actions/auth';
 import type { AccountData, CurrentUser } from '@/types/account';
-import type { City, PermissionArea } from '@/types/team';
+import type { City, PermissionArea, RolePermissions, TeamMember, TeamRole } from '@/types/team';
+import { homeOf } from '@/config/nav';
+import { ROLE_LABELS, managesOwners, permissionsOf } from '@/lib/data/teamRules';
+import { initialsOf } from '@/components/ui/Avatar';
 import { clearBackGuard } from './backGuardMarker';
 import { useSession } from './SessionProvider';
 
@@ -22,6 +25,18 @@ interface AccountValue {
   user: CurrentUser | null;
   /** The areas this admin may open; the rail hides the rest. */
   permissions: PermissionArea[];
+  role: TeamRole;
+  /** Where the logo and sign-in lead: Overview, or a Store manager's own store. */
+  home: { href: string; label: string };
+  /** The one store a Store manager runs; null: every store. */
+  storeId: string | null;
+  /** May give roles and change permissions (Super admin and Main admin). */
+  managesOwners: boolean;
+  /** The team member whose view is shown (Settings, View as this person); null: one's own. */
+  viewAs: TeamMember | null;
+  canViewAs: boolean;
+  /** Shows the dashboard as this member sees it, with these role permissions. null: back. */
+  setViewAs: (member: TeamMember | null, matrix?: RolePermissions) => void;
   cities: City[];
   cityId: CityChoice;
   /** "Hyderabad", or "All cities". */
@@ -41,7 +56,11 @@ export function AccountProvider({
 }) {
   const [user, setUser] = useState<CurrentUser | null>(account.user);
   const [cityId, setCityId] = useState<CityChoice>(account.cityId);
-  const { cities, permissions } = account;
+  const { cities } = account;
+  const [viewing, setViewing] = useState<{
+    member: TeamMember;
+    permissions: PermissionArea[];
+  } | null>(null);
 
   const setCity = useCallback(
     (id: CityChoice) => {
@@ -50,10 +69,36 @@ export function AccountProvider({
     [cities],
   );
 
+  const setViewAs = useCallback((member: TeamMember | null, matrix?: RolePermissions) => {
+    setViewing(member && matrix ? { member, permissions: permissionsOf(member, matrix) } : null);
+  }, []);
+
   const value = useMemo<AccountValue>(
     () => ({
-      user,
-      permissions,
+      ...(viewing
+        ? {
+            user: {
+              name: viewing.member.name,
+              role: ROLE_LABELS[viewing.member.role],
+              initials: initialsOf(viewing.member.name),
+            },
+            permissions: viewing.permissions,
+            role: viewing.member.role,
+            home: homeOf(viewing.member.role),
+            storeId: viewing.member.storeId ?? null,
+            managesOwners: managesOwners(viewing.member.role),
+          }
+        : {
+            user,
+            permissions: account.permissions,
+            role: account.role,
+            home: homeOf(account.role),
+            storeId: account.storeId,
+            managesOwners: account.managesOwners,
+          }),
+      viewAs: viewing?.member ?? null,
+      canViewAs: account.canViewAs,
+      setViewAs,
       cities,
       cityId,
       cityLabel:
@@ -61,10 +106,11 @@ export function AccountProvider({
       setCity,
       clear: () => {
         setUser(null);
+        setViewing(null);
         setCityId(account.cityId);
       },
     }),
-    [user, permissions, cities, cityId, setCity, account.cityId],
+    [user, viewing, account, setViewAs, cities, cityId, setCity],
   );
   return <AccountContext.Provider value={value}>{children}</AccountContext.Provider>;
 }

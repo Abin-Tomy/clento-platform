@@ -6,7 +6,7 @@ sizes, never for colour.
 
 ## Logo
 
-- components/brand/Logo.tsx holds the kit's flat logo. Logo: the full logo, 40px tall (login); in the dark theme it becomes the icon tile with the white wordmark. LogoMark: the icon tile, 44px, corner radius 11px (rail, phone menu). Wordmark: the letters in white, 18px tall, beside the LogoMark on Ink navy.
+- components/brand/Logo.tsx holds the kit's flat logo. Logo: the full logo, 40px tall (login); in the dark theme it becomes the icon tile with the white wordmark. LogoSilver: the kit's silver symbol on its blue background, cut round, 44px (rail, phone menu; the client's request, 31 Dec 2026), from public/brand/clento-silver-round.png. Wordmark: the letters in white, 18px tall, beside it on Ink navy. In the menu the logo is a link to Overview (a Store manager's opens their store).
 - browser tab: src/app/icon.svg and favicon.ico (16, 32, 48px). Phone home screen: src/app/apple-icon.png (180px, square, because iOS rounds it).
 
 ## Colour
@@ -103,7 +103,7 @@ One set of classes serves both themes: components name a role, and `[data-theme=
 
 ## Rail (dark sidebar)
 
-- spacing (supersedes the stepped row heights below): the middle nav rows flex with the room. Closed: 38px tabs in rows of 44px preferred (40 to 46px), separators 19px preferred (at least 11px), icons 22px. Open: 36px tabs in rows of 39px preferred (36 to 40px), group labels 28px preferred (at least 16px) with the text sitting low, next to its group; up to 860px tall the labels give way to thin separators and the city pill is hidden. Below the floors the nav region scrolls, keeping the active tab in view.
+- spacing (supersedes the stepped row heights below): room left over goes to the gaps between the categories first, then to the rows. Open: rows from 36px down to 28px, each category's name 11px with the gap above it, 26 to 44px together (at least 22px on short screens). Closed: rows from 38px down to 28px, gaps of 20 to 36px (at least 18px). Overview stands alone with no heading; a line sets Settings and the profile apart. The city pill shows from 1040px tall and the search pill from 960px, since the topbar has both. The whole menu fits down to about 680px tall; below that the nav region scrolls, keeping the active tab in view.
 - the rail is navy. rail-text #BEC5CE: icons and labels in the closed rail
 - rail-text-open #BEC5CE: text and icons in the open rail (search pill, city, sign out)
 - rail-label #838D99: small labels in the open rail (group headings, CITY, user role)
@@ -112,8 +112,8 @@ One set of classes serves both themes: components name a role, and `[data-theme=
 - rail-kbd #505965: the Ctrl K chip in the open rail's search pill (03, 05, 07), 17px tall, 10px text at white 70%
 - rail-sep #272E39: separators between rail groups
 - closed rail (09-products): icons 24px, items 46px apart (44px since step 13, which added Assign staff from 02-navigation's menu structure; open rail items 39px to 38px), active tab 42px; search icon centre y 108, 10px from an item to the separator below and 5px from a separator to the next item; badge dot 9px (5px sky, 2px ring); there is no expand button (see Rail toggle below), and sign out lives only in the open rail's footer
-- short screens (step 1 of Dashboard completion): the rail never scrolls down to 600px tall. The --rail-* variables on .app-rail in globals.css step the tabs and rows down at 890, 858, 800, 740 and 660px tall; the smallest tab is 28px. Change those variables, not the components.
-- open rail (03, 05 and 07 agree): logo 44px at x 34 y 32 (also the collapse control); city pill y 86-131 and search pill y 140-175 (icons at x 40 and 38); group labels at x 40, 6px above and 2px below; items 37px tabs from x 26, 39px apart, icon centre x 52, label x 76; count badges 15px tall, 11px semibold, right edge x 245; footer pill y 814-867
+- short screens: the --rail-* variables on .app-rail in globals.css step the sizes down at 860, 760 and 700px tall; the smallest tab is 28px. Rows shrink, the gaps between categories do not close up. Change those variables, not the components.
+- open rail (03, 05 and 07 agree): logo 44px at x 34 y 32; city pill y 86-131 and search pill y 140-175 (icons at x 40 and 38); group labels at x 40, 6px above and 2px below; items 37px tabs from x 26, 39px apart, icon centre x 52, label x 76; count badges 15px tall, 11px semibold, right edge x 245; footer pill y 814-867
 
 ## Overview (step 5, measured from screens/03-overview.png)
 
@@ -196,7 +196,7 @@ Motion shows what a person's action changed. A page at rest does not move: no st
 - a record just added (data-fresh): pale row, or slate card outline, for about 3 seconds.
 - chart bars and map pins (.glide): move to the new value or place, 420ms.
 - rail: the active tab is a white layer (.rail-tab) that slides from the old item to the new one on navigation, 380ms cubic-bezier(0.22, 1, 0.36, 1), behind the icons; the new item's icon turns ink 150ms in. Rail icons scale or nudge 2px on hover.
-- rail toggle (no expand or collapse button): resting the mouse on the closed rail for 200ms peeks it, widening it to the open width over the page (300ms, the page keeps its width) and sliding labels and counts out beside the icons, which stay put; it closes 250ms after the pointer leaves, or on Escape. The logo is the toggle: click it (or press [) to keep the menu open, where the page makes room (400ms), or to collapse it; on hover or focus the mark turns into a sidebar icon. While peeking, a "Keep open [" hint sits beside the wordmark. Closed-rail tooltips show on keyboard focus only.
+- rail toggle (no expand or collapse button): resting the mouse on the closed rail for 200ms peeks it, widening it to the open width over the page (300ms, the page keeps its width) and sliding labels and counts out beside the icons, which stay put; it closes 250ms after the pointer leaves, or on Escape. The sidebar button (or the [ key) keeps the menu open, where the page makes room (400ms), or collapses it; the logo only opens Overview. Closed-rail tooltips show on keyboard focus only.
 - pill tabs (Tabs: status, view and Weekly/Monthly tabs): one ink pill slides to the selected tab, 320ms cubic-bezier(0.22, 1, 0.36, 1), over the other tabs' fills and under their labels (.tab-indicator in globals.css); the label turns white as it arrives.
 - settings menu: 240px wide on every tab (so switching never moves the layout), rows 40px tall and 4px apart, 18px icons, labels ink at 70%; an ink pill slides to the active row, 320ms cubic-bezier(0.22, 1, 0.36, 1), and the new section fades in (.pane-enter, 180ms; also the customer and staff panels).
 - pages: PageFrame fades in on mount, 180ms, without moving (.page-enter).

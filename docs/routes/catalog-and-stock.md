@@ -7,7 +7,7 @@
 
 The module owns categories, products, variants, prices, product photos, suppliers, warehouses,
 stock levels, stock movements and goods received. It serves the dashboard's Products, Inventory
-and Goods received screens and the customer app's catalogue.
+and Vendors screens and the customer app's catalogue.
 
 **Settle the [open questions](#open-questions) first.** Each has a proposed answer, and the routes
 below are written as if the proposals are accepted. Nothing here is built.
@@ -256,7 +256,7 @@ warehouse's. Same errors.
 
 ### Goods received (`/v1/admin/goods-received`)
 
-`/goods-received` and `/goods-received/new`.
+The Goods received tab of `/vendors`, and `/vendors/receipts/new`.
 
 | Method | Path                                    | Area        | Purpose                                    |
 | ------ | --------------------------------------- | ----------- | ------------------------------------------ |
@@ -341,7 +341,11 @@ Other modules use this module's services inside their own transaction, never its
 | Sort "Best selling" (the default)                      | From phase 3A, when there are orders. Until then the default is name               |
 | "Out of stock: hidden from customers"                  | Reword: shown as out of stock (question 4)                                         |
 
-New, with no screen yet: editing categories, suppliers and warehouses, transfers, stock history,
+On the dashboard since 31 Dec 2026 with no routes here yet: purchase orders to vendors with transit
+and tracking, a vendor's email, address, payment terms and PDF bills, barcodes, and the stores'
+stock by batch and expiry date. Add them here before they are built.
+
+New, with no screen yet: editing categories and warehouses, transfers, stock history,
 editing or cancelling a draft receipt.
 
 ## Open questions

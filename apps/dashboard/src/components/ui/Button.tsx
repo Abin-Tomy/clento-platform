@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'react';
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode, Ref } from 'react';
 import type { Icon } from '@phosphor-icons/react';
 import { cn } from '@/lib/cn';
 import { FOCUS_RING } from '@/lib/ui';
@@ -36,7 +36,10 @@ interface CommonProps {
 }
 
 export type ButtonAsButtonProps = CommonProps &
-  Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'className'> & { href?: undefined };
+  Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'className'> & {
+    href?: undefined;
+    ref?: Ref<HTMLButtonElement>;
+  };
 
 export type ButtonAsLinkProps = CommonProps &
   Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'children' | 'className' | 'href'> & {

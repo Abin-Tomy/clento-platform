@@ -1,6 +1,12 @@
 import 'server-only';
 import type { ApiSchemas } from '@clento/api-client';
-import type { City, RolePermissions, TeamMember } from '@/types/team';
+import type {
+  AssignableRole,
+  City,
+  PermissionArea,
+  RolePermissions,
+  TeamMember,
+} from '@/types/team';
 import { ASSIGNABLE_ROLES, PERMISSION_AREAS, inviteName } from '../teamRules';
 
 /*
@@ -27,11 +33,49 @@ export function toTeamMember(m: ApiSchemas['TeamMember']): TeamMember {
   };
 }
 
-export function toRolePermissions(rows: ApiSchemas['RolePermissionRows']): RolePermissions {
+type ApiRows = ApiSchemas['RolePermissionRows'];
+export type ApiRole = AssignableRole & keyof ApiRows;
+export type ApiArea = PermissionArea & keyof ApiRows[ApiRole];
+
+/*
+ * The API does not have the Inventory manager role or the Stores and Discounts areas yet
+ * (docs/routes/login-and-roles.md, Proposed changes). Until it does, Settings offers what the API
+ * has, Stores follows Inventory and Discounts follows Products.
+ */
+export const API_ROLES: readonly ApiRole[] = ['owner', 'operations', 'store', 'finance'];
+export const API_AREAS: readonly ApiArea[] = [
+  'orders',
+  'products',
+  'inventory',
+  'bookings',
+  'customers',
+  'staff',
+  'contracts',
+  'complaints',
+  'finance',
+  'settings',
+];
+const FOLLOWS: Partial<Record<PermissionArea, ApiArea>> = {
+  stores: 'inventory',
+  discounts: 'products',
+};
+
+export const isApiRole = (role: AssignableRole): role is ApiRole =>
+  (API_ROLES as readonly string[]).includes(role);
+
+/** The areas the API allows, with the ones that follow them. */
+export function toPermissions(areas: readonly ApiArea[]): PermissionArea[] {
+  return PERMISSION_AREAS.filter((area) =>
+    (areas as readonly PermissionArea[]).includes(FOLLOWS[area] ?? area),
+  );
+}
+
+export function toRolePermissions(rows: ApiRows): RolePermissions {
   const matrix = {} as RolePermissions;
   for (const role of ASSIGNABLE_ROLES) {
+    const open = isApiRole(role) ? toPermissions(API_AREAS.filter((a) => rows[role][a])) : [];
     matrix[role] = {} as RolePermissions[typeof role];
-    for (const area of PERMISSION_AREAS) matrix[role][area] = rows[role][area];
+    for (const area of PERMISSION_AREAS) matrix[role][area] = open.includes(area);
   }
   return matrix;
 }

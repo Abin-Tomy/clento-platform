@@ -50,49 +50,93 @@ const PAGES: Record<string, PageConfig> = {
     title: 'New contract',
     subtitle: 'New contract · not saved yet',
   },
-  // Store
+  '/contracts/[id]': {
+    breadcrumb: 'Services / Contracts / {ref}',
+    title: '{title}',
+    subtitle: '{ref} · {customer} · {period}',
+  },
+  // Sales
   '/orders': {
-    breadcrumb: 'Store / Orders',
+    breadcrumb: 'Sales / Orders',
     subtitle: 'Product orders from customers. Pack, dispatch and track in one list.',
   },
   '/orders/new': {
-    breadcrumb: 'Store / Orders',
+    breadcrumb: 'Sales / Orders',
     title: 'Create order',
     subtitle: 'New order · not saved yet',
   },
   '/orders/[id]': {
-    breadcrumb: 'Store / Orders / {ref}',
+    breadcrumb: 'Sales / Orders / {ref}',
     title: 'Order {ref}',
     subtitle: '{placed} · {customer} · {area}',
   },
+  '/discounts': {
+    breadcrumb: 'Sales / Discounts',
+    subtitle: 'Coupon codes customers enter when they order.',
+  },
+  '/discounts/new': {
+    breadcrumb: 'Sales / Discounts',
+    title: 'Create discount',
+    subtitle: 'New discount · not saved yet',
+  },
+  // Stock
   // The page puts the catalogue count in front: "32 products across 8 categories. Edit ...".
   '/products': {
-    breadcrumb: 'Store / Products',
+    breadcrumb: 'Stock / Products',
     subtitle: 'Edit prices, stock and visibility from one list.',
   },
   // Dynamic routes: {name} is filled in by getPageMeta(href, { name }).
   '/products/new': {
-    breadcrumb: 'Store / Products / Add product',
+    breadcrumb: 'Stock / Products / Add product',
     title: 'Add product',
     subtitle: 'New product · not saved yet',
   },
   '/products/[id]': {
-    breadcrumb: 'Store / Products / {name}',
+    breadcrumb: 'Stock / Products / {name}',
     title: '{name}',
     subtitle: 'Edit product',
   },
   '/inventory': {
-    breadcrumb: 'Store / Inventory',
+    breadcrumb: 'Stock / Inventory',
     subtitle: 'Track stock across warehouses. Reorder before products run out.',
   },
-  '/goods-received': {
-    breadcrumb: 'Store / Goods received',
-    subtitle: 'Stock received from manufacturers, by warehouse.',
+  '/stores': {
+    breadcrumb: 'Stock / Stores',
+    subtitle: 'What each shop has on its shelves, and what it should ask for next.',
   },
-  '/goods-received/new': {
-    breadcrumb: 'Store / Goods received',
+  '/stores/[id]': {
+    breadcrumb: 'Stock / Stores / {name}',
+    title: '{name}',
+    subtitle: '{address}',
+  },
+  '/stores/[id]/add': {
+    breadcrumb: 'Stock / Stores / {name}',
+    title: 'Add stock',
+    subtitle: 'Scan a barcode, then enter the batch · {name}',
+  },
+  '/vendors': {
+    breadcrumb: 'Stock / Vendors',
+    subtitle: 'Who Clento buys from, what they supply, and every order and delivery.',
+  },
+  '/vendors/[id]': {
+    breadcrumb: 'Stock / Vendors / {name}',
+    title: '{name}',
+    subtitle: '{supplies}',
+  },
+  '/vendors/new': {
+    breadcrumb: 'Stock / Vendors',
+    title: 'Add vendor',
+    subtitle: 'New vendor · not saved yet',
+  },
+  '/vendors/receipts/new': {
+    breadcrumb: 'Stock / Vendors / Goods received',
     title: 'Record receipt',
     subtitle: 'New receipt · not saved yet',
+  },
+  '/vendors/orders/new': {
+    breadcrumb: 'Stock / Vendors / Purchase orders',
+    title: 'New purchase order',
+    subtitle: 'New order to a vendor · not saved yet',
   },
   // People
   '/customers': {
@@ -108,6 +152,11 @@ const PAGES: Record<string, PageConfig> = {
     breadcrumb: 'People / Staff',
     // The page puts "N people across M sites." in front, from the data.
     subtitle: 'Attendance, performance and documents.',
+  },
+  '/staff/[id]': {
+    breadcrumb: 'People / Staff / {name}',
+    title: '{name}',
+    subtitle: '{role} · {place}',
   },
   '/staff/new': {
     breadcrumb: 'People / Staff',

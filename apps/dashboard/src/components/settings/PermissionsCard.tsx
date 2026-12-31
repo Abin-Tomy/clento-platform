@@ -3,8 +3,6 @@
 import { Card } from '@/components/ui/Card';
 import { Checkbox } from '@/components/ui/Checkbox';
 import {
-  ASSIGNABLE_ROLES,
-  PERMISSION_AREAS,
   PERMISSION_AREA_LABELS,
   ROLE_COLUMN_LABELS,
   ROLE_LABELS,
@@ -20,11 +18,15 @@ import type { AssignableRole, PermissionArea, RolePermissions } from '@/types/te
  */
 export function PermissionsCard({
   value,
+  roles,
+  areas,
   readOnly,
   onToggle,
 }: {
   value: RolePermissions;
-  /** Not an Owner: the matrix shows, but nothing in it can change. */
+  roles: readonly AssignableRole[];
+  areas: readonly PermissionArea[];
+  /** Not the Super admin or a Main admin: the matrix shows, but nothing in it can change. */
   readOnly: boolean;
   onToggle: (role: AssignableRole, area: PermissionArea) => void;
 }) {
@@ -35,7 +37,7 @@ export function PermissionsCard({
       </h2>
       <p id="permissions-hint" className="mt-[3px] text-[11px] text-muted">
         {readOnly
-          ? 'What each role can see and change. Only an Owner can edit this.'
+          ? 'What each role can see and change. Only the Super admin or a Main admin can edit this.'
           : 'Edit what each role can see and change'}
       </p>
       <div className="mt-[13px] overflow-x-auto">
@@ -51,11 +53,11 @@ export function PermissionsCard({
               >
                 Area
               </th>
-              {ASSIGNABLE_ROLES.map((role) => (
+              {roles.map((role) => (
                 <th
                   key={role}
                   scope="col"
-                  className="w-[20%] text-center text-[11px] font-semibold tracking-[0.08em] text-muted uppercase max-[359px]:px-0 phone:w-auto phone:px-0.5 phone:tracking-normal phone:normal-case"
+                  className="w-[15%] text-center text-[11px] font-semibold tracking-[0.08em] text-muted uppercase max-[359px]:px-0 phone:w-auto phone:px-0.5 phone:tracking-normal phone:normal-case"
                 >
                   {ROLE_COLUMN_LABELS[role]}
                 </th>
@@ -63,12 +65,12 @@ export function PermissionsCard({
             </tr>
           </thead>
           <tbody>
-            {PERMISSION_AREAS.map((area) => (
+            {areas.map((area) => (
               <tr key={area} className="h-[45px] border-b border-line-soft">
                 <th scope="row" className="pl-2.5 text-left font-normal phone:pl-0">
                   {PERMISSION_AREA_LABELS[area]}
                 </th>
-                {ASSIGNABLE_ROLES.map((role) => {
+                {roles.map((role) => {
                   const locked = isLockedPermission(role, area);
                   return (
                     <td key={role} className="text-center">
@@ -85,7 +87,7 @@ export function PermissionsCard({
                             readOnly
                               ? OWNERS_ONLY
                               : locked
-                                ? 'Owners always keep Settings.'
+                                ? 'Main admins always keep Settings.'
                                 : undefined
                           }
                         />
@@ -99,7 +101,7 @@ export function PermissionsCard({
         </table>
       </div>
       <p id="permissions-locked" className="mt-3 text-[11px] text-muted">
-        Owners always keep Settings, so someone can manage roles.
+        Main admins always keep Settings, so someone can manage roles.
       </p>
     </Card>
   );

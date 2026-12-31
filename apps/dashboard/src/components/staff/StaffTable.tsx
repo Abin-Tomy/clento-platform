@@ -1,8 +1,9 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { useRouter } from 'next/navigation';
 import { Star } from '@phosphor-icons/react/ssr';
-import { useSelectedRow } from '@/components/list/useSelectedRow';
+import { TextLink } from '@/components/detail/parts';
 import { useSession } from '@/components/session/SessionProvider';
 import { Avatar, type AvatarTone } from '@/components/ui/Avatar';
 import { Chip } from '@/components/ui/Chip';
@@ -26,7 +27,9 @@ const COLUMNS: DataTableColumn<StaffRow>[] = [
           tone={TONES[Number(row.id.slice(4)) % TONES.length]}
           aria-hidden
         />
-        <span className="font-semibold whitespace-nowrap">{row.name}</span>
+        <TextLink href={`/staff/${row.id}`} quiet className="whitespace-nowrap">
+          {row.name}
+        </TextLink>
       </span>
     ),
   },
@@ -102,16 +105,13 @@ const COLUMNS: DataTableColumn<StaffRow>[] = [
 
 export interface StaffTableProps {
   rows: StaffRow[];
-  selectedId: string | null;
   caption: string;
   empty: ReactNode;
-  /** A row was picked, even the one already shown: opens its sheet on phones. */
-  onOpen: () => void;
 }
 
-/** Staff list (15). Click a row or press Enter on it to show it in the panel (?s=). */
-export function StaffTable({ rows, selectedId, caption, empty, onOpen }: StaffTableProps) {
-  const { active, select } = useSelectedRow('s', selectedId);
+/** Staff list (15). Click a row or press Enter on it to open the person's page. */
+export function StaffTable({ rows, caption, empty }: StaffTableProps) {
+  const router = useRouter();
   const { freshId } = useSession();
   return (
     <DataTable
@@ -122,11 +122,7 @@ export function StaffTable({ rows, selectedId, caption, empty, onOpen }: StaffTa
       rowSize="airy"
       getRowId={(row) => row.id}
       caption={caption}
-      onRowClick={(row) => {
-        select(row.id);
-        onOpen();
-      }}
-      activeId={active}
+      onRowClick={(row) => router.push(`/staff/${row.id}`)}
       freshId={freshId}
       empty={empty}
     />

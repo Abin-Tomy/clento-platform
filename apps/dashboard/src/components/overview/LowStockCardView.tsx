@@ -83,7 +83,8 @@ export function LowStockCardView({
         ))}
       </ul>
       <Button
-        href="/goods-received"
+        // Starts an order with the vendor of the product that is lowest.
+        href={`/vendors/orders/new?product=${items[0].productId}`}
         size="sm"
         className="relative mt-[6px] self-start [@media(min-height:880px)]:mt-auto"
       >

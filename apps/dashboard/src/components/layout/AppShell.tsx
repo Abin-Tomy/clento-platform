@@ -5,6 +5,7 @@ import { cn } from '@/lib/cn';
 import { setRailOpen, useRailOpen } from '@/lib/rail-state';
 import { SIGN_IN_ENABLED } from '@/config/access';
 import { BackGuard } from '@/components/session/BackGuard';
+import { AreaGuard, ViewAsPill } from '@/components/session/ViewAs';
 import type { NavBadges } from '@/types/nav';
 import { ScrollArea } from '@/components/ui/ScrollArea';
 import { MobileNav } from './MobileNav';
@@ -92,7 +93,11 @@ export function AppShell({ children, topbar, badges }: AppShellProps) {
                 <MobileNav badges={badges} />
                 {topbar}
               </div>
-              <main className="h-full phone:h-auto">{children}</main>
+              <main className="h-full phone:h-auto">
+                {/* Phones: under the top bar, which has no room for it. */}
+                <ViewAsPill className="mt-3 hidden phone:flex" />
+                <AreaGuard>{children}</AreaGuard>
+              </main>
             </div>
           </ScrollArea>
         </div>

@@ -75,7 +75,7 @@ export const complaints: ComplaintRecord[] = [
     status: 'resolved',
     createdDate: '2026-11-13',
     createdTime: '10:15',
-    assignee: 'Abin Tomy',
+    assignee: 'Clento Admin',
     contact: 'Farooq Ahmed, housekeeping head',
     resolvedDate: '2026-11-13',
     messages: [
@@ -160,7 +160,7 @@ export const complaints: ComplaintRecord[] = [
     status: 'resolved',
     createdDate: '2026-11-19',
     createdTime: '17:45',
-    assignee: 'Abin Tomy',
+    assignee: 'Clento Admin',
     contact: 'Vikram Shah, stores in-charge',
     resolvedDate: '2026-11-20',
     messages: [
@@ -245,7 +245,7 @@ export const complaints: ComplaintRecord[] = [
     status: 'resolved',
     createdDate: '2026-11-28',
     createdTime: '10:10',
-    assignee: 'Abin Tomy',
+    assignee: 'Clento Admin',
     contact: 'Priya Nair, facility manager',
     resolvedDate: '2026-11-28',
     messages: [
@@ -363,7 +363,7 @@ export const complaints: ComplaintRecord[] = [
     status: 'in-progress',
     createdDate: '2026-12-04',
     createdTime: '12:15',
-    assignee: 'Abin Tomy',
+    assignee: 'Clento Admin',
     contact: 'Deepa Krishnan, kitchen manager',
     messages: [
       {

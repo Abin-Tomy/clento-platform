@@ -129,7 +129,7 @@ export function StaffForm({
     };
     addStaff(person);
     toast({ title: `${person.name} added`, description: nextStep(role) });
-    router.push(`/staff?s=${id}`);
+    router.push(`/staff/${id}`);
   }
 
   return (

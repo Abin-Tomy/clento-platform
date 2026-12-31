@@ -1,7 +1,10 @@
 'use client';
 
-import { useRef, useState, type Dispatch, type FormEvent, type SetStateAction } from 'react';
-import { DotsThree, Plus } from '@phosphor-icons/react/ssr';
+import { useRef, useState, type FormEvent } from 'react';
+import { useRouter } from 'next/navigation';
+import { DotsThree, Eye, Plus } from '@phosphor-icons/react/ssr';
+import { homeOf } from '@/config/nav';
+import { useAccount } from '@/components/session/AccountProvider';
 import { Avatar, initialsOf, type AvatarTone } from '@/components/ui/Avatar';
 import { Button, IconButton } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -23,15 +26,16 @@ import {
 } from '@/lib/data/actions/settings';
 import {
   OWNERS_ONLY,
+  ROLE_HINTS,
   ROLE_LABELS,
   accessLabel,
   changeRoleBlockedReason,
   inviteEmailError,
   newRoleError,
   removeBlockedReason,
-  rolesToGive,
+  storeError,
 } from '@/lib/data/teamRules';
-import type { AssignableRole, City, TeamAccess, TeamMember } from '@/types/team';
+import type { AssignableRole, City, RolePermissions, TeamAccess, TeamMember } from '@/types/team';
 
 /** 18: AT and VN ink, RS and DM navy, PK light. Repeats for longer lists. */
 const AVATAR_TONES: AvatarTone[] = ['ink', 'navy', 'mist', 'ink', 'navy'];
@@ -39,10 +43,15 @@ const AVATAR_TONES: AvatarTone[] = ['ink', 'navy', 'mist', 'ink', 'navy'];
 interface TeamCardProps {
   team: TeamMember[];
   cities: City[];
-  /** The Super admin and Owners: may invite, change and remove Owners. */
+  /** The roles that can be given. */
+  roles: readonly AssignableRole[];
+  /** For the Store manager role; empty with the API, which does not keep it yet. */
+  stores: { id: string; name: string }[];
+  /** The Super admin and the Main admins: may invite, change roles and remove people. */
   managesOwners: boolean;
-  /** The parent's state setter, so Undo can work on the latest list. */
-  onChange: Dispatch<SetStateAction<TeamMember[]>>;
+  /** The saved role permissions, for View as this person. */
+  permissions: RolePermissions;
+  onChange: (update: (list: TeamMember[]) => TeamMember[]) => void;
 }
 
 /**
@@ -51,8 +60,19 @@ interface TeamCardProps {
  * list shows what came back. Removing someone ends their sessions, so it has no Undo: invite them
  * again instead.
  */
-export function TeamCard({ team, cities, managesOwners, onChange }: TeamCardProps) {
+export function TeamCard({
+  team,
+  cities,
+  roles,
+  stores,
+  managesOwners,
+  permissions,
+  onChange,
+}: TeamCardProps) {
   const { toast } = useToast();
+  const router = useRouter();
+  const { canViewAs, setViewAs } = useAccount();
+  const storeName = (id?: string) => stores.find((s) => s.id === id)?.name;
   const [inviteOpen, setInviteOpen] = useState(false);
   const [removing, setRemoving] = useState<TeamMember | null>(null);
   const [resetting, setResetting] = useState<TeamMember | null>(null);
@@ -133,7 +153,7 @@ export function TeamCard({ team, cities, managesOwners, onChange }: TeamCardProp
       header: 'Role',
       width: '25.6%',
       render: (m) => (
-        <Chip dot variant="neutral">
+        <Chip dot variant={m.role === 'super-admin' || m.role === 'owner' ? 'dark' : 'neutral'}>
           {ROLE_LABELS[m.role]}
         </Chip>
       ),
@@ -143,7 +163,10 @@ export function TeamCard({ team, cities, managesOwners, onChange }: TeamCardProp
       phone: 'plain',
       header: 'Access',
       width: '16%',
-      render: (m) => accessLabel(m.access, cities),
+      render: (m) =>
+        m.role === 'store' && stores.length > 0
+          ? (storeName(m.storeId) ?? 'No store yet')
+          : accessLabel(m.access, cities),
     },
     {
       key: 'actions',
@@ -151,7 +174,7 @@ export function TeamCard({ team, cities, managesOwners, onChange }: TeamCardProp
       header: <span className="sr-only">Actions</span>,
       align: 'right',
       render: (m) => {
-        const ownerBlocked = m.role === 'owner' && !managesOwners ? OWNERS_ONLY : null;
+        const ownerBlocked = managesOwners ? null : OWNERS_ONLY;
         const roleBlocked = ownerBlocked ?? changeRoleBlockedReason(m);
         const removeBlocked = ownerBlocked ?? removeBlockedReason(m, team);
         const resetBlocked =
@@ -162,8 +185,21 @@ export function TeamCard({ team, cities, managesOwners, onChange }: TeamCardProp
           <Menu
             label={`Actions for ${m.name}`}
             align="end"
-            width={200}
+            width={220}
             items={[
+              ...(canViewAs && managesOwners && m.role !== 'super-admin'
+                ? [
+                    {
+                      id: 'view-as',
+                      label: 'View as this person',
+                      icon: Eye,
+                      onSelect: () => {
+                        setViewAs(m, permissions);
+                        router.push(homeOf(m.role).href);
+                      },
+                    },
+                  ]
+                : []),
               {
                 id: 'role',
                 label: 'Change role',
@@ -218,12 +254,18 @@ export function TeamCard({ team, cities, managesOwners, onChange }: TeamCardProp
           <h2 id="team-title" className="text-[15px] leading-tight font-bold">
             Team members
           </h2>
-          <p className="mt-[3px] text-[11px] text-muted">Who can sign in and what they can do</p>
+          <p className="mt-[3px] text-[11px] text-muted">
+            {managesOwners
+              ? 'Who can sign in and what they can do. Only the Super admin and Main admins give roles.'
+              : 'Who can sign in. Only the Super admin or a Main admin can invite people or give roles.'}
+          </p>
         </div>
-        <Button size="sm" onClick={() => setInviteOpen(true)}>
-          <Plus size={16} weight="bold" aria-hidden />
-          Invite member
-        </Button>
+        {managesOwners && (
+          <Button size="sm" onClick={() => setInviteOpen(true)}>
+            <Plus size={16} weight="bold" aria-hidden />
+            Invite member
+          </Button>
+        )}
       </div>
       <DataTable
         className="mt-[13px]"
@@ -239,7 +281,8 @@ export function TeamCard({ team, cities, managesOwners, onChange }: TeamCardProp
         <InviteDialog
           team={team}
           cities={cities}
-          roles={rolesToGive(managesOwners)}
+          roles={roles}
+          stores={stores}
           onClose={() => setInviteOpen(false)}
           onInvite={(member) => {
             onChange((list) => [...list, member]);
@@ -303,14 +346,17 @@ export function TeamCard({ team, cities, managesOwners, onChange }: TeamCardProp
           <ChangeRoleDialog
             member={changing}
             team={team}
-            roles={rolesToGive(managesOwners)}
+            roles={roles}
+            stores={stores}
             onClose={() => setChanging(null)}
             onSaved={(member) => {
               onChange((list) => list.map((m) => (m.id === member.id ? member : m)));
               setChanging(null);
               toast({
                 title: 'Role changed',
-                description: `${member.name} is now ${ROLE_LABELS[member.role]}.`,
+                description: `${member.name} is now ${ROLE_LABELS[member.role]}${
+                  member.storeId ? ` of ${storeName(member.storeId)}` : ''
+                }.`,
               });
             }}
           />
@@ -324,26 +370,32 @@ function ChangeRoleDialog({
   member,
   team,
   roles,
+  stores,
   onClose,
   onSaved,
 }: {
   member: TeamMember;
   team: TeamMember[];
   roles: readonly AssignableRole[];
+  stores: { id: string; name: string }[];
   onClose: () => void;
   onSaved: (member: TeamMember) => void;
 }) {
   const start = member.role === 'super-admin' ? 'owner' : member.role;
   const [role, setRole] = useState<AssignableRole>(start);
+  const [storeId, setStoreId] = useState(member.storeId ?? '');
+  const needsStore = role === 'store' && stores.length > 0;
+  const same = role === start && (!needsStore || storeId === (member.storeId ?? ''));
   const [saving, setSaving] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const error = newRoleError(member, role, team) ?? serverError;
   const formId = `change-role-${member.id}`;
 
   async function save() {
-    if (saving || role === start || newRoleError(member, role, team)) return;
+    if (saving || same || newRoleError(member, role, team)) return;
+    if (needsStore && storeError(role, storeId)) return;
     setSaving(true);
-    const result = await changeMemberRole(member, role);
+    const result = await changeMemberRole(member, role, storeId);
     setSaving(false);
     if (result.ok) onSaved(result.value);
     else setServerError(result.error);
@@ -365,7 +417,7 @@ function ChangeRoleDialog({
             type="submit"
             form={formId}
             loading={saving}
-            disabled={role === start || error !== null}
+            disabled={same || error !== null || (needsStore && !storeId)}
           >
             Save role
           </Button>
@@ -379,7 +431,7 @@ function ChangeRoleDialog({
           void save();
         }}
       >
-        <Field label="Role" error={error ?? undefined} spacing="none">
+        <Field label="Role" error={error ?? undefined} hint={ROLE_HINTS[role]}>
           {(p) => (
             <Select
               {...p}
@@ -397,8 +449,36 @@ function ChangeRoleDialog({
             </Select>
           )}
         </Field>
+        {needsStore && <StoreField stores={stores} value={storeId} onChange={setStoreId} />}
       </form>
     </Modal>
+  );
+}
+
+/** The one store a Store manager runs: all they see on Stores. */
+function StoreField({
+  stores,
+  value,
+  error,
+  onChange,
+}: {
+  stores: { id: string; name: string }[];
+  value: string;
+  error?: string;
+  onChange: (id: string) => void;
+}) {
+  return (
+    <Field label="Store" error={error} hint="They see and update only this store.">
+      {(p) => (
+        <Select
+          {...p}
+          value={value}
+          placeholder="Choose their store"
+          onChange={(e) => onChange(e.target.value)}
+          options={stores.map((s) => ({ value: s.id, label: s.name }))}
+        />
+      )}
+    </Field>
   );
 }
 
@@ -406,18 +486,23 @@ function InviteDialog({
   team,
   cities,
   roles,
+  stores,
   onClose,
   onInvite,
 }: {
   team: TeamMember[];
   cities: City[];
   roles: readonly AssignableRole[];
+  stores: { id: string; name: string }[];
   onClose: () => void;
   onInvite: (member: TeamMember) => void;
 }) {
   const [email, setEmail] = useState('');
   const [role, setRole] = useState<AssignableRole>('operations');
   const [access, setAccess] = useState<TeamAccess>('all');
+  const [storeId, setStoreId] = useState('');
+  const needsStore = role === 'store' && stores.length > 0;
+  const missingStore = needsStore ? storeError(role, storeId) : null;
   const [submitted, setSubmitted] = useState(false);
   const [sending, setSending] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
@@ -430,12 +515,18 @@ function InviteDialog({
     setSubmitted(true);
     setServerError(null);
     if (inviteEmailError(email, team)) {
-      // Email is the only field that can be invalid, so it is always the first one.
+      // The email comes first in the form.
       emailRef.current?.focus();
       return;
     }
+    if (missingStore) return;
     setSending(true);
-    const result = await inviteMember({ email: email.trim(), role, access });
+    const result = await inviteMember({
+      email: email.trim(),
+      role,
+      access,
+      ...(needsStore ? { storeId } : {}),
+    });
     setSending(false);
     if (result.ok) return onInvite(result.value);
     // The API's messages are safe to show; most are about the email (EMAIL_TAKEN, VALIDATION).
@@ -507,6 +598,17 @@ function InviteDialog({
             )}
           </Field>
         </div>
+        <p className="mt-2 text-[11px] text-muted">{ROLE_HINTS[role]}</p>
+        {needsStore && (
+          <div className="mt-[18px]">
+            <StoreField
+              stores={stores}
+              value={storeId}
+              error={submitted ? (missingStore ?? undefined) : undefined}
+              onChange={setStoreId}
+            />
+          </div>
+        )}
       </form>
     </Modal>
   );

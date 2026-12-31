@@ -8,6 +8,7 @@ import {
   OverviewSkeleton,
   PageHeaderSkeleton,
   PanelSkeleton,
+  SectionTabsSkeleton,
   SkeletonPage,
   SplitSkeleton,
   ToolbarRowSkeleton,
@@ -91,7 +92,12 @@ export function InventoryLoading() {
     <SkeletonPage
       label="inventory"
       header={<PageHeaderSkeleton titleWidth="w-[360px]" actions={2} />}
-      summary={<KpiRowSkeleton className="mt-[11px]" />}
+      summary={
+        <>
+          <SectionTabsSkeleton />
+          <KpiRowSkeleton className="mt-3" />
+        </>
+      }
     >
       <SplitSkeleton
         className="mt-3"
@@ -118,14 +124,97 @@ export function CustomersLoading() {
   );
 }
 
-export function GoodsReceivedLoading() {
+export function VendorsLoading() {
   return (
     <SkeletonPage
-      label="goods received"
-      header={<PageHeaderSkeleton titleWidth="w-[300px]" actions={1} />}
+      label="vendors"
+      header={<PageHeaderSkeleton titleWidth="w-[220px]" actions={1} />}
+      summary={<SectionTabsSkeleton count={3} />}
+    >
+      <ListCardSkeleton className="mt-3" tabs={false} columns={6} controls={0} rows={7} />
+    </SkeletonPage>
+  );
+}
+
+/** A record page (vendor, contract, staff member): a row of figures over two columns of cards. */
+function RecordLoading({ label, actions = 2 }: { label: string; actions?: number }) {
+  return (
+    <SkeletonPage
+      label={label}
+      scroll="page"
+      header={<PageHeaderSkeleton titleWidth="w-[340px]" actions={actions} />}
+    >
+      <KpiRowSkeleton className="mt-[3px]" />
+      <ColumnsSkeleton
+        className="mt-3"
+        template="@min-[900px]:grid-cols-[minmax(0,755fr)_minmax(0,376fr)]"
+        columns={[
+          [420, 320],
+          [220, 260],
+        ]}
+      />
+    </SkeletonPage>
+  );
+}
+
+export function VendorDetailLoading() {
+  return <RecordLoading label="the vendor" />;
+}
+
+export function ContractDetailLoading() {
+  return <RecordLoading label="the contract" actions={1} />;
+}
+
+export function StaffDetailLoading() {
+  return <RecordLoading label="the staff profile" actions={1} />;
+}
+
+export function StoresLoading() {
+  return (
+    <SkeletonPage
+      label="stores"
+      scroll="page"
+      header={<PageHeaderSkeleton titleWidth="w-[200px]" />}
+    >
+      <KpiRowSkeleton className="mt-[3px]" />
+      <ColumnsSkeleton
+        className="mt-3"
+        template="@min-[760px]:grid-cols-2"
+        columns={[
+          [250, 250],
+          [250, 250],
+        ]}
+      />
+    </SkeletonPage>
+  );
+}
+
+export function StoreLoading() {
+  return (
+    <SkeletonPage
+      label="the store"
+      header={<PageHeaderSkeleton titleWidth="w-[340px]" actions={2} />}
+      summary={<KpiRowSkeleton className="mt-[11px]" />}
+    >
+      <SplitSkeleton
+        className="mt-3"
+        template="@min-[960px]:grid-cols-[minmax(0,900fr)_minmax(0,376fr)] grid-rows-[minmax(0,1fr)]"
+      >
+        <ListCardSkeleton columns={7} controls={0} rows={6} />
+        <PanelSkeleton rows={5} />
+      </SplitSkeleton>
+    </SkeletonPage>
+  );
+}
+
+export function DiscountsLoading() {
+  return (
+    <SkeletonPage
+      label="discounts"
+      header={<PageHeaderSkeleton titleWidth="w-[260px]" actions={1} />}
     >
       <SplitSkeleton template="@min-[960px]:grid-cols-[minmax(0,900fr)_minmax(0,376fr)] grid-rows-[minmax(0,1fr)]">
-        <ListCardSkeleton columns={7} controls={1} rows={6} />
+        <ListCardSkeleton columns={6} controls={0} rows={6} />
         <PanelSkeleton rows={5} />
       </SplitSkeleton>
     </SkeletonPage>
@@ -185,6 +274,22 @@ export function InvoiceFormLoading() {
   return <CreateFormLoading label="the invoice form" />;
 }
 
+export function VendorFormLoading() {
+  return <CreateFormLoading label="the vendor form" />;
+}
+
+export function PurchaseFormLoading() {
+  return <CreateFormLoading label="the purchase order form" />;
+}
+
+export function StoreStockFormLoading() {
+  return <CreateFormLoading label="the add stock form" />;
+}
+
+export function DiscountFormLoading() {
+  return <CreateFormLoading label="the discount form" />;
+}
+
 export function InvoicesLoading() {
   return (
     <SkeletonPage
@@ -210,14 +315,12 @@ export function ContractsLoading() {
 
 export function StaffLoading() {
   return (
-    <SkeletonPage label="staff" header={<PageHeaderSkeleton titleWidth="w-[380px]" actions={2} />}>
-      <SplitSkeleton
-        gap="gap-[24px] phone:gap-3.5"
-        template="@min-[960px]:grid-cols-[minmax(0,1fr)_340px] @min-[1280px]:grid-cols-[minmax(0,846fr)_minmax(0,428fr)] grid-rows-[minmax(0,1fr)]"
-      >
-        <ListCardSkeleton columns={5} controls={2} rows={8} />
-        <PanelSkeleton rows={6} />
-      </SplitSkeleton>
+    <SkeletonPage
+      label="staff"
+      header={<PageHeaderSkeleton titleWidth="w-[380px]" actions={1} />}
+      summary={<SectionTabsSkeleton />}
+    >
+      <ListCardSkeleton className="mt-3" columns={6} controls={2} rows={8} />
     </SkeletonPage>
   );
 }
@@ -308,11 +411,21 @@ export const SKELETON_VIEWS = {
   inventory: InventoryLoading,
   customers: CustomersLoading,
   'customer-form': CustomerFormLoading,
-  'goods-received': GoodsReceivedLoading,
+  vendors: VendorsLoading,
+  vendor: VendorDetailLoading,
+  'vendor-form': VendorFormLoading,
+  'purchase-form': PurchaseFormLoading,
+  stores: StoresLoading,
+  store: StoreLoading,
+  'store-stock-form': StoreStockFormLoading,
+  discounts: DiscountsLoading,
+  'discount-form': DiscountFormLoading,
   'receipt-form': ReceiptFormLoading,
   contracts: ContractsLoading,
+  contract: ContractDetailLoading,
   'contract-form': ContractFormLoading,
   staff: StaffLoading,
+  'staff-profile': StaffDetailLoading,
   'staff-form': StaffFormLoading,
   'assign-staff': AssignStaffLoading,
   complaints: ComplaintsLoading,

@@ -1,3 +1,4 @@
+import { AccountFirstName } from '@/components/session/AccountFirstName';
 import { Button } from '@/components/ui/Button';
 import { Illustration } from '@/components/ui/Illustration';
 import { HeroLine, type HeroLineProps } from './HeroLine';
@@ -31,7 +32,7 @@ export function HeroCard({ firstName, ...line }: HeroCardProps) {
           id="overview-hero-title"
           className="title text-[36px] phone:text-[28px]! [@media(max-height:840px)]:text-[32px]"
         >
-          Hi {firstName},
+          Hi <AccountFirstName fallback={firstName} />,
         </h2>
         <HeroLine {...line} />
         <Button href="/assign-staff" className="mt-[17px] [@media(max-height:840px)]:mt-3">

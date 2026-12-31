@@ -1,11 +1,11 @@
 'use client';
 
-import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { Fragment, useEffect, useRef, useState, type MouseEvent } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { List, X } from '@phosphor-icons/react/ssr';
 import { ThemeToggleRow } from '@/components/theme/ThemeToggle';
-import { LogoMark, Wordmark } from '@/components/brand/Logo';
+import { LogoSilver, Wordmark } from '@/components/brand/Logo';
 import { useAccount } from '@/components/session/AccountProvider';
 import { useLiveBadges } from '@/components/session/SessionProvider';
 import { SIGN_IN_ENABLED } from '@/config/access';
@@ -14,7 +14,7 @@ import { NAV_ICON_SIZE, NAV_ICON_WEIGHT, NAV_SIGN_OUT, isActive } from '@/config
 import { cn } from '@/lib/cn';
 import { FOCUS_RING } from '@/lib/ui';
 import type { NavBadges, NavItem } from '@/types/nav';
-import { badgeFor, useNav } from './Rail';
+import { GROUP_LABEL, badgeFor, useNav } from './Rail';
 
 const DRAWER_ID = 'mobile-nav';
 /** Any part of the sheet in view counts as open. */
@@ -29,7 +29,7 @@ export function MobileNav({ badges: serverBadges }: { badges: NavBadges }) {
   const badges = useLiveBadges(serverBadges);
   const pathname = usePathname();
   const nav = useNav();
-  const { user } = useAccount();
+  const { user, home } = useAccount();
   const [signOut, signOutDialog] = useConfirmSignOut();
   const [open, setOpen] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -144,8 +144,15 @@ export function MobileNav({ badges: serverBadges }: { badges: NavBadges }) {
         <div ref={scrollerRef} className="nav-drawer-scroller">
           <nav ref={sheetRef} aria-label="Main" className="nav-drawer-sheet">
             <div className="flex shrink-0 items-center gap-2.5 pb-3">
-              <LogoMark />
-              <Wordmark />
+              <Link
+                href={home.href}
+                aria-label={`Clento, go to ${home.label}`}
+                onClick={hide}
+                className="flex items-center gap-2.5 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky"
+              >
+                <LogoSilver />
+                <Wordmark />
+              </Link>
               <button
                 type="button"
                 aria-label="Close menu"
@@ -156,13 +163,18 @@ export function MobileNav({ badges: serverBadges }: { badges: NavBadges }) {
               </button>
             </div>
             {nav.middle.map((group, index) => (
-              <ul
-                key={group.label}
-                aria-label={group.label}
-                className={cn(index > 0 && 'mt-2 border-t border-rail-sep pt-2')}
-              >
-                {group.items.map(row)}
-              </ul>
+              <Fragment key={group.label}>
+                <p
+                  id={`drawer-group-${index}`}
+                  className={cn(
+                    group.hideLabel ? 'sr-only' : cn('px-4 pb-2', index > 0 ? 'pt-6' : 'pt-1'),
+                    GROUP_LABEL,
+                  )}
+                >
+                  {group.label}
+                </p>
+                <ul aria-labelledby={`drawer-group-${index}`}>{group.items.map(row)}</ul>
+              </Fragment>
             ))}
             <div className="mt-auto pt-4">
               <ul aria-label="Account">

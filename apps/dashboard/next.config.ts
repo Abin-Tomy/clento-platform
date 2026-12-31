@@ -7,9 +7,13 @@ const nextConfig: NextConfig = {
   devIndicators: false,
   // next dev prints the arguments of every server action, which put passwords in the terminal.
   logging: { serverFunctions: false },
-  // Step 18: Purchase orders became Goods received.
+  // Goods received and purchase orders are tabs of the Vendors page now.
   async redirects() {
-    return [{ source: '/purchase-orders', destination: '/goods-received', permanent: false }];
+    return [
+      { source: '/goods-received', destination: '/vendors?tab=received', permanent: false },
+      { source: '/goods-received/new', destination: '/vendors/receipts/new', permanent: false },
+      { source: '/purchase-orders', destination: '/vendors?tab=orders', permanent: false },
+    ];
   },
   turbopack: {
     rules: {
