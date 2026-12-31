@@ -184,7 +184,7 @@ export function AdjustPanel({
               aria-labelledby="adjust-next-label"
               aria-live="polite"
               className={cn(
-                'flex h-[38px] items-center rounded-full bg-surface px-3 text-[13px] font-semibold tabular-nums',
+                'flex h-[38px] items-center rounded-full bg-surface px-3 text-[13px] font-semibold tabular-nums touch:h-11',
                 next !== null && next < 0 && 'text-status-red',
               )}
             >

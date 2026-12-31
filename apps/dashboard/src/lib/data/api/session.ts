@@ -1,4 +1,5 @@
 import type { ApiSchemas } from '@clento/api-client';
+import { SIGN_IN_ENABLED } from '@/config/access';
 
 /*
  * Where the dashboard keeps an admin's session (docs/routes/login-and-roles.md, Tokens and
@@ -47,8 +48,10 @@ const CHALLENGE_SECONDS = 5 * 60;
 /**
  * The API's base URL, or null for mock mode (CLENTO_API_URL unset): then every screen reads
  * src/mocks and there is no sign-in. Read at build time and at run time, so set it for both.
+ * Also null while sign-in is switched off (src/config/access.ts): nothing real shows without it.
  */
 export function apiBaseUrl(): string | null {
+  if (!SIGN_IN_ENABLED) return null;
   const raw = process.env.CLENTO_API_URL?.trim();
   return raw ? raw.replace(/\/+$/, '') : null;
 }

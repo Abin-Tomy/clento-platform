@@ -113,7 +113,7 @@ export function ContractsView({
           {/* 13: four 87px figure cards 23px apart at y 140, the list 12px below. */}
           <section
             aria-label="Contract figures"
-            className="mt-[11px] grid grid-cols-2 gap-[23px] lg:grid-cols-4 phone:gap-3.5"
+            className="mt-[11px] grid grid-cols-2 gap-[23px] @min-[680px]/content:grid-cols-4 phone:gap-3.5"
           >
             <StatCard
               shape="kpi"

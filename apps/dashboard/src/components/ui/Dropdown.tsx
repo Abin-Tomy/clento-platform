@@ -364,7 +364,7 @@ export function Dropdown({
                     onClick={() => commit(index)}
                     onMouseMove={() => enabled(index) && index !== active && setActive(index)}
                     className={cn(
-                      'flex h-9 cursor-pointer items-center gap-2.5 rounded-2xl px-2.5 font-medium whitespace-nowrap phone:h-11',
+                      'flex h-9 cursor-pointer items-center gap-2.5 rounded-2xl px-2.5 font-medium whitespace-nowrap touch:h-11',
                       index === active && 'bg-chip',
                       isSelected && 'font-bold',
                       option.disabled && 'cursor-not-allowed text-muted',

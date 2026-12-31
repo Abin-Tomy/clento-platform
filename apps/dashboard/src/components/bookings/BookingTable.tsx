@@ -27,7 +27,13 @@ const COLUMNS: DataTableColumn<BookingRow>[] = [
       </span>
     ),
   },
-  { key: 'service', phone: 'plain', header: 'Service', render: (row) => row.serviceLabel },
+  {
+    key: 'service',
+    hideBelow: 740,
+    phone: 'plain',
+    header: 'Service',
+    render: (row) => row.serviceLabel,
+  },
   {
     key: 'time',
     phone: 'plain',

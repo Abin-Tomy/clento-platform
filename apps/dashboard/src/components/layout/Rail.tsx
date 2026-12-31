@@ -27,6 +27,7 @@ import {
 import { LogoMark, Wordmark } from '@/components/brand/Logo';
 import { useQuickSearch } from '@/components/overlays/QuickSearch';
 import { useAccount } from '@/components/session/AccountProvider';
+import { SIGN_IN_ENABLED } from '@/config/access';
 import { useConfirmSignOut } from '@/components/session/SignOutConfirm';
 import { useLiveBadges } from '@/components/session/SessionProvider';
 import { ScrollArea } from '@/components/ui/ScrollArea';
@@ -467,15 +468,17 @@ function ClosedRail({
               />
             </li>
           ))}
-          <li className="flex h-[var(--rail-pitch)] items-center">
-            <ClosedIconButton
-              label={NAV_SIGN_OUT.label}
-              icon={NAV_SIGN_OUT.icon}
-              onClick={signOut}
-              peek={peek}
-            />
-            {signOutDialog}
-          </li>
+          {SIGN_IN_ENABLED && (
+            <li className="flex h-[var(--rail-pitch)] items-center">
+              <ClosedIconButton
+                label={NAV_SIGN_OUT.label}
+                icon={NAV_SIGN_OUT.icon}
+                onClick={signOut}
+                peek={peek}
+              />
+              {signOutDialog}
+            </li>
+          )}
         </ul>
       </div>
     </div>
@@ -678,14 +681,16 @@ function OpenRail({
             </span>
             <span className="text-[11px] leading-4 text-rail-label">{user?.role}</span>
           </span>
-          <button
-            type="button"
-            onClick={signOut}
-            aria-label={NAV_SIGN_OUT.label}
-            className="ml-auto grid size-8 place-items-center rounded-full text-rail-text-open hover:text-white focus-visible:outline-2 focus-visible:outline-sky"
-          >
-            <SignOutIcon size={20} weight={NAV_ICON_WEIGHT} aria-hidden />
-          </button>
+          {SIGN_IN_ENABLED && (
+            <button
+              type="button"
+              onClick={signOut}
+              aria-label={NAV_SIGN_OUT.label}
+              className="ml-auto grid size-8 place-items-center rounded-full text-rail-text-open hover:text-white focus-visible:outline-2 focus-visible:outline-sky"
+            >
+              <SignOutIcon size={20} weight={NAV_ICON_WEIGHT} aria-hidden />
+            </button>
+          )}
           {signOutDialog}
         </div>
       </div>

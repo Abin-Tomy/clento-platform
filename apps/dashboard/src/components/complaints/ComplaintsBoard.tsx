@@ -184,10 +184,12 @@ export function ComplaintsBoard({
 
   return (
     <div className="@container mt-[3px] flex min-h-0 flex-1 flex-col">
-      <div className="grid min-h-0 flex-[0_1_auto] grid-cols-[minmax(0,1fr)] gap-6 @max-[1100px]:shrink-0 @max-[1100px]:pb-[18px] @min-[1100px]:grid-cols-[minmax(0,328fr)_minmax(0,634fr)_minmax(0,288fr)] @min-[1100px]:grid-rows-[minmax(0,1fr)] phone:gap-3.5">
+      <div className="grid min-h-0 flex-[0_1_auto] grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] gap-6 @min-[1100px]:grid-cols-[344px_minmax(0,634fr)_minmax(0,288fr)] phone:gap-3.5">
         {/* Ticket list */}
         <Card fill as="section" aria-label="Tickets" className="min-w-0 pb-[36px]">
           <Tabs
+            // Reaches into the card's padding, so all three show beside the ticket.
+            className="@min-[1100px]:-mx-3"
             aria-label="Tickets by status"
             overflow="scroll"
             value={status}
@@ -219,7 +221,7 @@ export function ComplaintsBoard({
             // pt and pl keep the buttons' focus rings inside the scroll area.
             <CardBody className="mt-[11px] -ml-1 pt-1 pl-1">
               <ul
-                className="grid gap-[11px] pb-1"
+                className="grid gap-[11px] pb-1 @min-[640px]:@max-[1100px]:grid-cols-2"
                 aria-label={`${COMPLAINT_STATUS_LABELS[status]} tickets`}
               >
                 {inTab.map((t) => (
@@ -231,7 +233,7 @@ export function ComplaintsBoard({
                       className={cn(
                         'block w-full rounded-[22px] border-2 bg-surface px-3 pt-[10px] pb-[11px] text-left transition-colors motion-reduce:transition-none',
                         t.id === ticket?.id
-                          ? 'border-ink phone:border-transparent'
+                          ? 'border-ink @max-[1100px]:border-transparent phone:border-transparent'
                           : 'border-transparent hover:border-line',
                         FOCUS_RING,
                       )}
@@ -254,7 +256,12 @@ export function ComplaintsBoard({
           )}
         </Card>
 
-        <SidePanel sheet={sheet} title={ticket?.title ?? 'Ticket'}>
+        <SidePanel
+          sheet={sheet}
+          title={ticket?.title ?? 'Ticket'}
+          besideFrom={1100}
+          sheetWidth={560}
+        >
           {/* Conversation */}
           <Card fill as="section" aria-labelledby="ticket-title" className="min-w-0 pb-[26px]">
             {ticket ? (
@@ -407,13 +414,13 @@ export function ComplaintsBoard({
                   <h2 id="related-title" className="text-[15px] leading-tight font-bold">
                     Related
                   </h2>
-                  <ul className="mt-[14px] grid gap-[9px] text-[13px]">
+                  <ul className="mt-[14px] grid gap-[9px] text-[13px] touch:mt-1 touch:gap-0">
                     {ticket.booking && (
                       <li className="flex items-center gap-2">
                         <CalendarCheck size={16} weight="duotone" aria-hidden />
                         <Link
                           href={ticket.booking.href}
-                          className={cn('rounded-sm hover:underline', FOCUS_RING)}
+                          className={cn('rounded-sm hover:underline touch:py-3', FOCUS_RING)}
                         >
                           Booking {ticket.booking.ref}
                         </Link>
@@ -424,7 +431,7 @@ export function ComplaintsBoard({
                         <Tray size={16} weight="duotone" aria-hidden />
                         <Link
                           href={ticket.order.href}
-                          className={cn('rounded-sm hover:underline', FOCUS_RING)}
+                          className={cn('rounded-sm hover:underline touch:py-3', FOCUS_RING)}
                         >
                           Order {ticket.order.ref}
                         </Link>
@@ -434,7 +441,7 @@ export function ComplaintsBoard({
                       <UserCircle size={16} weight="duotone" aria-hidden />
                       <Link
                         href={`/customers?c=${ticket.customerId}`}
-                        className={cn('rounded-sm hover:underline', FOCUS_RING)}
+                        className={cn('rounded-sm hover:underline touch:py-3', FOCUS_RING)}
                       >
                         {ticket.customerName}
                       </Link>

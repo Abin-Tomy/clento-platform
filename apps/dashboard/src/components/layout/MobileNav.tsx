@@ -8,6 +8,7 @@ import { ThemeToggleRow } from '@/components/theme/ThemeToggle';
 import { LogoMark, Wordmark } from '@/components/brand/Logo';
 import { useAccount } from '@/components/session/AccountProvider';
 import { useLiveBadges } from '@/components/session/SessionProvider';
+import { SIGN_IN_ENABLED } from '@/config/access';
 import { useConfirmSignOut } from '@/components/session/SignOutConfirm';
 import { NAV_ICON_SIZE, NAV_ICON_WEIGHT, NAV_SIGN_OUT, isActive } from '@/config/nav';
 import { cn } from '@/lib/cn';
@@ -183,14 +184,16 @@ export function MobileNav({ badges: serverBadges }: { badges: NavBadges }) {
                   </span>
                   <span className="text-[12px] leading-4 text-rail-text-open">{user?.role}</span>
                 </span>
-                <button
-                  type="button"
-                  onClick={signOut}
-                  aria-label={NAV_SIGN_OUT.label}
-                  className="ml-auto grid size-11 shrink-0 place-items-center rounded-full text-rail-text-open focus-visible:outline-2 focus-visible:outline-sky active:bg-rail-surface-2"
-                >
-                  <SignOutIcon size={20} weight={NAV_ICON_WEIGHT} aria-hidden />
-                </button>
+                {SIGN_IN_ENABLED && (
+                  <button
+                    type="button"
+                    onClick={signOut}
+                    aria-label={NAV_SIGN_OUT.label}
+                    className="ml-auto grid size-11 shrink-0 place-items-center rounded-full text-rail-text-open focus-visible:outline-2 focus-visible:outline-sky active:bg-rail-surface-2"
+                  >
+                    <SignOutIcon size={20} weight={NAV_ICON_WEIGHT} aria-hidden />
+                  </button>
+                )}
               </div>
             </div>
           </nav>

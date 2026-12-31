@@ -1,11 +1,34 @@
 @import 'tailwindcss';
 
 /*
- * phone: narrow screens, and phones held sideways (very short). The page scrolls as a whole, the
- * rail is a drawer, tables are cards and side panels are sheets. Same query as lib/use-phone.ts.
+ * phone: phones, tablets held upright and half-screen windows (under 980px, so a
+ * page never reaches the 960px of its two-column grids), and phones held sideways (very short). The
+ * page scrolls as a whole, the rail is a drawer, tables are cards and side panels are sheets.
+ * Same query as lib/use-phone.ts.
  */
 @custom-variant phone {
-  @media (width < 48rem), (height < 30rem) {
+  @media (width < 61.25rem), (height < 30rem) {
+    @slot;
+  }
+}
+
+/* handset: phones only, for what a tablet has the room to show as a desktop does (dialogs). */
+@custom-variant handset {
+  @media (width < 37.5rem), (height < 30rem) {
+    @slot;
+  }
+}
+
+/* touch: the phone layout, and any larger screen used with a finger. Only for sizes to tap. */
+@custom-variant touch {
+  @media (width < 61.25rem), (height < 30rem), (pointer: coarse) {
+    @slot;
+  }
+}
+
+/* tablet: the phone layout with room for two things side by side. */
+@custom-variant tablet {
+  @media (37.5rem <= width < 61.25rem) and (height >= 30rem) {
     @slot;
   }
 }
@@ -1120,7 +1143,9 @@ html:has(dialog[open]:modal) [data-scroll-root] {
     --radius-tile: 24px 24px 24px 10px;
     --radius-hero: 32px 32px 32px 12px;
   }
+}
 
+@variant touch {
   /* 16px, or iOS zooms the page in when the field takes focus. */
   input,
   textarea {
@@ -1128,7 +1153,7 @@ html:has(dialog[open]:modal) [data-scroll-root] {
   }
 }
 
-@variant phone {
+@variant touch {
   /* Small text links: the area to tap is larger than the words. */
   .touch-area {
     position: relative;
@@ -1222,6 +1247,20 @@ html:has(dialog[open]:modal) [data-scroll-root] {
   padding-inline: 12px;
 }
 
+/* Tablets: the buttons keep their own width, at the end of the bar. */
+@media (width >= 37.5rem) {
+  .phone-bar {
+    justify-content: flex-end;
+  }
+
+  .phone-bar > a,
+  .phone-bar > button {
+    flex: 0 0 auto;
+    min-width: 140px;
+    padding-inline: 22px;
+  }
+}
+
 @variant phone {
   body:has([data-phone-bar]) [data-scroll-root] {
     padding-bottom: calc(76px + env(safe-area-inset-bottom));
@@ -1268,7 +1307,32 @@ html:has(dialog[open]:modal) [data-scroll-root] {
   .phone-row > * {
     flex-shrink: 0;
   }
+}
 
+/* A SidePanel's sheet (SidePanel.tsx): the full height of the screen, at its right edge. */
+.modal.modal-side {
+  height: 100%;
+  max-height: none;
+  margin: 0 0 0 auto;
+}
+
+.modal-side .modal-card {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-width: 0;
+  border-radius: 32px 0 0 32px;
+}
+
+/* A page's own panel inside a sheet (SidePanel.tsx): the sheet is the card. */
+.sheet-body .card-surface {
+  padding: 0 24px 24px;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+
+@variant handset {
   /* Every dialog is a sheet from the bottom edge; .modal-top (quick search) drops from the top. */
   .modal {
     width: 100%;
@@ -1277,11 +1341,18 @@ html:has(dialog[open]:modal) [data-scroll-root] {
     margin: auto 0 0;
   }
 
+  .modal.modal-side {
+    height: fit-content;
+    margin: auto 0 0;
+  }
+
   .modal.modal-top {
     margin: 0 0 auto;
   }
 
-  .modal-card {
+  .modal-card,
+  .modal-side .modal-card {
+    height: auto;
     max-height: calc(100dvh - 24px - env(safe-area-inset-top));
     padding-bottom: calc(18px + env(safe-area-inset-bottom));
     overflow-y: auto;
@@ -1295,14 +1366,61 @@ html:has(dialog[open]:modal) [data-scroll-root] {
     border-radius: 0 0 28px 28px;
   }
 
-  /* A page's own panel inside a sheet (SidePanel.tsx): the sheet is the card. */
   .sheet-body .card-surface {
     padding: 0 16px 16px;
-    background: none;
-    border: 0;
-    border-radius: 0;
+  }
+}
+
+/*
+ * Tables (DataTable.tsx) answer to the room they have, not to the screen: .data-table-box is the
+ * container. When it gets narrow the cells first sit closer together, then the columns that name a
+ * width (hideBelow) go. What they hold is in the record itself.
+ */
+.data-table-box {
+  container: table / inline-size;
+}
+
+@media (width >= 61.25rem) and (height >= 30rem) {
+  @container table (width < 780px) {
+    .data-table tr > :not(:first-child) {
+      padding-left: 8px;
+    }
+
+    .data-table tr > :not(:last-child) {
+      padding-right: 8px;
+    }
   }
 
+  @container table (width < 880px) {
+    .data-table[data-tight='880'] tr > :not(:first-child) {
+      padding-left: 8px;
+    }
+
+    .data-table[data-tight='880'] tr > :not(:last-child) {
+      padding-right: 8px;
+    }
+  }
+
+  @container table (width < 840px) {
+    .data-table [data-hide-below='840'] {
+      display: none;
+    }
+  }
+
+  @container table (width < 740px) {
+    .data-table [data-hide-below='740'] {
+      display: none;
+    }
+  }
+
+  @container table (width < 680px) {
+    .data-table [data-hide-below='680'] {
+      display: none;
+    }
+  }
+}
+
+@variant phone {
   /*
    * Tables (DataTable.tsx): each row is a card. First line: the title and, at its end, the aside.
    * Below: the other cells in a wrapping line, with their column's name where it helps.
@@ -1333,6 +1451,27 @@ html:has(dialog[open]:modal) [data-scroll-root] {
 
   .data-table > tbody > tr:last-child {
     border-bottom: 0;
+  }
+
+  /* Tablets: the cards sit two across. */
+  @container table (width >= 600px) {
+    .data-table > tbody {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 28px;
+    }
+
+    .data-table > tbody > tr {
+      align-content: start;
+    }
+
+    .data-table > tbody > tr:nth-last-child(2):nth-child(odd) {
+      border-bottom: 0;
+    }
+
+    .data-table > tbody > tr:only-child {
+      grid-column: 1 / -1;
+    }
   }
 
   .data-table > tbody > tr::before {
@@ -1432,8 +1571,14 @@ html:has(dialog[open]:modal) [data-scroll-root] {
     padding: 24px 0;
     text-align: center;
   }
+}
 
-  /* The title's link covers its whole card, so anywhere on it opens the record. */
+@variant touch {
+  /* The title's link covers its whole row or card, so anywhere on it opens the record. */
+  .data-table > tbody > tr {
+    position: relative;
+  }
+
   .data-table > tbody > tr > td[data-phone='title'] :is(a, button)::after {
     content: '';
     position: absolute;
@@ -1446,9 +1591,41 @@ html:has(dialog[open]:modal) [data-scroll-root] {
   }
 }
 
+@media (width >= 61.25rem) and (height >= 30rem) and (pointer: coarse) {
+  .data-table > tbody > tr > td[data-phone='select'] {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* The whole cell ticks the box. */
+  .data-table > tbody > tr > td[data-phone='select'] > label::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  @variant phone {
-    .modal[data-animate] {
+  .modal.modal-side[data-animate] {
+    scale: 1;
+    translate: 48px 0;
+  }
+
+  .modal.modal-side[data-animate][open] {
+    translate: 0 0;
+    transition-duration: var(--speed-in), 320ms, 320ms;
+  }
+
+  @starting-style {
+    .modal.modal-side[data-animate][open] {
+      scale: 1;
+      translate: 40% 0;
+    }
+  }
+
+  @variant handset {
+    .modal[data-animate],
+    .modal.modal-side[data-animate] {
       scale: 1;
       translate: 0 48px;
     }
@@ -1467,7 +1644,8 @@ html:has(dialog[open]:modal) [data-scroll-root] {
     }
 
     @starting-style {
-      .modal[data-animate][open] {
+      .modal[data-animate][open],
+      .modal.modal-side[data-animate][open] {
         scale: 1;
         translate: 0 40%;
       }

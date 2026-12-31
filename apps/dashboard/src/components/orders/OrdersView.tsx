@@ -163,7 +163,7 @@ export function OrdersView({
           {/* 07-orders: four 75px cards 23px apart at y 140, the list card 10px below. */}
           <section
             aria-label="Order figures"
-            className="grid grid-cols-2 gap-[23px] pt-[3px] lg:grid-cols-4 phone:gap-3.5"
+            className="grid grid-cols-2 gap-[23px] pt-[3px] @min-[680px]/content:grid-cols-4 phone:gap-3.5"
           >
             <StatCard
               shape="compact"

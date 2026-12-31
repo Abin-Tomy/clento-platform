@@ -99,12 +99,15 @@ export interface KpiRowSkeletonProps {
   className?: string;
 }
 
-/** The KPI row: StatCard-sized small cards, 23px apart, four across from lg. */
+/** The KPI row: StatCard-sized small cards, 23px apart, four across once they fit. */
 export function KpiRowSkeleton({ count = 4, shape = 'default', className }: KpiRowSkeletonProps) {
   return (
     <div
       aria-hidden
-      className={cn('grid grid-cols-2 gap-[23px] lg:grid-cols-4 phone:gap-3.5', className)}
+      className={cn(
+        'grid grid-cols-2 gap-[23px] @min-[680px]/content:grid-cols-4 phone:gap-3.5',
+        className,
+      )}
     >
       {range(count).map((i) => (
         <CardSm
@@ -225,8 +228,12 @@ export function PanelSkeleton({
     <Card
       fill={fill}
       aria-hidden
-      // Side panels are sheets on phones, so nothing stands in for them.
-      className={cn('min-w-0', selfStart && '@min-[960px]:self-start phone:hidden', className)}
+      // Side panels are sheets where they do not fit, so nothing stands in for them there.
+      className={cn(
+        'min-w-0',
+        selfStart && '@max-[960px]:hidden @min-[960px]:self-start phone:hidden',
+        className,
+      )}
     >
       <Bar className="h-3 w-32" />
       <Bar className="mt-2 h-2 w-44" />
@@ -290,7 +297,7 @@ export function BoardSkeleton({ columns = 4 }: { columns?: number }) {
   return (
     <div aria-hidden className="mt-2.5 flex min-h-0 flex-1 flex-col">
       <div className="scroll-hidden flex min-h-0 flex-1 overflow-x-auto overflow-y-hidden pb-1">
-        <div className="grid min-h-0 min-w-[1000px] flex-1 grid-cols-4 grid-rows-[minmax(0,1fr)] gap-[23px] phone:min-w-0 phone:auto-cols-[min(84vw,340px)] phone:grid-flow-col phone:grid-cols-none phone:gap-3">
+        <div className="grid min-h-0 min-w-[840px] flex-1 grid-cols-4 grid-rows-[minmax(0,1fr)] gap-[23px] @max-[1060px]/content:gap-3 phone:min-w-0 phone:auto-cols-[min(84vw,340px)] phone:grid-flow-col phone:grid-cols-none phone:gap-3 tablet:auto-cols-[260px]">
           {range(columns).map((c) => (
             <section
               key={c}

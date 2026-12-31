@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { SIGN_IN_ENABLED } from '@/config/access';
 import { refreshSession } from '@/lib/data/api/refresh';
 import {
   ACCESS_COOKIE,
@@ -20,6 +21,7 @@ import {
  *   pair here (the only place outside a server action that may set cookies), and the request
  *   goes on with the new access token;
  * - without either, or when the API refuses the refresh, the person goes to /login?next=<path>.
+ * While sign-in is switched off (src/config/access.ts), the sign-in pages go to the dashboard.
  * The API still checks every request: this only decides where to send people.
  */
 
@@ -43,6 +45,12 @@ function toLogin(request: NextRequest): NextResponse {
 }
 
 export async function proxy(request: NextRequest) {
+  if (!SIGN_IN_ENABLED && isPublic(request.nextUrl.pathname)) {
+    const url = request.nextUrl.clone();
+    url.pathname = '/overview';
+    url.search = '';
+    return NextResponse.redirect(url);
+  }
   const baseUrl = apiBaseUrl();
   if (!baseUrl || isPublic(request.nextUrl.pathname)) return NextResponse.next();
   const refreshToken = request.cookies.get(REFRESH_COOKIE)?.value;

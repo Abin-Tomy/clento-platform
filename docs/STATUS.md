@@ -3,7 +3,7 @@
 Where the project stands, what is half done and what comes next, so anyone can pick up where the
 last person stopped.
 
-- **Last updated:** 29 Dec 2026, by Ankith
+- **Last updated:** 31 Dec 2026, by Ankith
 - **Build phase:** 1, Foundation and dashboard (see [BUILD_PLAN.md](BUILD_PLAN.md))
 - **Code at time of writing:** `58713cd` (pull request #8 merged: Login and roles, dashboard sign-in),
   plus the CI checks and the API image, not committed yet
@@ -340,6 +340,29 @@ Left:    what is half done, and where
 Next:    the next concrete step
 Watch:   anything surprising, risky or easy to break
 ```
+
+**2026-12-31 · Ankith · `dev-ankith`** (Every screen size)
+
+- Did: went through every dashboard page from 320px to 2560px wide. Upright tablets and half-screen
+  windows (up to 979px) now get the touch layout, two cards across. On small laptops and tablets on their side, details
+  open in a sheet from the right instead of far below the list, and no table hides columns
+  sideways. Touch screens of any size get 44px controls. Very wide monitors stop at 2160px.
+  Rules: `apps/dashboard/design/tokens.md`, Screen sizes.
+- Left: nothing committed or reviewed. Checked in Chrome at set sizes with simulated touch, not on
+  real tablets or phones, and not in Safari or Firefox.
+- Next: try it on a real iPad and an Android tablet.
+- Watch: the phone layout's limit moved from 768px to 980px. It is written twice, in `globals.css`
+  and `src/lib/use-phone.ts`; change both.
+
+**2026-12-31 · Ankith · `dev-ankith`** (Sign-in switched off for the client's preview)
+
+- Did: `SIGN_IN_ENABLED` in `apps/dashboard/src/config/access.ts` is `false`, because the client
+  needs the dashboard without the login page for now. Every visitor gets the dashboard with full
+  access; the sign-in pages redirect to it and Sign out is hidden.
+- Left: temporary. Nothing committed or reviewed.
+- Next: set it back to `true` when the client is done, and before any real data is shown.
+- Watch: while it is off the dashboard ignores `CLENTO_API_URL` and shows sample data only, so
+  API mode cannot be tested. Anyone with the link can open the dashboard.
 
 **2026-12-29 · Ankith · `dev-ankith`** (Phones and a full check)
 

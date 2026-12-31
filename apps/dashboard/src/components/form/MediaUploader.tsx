@@ -175,7 +175,7 @@ export function MediaUploader({
                       aria-label={`Make ${item.name} the main photo`}
                       title="Make main photo"
                       className={cn(
-                        'absolute -bottom-1.5 -left-1.5 grid size-5 place-items-center rounded-full bg-surface text-ink hover:bg-frost phone:after:absolute phone:after:-inset-2.5',
+                        'absolute -bottom-1.5 -left-1.5 grid size-5 place-items-center rounded-full bg-surface text-ink hover:bg-frost touch:after:absolute touch:after:-inset-2.5',
                         REVEAL,
                         FOCUS_RING,
                       )}
@@ -217,7 +217,7 @@ export function MediaUploader({
           onDragLeave={() => setDragging(false)}
           onDrop={onDrop}
           className={cn(
-            'flex min-h-[148px] min-w-[180px] flex-1 flex-col items-center justify-end rounded-[20px] border border-dashed border-sky px-3 pb-2.5 text-center phone:pt-3',
+            'flex min-h-[148px] min-w-[180px] flex-1 flex-col items-center justify-end rounded-[20px] border border-dashed border-sky px-3 pb-2.5 text-center touch:pt-3',
             dragging ? 'bg-frost' : 'bg-frost-soft',
           )}
         >
@@ -227,9 +227,9 @@ export function MediaUploader({
             </span>
           )}
           <p className="pointer-events-none text-[13px] font-semibold text-ink">
-            {/* Nothing to drag on a phone. */}
-            <span className="phone:hidden">Drop images here</span>
-            <span className="hidden phone:inline">Add photos</span>
+            {/* Nothing to drag on a touch screen. */}
+            <span className="touch:hidden">Drop images here</span>
+            <span className="hidden touch:inline">Add photos</span>
           </p>
           <p className="pointer-events-none mt-0.5 text-[11px] text-muted">
             PNG, JPG or WebP, up to {maxBytes / MB} MB
@@ -315,7 +315,7 @@ function RemoveButton({
       className={cn(
         'absolute grid place-items-center rounded-full bg-surface text-ink hover:bg-status-red-bg hover:text-status-red',
         small ? '-top-1.5 -right-1.5 size-5' : 'top-2.5 right-2.5 size-6',
-        'phone:after:absolute phone:after:-inset-2.5',
+        'touch:after:absolute touch:after:-inset-2.5',
         REVEAL,
         FOCUS_RING,
       )}

@@ -27,7 +27,7 @@ export interface SelectionBarProps {
 /* 09-products: 42px board-coloured bar, 30px mist pills with 12px labels, 12px apart and 12px
    inside its edges. */
 const PILL =
-  'h-[30px] phone:h-9 shrink-0 rounded-full bg-mist px-3 text-[12px] font-semibold whitespace-nowrap text-ink';
+  'h-[30px] touch:h-9 shrink-0 rounded-full bg-mist px-3 text-[12px] font-semibold whitespace-nowrap text-ink';
 
 /**
  * Bulk-selection bar above a table: a select-all box, the count and actions on the selection.
@@ -53,7 +53,7 @@ export function SelectionBar({
         className,
       )}
     >
-      <label className="flex shrink-0 phone:-ml-3 phone:h-11 phone:items-center phone:pr-2 phone:pl-3">
+      <label className="flex shrink-0 phone:-ml-3 phone:pr-2 phone:pl-3 touch:h-11 touch:items-center">
         <Checkbox
           size="sm"
           aria-label={toggleLabel}

@@ -169,7 +169,7 @@ export function BookingMap({
   const here = (selected !== undefined && byArea.get(selected)) || [];
 
   return (
-    <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_320px] grid-rows-[minmax(0,1fr)] gap-[var(--card-gap)] phone:grid-cols-[minmax(0,1fr)] phone:grid-rows-none">
+    <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_320px] grid-rows-[minmax(0,1fr)] gap-[var(--card-gap)] @max-[960px]/content:grid-cols-[minmax(0,1fr)_264px] phone:grid-cols-[minmax(0,1fr)] phone:grid-rows-none">
       <Card padded={false} fill="stretch" className="relative">
         <div ref={startAtChosen} data-map className="scroll-hidden min-h-0 flex-1 overflow-auto">
           <div
@@ -231,7 +231,7 @@ export function BookingMap({
                   }}
                   style={{ left: `${(p.x / W) * 100}%`, top: `${(p.y / H) * 100}%` }}
                   className={cn(
-                    'absolute flex h-[30px] -translate-1/2 cursor-pointer items-center gap-1.5 rounded-full border bg-surface py-[3px] pr-2.5 pl-[3px] text-[11px] font-semibold whitespace-nowrap transition-colors motion-reduce:transition-none phone:h-9',
+                    'absolute flex h-[30px] -translate-1/2 cursor-pointer items-center gap-1.5 rounded-full border bg-surface py-[3px] pr-2.5 pl-[3px] text-[11px] font-semibold whitespace-nowrap transition-colors motion-reduce:transition-none touch:h-9',
                     isSelected ? 'z-[1] border-ink' : 'border-surface hover:border-sky',
                     FOCUS_RING,
                   )}
@@ -292,10 +292,8 @@ export function BookingMap({
                     )}
                   >
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate font-semibold phone:whitespace-normal">
-                        {r.customerName}
-                      </span>
-                      <span className="block truncate text-[12px] text-muted phone:whitespace-normal">
+                      <span className="block font-semibold">{r.customerName}</span>
+                      <span className="block text-[12px] text-muted">
                         {bookingTimeLabel(r)}, {r.serviceLabel}
                       </span>
                     </span>

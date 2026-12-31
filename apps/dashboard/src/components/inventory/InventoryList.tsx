@@ -93,6 +93,7 @@ export function InventoryList({
     },
     {
       key: 'sku',
+      hideBelow: 680,
       phone: 'plain',
       header: 'SKU',
       width: '13%',
@@ -100,6 +101,7 @@ export function InventoryList({
     },
     {
       key: 'vendor',
+      hideBelow: 840,
       phone: 'plain',
       header: 'Vendor',
       width: '17%',
@@ -171,7 +173,7 @@ export function InventoryList({
           }}
           aria-label={`Adjust ${line.name}, ${locationName(adjustAt)}`}
           className={cn(
-            'h-[30px] rounded-full bg-mist px-3 text-[13px] font-semibold hover:bg-mist-strong phone:h-11 phone:px-4',
+            'h-[30px] rounded-full bg-mist px-3 text-[13px] font-semibold hover:bg-mist-strong phone:px-4 touch:h-11',
             FOCUS_RING,
           )}
         >
@@ -214,6 +216,7 @@ export function InventoryList({
         columns={columns}
         rows={rows}
         rowSize="comfortable"
+        tightBelow={880}
         getRowId={({ line }) => line.productId}
         caption={`Stock by product, ${tab === 'low-stock' ? 'low stock' : where === 'all' ? 'all locations' : locationName(where)}, page ${info.page} of ${info.pageCount}. Select a row to adjust it.`}
         onRowClick={({ line }) => onSelect({ productId: line.productId, location: adjustAt })}

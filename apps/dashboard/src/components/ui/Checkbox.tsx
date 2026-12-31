@@ -91,7 +91,7 @@ export function Checkbox({
   return (
     <label
       className={cn(
-        'inline-flex cursor-pointer items-center gap-2.5 text-[13px] has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60 phone:min-h-11',
+        'inline-flex cursor-pointer items-center gap-2.5 text-[13px] has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60 touch:min-h-11',
         dark ? 'text-white/85' : 'text-ink',
         className,
       )}

@@ -61,6 +61,7 @@ const COLUMNS: DataTableColumn<StaffRow>[] = [
   },
   {
     key: 'attendance',
+    hideBelow: 740,
     phone: 'foot',
     header: 'Attendance',
     width: '14%',
@@ -79,6 +80,7 @@ const COLUMNS: DataTableColumn<StaffRow>[] = [
   },
   {
     key: 'rating',
+    hideBelow: 680,
     phone: 'foot',
     header: 'Rating',
     width: '9%',

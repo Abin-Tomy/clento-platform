@@ -191,6 +191,7 @@ export function OrderDetailView({ order, meta, slotId: chosenSlot }: OrderDetail
                 columns={ITEM_COLUMNS}
                 rows={order.lines}
                 rowSize="roomy"
+                minWidth="min-w-[400px]"
                 getRowId={(line) => `${line.productId}/${line.sku}`}
                 caption={`Items in order ${order.ref}`}
                 className="-mx-0"

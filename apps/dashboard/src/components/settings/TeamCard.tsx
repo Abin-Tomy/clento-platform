@@ -232,7 +232,7 @@ export function TeamCard({ team, cities, managesOwners, onChange }: TeamCardProp
         getRowId={(m) => m.id}
         caption="Team members, their role and city access"
         rowSize="airy"
-        minWidth="min-w-[640px]"
+        minWidth="min-w-[520px]"
       />
 
       <ModalPresence open={inviteOpen}>

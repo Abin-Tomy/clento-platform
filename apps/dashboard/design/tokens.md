@@ -149,20 +149,37 @@ One set of classes serves both themes: components name a role, and `[data-theme=
 
 ## Stacked cards on narrow windows
 
-- when side-by-side cards stack (below 960px of page width, 1100px on Assign staff and Complaints), each card keeps its natural height and the page scrolls. Never let stacked cards share one screen height: they get cut off.
+- a list and its detail panel never stack: where the panel does not fit beside the list (below 960px of page width, 1100px on Complaints), it opens as a sheet over the list (SidePanel.tsx).
+- other side-by-side cards that stack (Overview, forms, Assign staff) keep their natural height and the page scrolls. Never let stacked cards share one screen height: they get cut off.
+
+## Screen sizes
+
+Five kinds of screen. Layout inside a page follows the room it has (container queries: `@min-[960px]`, `@min-[680px]/content`), not the screen; only the shell and what a finger needs follow the screen.
+
+| Screen                                       | Class                                            | What it gets                                                                                |
+| -------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| Phone: below 600px wide, or below 480px tall | `phone:`, and `handset:` for this one alone      | the phone layout (below); dialogs and panels are sheets from the bottom                     |
+| Tablet held upright: 600 to 979px            | `phone:`, and `tablet:` to change something here | the phone layout, two things across: table cards, agenda, four figures; dialogs are centred |
+| Tablet on its side, small laptop: from 980px | none                                             | the rail and fixed page; panels are a sheet from the right below 960px of page width        |
+| Laptop and desktop                           | none                                             | the reference screens                                                                       |
+| Large monitor                                | none                                             | the page stops at 2160px wide and sits in the middle (AppShell.tsx)                         |
+
+- finger or mouse: `touch:` is the phone layout plus any larger screen used with a finger (`pointer: coarse`). It only sets sizes: 44px controls, 16px inputs, whole rows that open their record. Use it, not `phone:`, for the size of anything tapped.
+- tables that are still tables do not scroll sideways (only Contracts can, below about 1050px with the menu kept open): below 780px of table the cells sit 8px apart (`tightBelow` for a table with more columns), and a column with `hideBelow` goes when the table is narrower than that. Only hide what the record itself shows, so never on Contracts, which has no detail view.
+- the calendar's timeline is the one thing that scrolls sideways inside its card (from 980px of card down).
 
 ## Phones
 
-Below 768px wide, or below 480px tall (a phone held sideways). In classes: the `phone:` variant (globals.css); in handlers: `isPhone()` (src/lib/use-phone.ts, the same query). Wider screens are not affected: never change a desktop value to fix a phone, add a `phone:` one. A few form rows use `@max-[480px]` instead, because they depend on the width of their own form.
+Below 980px wide, or below 480px tall (a phone held sideways). In classes: the `phone:` variant (globals.css); in handlers: `isPhone()` (src/lib/use-phone.ts, the same query). Wider screens are not affected: never change a desktop value to fix a phone, add a `phone:` one. A few form rows use `@max-[480px]` instead, because they depend on the width of their own form.
 
 - page: the document scrolls, 16px side margins, 14px between cards, card padding 18/16, title 26px. No breadcrumb. The header's button stays beside the title.
 - top bar: sticky, with a menu button. The menu is a navy drawer from the left (MobileNav.tsx), 320px or 84% of the screen; swipe, Escape or a tap beside it closes it.
 - controls: 44px tall. Small text links take `.touch-area`, which widens the tap area without moving anything. Inputs use 16px text, or iOS zooms the page in.
-- tabs and filters: one row that scrolls sideways (`.phone-row`; Tabs does it itself), with search on its own line above.
+- tabs and filters: one row that scrolls sideways (`.phone-row`; Tabs does it itself), with search on its own line above. On a tablet search and filters share a line while they fit.
 - tables: each row is a card. A DataTable column says where its cell goes with `phone`: title, aside (right of the title), plain, field (with its column name, the default), foot (a last line of its own, for status chips, so they sit in the same spot on every card), end (the end of the last line) or hide. A table of inputs shows each input's column name above it (ProductForm.tsx, variants). The title's link covers the whole card.
-- side panels: a sheet from the bottom (SidePanel.tsx). Dialogs are bottom sheets too; quick search drops from the top.
+- side panels: a sheet from the bottom (SidePanel.tsx), on a tablet from the right, 460px wide (560px for a ticket). Dialogs are bottom sheets too, on a tablet centred as on a desktop; quick search drops from the top.
 - forms: Save and Cancel sit in a bar fixed to the bottom (PhoneBar.tsx; `phoneActions="bar"` on PageHeader). Toasts appear above it.
-- bookings: board columns are 84% of the screen and swipe; the calendar is a list by hour; the map starts at the chosen area with the list below.
+- bookings: board columns are 84% of the screen (260px on a tablet) and swipe; the calendar is a list by hour; the map starts at the chosen area with the list below.
 
 ## Motion
 

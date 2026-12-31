@@ -10,6 +10,11 @@ Other commands from the root: `npm run build`, `npm run lint`, `npm run format`.
 
 ## Mock mode and API mode
 
+> **Sign-in is switched off for now** (31 Dec 2026, for the client's preview):
+> `SIGN_IN_ENABLED` in `src/config/access.ts` is `false`. Everyone goes straight to the dashboard
+> with full access, on mock data, and `CLENTO_API_URL` is ignored. Set it to `true` to work in
+> API mode, and before the dashboard is used with real data.
+
 - **Mock mode** (default, `CLENTO_API_URL` unset): every screen reads `src/mocks`, there is no
   sign-in, and the sign-in form goes straight to the dashboard.
 - **API mode** (`CLENTO_API_URL` in `apps/dashboard/.env.local`, see `.env.example`): sign-in,

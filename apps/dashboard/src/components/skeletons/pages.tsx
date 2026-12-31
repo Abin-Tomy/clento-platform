@@ -95,7 +95,7 @@ export function InventoryLoading() {
     >
       <SplitSkeleton
         className="mt-3"
-        template="@min-[960px]:grid-cols-[minmax(0,977fr)_minmax(0,299fr)] @min-[960px]:grid-rows-[minmax(0,1fr)] @max-[960px]:shrink-0 @max-[960px]:pb-[18px]"
+        template="@min-[960px]:grid-cols-[minmax(0,977fr)_minmax(0,299fr)] grid-rows-[minmax(0,1fr)]"
       >
         <ListCardSkeleton tabs={false} controls={2} columns={6} rows={7} />
         <PanelSkeleton rows={5} />
@@ -110,7 +110,7 @@ export function CustomersLoading() {
       label="customers"
       header={<PageHeaderSkeleton titleWidth="w-[340px]" actions={2} />}
     >
-      <SplitSkeleton template="@min-[960px]:grid-cols-[minmax(0,826fr)_minmax(0,449fr)] @min-[960px]:grid-rows-[minmax(0,1fr)] @max-[960px]:shrink-0 @max-[960px]:pb-[18px]">
+      <SplitSkeleton template="@min-[960px]:grid-cols-[minmax(0,826fr)_minmax(0,449fr)] grid-rows-[minmax(0,1fr)]">
         <ListCardSkeleton columns={5} controls={2} rows={8} />
         <PanelSkeleton rows={6} />
       </SplitSkeleton>
@@ -124,7 +124,7 @@ export function GoodsReceivedLoading() {
       label="goods received"
       header={<PageHeaderSkeleton titleWidth="w-[300px]" actions={1} />}
     >
-      <SplitSkeleton template="@min-[960px]:grid-cols-[minmax(0,900fr)_minmax(0,376fr)] @min-[960px]:grid-rows-[minmax(0,1fr)] @max-[960px]:shrink-0 @max-[960px]:pb-[18px]">
+      <SplitSkeleton template="@min-[960px]:grid-cols-[minmax(0,900fr)_minmax(0,376fr)] grid-rows-[minmax(0,1fr)]">
         <ListCardSkeleton columns={7} controls={1} rows={6} />
         <PanelSkeleton rows={5} />
       </SplitSkeleton>
@@ -213,7 +213,7 @@ export function StaffLoading() {
     <SkeletonPage label="staff" header={<PageHeaderSkeleton titleWidth="w-[380px]" actions={2} />}>
       <SplitSkeleton
         gap="gap-[24px] phone:gap-3.5"
-        template="@min-[960px]:grid-cols-[minmax(0,846fr)_minmax(0,428fr)] @min-[960px]:grid-rows-[minmax(0,1fr)] @max-[960px]:shrink-0 @max-[960px]:pb-[18px]"
+        template="@min-[960px]:grid-cols-[minmax(0,1fr)_340px] @min-[1280px]:grid-cols-[minmax(0,846fr)_minmax(0,428fr)] grid-rows-[minmax(0,1fr)]"
       >
         <ListCardSkeleton columns={5} controls={2} rows={8} />
         <PanelSkeleton rows={6} />
@@ -230,9 +230,9 @@ export function AssignStaffLoading() {
     >
       <SplitSkeleton
         gap="gap-6 phone:gap-3.5"
-        template="@min-[1100px]:grid-cols-[minmax(0,288fr)_minmax(0,674fr)_minmax(0,288fr)] @min-[1100px]:grid-rows-[minmax(0,1fr)] @max-[1100px]:shrink-0 @max-[1100px]:pb-[18px]"
+        template="@min-[1100px]:grid-cols-[minmax(0,288fr)_minmax(0,674fr)_minmax(0,288fr)] @min-[1100px]:grid-rows-[minmax(0,1fr)] @max-[1100px]:shrink-0 @max-[1100px]:pb-[18px] @min-[700px]:@max-[1100px]:grid-cols-[minmax(0,1fr)_280px] @min-[700px]:@max-[1100px]:items-start"
       >
-        <PanelSkeleton fill rows={9} />
+        <PanelSkeleton fill rows={9} className="@min-[700px]:@max-[1100px]:col-span-2" />
         <ListCardSkeleton tabs={false} controls={2} columns={5} rows={9} />
         <PanelSkeleton rows={4} />
       </SplitSkeleton>
@@ -248,11 +248,11 @@ export function ComplaintsLoading() {
     >
       <SplitSkeleton
         gap="gap-6 phone:gap-3.5"
-        template="@min-[1100px]:grid-cols-[minmax(0,328fr)_minmax(0,634fr)_minmax(0,288fr)] @min-[1100px]:grid-rows-[minmax(0,1fr)] @max-[1100px]:shrink-0 @max-[1100px]:pb-[18px]"
+        template="@min-[1100px]:grid-cols-[344px_minmax(0,634fr)_minmax(0,288fr)] grid-rows-[minmax(0,1fr)]"
       >
         <PanelSkeleton fill rows={9} />
-        <PanelSkeleton fill rows={6} className="phone:hidden" />
-        <PanelSkeleton rows={5} />
+        <PanelSkeleton fill rows={6} className="@max-[1100px]:hidden phone:hidden" />
+        <PanelSkeleton rows={5} className="@max-[1100px]:hidden" />
       </SplitSkeleton>
     </SkeletonPage>
   );
@@ -288,7 +288,7 @@ export function SettingsLoading() {
     >
       <ColumnsSkeleton
         className="mt-1"
-        template="@min-[760px]:grid-cols-[240px_minmax(0,1fr)] @min-[1180px]:grid-cols-[240px_minmax(0,704fr)_minmax(0,320fr)]"
+        template="@min-[760px]:grid-cols-[200px_minmax(0,1fr)] @min-[900px]:grid-cols-[240px_minmax(0,1fr)] @min-[1180px]:grid-cols-[240px_minmax(0,704fr)_minmax(0,320fr)]"
         columns={[[328], [445, 619], [155]]}
       />
     </SkeletonPage>

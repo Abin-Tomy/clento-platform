@@ -215,20 +215,20 @@ export function Tabs({
               segmented
                 ? // 03-overview: 27px pill, ~10px padding; the inactive pill is white.
                   cn(
-                    'h-[27px] px-2.5 phone:h-11 phone:px-4',
+                    'h-[27px] px-2.5 phone:px-4 touch:h-11',
                     '[--tab-fill:var(--color-surface)]',
                     isActive ? 'text-on-ink' : 'text-ink/70 hover:text-ink',
                   )
                 : pill
                   ? // 05-bookings: 32px pill, 16px padding; the inactive pill is mist, label muted.
                     cn(
-                      'h-8 px-4 phone:h-11',
+                      'h-8 px-4 touch:h-11',
                       '[--tab-fill:var(--color-mist)]',
                       isActive ? 'text-on-ink' : 'text-muted hover:text-ink',
                     )
                   : // 07-orders: 32px pill, 14px padding; the inactive pill is white on the card.
                     cn(
-                      'h-8 phone:h-11',
+                      'h-8 touch:h-11',
                       scroll ? 'px-2.5' : 'px-3.5',
                       '[--tab-fill:var(--color-surface)]',
                       isActive ? 'text-on-ink' : 'text-muted hover:text-ink',

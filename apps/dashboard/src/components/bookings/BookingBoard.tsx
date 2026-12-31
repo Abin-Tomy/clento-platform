@@ -32,14 +32,14 @@ export function BookingBoard({
   return (
     // relative: keeps absolutely positioned sr-only text inside the scroller (else it widens the page).
     <div className="scroll-hidden relative -mx-1 flex min-h-0 flex-1 snap-x snap-mandatory overflow-x-auto overflow-y-hidden px-1 pb-1 phone:-mx-4 phone:scroll-px-4 phone:px-4">
-      <div className="grid min-h-0 min-w-[1000px] flex-1 grid-cols-4 grid-rows-[minmax(0,1fr)] gap-[23px] phone:min-w-0 phone:auto-cols-[min(84vw,340px)] phone:grid-flow-col phone:grid-cols-none phone:grid-rows-none phone:items-start phone:gap-3 phone:pr-4">
+      <div className="grid min-h-0 min-w-[840px] flex-1 grid-cols-4 grid-rows-[minmax(0,1fr)] gap-[23px] @max-[1060px]/content:gap-3 phone:min-w-0 phone:auto-cols-[min(84vw,340px)] phone:grid-flow-col phone:grid-cols-none phone:grid-rows-none phone:items-start phone:gap-3 phone:pr-4 tablet:auto-cols-[260px]">
         {board.columns.map((column) => {
           const headingId = `board-${column.status}`;
           return (
             <section
               key={column.status}
               aria-labelledby={headingId}
-              className="flex min-h-0 snap-start flex-col rounded-board bg-board px-3 pt-2 pb-[22px]"
+              className="flex min-h-0 snap-start flex-col rounded-board bg-board px-3 pt-2 pb-[22px] @max-[1060px]/content:px-2 phone:px-3!"
             >
               <div className="mb-1.5 flex h-6 shrink-0 items-center pl-1">
                 <span aria-hidden className={cn('size-[9px] rounded-full', DOT[column.status])} />
@@ -59,7 +59,7 @@ export function BookingBoard({
                   href={`/bookings/new?status=${column.status}`}
                   aria-label={`New booking in ${column.label}`}
                   className={cn(
-                    'ml-auto grid size-6 place-items-center rounded-full hover:bg-surface phone:-my-2 phone:size-11',
+                    'ml-auto grid size-6 place-items-center rounded-full hover:bg-surface touch:-my-2 touch:size-11',
                     FOCUS_RING,
                   )}
                 >
