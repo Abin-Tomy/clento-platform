@@ -11,15 +11,18 @@ import type {
   CustomerRow,
   CustomerTab,
 } from '@/types/customer';
+import type { CustomerPageData, SuggestProduct } from '@/types/customerApp';
 import type { Order } from '@/types/order';
 import { formatDate, formatINR } from '@/lib/format';
 import { BOOKING_SERVICE_LABELS } from './bookings';
 import { CUSTOMER_TABS, CUSTOMER_TAB_LABELS, bySpent, customerCounts } from './customerRules';
-import { customerKind } from './contracts';
+import { getComplaints } from './complaints';
+import { customerKind, getContracts } from './contracts';
+import { getOperations, getProfile, lowMaterials, suggestable } from './customerApp';
 import { invoiceNumber } from './invoiceRules';
 import { NOW_TIME, addMinutes, formatWhen, orderTotal } from './orders';
 import { recordRevenue } from './recordRevenue';
-import { TODAY } from './today';
+import { TODAY, shiftDays } from './today';
 
 /*
  * Customers (14). Every figure comes from the orders and bookings records:
@@ -57,6 +60,8 @@ const rows: CustomerRow[] = customers.map((c) => {
       .filter((o) => o.payment === 'pending' || o.payment === 'overdue')
       .reduce((sum, o) => sum + orderTotal(o), 0),
     overdue: own.some((o) => o.payment === 'overdue'),
+    industry: getProfile(c.id).industry,
+    lowMaterials: lowMaterials(c.id),
   };
 });
 const sorted = [...rows].sort(bySpent);
@@ -114,23 +119,56 @@ function activity(customerId: string, limit = 3): CustomerActivity[] {
     .map((e) => ({ id: e.id, subject: e.subject, text: e.text, when: e.when, href: e.href }));
 }
 
-function detail(row: CustomerRow): CustomerDetail {
+function detail(row: CustomerRow, events?: number): CustomerDetail {
   const c = customers.find((x) => x.id === row.id)!;
   return {
     ...row,
     since: formatDate(c.joinedOn, 'monthYear'),
+    profile: getProfile(c.id),
     sites: (sitesByCustomer.get(row.id) ?? []).map((s) => ({
       ...s,
       serviceLabel: BOOKING_SERVICE_LABELS[s.service],
     })),
-    activity: activity(row.id),
+    activity: activity(row.id, events),
   };
 }
 
-/** One customer with sites and recent activity, or null. */
-export async function getCustomer(id: string): Promise<CustomerDetail | null> {
+/** Events on a customer's own page. */
+const PAGE_EVENTS = 8;
+
+/** Everything one customer's page shows, or null. */
+export async function getCustomerPage(id: string): Promise<CustomerPageData | null> {
   const row = rows.find((r) => r.id === id);
-  return row ? detail(row) : null;
+  const customer = customers.find((c) => c.id === id);
+  if (!row || !customer) return null;
+  const [contracts, { tickets }] = await Promise.all([getContracts(), getComplaints()]);
+  const bought: Record<string, number> = {};
+  for (const o of ordersByCustomer.get(id) ?? []) {
+    if (o.date <= shiftDays(TODAY, -30)) continue;
+    for (const item of o.items)
+      bought[item.productId] = (bought[item.productId] ?? 0) + item.quantity;
+  }
+  return {
+    customer: detail(row, PAGE_EVENTS),
+    email: customer.email ?? null,
+    phone: customer.phone ?? null,
+    address: customer.address ?? null,
+    joinedOn: customer.joinedOn,
+    profile: getProfile(id),
+    operations: getOperations(id),
+    contracts: contracts.filter((c) => c.customerId === id),
+    tickets: tickets.filter((t) => t.customerId === id),
+    bought,
+  };
+}
+
+/** Products on sale, for the suggestions. */
+export async function getSuggestProducts(): Promise<SuggestProduct[]> {
+  return suggestable;
+}
+
+export async function getCustomerIds(): Promise<string[]> {
+  return customers.map((c) => c.id);
 }
 
 /** Display name of a site: the customer's name (the site label is shown with it where needed). */

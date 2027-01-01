@@ -22,6 +22,8 @@ below are written as if the proposals are accepted. Nothing here is built.
 - [Dashboard mapping](#dashboard-mapping)
 - [Open questions](#open-questions)
 - [Notes for building it](#notes-for-building-it)
+- [Proposed, 1 Jan 2027](#proposed-1-jan-2027): sign-up questions by industry, and what customers
+  run in the app
 
 ## How companies and people work
 
@@ -322,3 +324,59 @@ Not part of the agreement; the builder decides.
   admin actions.
 - **Tests:** a customer reading another company's address or contact by its id gets `NOT_FOUND`, for
   every route with an id.
+
+## Proposed, 1 Jan 2027
+
+The client wants the admin to see everything about a customer's business, and to suggest services,
+products and quantities from it. The dashboard already shows this on sample data
+(`/customers/[id]`). **Nothing here is agreed, and there are no routes for it yet.** All three
+developers agree it first, like the rest of this draft.
+
+### Sign-up questions
+
+The app asks for the industry, then that industry's questions. Every answer except the industry is
+optional and can be changed later. The full list, with keys and types, is
+`apps/dashboard/src/lib/data/industryRules.ts`.
+
+| Asked of              | Questions                                                                                                                                                                                                                 |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Everyone              | Buildings, floors in each, floor area, parking space, staircases, lifts, garden; employees; own housekeeping staff, main floor type, best time to clean, days open. Washrooms and visitors a day, in the industry's words |
+| Hotel                 | Guest rooms, kitchens, restaurants and bars, banquet and meeting halls, swimming pool, laundry, rooms taken                                                                                                               |
+| Hospital              | Wards, ICUs, operation theatres, consulting rooms, labs, canteens, beds                                                                                                                                                   |
+| Clinic or lab         | Consulting rooms, labs, waiting areas                                                                                                                                                                                     |
+| Restaurant or kitchen | Kitchens, dining areas, cold rooms and stores, grease trap, seats                                                                                                                                                         |
+| School or college     | Classrooms, labs, halls, canteens, playgrounds                                                                                                                                                                            |
+| Office                | Work areas, meeting rooms, pantries, cafeterias, server room, desks                                                                                                                                                       |
+| Commercial building   | Offices and shops inside, lobbies, food courts, glass front                                                                                                                                                               |
+| Gym or studio         | Workout floors, changing rooms, steam or sauna, swimming pool, members                                                                                                                                                    |
+| Apartments            | Flats, corridors, clubhouse, swimming pool, play area                                                                                                                                                                     |
+| Factory or plant      | Production halls, clean rooms, warehouses, office areas, canteens, working shifts                                                                                                                                         |
+| Shop or showroom      | Sales floors, trial rooms, storerooms, glass front                                                                                                                                                                        |
+| Other                 | Rooms and areas, kitchens                                                                                                                                                                                                 |
+
+- `businessType` needs five more values: `clinic`, `gym`, `apartments`, `factory` and `shop`. The
+  dashboard shows `school` and `college` as one, because the questions are the same.
+- Answers fit one JSON column on the company, checked against the list. The list then belongs in
+  `@clento/shared`, so the app, the API and the dashboard ask and check the same things.
+
+### What customers run in the app
+
+These are new features for the customer app, not in [PROJECT_CONTEXT.md](../PROJECT_CONTEXT.md)
+before today. Each needs an owner and a phase.
+
+- **Property:** buildings, floors and rooms. The dashboard lays them out from the answers; the app
+  would let customers name and change them.
+- **Cleaning tasks:** once, daily, weekly or monthly, with a place, a time and a person. Pending, in
+  progress, completed, overdue. Before and after photos, then approved or sent back with a reason.
+- **Team:** attendance, shifts and work of their own people, next to Clento's staff at their sites.
+- **Materials:** what they have left, and a warning when it lasts less than 7 days.
+- **Reports:** daily, weekly and monthly.
+
+### Questions to settle
+
+1. **Who approves a finished task,** the customer's manager or Clento's office? The dashboard lets
+   the office do it. **Proposal:** either, and the record says who.
+2. **How many questions at sign-up?** About 20 is long on a phone. **Proposal:** ask the industry,
+   floor area, floors and the industry's main rooms at sign-up, and the rest later under Profile.
+3. **Who sets the suggestion rates?** **Proposal:** Clento, in Settings. Until then they are our
+   starting figures in `suggestRules.ts`.

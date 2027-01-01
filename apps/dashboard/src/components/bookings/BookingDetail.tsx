@@ -113,7 +113,7 @@ export function BookingDetail({
             <Button variant="ghost" href={`/complaints/new?booking=${b.id}`}>
               Raise a ticket
             </Button>
-            <Button variant="secondary" href={`/customers?c=${b.customerId}`}>
+            <Button variant="secondary" href={`/customers/${b.customerId}`}>
               View customer
             </Button>
             {canAssign && <Button href={`/assign-staff?b=${b.id}`}>Assign staff</Button>}

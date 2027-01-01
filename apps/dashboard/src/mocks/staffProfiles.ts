@@ -5,7 +5,7 @@ import type { StaffProfileRecord } from '@/types/staff';
  * Sample details and shifts for the staff pages: Clento's staff (stf-) and customers' own (cst-).
  * Shifts run from 24 Nov to 5 Dec 2026 and agree with each person's attendance this week
  * (staff.ts): absent is missed, an off day has none. Customers give the shifts in their app, which
- * does not exist yet; the pictures are drawings, one pair per scene (public/mock/work).
+ * does not exist yet; the pictures are stock photos, two pairs per scene (public/mock/work).
  */
 export const staffProfiles: StaffProfileRecord[] = [
   {

@@ -8,6 +8,7 @@ import type { AppNotification } from '@/types/notification';
 import { formatINR } from '@/lib/format';
 import { bookingHref } from './bookingRules';
 import { PRIORITY_LABELS, minutesOf } from './complaintRules';
+import { lowMaterials } from './customerApp';
 import { NOW_TIME, orderTotal } from './orders';
 import { TODAY } from './today';
 
@@ -19,10 +20,14 @@ import { TODAY } from './today';
  *   stock      every product below its reorder level (the Inventory badge), timed at the last
  *              order that took stock from it
  *   complaint  the newest open ticket
+ *   stock      one line for the customers running low on materials at their own property, timed
+ *              at this morning's count in the customer app
  * Times are relative to the fixed clock (4 Dec 2026, 14:10). Anything from today is unread.
  */
 
 const NOW = minutesOf(TODAY, NOW_TIME);
+/** When the customer app's stock counts of the day are in. */
+const COUNTED_AT = '09:00';
 const customerName = new Map(customers.map((c) => [c.id, c.name]));
 
 function ago(date: string, time: string): string {
@@ -109,6 +114,20 @@ function build(): AppNotification[] {
       href: `/complaints?c=${open.id}`,
       unread: open.createdDate === TODAY,
       at: minutesOf(open.createdDate, open.createdTime),
+    });
+  }
+
+  const low = customers.filter((c) => lowMaterials(c.id) > 0);
+  if (low.length > 0) {
+    list.push({
+      id: `customer-materials-${TODAY}`,
+      kind: 'stock',
+      title: `${low.length} ${low.length === 1 ? 'customer is' : 'customers are'} low on materials`,
+      ago: ago(TODAY, COUNTED_AT),
+      context: 'Time to restock',
+      href: '/customers?type=low-stock',
+      unread: true,
+      at: minutesOf(TODAY, COUNTED_AT),
     });
   }
 

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import { EnvelopeSimple, Images, MapPin, Phone } from '@phosphor-icons/react/ssr';
+import { EnvelopeSimple, MapPin, Phone } from '@phosphor-icons/react/ssr';
 import { ContactLines, DETAIL_COLUMN, DETAIL_GRID, Facts } from '@/components/detail/parts';
 import { FormSection } from '@/components/form/FormSection';
 import { PageFrame } from '@/components/layout/PageFrame';
@@ -10,19 +10,17 @@ import { useSession } from '@/components/session/SessionProvider';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
-import { DataTable, type DataTableColumn } from '@/components/ui/DataTable';
 import { ModalPresence } from '@/components/ui/Presence';
 import { StatCard } from '@/components/ui/StatCard';
 import { getPageMeta } from '@/config/pages';
-import { cn } from '@/lib/cn';
 import { withStaffChanges } from '@/lib/data/staffRules';
-import { formatDate, formatNumber, formatTime } from '@/lib/format';
-import { FOCUS_RING } from '@/lib/ui';
-import type { StaffProfile, StaffShift } from '@/types/staff';
+import { formatDate, formatNumber } from '@/lib/format';
+import type { StaffProfile } from '@/types/staff';
 import { InvitationCard } from './InvitationCard';
+import { SectionCounts, ShiftTable } from './ShiftTable';
 import { WeekStrip } from './WeekStrip';
-import { PhotoDialog, PhotoPair, hasPhotos, type PhotoShift } from './WorkPhotos';
-import { DOCUMENT_LABELS, SHIFT_CHIP, STATUS_CHIP } from './labels';
+import { PhotoDialog, PhotoGallery, hasPhotos, type PhotoShift } from './WorkPhotos';
+import { DOCUMENT_LABELS, STATUS_CHIP } from './labels';
 
 /** Pairs of pictures shown on the page; every shift's own are one click away in the table. */
 const GALLERY = 4;
@@ -55,84 +53,12 @@ export function StaffProfileView({
     : null;
   const done = shifts.filter((s) => s.state === 'done');
   const photos = shifts.filter(hasPhotos);
-  const sections = [...new Set(done.map((s) => s.section))]
-    .map((section) => ({ section, count: done.filter((s) => s.section === section).length }))
-    .sort((a, b) => b.count - a.count);
 
   const meta = getPageMeta('/staff/[id]', {
     name: p.name,
     role: p.role,
     place: theirs ? `Works for ${theirs.customerName}` : p.siteName,
   });
-
-  const columns: DataTableColumn<StaffShift>[] = [
-    {
-      key: 'date',
-      header: 'Shift',
-      width: '24%',
-      render: (s) => (
-        <span className="block whitespace-nowrap">
-          <span className="block font-semibold">
-            {formatDate(s.date, 'day')}, {s.name.toLowerCase()}
-          </span>
-          <span className="block text-[11px] font-normal text-muted">
-            {formatTime(s.start)} to {formatTime(s.end)}
-          </span>
-        </span>
-      ),
-    },
-    { key: 'section', phone: 'plain', header: 'Section', width: '16%', render: (s) => s.section },
-    {
-      key: 'place',
-      phone: 'plain',
-      header: 'Where',
-      render: (s) => (
-        <span className="block">
-          {s.place}
-          <span className="block text-[11px] text-muted">
-            {s.byCustomer ? 'Given in the customer app' : 'Given by Clento'}
-          </span>
-        </span>
-      ),
-    },
-    {
-      key: 'state',
-      phone: 'aside',
-      header: 'Status',
-      width: '15%',
-      render: (s) => (
-        <Chip dot variant={SHIFT_CHIP[s.state].variant}>
-          {SHIFT_CHIP[s.state].label}
-        </Chip>
-      ),
-    },
-    {
-      key: 'photos',
-      phone: 'end',
-      header: 'Photos',
-      width: '14%',
-      render: (s) =>
-        hasPhotos(s) ? (
-          <Button
-            size="sm"
-            variant="ghost"
-            icon={Images}
-            className="-ml-3.5 phone:ml-0"
-            onClick={() => setOpen(s)}
-          >
-            View
-            <span className="sr-only">
-              {' '}
-              photos of {formatDate(s.date, 'day')}, {s.section}
-            </span>
-          </Button>
-        ) : (
-          <span className="text-muted">
-            None<span className="hidden phone:inline"> taken</span>
-          </span>
-        ),
-    },
-  ];
 
   return (
     <PageFrame
@@ -204,57 +130,31 @@ export function StaffProfileView({
               title="Shifts"
               description="Sample shifts. Customers will give them in the customer app."
             >
-              {sections.length > 0 && (
-                <ul className="mb-3 flex flex-wrap gap-1.5" aria-label="Sections worked in">
-                  {sections.map(({ section, count }) => (
-                    <li
-                      key={section}
-                      className="flex h-7 items-center gap-1.5 rounded-full bg-mist px-3 text-xs font-semibold"
-                    >
-                      {section}
-                      <span className="font-normal text-muted">
-                        {formatNumber(count)}
-                        <span className="sr-only"> shifts</span>
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <DataTable
-                columns={columns}
-                rows={shifts}
-                rowSize="airy"
-                getRowId={(s) => s.id}
+              <div className="mb-3 empty:hidden">
+                <SectionCounts shifts={shifts} />
+              </div>
+              <ShiftTable
+                shifts={shifts}
                 caption={`Shifts of ${p.name}, newest first`}
                 empty="No shifts yet."
+                onPhotos={setOpen}
               />
             </FormSection>
 
             {photos.length > 0 && (
               <FormSection
                 title="Before and after"
-                description="Sample pictures. Staff will take them in the staff app."
+                description="Sample photos. Staff will take them in the staff app."
               >
-                <ul className="grid gap-x-6 gap-y-5 @min-[560px]:grid-cols-2">
-                  {photos.slice(0, GALLERY).map((s) => (
-                    <li key={s.id}>
-                      <button
-                        type="button"
-                        onClick={() => setOpen(s)}
-                        className={cn('block w-full rounded-[18px] text-left', FOCUS_RING)}
-                      >
-                        <PhotoPair shift={s} />
-                        <span className="mt-1.5 block text-[13px] font-semibold">
-                          {s.section}, {s.place}
-                        </span>
-                        <span className="block text-[11px] text-muted">
-                          {formatDate(s.date)}
-                          <span className="sr-only">, see larger</span>
-                        </span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
+                <PhotoGallery
+                  items={photos.slice(0, GALLERY).map((s) => ({
+                    id: s.id,
+                    scene: s.scene,
+                    title: `${s.section}, ${s.place}`,
+                    detail: formatDate(s.date),
+                    onOpen: () => setOpen(s),
+                  }))}
+                />
               </FormSection>
             )}
           </div>

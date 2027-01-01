@@ -1,5 +1,6 @@
 import 'server-only';
 import { contracts } from '@/mocks/contracts';
+import { customerProfiles } from '@/mocks/customerProfiles';
 import { customers } from '@/mocks/customers';
 import { sites } from '@/mocks/sites';
 import { staff } from '@/mocks/staff';
@@ -15,6 +16,7 @@ import { TODAY } from './today';
 
 const siteById = new Map(sites.map((s) => [s.id, s]));
 const customerById = new Map(customers.map((c) => [c.id, c]));
+const profiles = new Map(customerProfiles.map((p) => [p.customerId, p]));
 
 const rows: ContractRow[] = contracts
   .map((c) => {
@@ -69,11 +71,11 @@ export async function getContractPageData(): Promise<ContractPageData> {
       name: c.name,
       kind: customerKind(c.id),
       area: c.area,
-      contactName: null,
+      contactName: profiles.get(c.id)?.contactName ?? null,
       email: c.email ?? null,
       phone: c.phone ?? null,
       address: c.address ?? null,
-      gstin: null,
+      gstin: profiles.get(c.id)?.gstin || null,
       joinedOn: c.joinedOn,
     })),
     sites,

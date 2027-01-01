@@ -5,6 +5,7 @@ import { useSelectedRow } from '@/components/list/useSelectedRow';
 import { Avatar, type AvatarTone } from '@/components/ui/Avatar';
 import { Chip } from '@/components/ui/Chip';
 import { DataTable, type DataTableColumn } from '@/components/ui/DataTable';
+import { INDUSTRY_LABELS } from '@/lib/data/industryRules';
 import { formatINR, formatNumber } from '@/lib/format';
 import type { CustomerRow } from '@/types/customer';
 import { KIND_LABELS } from './labels';
@@ -25,7 +26,12 @@ const COLUMNS: DataTableColumn<CustomerRow>[] = [
           tone={TONES[Number(row.id.slice(4)) % TONES.length]}
           aria-hidden
         />
-        <span className="font-semibold whitespace-nowrap">{row.name}</span>
+        <span>
+          <span className="block leading-4 font-semibold whitespace-nowrap">{row.name}</span>
+          <span className="block text-[11px] leading-[14px] font-normal text-muted">
+            {INDUSTRY_LABELS[row.industry]}
+          </span>
+        </span>
       </span>
     ),
   },

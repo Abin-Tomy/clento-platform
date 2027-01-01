@@ -21,21 +21,31 @@ import {
   mobileDigits,
   nextCustomerId,
 } from '@/lib/data/customerRules';
+import {
+  INDUSTRIES,
+  INDUSTRY_LABELS,
+  answerErrors,
+  fromDraft,
+  type AnswerDraft,
+} from '@/lib/data/industryRules';
 import type { PageMeta } from '@/config/pages';
 import type { ServiceId } from '@/types/booking';
 import type { CustomerKind, NewCustomer } from '@/types/customer';
+import type { Industry } from '@/types/customerApp';
 import { KIND_LABELS } from './labels';
+import { BusinessFields } from './profile/BusinessFields';
 
-type FieldName = 'name' | 'area' | 'gstin' | 'contactName' | 'phone' | 'email' | 'siteLabel';
+type FieldName =
+  'name' | 'industry' | 'area' | 'gstin' | 'contactName' | 'phone' | 'email' | 'siteLabel';
 type Errors = Partial<Record<FieldName, string>>;
 
 const KINDS: CustomerKind[] = ['contract', 'retail'];
 
 /**
- * Add customer: the company, its contact person, billing address and first service site. Saved
- * for the session only (SessionProvider): the customer joins the Customers list and counts and
- * the Overview figures, can be picked on New booking and Create order, and opens in the
- * Customers panel.
+ * Add customer: the company and its industry, its contact person, billing address, first service
+ * site, and the questions the customer app asks that industry at sign-up. Saved for the session
+ * only (SessionProvider): the customer joins the Customers list and counts and the Overview
+ * figures, can be picked on New booking and Create order, and opens on its own page.
  */
 export function CustomerForm({
   meta,
@@ -55,8 +65,12 @@ export function CustomerForm({
 
   const [name, setName] = useState('');
   const [kind, setKind] = useState<CustomerKind>('contract');
+  const [industry, setIndustry] = useState<Industry | ''>('');
+  // Answers stay when the industry changes: questions both ask keep theirs.
+  const [draft, setDraft] = useState<AnswerDraft>({});
   const [gstin, setGstin] = useState('');
   const [contactName, setContactName] = useState('');
+  const [contactRole, setContactRole] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [address, setAddress] = useState('');
@@ -70,6 +84,7 @@ export function CustomerForm({
   function validate(): Errors {
     const next: Errors = {};
     if (!name.trim()) next.name = 'Enter the company name.';
+    if (!industry) next.industry = 'Choose the industry.';
     if (!area) next.area = 'Choose the locality.';
     if (gstin.trim() && !isGstin(gstin))
       next.gstin = 'Enter the 15 character GSTIN, e.g. 36AABCU9603R1ZM, or leave it empty.';
@@ -83,10 +98,11 @@ export function CustomerForm({
   }
 
   const errors: Errors = submitted ? validate() : {};
+  const wrongAnswers = industry ? answerErrors(industry, draft) : {};
 
   function save() {
     setSubmitted(true);
-    if (Object.keys(validate()).length > 0) {
+    if (!industry || Object.keys({ ...validate(), ...wrongAnswers }).length > 0) {
       toast({
         title: 'Check the customer',
         description: 'Some fields need attention.',
@@ -118,13 +134,20 @@ export function CustomerForm({
         staff: SERVICE_CREW[service],
         status: 'active',
       },
+      profile: {
+        industry,
+        contactName: contactName.trim(),
+        contactRole: contactRole.trim(),
+        gstin: gstin.trim().toUpperCase(),
+        answers: fromDraft(industry, draft),
+      },
     };
     addCustomer(customer);
     toast({
       title: `${customer.name} added`,
       description: 'Saved for this session. Ready for bookings and orders.',
     });
-    router.push(`/customers?c=${id}`);
+    router.push(`/customers/${id}`);
   }
 
   return (
@@ -175,6 +198,18 @@ export function CustomerForm({
                     />
                   )}
                 </Field>
+                <Field spacing="none" label="Industry" error={errors.industry}>
+                  {(p) => (
+                    <Select
+                      {...p}
+                      tone="card"
+                      value={industry}
+                      placeholder="Choose the industry"
+                      onChange={(e) => setIndustry(e.target.value as Industry)}
+                      options={INDUSTRIES.map((i) => ({ value: i, label: INDUSTRY_LABELS[i] }))}
+                    />
+                  )}
+                </Field>
                 <div className="grid gap-3 @min-[560px]:grid-cols-2">
                   <Field spacing="none" label="Type">
                     {(p) => (
@@ -212,17 +247,30 @@ export function CustomerForm({
 
             <FormSection title="Contact person">
               <div className="grid gap-3">
-                <Field spacing="none" label="Name" error={errors.contactName}>
-                  {(p) => (
-                    <Input
-                      {...p}
-                      tone="card"
-                      autoComplete="name"
-                      value={contactName}
-                      onChange={(e) => setContactName(e.target.value)}
-                    />
-                  )}
-                </Field>
+                <div className="grid gap-3 @min-[560px]:grid-cols-2">
+                  <Field spacing="none" label="Name" error={errors.contactName}>
+                    {(p) => (
+                      <Input
+                        {...p}
+                        tone="card"
+                        autoComplete="name"
+                        value={contactName}
+                        onChange={(e) => setContactName(e.target.value)}
+                      />
+                    )}
+                  </Field>
+                  <Field spacing="none" label="Their job (optional)">
+                    {(p) => (
+                      <Input
+                        {...p}
+                        tone="card"
+                        autoComplete="organization-title"
+                        value={contactRole}
+                        onChange={(e) => setContactRole(e.target.value)}
+                      />
+                    )}
+                  </Field>
+                </div>
                 <div className="grid gap-3 @min-[560px]:grid-cols-2">
                   <Field spacing="none" label="Mobile" error={errors.phone}>
                     {(p) => (
@@ -338,6 +386,28 @@ export function CustomerForm({
             </FormSection>
           </div>
         </div>
+        <FormSection
+          title="Business details"
+          description={
+            industry
+              ? 'What the customer app asks them at sign-up. Leave out what you do not know.'
+              : undefined
+          }
+          className="mt-[23px] phone:mt-3.5"
+        >
+          {industry ? (
+            <BusinessFields
+              industry={industry}
+              draft={draft}
+              errors={submitted ? wrongAnswers : {}}
+              onChange={(key, value) => setDraft((d) => ({ ...d, [key]: value }))}
+            />
+          ) : (
+            <p className="text-[13px] text-muted">
+              Choose the industry first: each one has its own questions.
+            </p>
+          )}
+        </FormSection>
       </form>
     </PageFrame>
   );

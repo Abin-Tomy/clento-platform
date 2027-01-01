@@ -76,6 +76,12 @@ One set of classes serves both themes: components name a role, and `[data-theme=
 - Phosphor icons, duotone (bold for caret, plus, check, x, dots; fill for star)
 - Illustrations: unDraw SVGs in assets/illustrations, primary colour via currentColor, set to sky (login: slate). Their dark lines and clothes are navy and slate-deep
 - Product photos: assets/products (Unsplash, free licence). Placeholders only. Replace with client photos later.
+- Before and after photos: public/mock/work (Unsplash, free licence). Placeholders only, until staff take their own in the staff app. `<scene>-<pair>-<before|after>.jpg`, two pairs for each scene; before and after are different places. 1120 x 770, no people. Sources (unsplash.com/photos/):
+  - floor: 1 before CnyFrPvRoIw, 1 after zCQsBI7ZltQ, 2 before N1iA4RykxtI, 2 after HuWm7malJ18
+  - washroom: 1 before _bXLDgVO3pQ, 1 after Kk9ZMyIDovI, 2 before VOJ3by8HOTU, 2 after gPSTr6qsBWg
+  - pantry: 1 before HD0_9HvELKI, 1 after x1cPojx3CNs, 2 before VKPLOCtxJRs, 2 after Vh8ZagbLjk4
+  - room: 1 before 0wI21kt2cYE, 1 after lTrbjFd8Iwo, 2 before CREKZID5kbw, 2 after wItbwu49Wdc
+  - glass: 1 before IMSr68Dl_O0, 1 after jUQvd3CGDCQ, 2 before 9EyiD1RRYRs, 2 after he95Ar0PCbQ
 
 ## Additions (v9 decisions)
 
@@ -193,6 +199,7 @@ Motion shows what a person's action changed. A page at rest does not move: no st
 - menus and dropdown lists (.popup): grow from the edge that touches their button, 130 to 200ms; out in 90ms.
 - toasts (.toast-row): each opens its own space, so the others glide. Form action bar (.action-bar): up 20px from the bottom edge and back down.
 - errors, added form lines (.reveal): their height opens, so what is below slides instead of jumping. New table rows, board cards and messages (.row-enter) fade in, 150ms.
+- rows that open in place (.disclosure, native details): the content slides open in 280ms and the caret before the label turns. Several can be open at once. Only for long records in parts, such as the floors of a building.
 - a record just added (data-fresh): pale row, or slate card outline, for about 3 seconds.
 - chart bars and map pins (.glide): move to the new value or place, 420ms.
 - rail: the active tab is a white layer (.rail-tab) that slides from the old item to the new one on navigation, 380ms cubic-bezier(0.22, 1, 0.36, 1), behind the icons; the new item's icon turns ink 150ms in. Rail icons scale or nudge 2px on hover.

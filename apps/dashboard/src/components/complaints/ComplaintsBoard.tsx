@@ -440,7 +440,7 @@ export function ComplaintsBoard({
                     <li className="flex items-center gap-2">
                       <UserCircle size={16} weight="duotone" aria-hidden />
                       <Link
-                        href={`/customers?c=${ticket.customerId}`}
+                        href={`/customers/${ticket.customerId}`}
                         className={cn('rounded-sm hover:underline touch:py-3', FOCUS_RING)}
                       >
                         {ticket.customerName}

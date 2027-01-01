@@ -83,7 +83,7 @@ export type WorkSection =
   | 'Packing'
   | 'Delivery';
 
-/** Which pair of sample pictures a shift shows (public/mock/work). */
+/** What the sample photos of a shift show: two pairs for each (public/mock/work). */
 export type WorkScene = 'floor' | 'washroom' | 'pantry' | 'room' | 'glass';
 
 /** done, missed (absent), in-progress (now) or upcoming. */

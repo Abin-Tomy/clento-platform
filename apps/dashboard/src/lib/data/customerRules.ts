@@ -12,13 +12,21 @@ import type {
 } from '@/types/customer';
 import type { NewBooking } from '@/types/booking';
 import type { NewOrder } from '@/types/order';
+import { INDUSTRY_LABELS } from './industryRules';
 
-export const CUSTOMER_TABS: readonly CustomerTab[] = ['all', 'contract', 'retail', 'overdue'];
+export const CUSTOMER_TABS: readonly CustomerTab[] = [
+  'all',
+  'contract',
+  'retail',
+  'overdue',
+  'low-stock',
+];
 export const CUSTOMER_TAB_LABELS: Record<CustomerTab, string> = {
   all: 'All',
   contract: 'Contract',
   retail: 'Retail',
   overdue: 'Overdue',
+  'low-stock': 'Low on materials',
 };
 
 export const IN_CUSTOMER_TAB: Record<CustomerTab, (r: CustomerRow) => boolean> = {
@@ -26,13 +34,16 @@ export const IN_CUSTOMER_TAB: Record<CustomerTab, (r: CustomerRow) => boolean> =
   contract: (r) => r.kind === 'contract',
   retail: (r) => r.kind === 'retail',
   overdue: (r) => r.overdue,
+  'low-stock': (r) => r.lowMaterials > 0,
 };
 
-/** Customer name and area, case-insensitive. */
+/** Customer name, area and industry, case-insensitive. */
 export function customerMatches(row: CustomerRow, q: string): boolean {
   if (!q) return true;
   const needle = q.toLowerCase();
-  return [row.name, row.area].some((text) => text.toLowerCase().includes(needle));
+  return [row.name, row.area, INDUSTRY_LABELS[row.industry]].some((text) =>
+    text.toLowerCase().includes(needle),
+  );
 }
 
 /** Biggest customers first; ties by name. */
@@ -60,6 +71,9 @@ export function newCustomerDetail(
     spent: 0,
     outstanding: 0,
     overdue: false,
+    industry: c.profile.industry,
+    lowMaterials: 0,
+    profile: c.profile,
     since,
     sites: [{ ...c.site, serviceLabel }],
     activity: [],
@@ -92,7 +106,10 @@ export function withSessionRecords(
         own.reduce((sum, o) => sum + o.total, 0) +
         booked.reduce((sum, b) => sum + b.amount, 0),
       outstanding: c.outstanding + unpaid.reduce((sum, o) => sum + o.total, 0),
-      activity: [...own.map(orderActivity).reverse(), ...c.activity].slice(0, 3),
+      activity: [...own.map(orderActivity).reverse(), ...c.activity].slice(
+        0,
+        Math.max(3, c.activity.length),
+      ),
     };
   });
 }

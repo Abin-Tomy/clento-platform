@@ -155,7 +155,7 @@ export function ContractDetailView({
           subtitle={`${c.customerName} · ${c.scope}`}
           spacing="tight"
           actions={
-            <Button variant="secondary" href={`/customers?c=${c.customerId}`}>
+            <Button variant="secondary" href={`/customers/${c.customerId}`}>
               View customer
             </Button>
           }
@@ -304,7 +304,7 @@ export function ContractDetailView({
               description="The customer this contract is with."
               action={
                 <TextLink
-                  href={`/customers?c=${party.id}`}
+                  href={`/customers/${party.id}`}
                   aria-label={`View ${party.name}`}
                   className="text-[13px]"
                 >

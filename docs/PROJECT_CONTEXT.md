@@ -33,6 +33,9 @@ member completes.
 - Manage the company profile and several addresses.
 - View contracts and daily service records.
 - Download invoices, see payment history and raise complaints.
+- Proposed by the client, 1 Jan 2027, not planned into a phase yet
+  ([routes/customers.md](routes/customers.md#proposed-1-jan-2027)): business questions by industry at
+  sign-up; property, cleaning tasks with photo checks, team attendance, materials and reports.
 
 ### Staff app
 
