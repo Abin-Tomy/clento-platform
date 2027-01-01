@@ -2,7 +2,7 @@
 
 import { useMemo, type ReactNode } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Plus } from '@phosphor-icons/react/ssr';
+import { ArrowUUpLeft, Plus } from '@phosphor-icons/react/ssr';
 import { PageFrame } from '@/components/layout/PageFrame';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { FilterTabs } from '@/components/list/FilterTabs';
@@ -14,13 +14,17 @@ import { Pagination } from '@/components/list/Pagination';
 import { useSession } from '@/components/session/SessionProvider';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { StatCard } from '@/components/ui/StatCard';
 import {
   ORDER_RANGES,
   ORDER_SORTS,
   ORDER_TABS,
   ORDER_TAB_LABELS,
+  PAYMENT_METHODS,
+  PAYMENT_METHOD_LABELS,
   PAYMENT_STATUSES,
+  canReturn,
   filterOrders,
   liveOrders,
   orderListPage,
@@ -80,7 +84,7 @@ export function OrdersFromUrl(props: OrdersViewProps) {
 }
 
 /*
- * URL state: ?status= (all), ?range= (30d), ?payment= (any), ?area= (all), ?q=, ?sort= (newest)
+ * URL state: ?status= (all), ?range= (30d), ?payment= (any), ?method= (any), ?area= (all), ?q=, ?sort= (newest)
  * and ?page= (1). Defaults stay out of the URL. Unknown values fall back to the default and a
  * page past the end shows the last page. Filtering happens here, in the browser, so the list,
  * the tab counts and the figures follow the orders created and packed in this session.
@@ -107,6 +111,7 @@ export function OrdersView({
   const filter: OrderFilter = {
     range: parseEnum(get('range'), ORDER_RANGES) ?? '30d',
     payment: parseEnum(get('payment'), PAYMENT_STATUSES),
+    method: parseEnum(get('method'), PAYMENT_METHODS) ?? null,
     area: parseEnum(get('area'), areas),
     q: parseQuery(get('q')),
   };
@@ -119,15 +124,30 @@ export function OrdersView({
   );
   const { info } = list;
 
-  const filtered = filter.q !== '' || filter.payment !== null || filter.area !== null;
+  const filtered =
+    filter.q !== '' || filter.payment !== null || filter.method !== null || filter.area !== null;
   const clearHref = hrefWith(PATH, searchParams, {
     q: null,
     payment: null,
+    method: null,
     area: null,
     status: null,
     page: null,
   });
-  const empty = (
+  // COD, bank transfer and Razorpay orders are never in Returns: say why it is empty.
+  const neverReturned = tab === 'returns' && filter.method !== null && !canReturn(filter.method);
+  const empty = neverReturned ? (
+    <EmptyState
+      icon={ArrowUUpLeft}
+      title={`No returns for ${PAYMENT_METHOD_LABELS[filter.method!]}`}
+      description="Only orders paid by UPI can be returned."
+      action={
+        <Button size="sm" href={hrefWith(PATH, searchParams, { method: 'upi', page: null })}>
+          Show UPI returns
+        </Button>
+      }
+    />
+  ) : (
     <ListEmptyState
       noun="orders"
       query={filter.q}
@@ -238,12 +258,23 @@ export function OrdersView({
           <ListSelect
             surface="card"
             param="payment"
-            label="Payment"
+            label="Payment status"
             value={filter.payment ?? 'any'}
             defaultValue="any"
             options={[
-              { value: 'any', label: 'Payment' },
+              { value: 'any', label: 'Payment status' },
               ...PAYMENT_STATUSES.map((p) => ({ value: p, label: PAYMENT_LABELS[p] })),
+            ]}
+          />
+          <ListSelect
+            surface="card"
+            param="method"
+            label="Payment type"
+            value={filter.method ?? 'any'}
+            defaultValue="any"
+            options={[
+              { value: 'any', label: 'Payment type' },
+              ...PAYMENT_METHODS.map((m) => ({ value: m, label: PAYMENT_METHOD_LABELS[m] })),
             ]}
           />
           <ListSelect

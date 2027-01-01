@@ -4,6 +4,7 @@ import { ProductsFromUrl, ProductsView } from '@/components/products/ProductsVie
 import { Illustration } from '@/components/ui/Illustration';
 import { getPageMeta } from '@/config/pages';
 import { getProductsData } from '@/lib/data/products';
+import { getVendorsData } from '@/lib/data/vendors';
 
 const meta = getPageMeta('/products');
 
@@ -18,6 +19,7 @@ export default async function ProductsPage() {
   const props = {
     meta,
     products: await getProductsData(),
+    vendors: await getVendorsData(),
     noDataIllustration: <Illustration name="empty" height={96} />,
   };
   return (

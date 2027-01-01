@@ -102,7 +102,7 @@ const PAGES: Record<string, PageConfig> = {
   },
   '/stores': {
     breadcrumb: 'Stock / Stores',
-    subtitle: 'What each shop has on its shelves, and what it should ask for next.',
+    subtitle: 'What each shop has on its shelves, and the stock it has asked for.',
   },
   '/stores/[id]': {
     breadcrumb: 'Stock / Stores / {name}',
@@ -141,7 +141,7 @@ const PAGES: Record<string, PageConfig> = {
   // People
   '/customers': {
     breadcrumb: 'People / Customers',
-    subtitle: 'Business customers: their property, cleaning, balances and history.',
+    subtitle: 'The businesses Clento works for, and everything about each one.',
   },
   '/customers/[id]': {
     breadcrumb: 'People / Customers / {name}',
@@ -167,6 +167,10 @@ const PAGES: Record<string, PageConfig> = {
     breadcrumb: 'People / Staff',
     title: 'Add staff',
     subtitle: 'New person · not saved yet',
+  },
+  '/live-map': {
+    breadcrumb: 'People / Live map',
+    subtitle: 'Where the staff and drivers on duty are right now.',
   },
   '/complaints': {
     breadcrumb: 'People / Complaints',

@@ -59,6 +59,7 @@ export interface CustomerRow {
   industry: Industry;
   /** Materials running low at their sites. */
   lowMaterials: number;
+  phone: string | null;
 }
 
 export interface CustomerActivity {

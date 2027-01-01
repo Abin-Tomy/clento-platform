@@ -6,6 +6,7 @@ import { useSession } from '@/components/session/SessionProvider';
 import { Chip } from '@/components/ui/Chip';
 import { DataTable, type DataTableColumn } from '@/components/ui/DataTable';
 import { cn } from '@/lib/cn';
+import { PAYMENT_METHOD_LABELS } from '@/lib/data/orderRules';
 import { formatINR, formatNumber } from '@/lib/format';
 import { FOCUS_RING } from '@/lib/ui';
 import type { OrderRow } from '@/types/order';
@@ -34,14 +35,14 @@ const COLUMNS: DataTableColumn<OrderRow>[] = [
     key: 'placed',
     phone: 'plain',
     header: 'Date',
-    width: '17.5%',
+    width: '15%',
     render: (row) => <span className="whitespace-nowrap">{formatPlaced(row)}</span>,
   },
   {
     key: 'customerName',
     phone: 'plain',
     header: 'Customer',
-    width: '20.4%',
+    width: '19%',
     // No wrapping: narrow screens scroll the table sideways and rows stay 51px.
     render: (row) => <span className="whitespace-nowrap">{row.customerName}</span>,
   },
@@ -50,7 +51,7 @@ const COLUMNS: DataTableColumn<OrderRow>[] = [
     hideBelow: 680,
     phone: 'plain',
     header: 'Items',
-    width: '8.8%',
+    width: '8%',
     render: (row) => (
       <span className="whitespace-nowrap tabular-nums">
         {`${formatNumber(row.itemCount)} ${row.itemCount === 1 ? 'item' : 'items'}`}
@@ -58,10 +59,18 @@ const COLUMNS: DataTableColumn<OrderRow>[] = [
     ),
   },
   {
+    key: 'method',
+    phone: 'plain',
+    hideBelow: 840,
+    header: 'Type',
+    width: '11.5%',
+    render: (row) => <span className="whitespace-nowrap">{PAYMENT_METHOD_LABELS[row.method]}</span>,
+  },
+  {
     key: 'payment',
     phone: 'foot',
     header: 'Payment',
-    width: '13.3%',
+    width: '12%',
     render: (row) => (
       <Chip dot variant={PAYMENT_CHIP[row.payment].variant}>
         {PAYMENT_CHIP[row.payment].label}
@@ -82,7 +91,7 @@ const COLUMNS: DataTableColumn<OrderRow>[] = [
     key: 'total',
     phone: 'aside',
     header: 'Total',
-    width: '11.3%',
+    width: '10%',
     numeric: true,
     render: (row) => formatINR(row.total),
   },

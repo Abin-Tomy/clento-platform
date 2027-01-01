@@ -6,3 +6,6 @@ apps/api/src/generated/
 # Written by `npm run openapi`; checked byte for byte by `npm run openapi:check`.
 apps/api/openapi.json
 packages/api-client/src/generated/
+
+# Map styles copied from OpenFreeMap (apps/dashboard/design/map-styles.md).
+apps/dashboard/public/map/

@@ -9,8 +9,11 @@ export type OrderStatus = 'to-pack' | 'packed' | 'dispatched' | 'delivered' | 'r
 /** paid. pending: invoice open, not yet due. overdue: unpaid after 14 days. */
 export type PaymentStatus = 'paid' | 'pending' | 'overdue';
 
-/** How the customer pays: bank transfer, Razorpay (cards, netbanking), or cash and UPI. */
-export type PaymentMethod = 'bank-transfer' | 'razorpay' | 'cash-upi';
+/**
+ * How the customer pays: cash on delivery (cod; cash, for a service), UPI, bank transfer, or
+ * Razorpay (cards, netbanking).
+ */
+export type PaymentMethod = 'cod' | 'upi' | 'bank-transfer' | 'razorpay';
 
 export interface OrderItem {
   productId: string;
@@ -28,8 +31,7 @@ export interface Order {
   time: string;
   status: OrderStatus;
   payment: PaymentStatus;
-  /** Payment method (Finance, Payment methods card). */
-  method?: PaymentMethod;
+  method: PaymentMethod;
   items: OrderItem[];
   /** Delivered or returned: whether it arrived by the promised time. */
   onTime?: boolean;
@@ -45,8 +47,9 @@ export interface OrderBaselines {
   onTimeRatePrevious30Days: number;
 }
 
-/** Orders page tabs (07-orders). Unpaid is a payment filter; the others are fulfilment. */
-export type OrderTab = 'all' | 'to-pack' | 'out-for-delivery' | 'delivered' | 'unpaid' | 'returns';
+/** Orders page tabs (07-orders). Paid and Unpaid are payment filters; the others are fulfilment. */
+export type OrderTab =
+  'all' | 'to-pack' | 'out-for-delivery' | 'delivered' | 'paid' | 'unpaid' | 'returns';
 
 /** The date filter: today, or the last 7 or 30 days including today. */
 export type OrderRange = 'today' | '7d' | '30d';
@@ -59,6 +62,8 @@ export interface OrderFilter {
   range: OrderRange;
   /** null: any payment status. */
   payment: PaymentStatus | null;
+  /** null: any payment type. */
+  method: PaymentMethod | null;
   /** Customer locality; null: all areas. */
   area: string | null;
   /** Free text over order number, customer, product name and SKU. Trimmed; '' for none. */
@@ -79,6 +84,7 @@ export interface OrderRow {
   /** Units across all lines. */
   itemCount: number;
   payment: PaymentStatus;
+  method: PaymentMethod;
   status: OrderStatus;
   /** Rupees, the sum of its lines at current product prices. */
   total: number;
@@ -161,6 +167,7 @@ export interface OrderDetail {
   daysAgo: number;
   status: OrderStatus;
   payment: PaymentStatus;
+  method: PaymentMethod;
   customer: OrderCustomer;
   lines: OrderLine[];
   /** Units across all lines (the list's Items column). */
@@ -182,6 +189,7 @@ export interface OrderDetail {
 export interface Driver {
   id: string;
   name: string;
+  phone: string;
 }
 
 /** A delivery window that can still be booked. */

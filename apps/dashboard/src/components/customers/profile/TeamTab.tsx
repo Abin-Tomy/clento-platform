@@ -1,6 +1,6 @@
 'use client';
 
-import { TextLink } from '@/components/detail/parts';
+import { PageLink } from '@/components/session/PageLink';
 import { FormSection } from '@/components/form/FormSection';
 import { WEEK_LABELS } from '@/components/staff/labels';
 import { Chip } from '@/components/ui/Chip';
@@ -25,9 +25,9 @@ const DOT: Record<AttendanceDay, string> = {
 const nameCell = (p: TeamPerson) => (
   <span className="block">
     {p.href ? (
-      <TextLink href={p.href} quiet>
+      <PageLink href={p.href} quiet>
         {p.name}
-      </TextLink>
+      </PageLink>
     ) : (
       <span className="font-semibold">{p.name}</span>
     )}

@@ -22,9 +22,10 @@ const meta = getPageMeta('/finance');
 export const metadata: Metadata = { title: meta.title };
 
 const METHOD_COLOURS: Record<PaymentMethod, { stroke: string; dot: string }> = {
+  cod: { stroke: 'stroke-control-border', dot: 'bg-control-border' },
+  upi: { stroke: 'stroke-sky', dot: 'bg-sky' },
   'bank-transfer': { stroke: 'stroke-ink', dot: 'bg-ink' },
   razorpay: { stroke: 'stroke-muted', dot: 'bg-muted' },
-  'cash-upi': { stroke: 'stroke-sky', dot: 'bg-sky' },
 };
 
 const signed = (ratio: number) => formatPercent(ratio, { signed: true });

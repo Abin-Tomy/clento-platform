@@ -4,7 +4,7 @@
  * and no 'server-only'.
  */
 import { daysBetween, shiftDays } from '@/lib/dates';
-import { formatDate, formatNumber } from '@/lib/format';
+import { formatDate } from '@/lib/format';
 import type {
   CleaningTask,
   CustomerAppChange,
@@ -101,19 +101,6 @@ export const daysLeft = (m: Pick<MaterialLine, 'inHand' | 'used'>): number =>
   m.used === 0 ? Infinity : Math.floor((m.inHand * 30) / m.used);
 
 export const isLow = (m: Pick<MaterialLine, 'inHand' | 'used'>) => daysLeft(m) < LOW_DAYS;
-
-/** Units to order so it lasts 30 days again. */
-export const topUp = (m: MaterialLine) => Math.max(1, m.used - m.inHand);
-
-export const restockMessage = (contact: string, lines: MaterialLine[]) =>
-  [
-    `Hello ${contact.split(' ')[0]}, this is Clento.`,
-    '',
-    'These materials are running low at your site:',
-    ...lines.map((m) => `- ${m.name}: ${formatNumber(m.inHand)} left`),
-    '',
-    'Would you like us to send more?',
-  ].join('\n');
 
 // ---- Reports ----
 

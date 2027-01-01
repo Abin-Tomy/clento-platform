@@ -28,7 +28,8 @@ interface Errors {
 
 /** Saving is simulated for this long, so the button's loading state shows. */
 const MOCK_SAVE_MS = 200;
-const REASONS = Object.keys(ADJUST_REASONS) as AdjustReason[];
+/** Stock for a store leaves by answering its request, not by hand. */
+const REASONS = (Object.keys(ADJUST_REASONS) as AdjustReason[]).filter((r) => r !== 'store');
 
 /**
  * Adjust stock (11-inventory). Change is a signed whole number of units added to on-hand stock

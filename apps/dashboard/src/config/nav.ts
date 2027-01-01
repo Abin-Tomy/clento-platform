@@ -8,6 +8,7 @@ import {
   Gear,
   Headset,
   MagnifyingGlass,
+  MapTrifold,
   Package,
   SignOut,
   SquaresFour,
@@ -39,13 +40,14 @@ export const NAV_SIGN_OUT: NavAction = { label: 'Sign out', icon: SignOut };
 export const NAV_HOME = '/overview';
 
 /**
- * Each role's first page. A Store manager works in one store, so theirs is that store: the
- * Overview, with the whole company's figures, is not theirs to see.
+ * Each role's first page. Overview shows the whole company's figures, so a Store manager starts
+ * at their store instead, and Sales and Calls at the customers.
  */
-export const homeOf = (role: TeamRole) =>
-  role === 'store'
-    ? { href: '/stores', label: 'your store' }
-    : { href: NAV_HOME, label: 'Overview' };
+export function homeOf(role: TeamRole): { href: string; label: string } {
+  if (role === 'store') return { href: '/stores', label: 'your store' };
+  if (role === 'sales' || role === 'calls') return { href: '/customers', label: 'Customers' };
+  return { href: NAV_HOME, label: 'Overview' };
+}
 
 /** Rail toggle (the sidebar button, or the [ key): keeps the menu open or collapses it. */
 export const NAV_COLLAPSE_LABEL = 'Collapse menu';
@@ -106,6 +108,8 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { label: 'Customers', href: '/customers', icon: UserCircle, area: 'customers' },
       { label: 'Staff', href: '/staff', icon: UsersThree, area: 'staff' },
+      // Everyone on duty. Watching where people are is for those who manage them.
+      { label: 'Live map', href: '/live-map', icon: MapTrifold, area: 'staff' },
       {
         label: 'Complaints',
         href: '/complaints',
@@ -148,6 +152,18 @@ export function findNavItem(href: string): { group: NavGroup; item: NavItem } | 
     if (item) return { group, item };
   }
   return undefined;
+}
+
+/** Pages that need more than the area of the menu item they are under. */
+const PAGE_AREAS: { href: string; area: PermissionArea }[] = [
+  { href: '/customers/new', area: 'customer-sales' },
+];
+
+/** The area a page needs, from its address; undefined when everyone may open it. */
+export function areaOf(href: string): PermissionArea | undefined {
+  const path = href.split(/[?#]/)[0];
+  const own = PAGE_AREAS.find((p) => isActive(path, p.href));
+  return own?.area ?? NAV_GROUPS.flatMap((g) => g.items).find((i) => isActive(path, i.href))?.area;
 }
 
 /**

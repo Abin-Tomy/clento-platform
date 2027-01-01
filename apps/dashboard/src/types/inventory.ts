@@ -36,7 +36,8 @@ export interface StockLine {
   stock: Record<LocationId, LocationStock>;
 }
 
-export type AdjustReason = 'received' | 'damaged' | 'count' | 'returned';
+/** store: sent to one of Clento's stores, from a stock request. */
+export type AdjustReason = 'received' | 'damaged' | 'count' | 'returned' | 'store';
 
 /** A saved stock adjustment, kept in memory for the session. */
 export interface StockAdjustment {

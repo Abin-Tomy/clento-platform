@@ -2,6 +2,7 @@ import 'server-only';
 import type { SessionBaseline } from '@/types/session';
 import { getLocations, getStockLines } from './inventory';
 import { NOW_TIME, formatWhen, getDispatchOptions, getOrderSummary, getToPackIds } from './orders';
+import { getStockRequests } from './requests';
 import { TODAY } from './today';
 
 /**
@@ -10,12 +11,13 @@ import { TODAY } from './today';
  * src/lib/data/rules.ts to it.
  */
 export async function getSessionBaseline(): Promise<SessionBaseline> {
-  const [stock, summary, ids, dispatch, locations] = await Promise.all([
+  const [stock, summary, ids, dispatch, locations, requests] = await Promise.all([
     getStockLines(),
     getOrderSummary(),
     getToPackIds(),
     getDispatchOptions(),
     getLocations(),
+    getStockRequests(),
   ]);
   return {
     stock,
@@ -25,6 +27,7 @@ export async function getSessionBaseline(): Promise<SessionBaseline> {
     locations,
     drivers: dispatch.drivers,
     slots: dispatch.slots,
+    requests,
     packedAt: formatWhen(TODAY, NOW_TIME),
     today: TODAY,
     now: NOW_TIME,

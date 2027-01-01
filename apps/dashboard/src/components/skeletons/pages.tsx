@@ -329,6 +329,21 @@ export function StaffLoading() {
   );
 }
 
+export function LiveMapLoading() {
+  return (
+    <SkeletonPage
+      label="the live map"
+      header={<PageHeaderSkeleton titleWidth="w-[220px]" />}
+      summary={<ToolbarRowSkeleton />}
+    >
+      <SplitSkeleton template="@min-[760px]:grid-cols-[minmax(0,1fr)_340px] grid-rows-[minmax(0,1fr)]">
+        <PanelSkeleton fill rows={8} />
+        <PanelSkeleton rows={8} />
+      </SplitSkeleton>
+    </SkeletonPage>
+  );
+}
+
 export function AssignStaffLoading() {
   return (
     <SkeletonPage
@@ -432,6 +447,7 @@ export const SKELETON_VIEWS = {
   staff: StaffLoading,
   'staff-profile': StaffDetailLoading,
   'staff-form': StaffFormLoading,
+  'live-map': LiveMapLoading,
   'assign-staff': AssignStaffLoading,
   complaints: ComplaintsLoading,
   'ticket-form': TicketFormLoading,

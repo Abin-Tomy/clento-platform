@@ -73,6 +73,7 @@ export function newCustomerDetail(
     overdue: false,
     industry: c.profile.industry,
     lowMaterials: 0,
+    phone: c.phone ?? null,
     profile: c.profile,
     since,
     sites: [{ ...c.site, serviceLabel }],

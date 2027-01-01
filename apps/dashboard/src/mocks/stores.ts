@@ -1,5 +1,5 @@
 // Mock data. Read it only through src/lib/data, never from a page or component.
-import type { Store, StoreBatch, StoreIntimation, StoreLevel, StoreProduct } from '@/types/store';
+import type { Store, StoreBatch, StoreLevel, StoreProduct } from '@/types/store';
 
 /**
  * Clento's physical shops in Hyderabad. Who manages each is in team.ts (a Store manager's
@@ -597,33 +597,4 @@ export const storeLevels: StoreLevel[] = [
   { storeId: 'store-04', productId: 'tissue-rolls', minimum: 15 },
   { storeId: 'store-04', productId: 'coir-mat', minimum: 4 },
   { storeId: 'store-04', productId: 'toilet-cleaner', minimum: 12 },
-];
-
-/** Restock messages sent before today, newest first. */
-export const storeIntimations: StoreIntimation[] = [
-  {
-    id: 'INT-203',
-    storeId: 'store-03',
-    at: '2026-12-02T17:25',
-    sentBy: 'Kiran R.',
-    sentTo: 'Meghana T.',
-    channel: 'whatsapp',
-    items: [{ productId: 'toilet-cleaner', name: 'Toilet cleaner 1 L', onHand: 8, quantity: 22 }],
-    message:
-      'Stock is running low at Dilsukhnagar store. Please send:\n- Toilet cleaner 1 L: 22 (8 left)',
-  },
-  {
-    id: 'INT-202',
-    storeId: 'store-01',
-    at: '2026-11-28T11:10',
-    sentBy: 'Venu N.',
-    sentTo: 'Meghana T.',
-    channel: 'email',
-    items: [
-      { productId: 'garbage-bags', name: 'Garbage bags', onHand: 12, quantity: 28 },
-      { productId: 'phenyl', name: 'Phenyl 5 L', onHand: 7, quantity: 13 },
-    ],
-    message:
-      'Stock is running low at Kukatpally store. Please send:\n- Garbage bags: 28 (12 left)\n- Phenyl 5 L: 13 (7 left)',
-  },
 ];

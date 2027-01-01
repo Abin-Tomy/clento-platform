@@ -26,14 +26,16 @@ import {
 import { INDUSTRIES, INDUSTRY_LABELS } from '@/lib/data/industryRules';
 import { formatINR } from '@/lib/format';
 import { hrefWith, paginate, pageSlice, parseEnum, parsePage, parseQuery } from '@/lib/list';
-import type { CustomerDetail } from '@/types/customer';
+import type { CustomerDetail, CustomerTab } from '@/types/customer';
 import { CustomerPanel } from './CustomerPanel';
 import { CustomerTable } from './CustomerTable';
+import { useCustomerParts } from './useCustomerParts';
 
 const PATH = '/customers';
 /** 14-customers: six rows on the card. */
 const PAGE_SIZE = 6;
 const ANY = 'any';
+const SALES_TABS: CustomerTab[] = ['overdue', 'low-stock'];
 
 /** Every customer, the stored ones and this session's, with this session's orders counted in. */
 export function useLiveCustomers(base: CustomerDetail[], sinceToday: string): CustomerDetail[] {
@@ -98,7 +100,10 @@ export function CustomerList({
 }) {
   const params = useSearchParams();
   const all = useLiveCustomers(customers, sinceToday);
-  const tab = parseEnum(params.get('type') ?? undefined, CUSTOMER_TABS) ?? 'all';
+  const { sales } = useCustomerParts();
+  // Who owes money and who runs low is for sales.
+  const tabs = sales ? CUSTOMER_TABS : CUSTOMER_TABS.filter((t) => !SALES_TABS.includes(t));
+  const tab = parseEnum(params.get('type') ?? undefined, tabs) ?? 'all';
   const q = parseQuery(params.get('q') ?? undefined);
   const industry = parseEnum(params.get('industry') ?? undefined, INDUSTRIES);
   const wanted = params.get('c');
@@ -128,7 +133,7 @@ export function CustomerList({
           aria-label="Customers by type"
           value={tab}
           defaultValue="all"
-          items={CUSTOMER_TABS.map((t) => ({
+          items={tabs.map((t) => ({
             value: t,
             label: CUSTOMER_TAB_LABELS[t],
             count: counts[t],

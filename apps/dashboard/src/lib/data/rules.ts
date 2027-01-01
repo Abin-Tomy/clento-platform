@@ -26,7 +26,8 @@ import type { SavedProduct } from '@/types/product';
 import type { GoodsReceipt } from '@/types/receipt';
 import type { Discount } from '@/types/discount';
 import type { CustomerStaffChange, StaffDetail } from '@/types/staff';
-import type { StoreBatch, StoreIntimation, StoreProduct } from '@/types/store';
+import type { StockRequest } from '@/types/request';
+import type { StoreBatch, StoreProduct } from '@/types/store';
 import type { RolePermissions, TeamMember } from '@/types/team';
 import type { PurchaseOrder, Vendor, VendorBill } from '@/types/vendor';
 
@@ -37,6 +38,7 @@ export const ADJUST_REASONS: Record<AdjustReason, string> = {
   damaged: 'Damaged',
   count: 'Count correction',
   returned: 'Returned',
+  store: 'Sent to a store',
 };
 
 /** What changed in this browser session. Lost on reload: nothing is persisted yet. */
@@ -79,8 +81,8 @@ export interface SessionChanges {
   storeBatches: StoreBatch[];
   /** Products a store added itself here. */
   storeProducts: StoreProduct[];
-  /** Restock messages sent from stores here, oldest first. */
-  intimations: StoreIntimation[];
+  /** Stock requests made or answered here, by id. Sending one to a store also adds adjustments. */
+  requests: Record<string, StockRequest>;
   /** Discounts added or changed here, by id. */
   discounts: Record<string, Discount>;
   /** Enrolments and invitations of customers' staff changed here, by id. */
@@ -111,7 +113,7 @@ export const NO_CHANGES: SessionChanges = {
   bills: [],
   storeBatches: [],
   storeProducts: [],
-  intimations: [],
+  requests: {},
   discounts: {},
   customerStaff: {},
   team: null,

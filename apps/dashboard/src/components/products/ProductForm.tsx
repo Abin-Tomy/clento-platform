@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
-import { Check, Plus, Trash } from '@phosphor-icons/react/ssr';
+import { Check, Plus, Trash, Truck } from '@phosphor-icons/react/ssr';
 import { ActionBar } from '@/components/form/ActionBar';
 import { FormSection } from '@/components/form/FormSection';
 import { MediaUploader } from '@/components/form/MediaUploader';
@@ -201,7 +201,20 @@ export function ProductForm({ product: stored, options, illustration }: ProductF
           subtitle={`${meta.subtitle}${lastSaved}`}
           spacing="tight"
           phoneActions="bar"
-          actions={saveButton}
+          actions={
+            <>
+              {product && (
+                <Button
+                  variant="secondary"
+                  icon={Truck}
+                  href={`/products?view=deliveries&product=${product.id}`}
+                >
+                  Deliveries
+                </Button>
+              )}
+              {saveButton}
+            </>
+          }
         />
       }
     >

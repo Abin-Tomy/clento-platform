@@ -38,7 +38,7 @@ export const NON_CLEANING_ROLES = [DRIVER_ROLE, 'Store packer'];
 
 /** The usual skills of each role, in the stored people's words: what Add staff starts with. */
 export const ROLE_SKILLS: Record<string, readonly string[]> = {
-  Housekeeper: ['Housekeeping', 'Pantry care'],
+  Housekeeper: ['Housekeeping', 'Bed setting', 'Pantry care'],
   'Housekeeping lead': ['Housekeeping', 'Floor machines', 'Team lead'],
   'Deep-cleaning specialist': ['Deep cleaning', 'Floor machines', 'Upholstery'],
   'Washroom technician': ['Washroom care', 'Plumbing basics'],

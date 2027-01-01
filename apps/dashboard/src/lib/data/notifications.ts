@@ -5,11 +5,13 @@ import { customers } from '@/mocks/customers';
 import { orders } from '@/mocks/orders';
 import { products } from '@/mocks/products';
 import type { AppNotification } from '@/types/notification';
+import type { StockRequest } from '@/types/request';
 import { formatINR } from '@/lib/format';
 import { bookingHref } from './bookingRules';
 import { PRIORITY_LABELS, minutesOf } from './complaintRules';
-import { lowMaterials } from './customerApp';
 import { NOW_TIME, orderTotal } from './orders';
+import { requestSourceHref } from './requestRules';
+import { getStockRequests } from './requests';
 import { TODAY } from './today';
 
 /*
@@ -20,14 +22,11 @@ import { TODAY } from './today';
  *   stock      every product below its reorder level (the Inventory badge), timed at the last
  *              order that took stock from it
  *   complaint  the newest open ticket
- *   stock      one line for the customers running low on materials at their own property, timed
- *              at this morning's count in the customer app
+ *   stock      every stock request from a store or a customer that waits for an answer
  * Times are relative to the fixed clock (4 Dec 2026, 14:10). Anything from today is unread.
  */
 
 const NOW = minutesOf(TODAY, NOW_TIME);
-/** When the customer app's stock counts of the day are in. */
-const COUNTED_AT = '09:00';
 const customerName = new Map(customers.map((c) => [c.id, c.name]));
 
 function ago(date: string, time: string): string {
@@ -49,7 +48,7 @@ const pastOrders = orders
   .filter((o) => o.date < TODAY || (o.date === TODAY && o.time <= NOW_TIME))
   .sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
 
-function build(): AppNotification[] {
+function build(requests: StockRequest[]): AppNotification[] {
   const list: Timed[] = [];
 
   for (const b of bookings) {
@@ -117,17 +116,19 @@ function build(): AppNotification[] {
     });
   }
 
-  const low = customers.filter((c) => lowMaterials(c.id) > 0);
-  if (low.length > 0) {
+  for (const r of requests) {
+    if (r.status !== 'waiting') continue;
+    const { date, time } = split(r.at);
     list.push({
-      id: `customer-materials-${TODAY}`,
+      id: `request-${r.id}`,
       kind: 'stock',
-      title: `${low.length} ${low.length === 1 ? 'customer is' : 'customers are'} low on materials`,
-      ago: ago(TODAY, COUNTED_AT),
-      context: 'Time to restock',
-      href: '/customers?type=low-stock',
-      unread: true,
-      at: minutesOf(TODAY, COUNTED_AT),
+      title: `Stock request ${r.id} is waiting`,
+      ago: ago(date, time),
+      context: r.sourceName,
+      href: requestSourceHref(r),
+      ...(r.from === 'customer' ? { area: 'customer-sales' as const } : {}),
+      unread: date === TODAY,
+      at: minutesOf(date, time),
     });
   }
 
@@ -140,7 +141,7 @@ function build(): AppNotification[] {
     });
 }
 
-const notifications = build();
+const notifications = getStockRequests().then(build);
 
 /** Newest first. */
 export async function getNotifications(): Promise<AppNotification[]> {

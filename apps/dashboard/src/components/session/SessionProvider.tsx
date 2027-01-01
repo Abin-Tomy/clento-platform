@@ -33,7 +33,8 @@ import type { SavedProduct } from '@/types/product';
 import type { GoodsReceipt } from '@/types/receipt';
 import type { Discount } from '@/types/discount';
 import type { CustomerStaffChange, StaffDetail } from '@/types/staff';
-import type { StoreBatch, StoreIntimation, StoreProduct } from '@/types/store';
+import type { StockRequest } from '@/types/request';
+import type { StoreBatch, StoreProduct } from '@/types/store';
 import type { RolePermissions, TeamMember } from '@/types/team';
 import type { PurchaseOrder, Vendor, VendorBill } from '@/types/vendor';
 import { NO_APP_CHANGE } from '@/lib/data/customerAppRules';
@@ -41,6 +42,7 @@ import { openTicketsAfter } from '@/lib/data/complaintRules';
 import { DRIVER_ROLE } from '@/lib/data/staffRules';
 import { mergePurchases } from '@/lib/data/purchaseRules';
 import { mergeReceipts, receiptAdjustments } from '@/lib/data/receiptRules';
+import { mergeRequests } from '@/lib/data/requestRules';
 
 /*
  * Changes made in this browser session: orders packed, stock adjusted, goods received, staff
@@ -71,7 +73,7 @@ type Action =
   | { type: 'bill'; bill: VendorBill }
   | { type: 'remove-bill'; id: string }
   | { type: 'store-stock'; batch: StoreBatch; product: StoreProduct | null }
-  | { type: 'intimation'; intimation: StoreIntimation }
+  | { type: 'request'; request: StockRequest; adjustments: StockAdjustment[] }
   | { type: 'discount'; discount: Discount }
   | { type: 'customer-staff'; id: string; change: CustomerStaffChange }
   | { type: 'team'; team: TeamMember[] }
@@ -159,8 +161,12 @@ function reducer(state: SessionChanges, action: Action): SessionChanges {
         ? [...state.storeProducts, action.product]
         : state.storeProducts,
     };
-  if (action.type === 'intimation')
-    return { ...state, intimations: [...state.intimations, action.intimation] };
+  if (action.type === 'request')
+    return {
+      ...state,
+      requests: { ...state.requests, [action.request.id]: action.request },
+      adjustments: [...state.adjustments, ...action.adjustments],
+    };
   if (action.type === 'discount')
     return { ...state, discounts: { ...state.discounts, [action.discount.id]: action.discount } };
   if (action.type === 'customer-staff')
@@ -201,7 +207,7 @@ interface SessionValue {
   addCustomer: (customer: NewCustomer) => void;
   /**
    * Keeps what was changed on a customer's page: corrected business details, tasks (added to the
-   * ones changed before, by id), rooms added, a restock reminder.
+   * ones changed before, by id), rooms added.
    */
   changeCustomerApp: (id: string, change: Partial<CustomerAppChange>) => void;
   /** Adds a booking (New booking). It needs staff until someone is assigned. */
@@ -233,8 +239,11 @@ interface SessionValue {
   removeBill: (id: string) => void;
   /** Puts a scanned batch on a store's shelves, with the store's own product when it is new. */
   addStoreStock: (batch: StoreBatch, product: StoreProduct | null) => void;
-  /** Keeps a restock message sent from a store. */
-  addIntimation: (intimation: StoreIntimation) => void;
+  /**
+   * Keeps a stock request made or answered here. adjustments: the units that leave the warehouses
+   * when it is sent to a store.
+   */
+  saveRequest: (request: StockRequest, adjustments?: StockAdjustment[]) => void;
   /** Adds or changes a discount. */
   saveDiscount: (discount: Discount) => void;
   /** Records an enrolment or an invitation of a customer's staff member. */
@@ -295,7 +304,8 @@ export function SessionProvider({
       removeBill: (id) => dispatch({ type: 'remove-bill', id }),
       addStoreStock: (batch, product) =>
         add(batch.productId, { type: 'store-stock', batch, product }),
-      addIntimation: (intimation) => dispatch({ type: 'intimation', intimation }),
+      saveRequest: (request, adjustments = []) =>
+        add(request.id, { type: 'request', request, adjustments }),
       saveDiscount: (discount) => add(discount.id, { type: 'discount', discount }),
       changeCustomerStaff: (id, change) => add(id, { type: 'customer-staff', id, change }),
       setTeam: (team) => dispatch({ type: 'team', team }),
@@ -317,6 +327,15 @@ export function useSession(): SessionValue {
 export function useLiveStock(): StockLine[] {
   const { baseline, changes } = useSession();
   return useMemo(() => applyChanges(baseline.stock, changes), [baseline.stock, changes]);
+}
+
+/** Stock asked for by the stores and customers, waiting ones first, this session's included. */
+export function useStockRequests(): StockRequest[] {
+  const { baseline, changes } = useSession();
+  return useMemo(
+    () => mergeRequests(baseline.requests, changes.requests),
+    [baseline.requests, changes.requests],
+  );
 }
 
 /** The stored receipts with the ones recorded or received in this session, newest first. */
@@ -404,7 +423,7 @@ export function useDrivers(): Driver[] {
       ...baseline.drivers,
       ...changes.staff
         .filter((p) => p.role === DRIVER_ROLE)
-        .map((p) => ({ id: p.id, name: p.name })),
+        .map((p) => ({ id: p.id, name: p.name, phone: p.phone })),
     ],
     [baseline.drivers, changes.staff],
   );

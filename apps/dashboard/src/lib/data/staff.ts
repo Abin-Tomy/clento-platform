@@ -71,6 +71,9 @@ export async function getStaffData(): Promise<StaffDetail[]> {
 }
 
 /** Staff with the Driver role: the Delivery executive choices on an order. */
-export async function getDrivers(): Promise<{ id: string; name: string }[]> {
-  return rows.filter((r) => r.role === DRIVER_ROLE).map(({ id, name }) => ({ id, name }));
+export async function getDrivers(): Promise<{ id: string; name: string; phone: string }[]> {
+  return rows
+    .filter((r) => r.role === DRIVER_ROLE)
+    .map(detail)
+    .map(({ id, name, phone }) => ({ id, name, phone }));
 }

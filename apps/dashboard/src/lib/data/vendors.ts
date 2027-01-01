@@ -3,6 +3,7 @@ import { products } from '@/mocks/products';
 import { purchaseOrders } from '@/mocks/purchaseOrders';
 import { receipts } from '@/mocks/receipts';
 import { suppliers } from '@/mocks/suppliers';
+import { vendorContracts } from '@/mocks/vendorContracts';
 import type { VendorProduct, VendorsData } from '@/types/vendor';
 import { getGoodsReceivedData } from './receipts';
 
@@ -58,12 +59,19 @@ for (const o of purchaseOrders) {
   if (!same) throw new Error(`${o.id} does not match its receipt ${o.receiptId}`);
 }
 
+for (const c of vendorContracts)
+  for (const id of c.productIds)
+    if (vendorOf.get(id) !== c.vendorId)
+      throw new Error(`${c.id}: ${id} is not from ${c.vendorId}`);
+const contracts = [...vendorContracts].sort((a, b) => b.start.localeCompare(a.start));
+
 export async function getVendorsData(): Promise<VendorsData> {
   return {
     ...(await getGoodsReceivedData()),
     vendors: suppliers,
     vendorProducts,
     orders: purchaseOrders,
+    contracts,
   };
 }
 

@@ -12,7 +12,6 @@ import { daysBetween, isIsoDate, shiftDays } from '@/lib/dates';
 import type {
   BatchState,
   MessageChannel,
-  Store,
   StoreBatch,
   StoreItem,
   StoreLevel,
@@ -133,20 +132,6 @@ export const productByBarcode = (products: StoreProduct[], code: string, storeId
   products.find(
     (p) => p.barcode === cleanBarcode(code) && (p.storeId === undefined || p.storeId === storeId),
   );
-
-/** The text of a restock message, ready to edit. */
-export function restockMessage(
-  store: Store,
-  items: { name: string; unit: string; onHand: number; quantity: number }[],
-): string {
-  return [
-    `Stock is running low at ${store.name}. Please send:`,
-    ...items.map((i) => `- ${i.name}: ${i.quantity} (${i.onHand} left)`),
-  ].join('\n');
-}
-
-export const nextIntimationId = (all: { id: string }[]) =>
-  `INT-${Math.max(200, ...all.map((i) => Number(i.id.replace(/\D/g, '')) || 0)) + 1}`;
 
 /** What a scan carried: the product's barcode and, from a GS1 code, the batch and its dates. */
 export interface Scan {

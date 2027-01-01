@@ -23,6 +23,7 @@ export const purchaseOrders: PurchaseOrder[] = [
     transit: {
       carrier: 'Sri Balaji Transport',
       trackingNo: 'SBT-774120',
+      driver: 'Ravi Teja',
       vehicle: 'TS 15 UB 4410',
       phone: '+91 90100 33821',
     },
@@ -48,8 +49,9 @@ export const purchaseOrders: PurchaseOrder[] = [
     transit: {
       carrier: 'Hyd Polymers van',
       trackingNo: 'HPV-0311',
+      driver: 'Mahesh Yadav',
       vehicle: 'TS 08 UF 2207',
-      phone: '+91 90003 58812',
+      phone: '+91 90003 41276',
     },
     events: [
       { at: '2026-11-20T10:20', title: 'Order sent to the vendor' },
@@ -74,6 +76,7 @@ export const purchaseOrders: PurchaseOrder[] = [
     transit: {
       carrier: 'Deccan Express Cargo',
       trackingNo: 'DEC-558203',
+      driver: 'Shaik Irfan',
       vehicle: 'TS 07 UC 9031',
       phone: '+91 99490 61177',
     },
@@ -114,8 +117,9 @@ export const purchaseOrders: PurchaseOrder[] = [
     transit: {
       carrier: 'Aqua Fresh truck',
       trackingNo: 'AFT-20418',
+      driver: 'Narsimha Rao',
       vehicle: 'TS 08 UK 7316',
-      phone: '+91 98480 21345',
+      phone: '+91 98480 77190',
     },
     events: [
       { at: '2026-11-30T10:45', title: 'Order sent to the vendor' },
@@ -139,6 +143,7 @@ export const purchaseOrders: PurchaseOrder[] = [
     transit: {
       carrier: 'Deccan Express Cargo',
       trackingNo: 'DEC-559847',
+      driver: 'Shaik Irfan',
       vehicle: 'TS 07 UC 9031',
       phone: '+91 99490 61177',
     },

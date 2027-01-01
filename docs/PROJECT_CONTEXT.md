@@ -58,6 +58,9 @@ member completes.
 ## Client requirements
 
 - The client delivers with its own team: same-day or next-day, depending on stock and location.
+- Only orders paid by UPI can be returned. Cash on delivery (COD) orders cannot (1 Jan 2027).
+- Customers and stores ask Clento for stock; Clento never asks them (1 Jan 2027).
+- Someone who only does sales, or only calls, sees just that side of a customer (1 Jan 2027).
 - Urgent service requests have a target response of about 45 minutes where operations allow.
 - Job dispatch works like a ride-booking app. When an urgent or instant job comes in, every
   available staff member nearby gets a notification and the first to accept gets the job. The
@@ -141,7 +144,7 @@ decisions is in [decisions/README.md](decisions/README.md).
 | Vendor           | A company Clento buys products from. The API calls it a supplier                                          |
 | Purchase order   | What Clento orders from a vendor to restock its own warehouses. Not a customer's order                    |
 | Store            | A physical Clento shop with its own stock by batch, run by a Store manager. Not a warehouse               |
-| Intimation       | A message a store sends by hand to ask for stock                                                          |
+| Stock request    | What a customer or a store asks Clento for; the office sends it or declines it                            |
 | Customers' staff | Workers a customer chose. They enrol in the staff app, then Clento invites them to work with it too       |
 | Minimum order    | ₹3,000 for an order of products, GST included                                                             |
 | Available stock  | On hand minus units reserved by orders still to pack. Every stock figure in the dashboard uses it         |

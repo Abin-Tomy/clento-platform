@@ -3,9 +3,7 @@
 import { MagnifyingGlass } from '@phosphor-icons/react/ssr';
 import { cn } from '@/lib/cn';
 import { FOCUS_RING } from '@/lib/ui';
-import { useQuickSearch } from './QuickSearch';
-
-const LABEL = 'Search orders, customers, products';
+import { useQuickSearch, useSearchLabel } from './QuickSearch';
 
 /**
  * The top bar's search field: looks like an input, opens quick search (19). Its width follows
@@ -15,11 +13,12 @@ const LABEL = 'Search orders, customers, products';
  */
 export function TopbarSearch() {
   const openSearch = useQuickSearch();
+  const label = useSearchLabel();
   return (
     <>
       <button
         type="button"
-        aria-label={LABEL}
+        aria-label={label}
         aria-haspopup="dialog"
         aria-keyshortcuts="Control+K Meta+K"
         onClick={openSearch}
@@ -41,7 +40,7 @@ export function TopbarSearch() {
         )}
       >
         <MagnifyingGlass size={18} weight="duotone" aria-hidden className="shrink-0" />
-        <span className="min-w-0 flex-1 truncate text-[13px]">{LABEL}</span>
+        <span className="min-w-0 flex-1 truncate text-[13px]">{label}</span>
         {/* 09-products: silver chip, muted regular text, 17px tall, 14px from the pill's end. */}
         <kbd className="rounded-full bg-silver-soft px-[7px] font-sans text-[11px] leading-[17px] text-muted">
           Ctrl K

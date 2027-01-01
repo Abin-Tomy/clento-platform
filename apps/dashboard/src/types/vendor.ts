@@ -76,8 +76,10 @@ export interface Transit {
   carrier: string;
   /** The carrier's tracking (LR) number. */
   trackingNo: string;
+  /** Who brings the goods; '' while not known. */
+  driver: string;
   vehicle: string;
-  /** The driver's or carrier's phone. */
+  /** The delivery person's phone, or the carrier's. */
   phone: string;
 }
 
@@ -127,9 +129,38 @@ export interface PurchaseHistoryRow {
   items: string;
 }
 
+/** A supply contract with a vendor. Its status follows from the dates (purchaseRules.ts). */
+export interface VendorContract {
+  /** "VC-103". */
+  id: string;
+  vendorId: string;
+  title: string;
+  /** ISO dates, both included. */
+  start: string;
+  end: string;
+  /** For Clento, and for the vendor. */
+  signedBy: string;
+  vendorSignedBy: string;
+  paymentDays: number;
+  leadDays: number;
+  /** Rupees an order must come to. */
+  minimumOrder: number;
+  /** Off the vendor's price list. */
+  discountPercent: number;
+  /** Days of notice to end it early. */
+  noticeDays: number;
+  productIds: string[];
+  /** What else was agreed, one line each. */
+  terms: string[];
+}
+
+export type VendorContractStatus = 'upcoming' | 'active' | 'ending' | 'ended';
+
 /** What the Vendors pages and Inventory's incoming orders need from the server. */
 export interface VendorsData extends GoodsReceivedData {
   vendors: Vendor[];
   vendorProducts: VendorProduct[];
   orders: PurchaseOrder[];
+  /** Newest first. */
+  contracts: VendorContract[];
 }
