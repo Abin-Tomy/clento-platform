@@ -1,18 +1,17 @@
 'use client';
 
-import { useState } from 'react';
-import { BellRinging, ShoppingCart } from '@phosphor-icons/react/ssr';
+import { Tray } from '@phosphor-icons/react/ssr';
 import { FormSection } from '@/components/form/FormSection';
-import { useLiveAvailability, useSession } from '@/components/session/SessionProvider';
-import { Button } from '@/components/ui/Button';
+import { RequestList } from '@/components/requests/RequestList';
+import { PageLink } from '@/components/session/PageLink';
+import { useStockRequests } from '@/components/session/SessionProvider';
 import { Chip } from '@/components/ui/Chip';
 import { DataTable, type DataTableColumn } from '@/components/ui/DataTable';
-import { ModalPresence } from '@/components/ui/Presence';
-import { TextLink } from '@/components/detail/parts';
-import { LOW_DAYS, daysLeft, isLow, restockMessage, topUp } from '@/lib/data/customerAppRules';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { LOW_DAYS, daysLeft, isLow } from '@/lib/data/customerAppRules';
 import { formatNumber } from '@/lib/format';
 import type { MaterialLine } from '@/types/customerApp';
-import { MessageDialog } from './MessageDialog';
+import { useCustomerParts } from '../useCustomerParts';
 import type { LiveCustomer } from './useCustomerPage';
 
 const COLUMNS: DataTableColumn<MaterialLine>[] = [
@@ -21,9 +20,9 @@ const COLUMNS: DataTableColumn<MaterialLine>[] = [
     header: 'Material',
     render: (m) => (
       <span className="block">
-        <TextLink href={`/products/${m.productId}`} quiet>
+        <PageLink href={`/products/${m.productId}`} quiet>
           {m.name}
-        </TextLink>
+        </PageLink>
         <span className="block text-[11px] font-normal text-muted">{m.unit}</span>
       </span>
     ),
@@ -70,53 +69,35 @@ const COLUMNS: DataTableColumn<MaterialLine>[] = [
   },
 ];
 
-/** What the customer has left of each material, how long it lasts, and restocking them. */
+/**
+ * The stock this customer asked for, to send or decline, and what they have left of each
+ * material. They ask in the customer app; nobody here asks them to restock.
+ */
 export function MaterialsTab({ live }: { live: LiveCustomer }) {
-  const [writing, setWriting] = useState(false);
-  const { baseline, changeCustomerApp } = useSession();
-  const availability = useLiveAvailability();
-  const { materials, customer, profile, change } = live;
-  const low = materials.filter(isLow);
+  const { materials, customer } = live;
+  const { sales } = useCustomerParts();
+  const requests = useStockRequests().filter((r) => r.sourceId === customer.id);
   const rows = [...materials].sort((a, b) => daysLeft(a) - daysLeft(b));
-  const items = low
-    .map((m) => ({
-      id: m.productId,
-      quantity: Math.min(topUp(m), Math.max(0, availability.get(m.productId)?.available ?? 0)),
-    }))
-    .filter((i) => i.quantity > 0);
 
   return (
     <div className="grid gap-[23px] phone:gap-3.5">
-      {low.length > 0 && (
-        <section
-          aria-label="Running low"
-          className="flex flex-wrap items-center gap-3 rounded-[22px] bg-frost px-5 py-4"
+      {sales && (
+        <FormSection
+          title="Stock requests"
+          description="What they asked for in the customer app. Send stock makes an order of it."
         >
-          <div className="mr-auto min-w-[220px] flex-1">
-            <p className="text-[15px] font-bold">
-              {low.length === 1
-                ? `${low[0].name} is running low`
-                : `${formatNumber(low.length)} materials are running low`}
-            </p>
-            <p className="text-[11px] text-muted">
-              {change.remindedAt
-                ? `Reminder written ${change.remindedAt}.`
-                : `They have less than ${LOW_DAYS} days left.`}
-            </p>
-          </div>
-          <Button variant="secondary" icon={BellRinging} onClick={() => setWriting(true)}>
-            Remind customer
-          </Button>
-          <Button
-            icon={ShoppingCart}
-            disabled={items.length === 0}
-            href={`/orders/new?customer=${customer.id}&items=${items
-              .map((i) => `${i.id}:${i.quantity}`)
-              .join(',')}`}
-          >
-            Create order
-          </Button>
-        </section>
+          <RequestList
+            requests={requests}
+            empty={
+              <EmptyState
+                as="h3"
+                icon={Tray}
+                title="No stock requests"
+                description={`When ${customer.name} asks for stock, it shows here.`}
+              />
+            }
+          />
+        </FormSection>
       )}
       <FormSection
         title="Housekeeping materials"
@@ -135,20 +116,6 @@ export function MaterialsTab({ live }: { live: LiveCustomer }) {
           }
         />
       </FormSection>
-      <ModalPresence open={writing}>
-        {writing && (
-          <MessageDialog
-            title={`Remind ${customer.name}`}
-            description="About the materials running low."
-            subject="Your housekeeping materials are running low"
-            text={restockMessage(profile.contactName, low)}
-            phone={live.phone}
-            email={live.email}
-            onSent={() => changeCustomerApp(customer.id, { remindedAt: baseline.packedAt })}
-            onClose={() => setWriting(false)}
-          />
-        )}
-      </ModalPresence>
     </div>
   );
 }

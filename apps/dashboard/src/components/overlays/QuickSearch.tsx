@@ -24,6 +24,7 @@ import {
   UsersThree,
   Wallet,
 } from '@phosphor-icons/react/ssr';
+import { useCanOpen } from '@/components/session/PageLink';
 import { useLiveAvailability, useSession } from '@/components/session/SessionProvider';
 import { Modal } from '@/components/ui/Modal';
 import { ModalPresence } from '@/components/ui/Presence';
@@ -33,6 +34,15 @@ import { SEARCH_GROUP_LABELS, searchIndex, withSessionSearch } from '@/lib/data/
 import type { SearchGroup, SearchIndex, SearchResult } from '@/types/search';
 
 const QuickSearchContext = createContext<(() => void) | null>(null);
+
+const SOURCES = ['orders', 'customers', 'products'];
+
+/** Names only what this person's role lets them find. */
+export function useSearchLabel(): string {
+  const canOpen = useCanOpen();
+  const open = SOURCES.filter((s) => canOpen(`/${s}`));
+  return open.length > 0 ? `Search ${open.join(', ')}` : 'Search';
+}
 
 /** Opens quick search. Needs a QuickSearchProvider above (the admin layout has one). */
 export function useQuickSearch() {
@@ -97,9 +107,11 @@ function QuickSearchDialog({ index, onClose }: { index: SearchIndex; onClose: ()
   const listboxId = `${baseId}-listbox`;
   const [query, setQuery] = useState('');
   const { changes } = useSession();
+  const canOpen = useCanOpen();
+  const label = useSearchLabel();
   const stock = useLiveAvailability();
   const live = useMemo(() => withSessionSearch(index, changes, stock), [index, changes, stock]);
-  const results = useMemo(() => searchIndex(live, query), [live, query]);
+  const results = searchIndex(live, query, canOpen);
   const [activeId, setActiveId] = useState<string | null>(null);
   // The first result is active until the user moves; a stale id (query changed) falls back too.
   const active = results.find((r) => r.id === activeId) ?? results[0];
@@ -158,8 +170,8 @@ function QuickSearchDialog({ index, onClose }: { index: SearchIndex; onClose: ()
           aria-controls={listboxId}
           aria-autocomplete="list"
           aria-activedescendant={active ? optionId(active) : undefined}
-          aria-label="Search products, customers and orders"
-          placeholder="Search products, customers, orders"
+          aria-label={label}
+          placeholder={label}
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);

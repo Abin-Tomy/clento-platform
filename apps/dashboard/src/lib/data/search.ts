@@ -105,10 +105,18 @@ export function withSessionSearch(
   };
 }
 
-/** Results in display order: Products, Customers, Orders, then Actions. */
-export function searchIndex(index: SearchIndex, query: string): SearchResult[] {
+/**
+ * Results in display order: Products, Customers, Orders, then Actions. canOpen: only what the
+ * person's role includes is found.
+ */
+export function searchIndex(
+  index: SearchIndex,
+  query: string,
+  canOpen: (href: string) => boolean,
+): SearchResult[] {
   const needle = query.trim().toLowerCase();
-  if (!needle) return SEARCH_ACTIONS;
+  const allowed = SEARCH_ACTIONS.filter((a) => canOpen(a.href));
+  if (!needle) return allowed;
 
   const products = best(index.products, (p) => {
     const byName = rank(p.name, needle);
@@ -145,7 +153,7 @@ export function searchIndex(index: SearchIndex, query: string): SearchResult[] {
       )
     : [];
 
-  const records = [...products, ...customers, ...orders];
-  const actions = SEARCH_ACTIONS.filter((a) => rank(a.label, needle) >= 0);
-  return [...records, ...(records.length + actions.length > 0 ? actions : SEARCH_ACTIONS)];
+  const records = [...products, ...customers, ...orders].filter((r) => canOpen(r.href));
+  const actions = allowed.filter((a) => rank(a.label, needle) >= 0);
+  return [...records, ...(records.length + actions.length > 0 ? actions : allowed)];
 }

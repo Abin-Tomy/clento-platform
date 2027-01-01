@@ -2,12 +2,15 @@
 
 import { useMemo, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Barcode, PaperPlaneTilt } from '@phosphor-icons/react/ssr';
+import { Barcode, HandArrowDown, Tray } from '@phosphor-icons/react/ssr';
 import { PageFrame } from '@/components/layout/PageFrame';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { SectionTabs } from '@/components/list/SectionTabs';
-import { useLiveStock } from '@/components/session/SessionProvider';
+import { RequestList } from '@/components/requests/RequestList';
+import { useLiveStock, useStockRequests } from '@/components/session/SessionProvider';
 import { Button } from '@/components/ui/Button';
+import { Card, CardBody } from '@/components/ui/Card';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { ModalPresence } from '@/components/ui/Presence';
 import { StatCard } from '@/components/ui/StatCard';
 import { getPageMeta } from '@/config/pages';
@@ -15,18 +18,19 @@ import { stockAt } from '@/lib/data/rules';
 import { formatNumber } from '@/lib/format';
 import { parseEnum } from '@/lib/list';
 import type { StoreItem, StoresData } from '@/types/store';
-import { IntimationDialog } from './IntimationDialog';
-import { MessagesSent } from './MessagesSent';
+import { AskDialog } from './AskDialog';
 import { RestockList } from './RestockList';
 import { NoStore } from './StoreAccess';
 import { StoreStockList } from './StoreStockList';
 import { useStores } from './useStores';
 
-const SECTIONS = ['stock', 'restock', 'sent'] as const;
+const SECTIONS = ['stock', 'requests', 'restock'] as const;
 
 /**
- * One store: what is on its shelves by batch, what it should ask for, and the messages it sent.
- * ?tab= picks the section. home: the Stores page of a Store manager, whose only store this is.
+ * One store: what is on its shelves by batch, and the stock it asked for, to send or decline. The
+ * store asks Clento, never the other way round, so only its own manager sees what to ask for and
+ * Request stock. ?tab= picks the section. home: the Stores page of a Store manager, whose only
+ * store this is.
  */
 export function StoreView({
   storeId,
@@ -40,8 +44,10 @@ export function StoreView({
   notFound?: ReactNode;
 }) {
   const params = useSearchParams();
-  const section = parseEnum(params.get('tab') ?? undefined, SECTIONS) ?? 'stock';
   const live = useStores(data);
+  const wanted = parseEnum(params.get('tab') ?? undefined, SECTIONS) ?? 'stock';
+  const section = wanted === 'restock' && !live.isManager ? 'stock' : wanted;
+  const allRequests = useStockRequests();
   const stock = useLiveStock();
   const [asking, setAsking] = useState<StoreItem[] | null>(null);
   const warehouse = useMemo(
@@ -59,7 +65,8 @@ export function StoreView({
 
   const items = live.itemsOf(storeId);
   const low = items.filter((i) => i.low);
-  const sent = live.intimations.filter((i) => i.storeId === storeId);
+  const requests = allRequests.filter((r) => r.sourceId === storeId);
+  const waiting = requests.filter((r) => r.status === 'waiting').length;
   const meta = getPageMeta('/stores/[id]', { name: store.name, address: store.address });
 
   return (
@@ -72,14 +79,16 @@ export function StoreView({
           spacing="tight"
           actions={
             <>
-              <Button
-                variant="secondary"
-                icon={PaperPlaneTilt}
-                onClick={() => setAsking(low)}
-                disabled={low.length === 0}
-              >
-                Send intimation
-              </Button>
+              {live.isManager && (
+                <Button
+                  variant="secondary"
+                  icon={HandArrowDown}
+                  onClick={() => setAsking(low)}
+                  disabled={low.length === 0}
+                >
+                  Request stock
+                </Button>
+              )}
               <Button icon={Barcode} href={`/stores/${storeId}/add`}>
                 Add stock
               </Button>
@@ -125,8 +134,16 @@ export function StoreView({
             value={section}
             items={[
               { value: 'stock', label: 'Inventory' },
-              { value: 'restock', label: 'Restock suggestions', count: low.length || undefined },
-              { value: 'sent', label: 'Messages sent', count: sent.length || undefined },
+              { value: 'requests', label: 'Stock requests', count: waiting || undefined },
+              ...(live.isManager
+                ? [
+                    {
+                      value: 'restock',
+                      label: 'Restock suggestions',
+                      count: low.length || undefined,
+                    },
+                  ]
+                : []),
             ]}
           />
         </>
@@ -138,25 +155,33 @@ export function StoreView({
           path={home ? '/stores' : `/stores/${storeId}`}
           items={items}
           today={data.today}
-          onAsk={(item) => setAsking([item])}
+          onAsk={live.isManager ? (item) => setAsking([item]) : undefined}
         />
       ) : section === 'restock' ? (
         <RestockList items={low} warehouse={warehouse} onAsk={setAsking} />
       ) : (
-        <MessagesSent sent={sent} contacts={data.contacts} />
+        <Card fill as="section" aria-label="Stock requests" className="mt-3 min-w-0">
+          <CardBody>
+            <RequestList
+              requests={requests}
+              empty={
+                <EmptyState
+                  icon={Tray}
+                  title="No stock requests"
+                  description={
+                    live.isManager
+                      ? 'What you ask the warehouse for shows here, with the answer.'
+                      : 'When this store asks for stock, the request shows here to send or decline.'
+                  }
+                />
+              }
+            />
+          </CardBody>
+        </Card>
       )}
 
       <ModalPresence open={asking !== null}>
-        {asking && (
-          <IntimationDialog
-            store={store}
-            items={asking}
-            warehouse={warehouse}
-            contacts={data.contacts}
-            all={live.intimations}
-            onClose={() => setAsking(null)}
-          />
-        )}
+        {asking && <AskDialog store={store} items={asking} onClose={() => setAsking(null)} />}
       </ModalPresence>
     </PageFrame>
   );

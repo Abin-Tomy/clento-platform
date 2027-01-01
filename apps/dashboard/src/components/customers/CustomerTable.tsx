@@ -9,6 +9,7 @@ import { INDUSTRY_LABELS } from '@/lib/data/industryRules';
 import { formatINR, formatNumber } from '@/lib/format';
 import type { CustomerRow } from '@/types/customer';
 import { KIND_LABELS } from './labels';
+import { useCustomerParts } from './useCustomerParts';
 
 /** 14: avatar fills cycle ink, grey, light. */
 const TONES: AvatarTone[] = ['ink', 'navy', 'mist'];
@@ -70,6 +71,17 @@ const COLUMNS: DataTableColumn<CustomerRow>[] = [
     render: (row) => formatINR(row.spent, { compact: true }),
   },
 ];
+/** Orders and money: for sales. */
+const SALES_COLUMNS = ['orders', 'spent'];
+
+/** In their place for someone whose role is the calls. */
+const CALL_COLUMN: DataTableColumn<CustomerRow> = {
+  key: 'phone',
+  phone: 'plain',
+  header: 'Phone',
+  width: '22%',
+  render: (row) => <span className="whitespace-nowrap">{row.phone ?? 'Not given'}</span>,
+};
 
 export interface CustomerTableProps {
   rows: CustomerRow[];
@@ -84,11 +96,15 @@ export interface CustomerTableProps {
 /** Customers list (14). Click a row or press Enter on it to show it in the panel (?c=). */
 export function CustomerTable({ rows, selectedId, caption, empty, onOpen }: CustomerTableProps) {
   const { active, select } = useSelectedRow('c', selectedId);
+  const { sales, calls } = useCustomerParts();
+  const columns = sales
+    ? COLUMNS
+    : [...COLUMNS.filter((c) => !SALES_COLUMNS.includes(c.key)), ...(calls ? [CALL_COLUMN] : [])];
   return (
     <DataTable
       fill
       className="mt-[7px]"
-      columns={COLUMNS}
+      columns={columns}
       rows={rows}
       rowSize="airy"
       getRowId={(row) => row.id}

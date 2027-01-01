@@ -1686,3 +1686,19 @@ html:has(dialog[open]:modal) [data-scroll-root] {
     transition: rotate 200ms var(--ease-settle);
   }
 }
+
+/* Live map: the map library's own parts (its credits line) in the dashboard's font and colours. */
+[data-live-map].maplibregl-map {
+  font: inherit;
+}
+[data-live-map] .maplibregl-ctrl-attrib.maplibregl-compact {
+  background-color: var(--color-popup);
+  color: var(--color-muted);
+  font-size: 11px;
+}
+[data-live-map] .maplibregl-ctrl-attrib a {
+  color: inherit;
+}
+[data-theme='dark'] [data-live-map] .maplibregl-ctrl-attrib-button {
+  filter: invert(1);
+}

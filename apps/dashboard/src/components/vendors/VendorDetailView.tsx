@@ -24,6 +24,7 @@ import { isOpenPurchase, paymentTerms, purchaseHistory } from '@/lib/data/purcha
 import { formatDate, formatINR, formatNumber } from '@/lib/format';
 import type { PurchaseHistoryRow, VendorsData } from '@/types/vendor';
 import { VendorBills } from './VendorBills';
+import { VendorContracts } from './VendorContracts';
 import { PURCHASE_CHIP } from './labels';
 import { useVendors, type LiveVendorProduct } from './useVendors';
 
@@ -135,7 +136,7 @@ const HISTORY_COLUMNS: DataTableColumn<PurchaseHistoryRow>[] = [
 
 /**
  * One vendor: who they are, every product they provide at today's prices, what was bought from
- * them, and their old bills. Vendors added in this session are found here too; anything else is
+ * them, the contracts with them, and their old bills. Vendors added in this session are found here too; anything else is
  * not found.
  */
 export function VendorDetailView({
@@ -304,6 +305,12 @@ export function VendorDetailView({
                 ]}
               />
             </FormSection>
+            <VendorContracts
+              vendor={v}
+              contracts={data.contracts.filter((c) => c.vendorId === id)}
+              nameOf={(productId) => live.productById.get(productId)?.name ?? productId}
+              today={data.today}
+            />
             <VendorBills vendorId={id} vendorName={v.name} today={data.today} />
           </div>
         </div>

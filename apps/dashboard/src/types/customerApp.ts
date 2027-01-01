@@ -274,6 +274,4 @@ export interface CustomerAppChange {
   /** Tasks added here, and stored ones after a change here, by id. */
   tasks: Record<string, CleaningTask>;
   rooms: AddedRoom[];
-  /** When they were last reminded to restock here, e.g. "Today, 2:10 pm". */
-  remindedAt?: string;
 }

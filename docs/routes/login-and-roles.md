@@ -587,6 +587,28 @@ dashboard shows this on sample data; **none of it is in the API yet**. Agree it 
 6. **A Store manager has no Overview.** The dashboard opens their store after sign-in, so the
    Overview's routes should refuse the `store` role.
 
+## Proposed, 1 Jan 2027: sales and calls
+
+The client wants someone who only does sales, or only makes calls, to see just that side of the
+customer pages. The dashboard shows this on sample data; **none of it is in the API yet**.
+
+1. **Two new roles:** `sales` and `calls`.
+2. **Three new permission areas**, each only useful with `customers`:
+
+   | Area             | Opens on the customer pages                                                     |
+   | ---------------- | ------------------------------------------------------------------------------- |
+   | `customer-sales` | Spend, orders, dues, suggestions, contracts, stock requests, adding and editing |
+   | `customer-calls` | Phone number, the Call button, complaints                                       |
+   | `customer-work`  | Property, cleaning tasks, team, materials, reports                              |
+
+3. **Defaults.** Sales: orders, discounts, bookings, customers, `customer-sales`. Calls: customers,
+   `customer-calls`, complaints. Main admin and Operations have all three parts; Finance has sales
+   and calls.
+4. **The API leaves fields out, it does not only hide pages.** A customer sent to `sales` has no
+   phone number, and one sent to `calls` has no money. The same goes for the customer's phone on
+   an order, which needs `customer-calls` too.
+5. **Neither role has an Overview.** Both start on Customers.
+
 ## Notes for building it
 
 Not part of the agreement; the builder decides. Recorded so the review knows what to expect.

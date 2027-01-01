@@ -224,9 +224,10 @@ export function PurchasePanel({
                       ''
                     ),
                   },
+                  { label: 'Delivery person', value: o.transit.driver },
                   { label: 'Vehicle', value: o.transit.vehicle },
                   {
-                    label: 'Driver or carrier',
+                    label: 'Phone',
                     value: o.transit.phone ? (
                       <a
                         href={`tel:${o.transit.phone.replace(/\s/g, '')}`}

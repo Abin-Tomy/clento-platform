@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRef, useState } from 'react';
 import { Check, EnvelopeSimple, MapPin, Phone } from '@phosphor-icons/react/ssr';
+import { useCustomerParts } from '@/components/customers/useCustomerParts';
 import { FormSection } from '@/components/form/FormSection';
 import { PageFrame } from '@/components/layout/PageFrame';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -15,6 +16,7 @@ import { Field } from '@/components/ui/Field';
 import { Select } from '@/components/ui/Select';
 import { useToast } from '@/components/ui/Toast';
 import { cn } from '@/lib/cn';
+import { PAYMENT_METHOD_LABELS, canReturn } from '@/lib/data/orderRules';
 import { formatINR, formatNumber } from '@/lib/format';
 import { FOCUS_RING } from '@/lib/ui';
 import type { PageMeta } from '@/config/pages';
@@ -89,6 +91,7 @@ export interface OrderDetailViewProps {
  * Orders list, on Overview and in the rail badge until the page is reloaded.
  */
 export function OrderDetailView({ order, meta, slotId: chosenSlot }: OrderDetailViewProps) {
+  const { calls } = useCustomerParts();
   const { baseline, changes, packOrder } = useSession();
   const drivers = useDrivers();
   const { toast } = useToast();
@@ -241,6 +244,10 @@ export function OrderDetailView({ order, meta, slotId: chosenSlot }: OrderDetail
                 }
               >
                 <dl className="text-[13px]">
+                  <div className="flex h-[43px] items-center justify-between border-b border-line-soft px-2.5">
+                    <dt className="text-muted">Payment type</dt>
+                    <dd className="font-semibold">{PAYMENT_METHOD_LABELS[order.method]}</dd>
+                  </div>
                   {[
                     ['Subtotal', order.subtotal],
                     ['Delivery', order.delivery],
@@ -258,9 +265,19 @@ export function OrderDetailView({ order, meta, slotId: chosenSlot }: OrderDetail
                     <dt className="font-semibold">Total</dt>
                     <dd className="text-[17px] font-bold tabular-nums">{formatINR(order.total)}</dd>
                   </div>
-                  <div className="flex h-[43px] items-center justify-between px-2.5">
+                  <div className="flex h-[43px] items-center justify-between border-b border-line-soft px-2.5">
                     <dt className="text-muted">Paid</dt>
                     <dd className="tabular-nums">{formatINR(order.paid)}</dd>
+                  </div>
+                  <div className="flex h-[43px] items-center justify-between px-2.5">
+                    <dt className="text-muted">Returns</dt>
+                    <dd>
+                      {order.status === 'returned'
+                        ? 'Returned'
+                        : canReturn(order.method)
+                          ? 'Can be returned'
+                          : 'Only for UPI orders'}
+                    </dd>
                   </div>
                 </dl>
                 <p className="mt-1 px-2.5 text-[11px] text-muted">
@@ -303,7 +320,8 @@ export function OrderDetailView({ order, meta, slotId: chosenSlot }: OrderDetail
               <ul className="mt-[14px] flex flex-col gap-[6px] text-[11px] leading-[14px] text-muted">
                 {[
                   { icon: EnvelopeSimple, label: 'Email', value: c.email },
-                  { icon: Phone, label: 'Phone', value: c.phone },
+                  // As on the customer pages: the number is for the people who call.
+                  ...(calls ? [{ icon: Phone, label: 'Phone', value: c.phone }] : []),
                   { icon: MapPin, label: 'Address', value: c.address },
                 ].map(({ icon: Icon, label, value }) => (
                   <li key={label} className="flex items-start gap-2">

@@ -46,6 +46,8 @@ export const ROLE_LABELS: Record<TeamRole, string> = {
   operations: 'Operations',
   inventory: 'Inventory manager',
   store: 'Store manager',
+  sales: 'Sales',
+  calls: 'Calls',
   finance: 'Finance',
 };
 
@@ -55,6 +57,8 @@ export const ROLE_COLUMN_LABELS: Record<AssignableRole, string> = {
   operations: 'Operations',
   inventory: 'Inventory',
   store: 'Store',
+  sales: 'Sales',
+  calls: 'Calls',
   finance: 'Finance',
 };
 
@@ -63,6 +67,8 @@ export const ASSIGNABLE_ROLES: readonly AssignableRole[] = [
   'operations',
   'inventory',
   'store',
+  'sales',
+  'calls',
   'finance',
 ];
 
@@ -74,6 +80,9 @@ export const PERMISSION_AREAS: readonly PermissionArea[] = [
   'stores',
   'bookings',
   'customers',
+  'customer-sales',
+  'customer-calls',
+  'customer-work',
   'staff',
   'contracts',
   'complaints',
@@ -89,6 +98,9 @@ export const PERMISSION_AREA_LABELS: Record<PermissionArea, string> = {
   stores: 'Stores',
   bookings: 'Bookings',
   customers: 'Customers',
+  'customer-sales': 'Customers: sales',
+  'customer-calls': 'Customers: calls',
+  'customer-work': 'Customers: cleaning work',
   staff: 'Staff',
   contracts: 'Contracts',
   complaints: 'Complaints',
@@ -101,9 +113,22 @@ export const ROLE_HINTS: Record<AssignableRole, string> = {
   owner: 'Runs everything, and gives roles to the team.',
   operations: 'Bookings, staff, customers and orders.',
   inventory: 'Products, warehouse stock, vendors and every store’s stock.',
-  store: 'One store: its stock, scanning products in and restock messages.',
+  store: 'One store: its stock, scanning products in and asking for more.',
+  sales: 'Customers’ sales side only: suggestions, orders, bookings and discounts.',
+  calls: 'Customers’ contact side only: calling them and their complaints.',
   finance: 'Invoices, payments and reports.',
 };
+
+/** The parts of the customer pages: nothing without Customers itself. */
+export const CUSTOMER_PARTS: readonly PermissionArea[] = [
+  'customer-sales',
+  'customer-calls',
+  'customer-work',
+];
+
+/** Whether a role may use an area with this matrix. */
+export const allows = (matrix: RolePermissions, role: AssignableRole, area: PermissionArea) =>
+  matrix[role][area] && (!CUSTOMER_PARTS.includes(area) || matrix[role].customers);
 
 /** Cells nobody may change: the Main admin always keeps Settings, or nobody could manage roles. */
 export const isLockedPermission = (role: AssignableRole, area: PermissionArea) =>
@@ -181,5 +206,5 @@ export function permissionsOf(member: TeamMember, matrix: RolePermissions): Perm
   const { role } = member;
   return role === 'super-admin'
     ? [...PERMISSION_AREAS]
-    : PERMISSION_AREAS.filter((area) => matrix[role][area]);
+    : PERMISSION_AREAS.filter((area) => allows(matrix, role, area));
 }

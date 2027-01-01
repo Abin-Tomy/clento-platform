@@ -8,7 +8,7 @@ import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { NAV_GROUPS, NAV_HOME, isActive } from '@/config/nav';
+import { NAV_GROUPS, NAV_HOME, areaOf, isActive } from '@/config/nav';
 import { cn } from '@/lib/cn';
 import { FOCUS_RING } from '@/lib/ui';
 import { useAccount } from './AccountProvider';
@@ -57,7 +57,7 @@ export function AreaGuard({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { permissions, home } = useAccount();
-  // Overview is not a Store manager's: they go to their store (also right after signing in).
+  // Overview is not for everyone: they go to their own first page (also right after signing in).
   const elsewhere = isActive(pathname, NAV_HOME) && home.href !== NAV_HOME;
   useEffect(() => {
     if (elsewhere) router.replace(home.href);
@@ -65,7 +65,8 @@ export function AreaGuard({ children }: { children: ReactNode }) {
   const items = NAV_GROUPS.flatMap((g) => g.items);
   if (elsewhere) return null;
   const item = items.find((i) => isActive(pathname, i.href));
-  if (!item?.area || permissions.includes(item.area)) return children;
+  const area = areaOf(pathname);
+  if (!item || !area || permissions.includes(area)) return children;
   const first = items.find((i) => i.area && permissions.includes(i.area));
   return (
     <PageFrame

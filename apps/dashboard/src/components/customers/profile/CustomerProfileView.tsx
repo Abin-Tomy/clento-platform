@@ -6,13 +6,17 @@ import { Phone } from '@phosphor-icons/react/ssr';
 import { PageFrame } from '@/components/layout/PageFrame';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { SectionTabs } from '@/components/list/SectionTabs';
+import { useCanOpen } from '@/components/session/PageLink';
+import { useStockRequests } from '@/components/session/SessionProvider';
 import { Button } from '@/components/ui/Button';
 import { getPageMeta } from '@/config/pages';
-import { inTaskTab, isLow } from '@/lib/data/customerAppRules';
+import { inTaskTab } from '@/lib/data/customerAppRules';
 import { INDUSTRY_LABELS } from '@/lib/data/industryRules';
 import { parseEnum } from '@/lib/list';
 import type { CustomerPageData, SuggestProduct } from '@/types/customerApp';
+import { useCustomerParts, type CustomerParts } from '../useCustomerParts';
 import { ComplaintsTab } from './ComplaintsTab';
+import { ContactTab } from './ContactTab';
 import { DetailsTab } from './DetailsTab';
 import { MaterialsTab } from './MaterialsTab';
 import { PropertyTab } from './PropertyTab';
@@ -32,11 +36,26 @@ const SECTIONS = [
   'complaints',
   'reports',
 ] as const;
+type Section = (typeof SECTIONS)[number];
+
+/** Which sections each part of the role opens. Everyone has the first. */
+const OPENS: Record<Section, (parts: CustomerParts) => boolean> = {
+  details: () => true,
+  suggestions: (p) => p.sales,
+  property: (p) => p.work,
+  tasks: (p) => p.work,
+  team: (p) => p.work,
+  materials: (p) => p.sales || p.work,
+  complaints: (p) => p.calls,
+  reports: (p) => p.work,
+};
 
 /**
  * One customer: what they said about their business at sign-up, what to offer them, and what they
  * run in the customer app (property, cleaning tasks, team, materials, complaints, reports).
  * ?tab= picks the section. Customers added in this session are found here too.
+ * Sections, buttons and links follow the role (useCustomerParts): sales, calls and cleaning work
+ * each see only their own, also when a link names another section.
  */
 export function CustomerProfileView({
   id,
@@ -51,10 +70,16 @@ export function CustomerProfileView({
 }) {
   const params = useSearchParams();
   const live = useCustomerPage(id, data);
+  const parts = useCustomerParts();
+  const canOpen = useCanOpen();
+  const requests = useStockRequests();
   if (!live) return notFound;
 
   const { customer: c, profile, clock } = live;
-  const section = parseEnum(params.get('tab') ?? undefined, SECTIONS) ?? 'details';
+  const sections = SECTIONS.filter((s) => OPENS[s](parts));
+  const section = parseEnum(params.get('tab') ?? undefined, sections) ?? 'details';
+  const onlyCalls = parts.calls && !parts.sales && !parts.work;
+  const asked = requests.filter((r) => r.sourceId === id && r.status === 'waiting').length;
   const meta = getPageMeta('/customers/[id]', {
     name: c.name,
     industry: INDUSTRY_LABELS[profile.industry],
@@ -75,7 +100,7 @@ export function CustomerProfileView({
           spacing="tight"
           actions={
             <>
-              {live.phone && (
+              {parts.calls && live.phone && (
                 <Button
                   variant="secondary"
                   icon={Phone}
@@ -85,7 +110,9 @@ export function CustomerProfileView({
                   Call
                 </Button>
               )}
-              <Button href={`/bookings/new?customer=${c.id}`}>New booking</Button>
+              {parts.sales && canOpen('/bookings/new') && (
+                <Button href={`/bookings/new?customer=${c.id}`}>New booking</Button>
+              )}
             </>
           }
         />
@@ -97,28 +124,29 @@ export function CustomerProfileView({
           aria-label="Customer sections"
           value={section}
           items={[
-            { value: 'details', label: 'Business details' },
-            { value: 'suggestions', label: 'Suggestions' },
-            { value: 'property', label: 'Property' },
-            { value: 'tasks', label: 'Cleaning tasks', count: attention || undefined },
-            { value: 'team', label: 'Team' },
+            { value: 'details' as Section, label: onlyCalls ? 'Contact' : 'Business details' },
+            { value: 'suggestions' as Section, label: 'Suggestions' },
+            { value: 'property' as Section, label: 'Property' },
+            { value: 'tasks' as Section, label: 'Cleaning tasks', count: attention || undefined },
+            { value: 'team' as Section, label: 'Team' },
             {
-              value: 'materials',
-              label: 'Materials',
-              count: live.materials.filter(isLow).length || undefined,
+              value: 'materials' as Section,
+              label: parts.sales ? 'Materials and requests' : 'Materials',
+              count: (parts.sales && asked) || undefined,
             },
             {
-              value: 'complaints',
+              value: 'complaints' as Section,
               label: 'Complaints',
               count: live.tickets.filter((t) => t.status !== 'resolved').length || undefined,
             },
-            { value: 'reports', label: 'Reports' },
-          ]}
+            { value: 'reports' as Section, label: 'Reports' },
+          ].filter((i) => sections.includes(i.value))}
         />
       }
     >
       <div className="mt-3">
-        {section === 'details' && <DetailsTab live={live} products={products} />}
+        {section === 'details' &&
+          (onlyCalls ? <ContactTab live={live} /> : <DetailsTab live={live} products={products} />)}
         {section === 'suggestions' && <SuggestionsTab live={live} products={products} />}
         {section === 'property' && <PropertyTab live={live} />}
         {section === 'tasks' && <TasksTab live={live} />}

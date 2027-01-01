@@ -7,7 +7,12 @@ import { PageFrame } from '@/components/layout/PageFrame';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { SectionTabs } from '@/components/list/SectionTabs';
 import { PurchaseList } from '@/components/purchases/PurchaseList';
-import { useLiveStock, useSession, useToPack } from '@/components/session/SessionProvider';
+import {
+  useLiveStock,
+  useSession,
+  useStockRequests,
+  useToPack,
+} from '@/components/session/SessionProvider';
 import { Button } from '@/components/ui/Button';
 import { ScrollArea } from '@/components/ui/ScrollArea';
 import { StatCard } from '@/components/ui/StatCard';
@@ -22,6 +27,7 @@ import type { LocationId } from '@/types/inventory';
 import type { VendorsData } from '@/types/vendor';
 import { AdjustPanel, type AdjustPanelHandle } from './AdjustPanel';
 import { InventoryList, sortByUrgency } from './InventoryList';
+import { RequestFigures, RequestsCard } from './RequestsCard';
 
 export interface InventoryViewProps {
   meta: PageMeta;
@@ -31,12 +37,18 @@ export interface InventoryViewProps {
   noDataIllustration: ReactNode;
 }
 
+const FIGURES = {
+  stock: 'Inventory figures',
+  incoming: 'Incoming order figures',
+  requests: 'Stock request figures',
+} as const;
+
 export interface AdjustTarget {
   productId: string;
   location: LocationId;
 }
 
-const VIEWS = ['stock', 'incoming'] as const;
+const VIEWS = ['stock', 'incoming', 'requests'] as const;
 
 /** Vendors, Record receipt: the product and location in the adjust panel come along. */
 function receiveHref(target: AdjustTarget | null): string {
@@ -48,8 +60,9 @@ function receiveHref(target: AdjustTarget | null): string {
 /**
  * Inventory (11-inventory). Figures come from the stock lines with this session's changes
  * (SessionProvider), so packing an order or saving an adjustment updates them at once.
- * Two views, by ?view=: the stock, and Incoming orders, what Clento ordered from its vendors to
- * restock (status, transit and tracking). Both read the URL, so the page renders them below a
+ * Three views, by ?view=: the stock; Incoming orders, what Clento ordered from its vendors to
+ * restock (status, transit and tracking); and Stock requests, what the stores and customers ask
+ * Clento for. All read the URL, so the page renders them below a
  * Suspense boundary and stays static.
  */
 export function InventoryView({ meta, data, noDataIllustration }: InventoryViewProps) {
@@ -60,6 +73,8 @@ export function InventoryView({ meta, data, noDataIllustration }: InventoryViewP
   const lines = useLiveStock();
   const { baseline } = useSession();
   const toPackOrders = useToPack('all');
+  const requests = useStockRequests();
+  const waiting = requests.filter((r) => r.status === 'waiting');
   const panel = useRef<AdjustPanelHandle>(null);
   const sheet = useSheet();
   const [target, setTarget] = useState<AdjustTarget | null>(() => {
@@ -133,14 +148,17 @@ export function InventoryView({ meta, data, noDataIllustration }: InventoryViewP
             items={[
               { value: 'stock', label: 'Stock' },
               { value: 'incoming', label: 'Incoming orders', count: open.length || undefined },
+              { value: 'requests', label: 'Stock requests', count: waiting.length || undefined },
             ]}
           />
           {/* 11: four 87px figure cards 23px apart, the list 12px below. */}
           <section
-            aria-label={view === 'incoming' ? 'Incoming order figures' : 'Inventory figures'}
+            aria-label={FIGURES[view]}
             className="mt-3 grid grid-cols-2 gap-[23px] @min-[680px]/content:grid-cols-4 phone:gap-3.5"
           >
-            {view === 'incoming' ? (
+            {view === 'requests' ? (
+              <RequestFigures waiting={waiting} requests={requests} />
+            ) : view === 'incoming' ? (
               <>
                 <StatCard
                   shape="kpi"
@@ -206,7 +224,9 @@ export function InventoryView({ meta, data, noDataIllustration }: InventoryViewP
         </>
       }
     >
-      {view === 'incoming' ? (
+      {view === 'requests' ? (
+        <RequestsCard requests={requests} />
+      ) : view === 'incoming' ? (
         <div className="@container mt-3 flex min-h-0 flex-1 flex-col">
           <div className="grid min-h-0 flex-[0_1_auto] grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] gap-[23px] @max-[960px]:[--row-active:transparent] @min-[960px]:grid-cols-[minmax(0,900fr)_minmax(0,376fr)] phone:gap-3.5">
             <PurchaseList

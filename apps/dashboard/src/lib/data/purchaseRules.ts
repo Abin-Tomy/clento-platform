@@ -8,6 +8,7 @@
  *   A vendor's purchase history is their orders and their receipts, a delivered order and its
  *   receipt being one line.
  */
+import { daysBetween } from '@/lib/dates';
 import type { GoodsReceipt } from '@/types/receipt';
 import type {
   PurchaseHistoryRow,
@@ -15,6 +16,8 @@ import type {
   PurchaseOrder,
   PurchaseTab,
   Vendor,
+  VendorContract,
+  VendorContractStatus,
   VendorDraft,
 } from '@/types/vendor';
 
@@ -58,7 +61,7 @@ export const purchaseTotal = (lines: PurchaseLine[]) =>
 export const suggestedUnits = (available: number, reorderLevel: number) =>
   available >= reorderLevel ? 0 : Math.ceil((reorderLevel * 2 - available) / 10) * 10;
 
-/** Order number, vendor, tracking number, carrier or a product on it contains the text. */
+/** Order number, vendor, tracking number, carrier, delivery person or a product on it contains the text. */
 export function purchaseMatches(
   o: PurchaseOrder,
   q: string,
@@ -73,6 +76,7 @@ export function purchaseMatches(
       vendorName,
       o.transit?.trackingNo ?? '',
       o.transit?.carrier ?? '',
+      o.transit?.driver ?? '',
       ...o.lines.map((l) => nameOf(l.productId) ?? ''),
     ].some((t) => t.toLowerCase().includes(needle))
   );
@@ -210,6 +214,18 @@ export function purchaseHistory(
         items: lineNames(r.lines, nameOf),
       })),
   ].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+}
+
+/** A vendor contract with fewer days left than this is ending soon. */
+export const CONTRACT_ENDING_DAYS = 60;
+
+export function vendorContractStatus(
+  c: Pick<VendorContract, 'start' | 'end'>,
+  today: string,
+): VendorContractStatus {
+  if (c.end < today) return 'ended';
+  if (c.start > today) return 'upcoming';
+  return daysBetween(today, c.end) < CONTRACT_ENDING_DAYS ? 'ending' : 'active';
 }
 
 export const BILL_MAX_BYTES = 10 * 1024 * 1024;

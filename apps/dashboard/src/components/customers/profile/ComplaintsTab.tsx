@@ -1,7 +1,7 @@
 'use client';
 
 import { Plus } from '@phosphor-icons/react/ssr';
-import { TextLink } from '@/components/detail/parts';
+import { PageLink, useCanOpen } from '@/components/session/PageLink';
 import { FormSection } from '@/components/form/FormSection';
 import { Button } from '@/components/ui/Button';
 import { Chip, type ChipVariant } from '@/components/ui/Chip';
@@ -23,14 +23,17 @@ const STATUS: Record<ComplaintStatus, ChipVariant> = {
 /** Every complaint and request from this customer, newest first. */
 export function ComplaintsTab({ live }: { live: LiveCustomer }) {
   const { tickets, customer } = live;
+  const canOpen = useCanOpen();
   return (
     <FormSection
       title="Complaints and issues"
       action={
-        <Button size="sm" variant="secondary" href={`/complaints/new?customer=${customer.id}`}>
-          <Plus size={14} weight="bold" aria-hidden />
-          New ticket
-        </Button>
+        canOpen('/complaints/new') && (
+          <Button size="sm" variant="secondary" href={`/complaints/new?customer=${customer.id}`}>
+            <Plus size={14} weight="bold" aria-hidden />
+            New ticket
+          </Button>
+        )
       }
     >
       {tickets.length === 0 ? (
@@ -45,9 +48,9 @@ export function ComplaintsTab({ live }: { live: LiveCustomer }) {
                 className="flex items-start justify-between gap-4 border-b border-line-soft py-3 last:border-b-0"
               >
                 <div className="min-w-0">
-                  <TextLink href={`/complaints?c=${t.id}`} className="text-[13px]">
+                  <PageLink href={`/complaints?c=${t.id}`} className="text-[13px]">
                     {t.title}
-                  </TextLink>
+                  </PageLink>
                   <p className="mt-0.5 text-[11px] text-muted">
                     {t.ref} · {CATEGORY_LABELS[t.category]} · {PRIORITY_LABELS[t.priority]} ·{' '}
                     {t.createdWhen} · from {t.contact}

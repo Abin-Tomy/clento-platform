@@ -4,6 +4,8 @@ import { useState } from 'react';
 import Link from 'next/link';
 import type { Icon } from '@phosphor-icons/react';
 import { Bell, CalendarCheck, Headset, Tray, Warehouse } from '@phosphor-icons/react/ssr';
+import { useAccount } from '@/components/session/AccountProvider';
+import { useCanOpen } from '@/components/session/PageLink';
 import { Modal } from '@/components/ui/Modal';
 import { cn } from '@/lib/cn';
 import { FOCUS_RING } from '@/lib/ui';
@@ -20,7 +22,14 @@ const KIND_ICONS: Record<NotificationKind, Icon> = {
  * The bell and its drawer (19). The dot shows while anything is unread. Mark all read and the
  * read state live in this component only: a reload brings the unread items back.
  */
-export function NotificationsBell({ notifications }: { notifications: AppNotification[] }) {
+export function NotificationsBell({ notifications: all }: { notifications: AppNotification[] }) {
+  const { permissions, role } = useAccount();
+  const canOpen = useCanOpen();
+  // Only what this person's role includes. A Store manager asks for stock, so the requests in the
+  // list are for the people who answer them.
+  const notifications = all.filter(
+    (n) => canOpen(n.href) && (!n.area || permissions.includes(n.area)) && role !== 'store',
+  );
   const [open, setOpen] = useState(false);
   const [allRead, setAllRead] = useState(false);
   const isUnread = (n: AppNotification) => n.unread && !allRead;

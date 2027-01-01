@@ -9,7 +9,7 @@ import { Modal } from '@/components/ui/Modal';
 import { isIsoDate } from '@/lib/dates';
 import type { PurchaseOrder, TrackingEvent, Transit } from '@/types/vendor';
 
-/** Who carries the goods, the number to track them by and when they should arrive. */
+/** Who carries the goods and brings them, the number to track them by and when they arrive. */
 export function TransitDialog({
   order,
   onClose,
@@ -21,7 +21,7 @@ export function TransitDialog({
 }) {
   const formId = useId();
   const [transit, setTransit] = useState<Transit>(
-    order.transit ?? { carrier: '', trackingNo: '', vehicle: '', phone: '' },
+    order.transit ?? { carrier: '', trackingNo: '', driver: '', vehicle: '', phone: '' },
   );
   const [expectedOn, setExpectedOn] = useState(order.expectedOn);
   const [submitted, setSubmitted] = useState(false);
@@ -68,6 +68,7 @@ export function TransitDialog({
             {
               carrier: transit.carrier.trim(),
               trackingNo: transit.trackingNo.trim(),
+              driver: transit.driver.trim(),
               vehicle: transit.vehicle.trim(),
               phone: transit.phone.trim(),
             },
@@ -90,6 +91,28 @@ export function TransitDialog({
             />
           )}
         </Field>
+        <Field spacing="none" label="Delivery person">
+          {(p) => (
+            <Input
+              {...p}
+              autoComplete="off"
+              placeholder="Who brings it"
+              value={transit.driver}
+              onChange={set('driver')}
+            />
+          )}
+        </Field>
+        <Field spacing="none" label="Delivery person’s phone">
+          {(p) => (
+            <Input
+              {...p}
+              type="tel"
+              autoComplete="off"
+              value={transit.phone}
+              onChange={set('phone')}
+            />
+          )}
+        </Field>
         <Field spacing="none" label="Vehicle number">
           {(p) => (
             <Input
@@ -98,17 +121,6 @@ export function TransitDialog({
               placeholder="TS 08 UB 1234"
               value={transit.vehicle}
               onChange={set('vehicle')}
-            />
-          )}
-        </Field>
-        <Field spacing="none" label="Driver or carrier phone">
-          {(p) => (
-            <Input
-              {...p}
-              type="tel"
-              autoComplete="off"
-              value={transit.phone}
-              onChange={set('phone')}
             />
           )}
         </Field>

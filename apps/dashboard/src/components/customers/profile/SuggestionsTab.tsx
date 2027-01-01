@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { PaperPlaneTilt, ShoppingCart } from '@phosphor-icons/react/ssr';
 import { FormSection } from '@/components/form/FormSection';
+import { useCanOpen } from '@/components/session/PageLink';
 import { useLiveAvailability } from '@/components/session/SessionProvider';
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
@@ -12,6 +13,7 @@ import { TableCell } from '@/components/ui/TableCell';
 import { missing, suggestProducts, suggestServices } from '@/lib/data/suggestRules';
 import { formatINR, formatNumber } from '@/lib/format';
 import type { ProductSuggestion, ServiceSuggestion, SuggestProduct } from '@/types/customerApp';
+import { useCustomerParts } from '../useCustomerParts';
 import { MessageDialog } from './MessageDialog';
 import { SUGGESTION_CHIP } from './labels';
 import type { LiveCustomer } from './useCustomerPage';
@@ -61,6 +63,8 @@ export function SuggestionsTab({
 }) {
   const { customer: c, profile } = live;
   const availability = useLiveAvailability();
+  const canOpen = useCanOpen();
+  const { calls } = useCustomerParts();
   const services = suggestServices(profile, c.sites);
   const suggested = suggestProducts(profile, products, live.bought);
   const [picked, setPicked] = useState<string[]>(() =>
@@ -88,7 +92,7 @@ export function SuggestionsTab({
           title={p.name}
           subtitle={`${p.unit} · ${formatINR(p.price)}`}
           imageSrc={p.image}
-          href={`/products/${p.id}`}
+          href={canOpen(`/products/${p.id}`) ? `/products/${p.id}` : undefined}
         />
       ),
     },
@@ -165,7 +169,7 @@ export function SuggestionsTab({
                 </p>
                 <p className="text-[13px]">About {formatINR(s.monthly)} a month</p>
                 <p className="mt-2 mb-3 text-[11px] leading-4 text-muted">{s.why}</p>
-                {s.state !== 'have' && (
+                {s.state !== 'have' && canOpen('/bookings/new') && (
                   <Button
                     size="sm"
                     href={`/bookings/new?customer=${c.id}&service=${s.service}`}
@@ -212,15 +216,17 @@ export function SuggestionsTab({
             >
               Send to customer
             </Button>
-            <Button
-              icon={ShoppingCart}
-              href={`/orders/new?customer=${c.id}&items=${lines
-                .map((l) => `${l.s.product.id}:${l.quantity}`)
-                .join(',')}`}
-              disabled={lines.length === 0}
-            >
-              Create order
-            </Button>
+            {canOpen('/orders/new') && (
+              <Button
+                icon={ShoppingCart}
+                href={`/orders/new?customer=${c.id}&items=${lines
+                  .map((l) => `${l.s.product.id}:${l.quantity}`)
+                  .join(',')}`}
+                disabled={lines.length === 0}
+              >
+                Create order
+              </Button>
+            )}
           </div>
         )}
       </FormSection>
@@ -232,7 +238,8 @@ export function SuggestionsTab({
             description="The services they do not have yet, and the ticked products."
             subject="What we suggest for you"
             text={offerMessage(profile.contactName, c.name, newServices, chosen)}
-            phone={live.phone}
+            // The number is for the people who call; without it the message goes by email.
+            phone={calls ? live.phone : null}
             email={live.email}
             onClose={() => setWriting(false)}
           />

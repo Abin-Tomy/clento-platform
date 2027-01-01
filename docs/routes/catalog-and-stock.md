@@ -389,6 +389,19 @@ The first three change the most.
     spreadsheet, not a route. The client needs to supply names, sizes, prices, GST rates, HSN codes
     and photos; ask for it now, because it can take weeks.
 
+## Proposed, 1 Jan 2027: stock requests, deliveries, vendor contracts
+
+Asked for by the client and shown in the dashboard on sample data. **Not agreed, no routes yet.**
+
+- **Stock requests.** A customer (in the app) or a store asks for stock: products, units, a note.
+  The office sends it or declines it with a reason the asker sees. Sending to a store moves stock
+  from the warehouses and names the delivery person; sending to a customer creates an order. Clento
+  never asks a customer to restock. Statuses: `waiting`, `sent`, `declined`.
+- **Delivery person.** Every delivery coming in (a purchase order on its way, stock going to a
+  store) has a name, a phone number and a vehicle number.
+- **Vendor contracts.** Per supplier: dates, payment and delivery terms, minimum order, discount,
+  notice, who signed, products covered. Shown as ending soon 60 days before the end.
+
 ## Notes for building it
 
 Not part of the agreement; the builder decides.

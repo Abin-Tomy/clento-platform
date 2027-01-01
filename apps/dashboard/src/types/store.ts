@@ -76,20 +76,7 @@ export type StoreTab = 'all' | 'low' | 'expiring' | 'expired';
 
 export type MessageChannel = 'whatsapp' | 'email';
 
-/** A restock suggestion sent by hand from a store's page. */
-export interface StoreIntimation {
-  id: string;
-  storeId: string;
-  /** Local date and time: YYYY-MM-DDTHH:MM. */
-  at: string;
-  sentBy: string;
-  sentTo: string;
-  channel: MessageChannel;
-  items: { productId: string; name: string; onHand: number; quantity: number }[];
-  message: string;
-}
-
-/** Someone a restock message can go to. */
+/** The team, to name each store's manager. */
 export interface StoreContact {
   id: string;
   name: string;
@@ -103,7 +90,6 @@ export interface StoresData {
   products: StoreProduct[];
   batches: StoreBatch[];
   levels: StoreLevel[];
-  intimations: StoreIntimation[];
   contacts: StoreContact[];
   today: string;
 }

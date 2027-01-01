@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
-import { Barcode, PaperPlaneTilt } from '@phosphor-icons/react/ssr';
+import { Barcode, HandArrowDown } from '@phosphor-icons/react/ssr';
 import { Facts } from '@/components/detail/parts';
 import { FilterTabs } from '@/components/list/FilterTabs';
 import { ListEmptyState } from '@/components/list/ListEmptyState';
@@ -75,7 +75,8 @@ export function StoreStockList({
   path: string;
   items: StoreItem[];
   today: string;
-  onAsk: (item: StoreItem) => void;
+  /** The store's own manager asks for more of a product. */
+  onAsk?: (item: StoreItem) => void;
 }) {
   const params = useSearchParams();
   const { freshId } = useSession();
@@ -290,14 +291,16 @@ export function StoreStockList({
                   </div>
                 </div>
                 <div className="mt-3.5 flex flex-wrap gap-2">
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    icon={PaperPlaneTilt}
-                    onClick={() => onAsk(item)}
-                  >
-                    Ask for stock
-                  </Button>
+                  {onAsk && (
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      icon={HandArrowDown}
+                      onClick={() => onAsk(item)}
+                    >
+                      Request stock
+                    </Button>
+                  )}
                   <Button
                     size="sm"
                     variant="secondary"

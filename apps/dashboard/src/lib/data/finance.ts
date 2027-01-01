@@ -9,6 +9,7 @@ import type { PaymentMethod } from '@/types/order';
 import { formatDate } from '@/lib/format';
 import { daysBetween } from '@/lib/dates';
 import { byIssued, invoiceNumber } from './invoiceRules';
+import { PAYMENT_METHODS, PAYMENT_METHOD_LABELS } from './orderRules';
 import { addMinutes, orderTotal } from './orders';
 import { getDailyRevenue, getMonthlyRevenue } from './revenue';
 import { getStaff } from './staff';
@@ -39,12 +40,11 @@ const WINDOW_LABEL = 'last 30 days';
 /** Axis label of the window bar; its tooltip names the end date. */
 const WINDOW_BAR_LABEL = '30 days';
 
-export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
-  'bank-transfer': 'Bank transfer',
-  razorpay: 'Razorpay',
-  'cash-upi': 'Cash and UPI',
+/** Bookings count here too, and a service paid in cash is not a delivery. */
+const METHOD_LABELS: Record<PaymentMethod, string> = {
+  ...PAYMENT_METHOD_LABELS,
+  cod: 'Cash and COD',
 };
-const METHODS = Object.keys(PAYMENT_METHOD_LABELS) as PaymentMethod[];
 
 const productById = new Map(products.map((p) => [p.id, p]));
 const customerById = new Map(customers.map((c) => [c.id, c]));
@@ -152,10 +152,13 @@ export async function getFinanceData(): Promise<FinanceData> {
       })),
   ];
 
-  const byMethod = Object.fromEntries(METHODS.map((m) => [m, 0])) as Record<PaymentMethod, number>;
-  for (const o of windowOrders) if (o.method) byMethod[o.method] += orderTotal(o);
+  const byMethod = Object.fromEntries(PAYMENT_METHODS.map((m) => [m, 0])) as Record<
+    PaymentMethod,
+    number
+  >;
+  for (const o of windowOrders) byMethod[o.method] += orderTotal(o);
   for (const b of bookings.filter(inWindow)) if (b.method) byMethod[b.method] += b.amount;
-  const shares = percentages(METHODS.map((m) => byMethod[m]));
+  const shares = percentages(PAYMENT_METHODS.map((m) => byMethod[m]));
 
   return {
     window: { start, end, label: WINDOW_LABEL },
@@ -181,9 +184,9 @@ export async function getFinanceData(): Promise<FinanceData> {
     ],
     invoices: invoices.slice(0, 5),
     termsDays: financeAssumptions.invoiceTermsDays,
-    methods: METHODS.map((m, i) => ({
+    methods: PAYMENT_METHODS.map((m, i) => ({
       method: m,
-      label: PAYMENT_METHOD_LABELS[m],
+      label: METHOD_LABELS[m],
       amount: byMethod[m],
       percent: shares[i],
     })),

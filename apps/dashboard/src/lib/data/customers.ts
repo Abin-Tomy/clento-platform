@@ -62,6 +62,7 @@ const rows: CustomerRow[] = customers.map((c) => {
     overdue: own.some((o) => o.payment === 'overdue'),
     industry: getProfile(c.id).industry,
     lowMaterials: lowMaterials(c.id),
+    phone: c.phone ?? null,
   };
 });
 const sorted = [...rows].sort(bySpent);

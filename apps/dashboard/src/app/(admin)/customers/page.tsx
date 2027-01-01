@@ -1,10 +1,9 @@
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
-import { Plus } from '@phosphor-icons/react/ssr';
+import { AddCustomerButton } from '@/components/customers/AddCustomerButton';
 import { CustomerList } from '@/components/customers/CustomerList';
 import { PageFrame } from '@/components/layout/PageFrame';
 import { PageHeader } from '@/components/layout/PageHeader';
-import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Illustration } from '@/components/ui/Illustration';
 import { getPageMeta } from '@/config/pages';
@@ -28,12 +27,7 @@ export default async function CustomersPage() {
           title={meta.title}
           subtitle={meta.subtitle}
           spacing="tight"
-          actions={
-            <Button href="/customers/new">
-              <Plus size={16} weight="bold" aria-hidden />
-              Add customer
-            </Button>
-          }
+          actions={<AddCustomerButton />}
         />
       }
     >

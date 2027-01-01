@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import { EnvelopeSimple, MapPin, Phone } from '@phosphor-icons/react/ssr';
+import { EnvelopeSimple, MapPin, MapTrifold, Phone } from '@phosphor-icons/react/ssr';
 import { ContactLines, DETAIL_COLUMN, DETAIL_GRID, Facts } from '@/components/detail/parts';
 import { FormSection } from '@/components/form/FormSection';
 import { PageFrame } from '@/components/layout/PageFrame';
@@ -34,10 +34,13 @@ const GALLERY = 4;
 export function StaffProfileView({
   id,
   profile: stored,
+  onLiveMap,
   notFound,
 }: {
   id: string;
   profile: StaffProfile | null;
+  /** They are on duty and share their position. */
+  onLiveMap: boolean;
   notFound: ReactNode;
 }) {
   const { changes } = useSession();
@@ -70,14 +73,21 @@ export function StaffProfileView({
           subtitle={meta.subtitle}
           spacing="tight"
           actions={
-            <Button
-              variant="secondary"
-              icon={Phone}
-              href={`tel:${p.phone.replace(/\s/g, '')}`}
-              aria-label={`Call ${p.name}`}
-            >
-              Call
-            </Button>
+            <>
+              {onLiveMap && (
+                <Button variant="secondary" icon={MapTrifold} href={`/live-map?p=${p.id}`}>
+                  Live map
+                </Button>
+              )}
+              <Button
+                variant="secondary"
+                icon={Phone}
+                href={`tel:${p.phone.replace(/\s/g, '')}`}
+                aria-label={`Call ${p.name}`}
+              >
+                Call
+              </Button>
+            </>
           }
         />
       }

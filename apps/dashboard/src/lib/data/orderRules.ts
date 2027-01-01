@@ -16,10 +16,12 @@ import type {
   OrderRange,
   OrderRow,
   OrderSort,
+  OrderStatus,
   OrderSummary,
   OrderTab,
   OrderTabCounts,
   PackedOrder,
+  PaymentMethod,
   PaymentStatus,
 } from '@/types/order';
 
@@ -28,6 +30,7 @@ export const ORDER_TABS: readonly OrderTab[] = [
   'to-pack',
   'out-for-delivery',
   'delivered',
+  'paid',
   'unpaid',
   'returns',
 ];
@@ -37,6 +40,7 @@ export const ORDER_TAB_LABELS: Record<OrderTab, string> = {
   'to-pack': 'To pack',
   'out-for-delivery': 'Out for delivery',
   delivered: 'Delivered',
+  paid: 'Paid',
   unpaid: 'Unpaid',
   returns: 'Returns',
 };
@@ -44,6 +48,38 @@ export const ORDER_TAB_LABELS: Record<OrderTab, string> = {
 export const ORDER_RANGES: readonly OrderRange[] = ['today', '7d', '30d'];
 export const ORDER_SORTS: readonly OrderSort[] = ['newest', 'oldest', 'total-desc', 'total-asc'];
 export const PAYMENT_STATUSES: readonly PaymentStatus[] = ['paid', 'pending', 'overdue'];
+
+export const PAYMENT_METHODS: readonly PaymentMethod[] = [
+  'cod',
+  'upi',
+  'bank-transfer',
+  'razorpay',
+];
+export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
+  cod: 'COD',
+  upi: 'UPI',
+  'bank-transfer': 'Bank transfer',
+  razorpay: 'Razorpay',
+};
+
+/** Only an order paid by UPI can be returned (the client's rule, Jan 2027); never a COD one. */
+export const canReturn = (method: PaymentMethod) => method === 'upi';
+
+/** Why this order cannot be what it says, or null. COD is paid when it is delivered. */
+export function orderProblem({
+  method,
+  status,
+  payment,
+}: {
+  method: PaymentMethod;
+  status: OrderStatus;
+  payment: PaymentStatus;
+}): string | null {
+  if (status === 'returned' && !canReturn(method)) return 'only UPI orders can be returned';
+  if (method === 'cod' && (status === 'delivered') !== (payment === 'paid'))
+    return 'a COD order is paid when it is delivered';
+  return null;
+}
 
 /**
  * The least a product order may come to, in rupees, GST included (the client's rule, Dec 2026).
@@ -69,6 +105,7 @@ const IN_TAB: Record<OrderTab, (o: OrderRow) => boolean> = {
   'to-pack': (o) => o.status === 'to-pack',
   'out-for-delivery': (o) => o.status === 'dispatched',
   delivered: (o) => o.status === 'delivered',
+  paid: (o) => o.payment === 'paid',
   unpaid: (o) => o.payment !== 'paid',
   returns: (o) => o.status === 'returned',
 };
@@ -88,10 +125,10 @@ export interface IndexedOrder {
   onTime?: boolean;
 }
 
-/** Rows for the filter (range, payment, area, search). The tab is not applied. */
+/** Rows for the filter (range, payment status and type, area, search). The tab is not applied. */
 export function filterOrders(
   orders: IndexedOrder[],
-  { range, payment, area, q }: OrderFilter,
+  { range, payment, method, area, q }: OrderFilter,
 ): OrderRow[] {
   const needle = q.toLowerCase();
   return orders
@@ -100,6 +137,7 @@ export function filterOrders(
         row.daysAgo >= 0 &&
         row.daysAgo < RANGE_DAYS[range] &&
         (payment === null || row.payment === payment) &&
+        (method === null || row.method === method) &&
         (area === null || row.area === area) &&
         (needle === '' || haystack.includes(needle)),
     )
@@ -168,6 +206,7 @@ export function newOrderIndexed(o: NewOrder): IndexedOrder {
       area: o.area,
       itemCount: o.items.reduce((sum, i) => sum + i.quantity, 0),
       payment: o.payment,
+      method: o.method,
       status: o.status,
       total: o.total,
     },
@@ -213,6 +252,7 @@ export function newOrderDetail(o: NewOrder, context: OrderContext): OrderDetail 
     daysAgo: 0,
     status: o.status,
     payment: o.payment,
+    method: o.method,
     customer: { ...context.customer, address: o.deliveryAddress },
     lines: priced.map((p) => p.line),
     units: o.items.reduce((sum, i) => sum + i.quantity, 0),

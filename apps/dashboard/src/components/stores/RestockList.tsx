@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { CheckCircle, PaperPlaneTilt } from '@phosphor-icons/react/ssr';
+import { CheckCircle, HandArrowDown } from '@phosphor-icons/react/ssr';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { DataTable, type DataTableColumn } from '@/components/ui/DataTable';
@@ -10,7 +10,7 @@ import { formatNumber } from '@/lib/format';
 import type { StoreItem } from '@/types/store';
 
 /**
- * What the store should ask for: every product below its minimum, how many units would bring it
+ * For the store's manager: what the store should ask for: every product below its minimum, how many units would bring it
  * back to twice that, and whether the warehouses have them. Tick the ones to ask for.
  */
 export function RestockList({
@@ -99,11 +99,11 @@ export function RestockList({
         </p>
         <Button
           size="sm"
-          icon={PaperPlaneTilt}
+          icon={HandArrowDown}
           disabled={chosen.length === 0}
           onClick={() => onAsk(chosen)}
         >
-          Send intimation for {formatNumber(chosen.length)}
+          Request {formatNumber(chosen.length)} {chosen.length === 1 ? 'product' : 'products'}
         </Button>
       </div>
       <DataTable

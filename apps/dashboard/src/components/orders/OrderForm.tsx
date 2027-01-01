@@ -9,7 +9,12 @@ import { focusFirstError } from '@/components/form/focusFirstError';
 import { PageFrame } from '@/components/layout/PageFrame';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { useOrderProducts } from '@/components/products/useOrderProducts';
-import { useLiveAvailability, useSession } from '@/components/session/SessionProvider';
+import { useAccount } from '@/components/session/AccountProvider';
+import {
+  useLiveAvailability,
+  useSession,
+  useStockRequests,
+} from '@/components/session/SessionProvider';
 import { Button, IconButton } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
 import { Input } from '@/components/ui/Input';
@@ -18,12 +23,20 @@ import { ProgressBar } from '@/components/ui/ProgressBar';
 import { Select } from '@/components/ui/Select';
 import { useToast } from '@/components/ui/Toast';
 import { cn } from '@/lib/cn';
-import { MIN_ORDER_VALUE, gstIn, nextOrderId, shortOfMinimum } from '@/lib/data/orderRules';
+import {
+  MIN_ORDER_VALUE,
+  PAYMENT_METHODS,
+  PAYMENT_METHOD_LABELS,
+  canReturn,
+  gstIn,
+  nextOrderId,
+  shortOfMinimum,
+} from '@/lib/data/orderRules';
 import { parseQuantity } from '@/lib/data/receiptRules';
 import { formatINR, formatNumber } from '@/lib/format';
 import type { PageMeta } from '@/config/pages';
 import type { CustomerChoice } from '@/types/customer';
-import type { NewOrder, OrderProduct, PaymentStatus } from '@/types/order';
+import type { NewOrder, OrderProduct, PaymentMethod, PaymentStatus } from '@/types/order';
 
 interface LineDraft {
   key: number;
@@ -33,15 +46,19 @@ interface LineDraft {
 }
 
 type LineErrors = { product?: string; variant?: string; quantity?: string };
-type Errors = Partial<Record<'customer' | 'address' | 'slot' | 'lines', string>> & {
+type Errors = Partial<Record<'customer' | 'address' | 'slot' | 'method' | 'lines', string>> & {
   line?: Record<number, LineErrors>;
 };
 
-/** A new order is paid up front or invoiced (pending); it cannot be overdue yet. */
+/**
+ * A new order is paid up front or invoiced (pending); it cannot be overdue yet. COD is always
+ * pending: the cash comes at the door.
+ */
 const PAYMENTS: { value: PaymentStatus; label: string }[] = [
   { value: 'pending', label: 'Pending: invoice to pay' },
   { value: 'paid', label: 'Paid' },
 ];
+const COD_PAYMENT = [{ value: 'pending', label: 'Pending: cash at the door' }];
 
 const LINE_GRID =
   'grid grid-cols-[minmax(0,1fr)_96px_40px] items-start gap-3 @max-[480px]:grid-cols-[minmax(0,1fr)_112px_40px] @min-[640px]:grid-cols-[minmax(0,1fr)_120px_96px_88px_40px]';
@@ -65,7 +82,8 @@ function presetLines(items: string | null, products: OrderProduct[]): LineDraft[
  * every change. Saved for the session only (SessionProvider): the order joins the Orders list
  * and figures to pack, and its units are reserved (committed) in the main warehouse. An order
  * below the minimum (MIN_ORDER_VALUE) is not created: a pop-up says how much is missing.
- * ?customer= and ?items= (a customer's suggestions and low materials) fill in the order.
+ * ?customer= and ?items= (a customer's suggestions) fill in the order, and ?request= names the
+ * stock request it answers.
  */
 export function OrderForm({
   meta,
@@ -81,7 +99,9 @@ export function OrderForm({
 }) {
   const router = useRouter();
   const { toast } = useToast();
-  const { baseline, changes, addOrder } = useSession();
+  const { baseline, changes, addOrder, saveRequest } = useSession();
+  const requests = useStockRequests();
+  const { user } = useAccount();
   const availability = useLiveAvailability();
   const customers = useCustomerChoices(storedCustomers);
   const products = useOrderProducts(storedProducts);
@@ -89,12 +109,17 @@ export function OrderForm({
 
   const params = useSearchParams();
   const preset = customers.find((c) => c.id === params.get('customer'));
+  // The stock request this order answers, while the order is for the customer who asked.
+  const request = requests.find(
+    (r) => r.id === params.get('request') && r.from === 'customer' && r.status === 'waiting',
+  );
   const [customerId, setCustomerId] = useState(preset?.id ?? '');
   const [address, setAddress] = useState(preset?.address ?? preset?.sites[0]?.address ?? '');
   const [lines, setLines] = useState<LineDraft[]>(() => presetLines(params.get('items'), products));
   const [nextKey, setNextKey] = useState(lines.length + 1);
   const [slotId, setSlotId] = useState('');
   const [payment, setPayment] = useState<PaymentStatus>('pending');
+  const [method, setMethod] = useState<PaymentMethod | ''>('');
   const [submitted, setSubmitted] = useState(false);
   /** The minimum order pop-up is open. */
   const [tooSmall, setTooSmall] = useState(false);
@@ -153,6 +178,7 @@ export function OrderForm({
     if (!address)
       next.address = customerId ? 'Choose the delivery address.' : 'Choose the customer first.';
     if (!slotId) next.slot = 'Choose a delivery slot.';
+    if (!method) next.method = 'Choose how they pay.';
     if (lines.length === 0) next.lines = 'Add at least one item.';
     // Units asked for per product across lines, against what is available.
     const asked = new Map<string, number>();
@@ -187,7 +213,7 @@ export function OrderForm({
 
   function save() {
     setSubmitted(true);
-    if (Object.keys(validate()).length > 0 || !customer) {
+    if (Object.keys(validate()).length > 0 || !customer || !method) {
       toast({
         title: 'Check the order',
         description: 'Some fields need attention.',
@@ -208,7 +234,8 @@ export function OrderForm({
       date: baseline.today,
       time: baseline.now,
       status: 'to-pack',
-      payment,
+      payment: method === 'cod' ? 'pending' : payment,
+      method,
       items: lines.map((l) => ({
         productId: l.productId,
         quantity: parseQuantity(l.quantity) ?? 0,
@@ -227,10 +254,25 @@ export function OrderForm({
         .join('\n')
         .toLowerCase(),
     };
+    const answers = request?.sourceId === customer.id ? request : undefined;
+    if (answers) {
+      const unitsOf = (productId: string) =>
+        order.items
+          .filter((i) => i.productId === productId)
+          .reduce((sum, i) => sum + i.quantity, 0);
+      saveRequest({
+        ...answers,
+        status: 'sent',
+        answeredAt: `${baseline.today}T${baseline.now}`,
+        answeredBy: user?.name ?? '',
+        orderId: id,
+        lines: answers.lines.map((l) => ({ ...l, sent: unitsOf(l.productId) })),
+      });
+    }
     addOrder(order);
     toast({
       title: `Order #${id} created`,
-      description: `${formatNumber(units)} ${units === 1 ? 'unit' : 'units'} reserved in the main warehouse. It is in To pack.`,
+      description: `${answers ? `Answers ${answers.id}. ` : ''}${formatNumber(units)} ${units === 1 ? 'unit' : 'units'} reserved in the main warehouse. It is in To pack.`,
     });
     router.push('/orders');
   }
@@ -268,10 +310,22 @@ export function OrderForm({
         }}
         className="@container mt-[3px]"
       >
-        <div className="grid items-start gap-[23px] @min-[960px]:grid-cols-[minmax(0,400fr)_minmax(0,876fr)] phone:gap-3.5">
-          <div className="grid gap-[23px] phone:gap-3.5">
+        {request && request.sourceId === customerId && (
+          <section
+            aria-label="Stock request"
+            className="mb-[23px] rounded-[22px] bg-frost px-5 py-4 text-[13px] phone:mb-3.5"
+          >
+            <p>
+              <span className="font-bold">{request.id}</span>: {request.askedBy} asked for{' '}
+              {request.lines.map((l) => `${formatNumber(l.quantity)} ${l.name}`).join(', ')}.
+            </p>
+            {request.note && <p className="mt-1 text-muted">They wrote: {request.note}</p>}
+          </section>
+        )}
+        <div className="grid grid-cols-1 items-start gap-[23px] @min-[960px]:grid-cols-[minmax(0,400fr)_minmax(0,876fr)] phone:gap-3.5">
+          <div className="grid grid-cols-1 gap-[23px] phone:gap-3.5">
             <FormSection title="Customer">
-              <div className="grid gap-3">
+              <div className="grid grid-cols-1 gap-3">
                 <CustomerPicker
                   customers={customers}
                   value={customerId}
@@ -294,7 +348,7 @@ export function OrderForm({
               </div>
             </FormSection>
             <FormSection title="Delivery and payment">
-              <div className="grid gap-3">
+              <div className="grid grid-cols-1 gap-3">
                 <Field spacing="none" label="Delivery slot" error={errors.slot}>
                   {(p) => (
                     <Select
@@ -307,14 +361,41 @@ export function OrderForm({
                     />
                   )}
                 </Field>
+                <Field
+                  spacing="none"
+                  label="Payment type"
+                  error={errors.method}
+                  hint={
+                    method === ''
+                      ? undefined
+                      : canReturn(method)
+                        ? 'This order can be returned.'
+                        : 'This order cannot be returned. Only UPI orders can.'
+                  }
+                >
+                  {(p) => (
+                    <Select
+                      {...p}
+                      tone="card"
+                      value={method}
+                      placeholder="Choose how they pay"
+                      onChange={(e) => setMethod(e.target.value as PaymentMethod)}
+                      options={PAYMENT_METHODS.map((m) => ({
+                        value: m,
+                        label: m === 'cod' ? 'COD: cash on delivery' : PAYMENT_METHOD_LABELS[m],
+                      }))}
+                    />
+                  )}
+                </Field>
                 <Field spacing="none" label="Payment status">
                   {(p) => (
                     <Select
                       {...p}
                       tone="card"
-                      value={payment}
+                      disabled={method === 'cod'}
+                      value={method === 'cod' ? 'pending' : payment}
                       onChange={(e) => setPayment(e.target.value as PaymentStatus)}
-                      options={PAYMENTS}
+                      options={method === 'cod' ? COD_PAYMENT : PAYMENTS}
                     />
                   )}
                 </Field>

@@ -38,9 +38,10 @@ export type ApiRole = AssignableRole & keyof ApiRows;
 export type ApiArea = PermissionArea & keyof ApiRows[ApiRole];
 
 /*
- * The API does not have the Inventory manager role or the Stores and Discounts areas yet
- * (docs/routes/login-and-roles.md, Proposed changes). Until it does, Settings offers what the API
- * has, Stores follows Inventory and Discounts follows Products.
+ * The API does not have the Inventory manager, Sales and Calls roles, or the Stores, Discounts and
+ * customer page areas yet (docs/routes/login-and-roles.md, Proposed changes). Until it does,
+ * Settings offers what the API has, Stores follows Inventory, Discounts follows Products and the
+ * parts of the customer pages follow Customers.
  */
 export const API_ROLES: readonly ApiRole[] = ['owner', 'operations', 'store', 'finance'];
 export const API_AREAS: readonly ApiArea[] = [
@@ -58,6 +59,9 @@ export const API_AREAS: readonly ApiArea[] = [
 const FOLLOWS: Partial<Record<PermissionArea, ApiArea>> = {
   stores: 'inventory',
   discounts: 'products',
+  'customer-sales': 'customers',
+  'customer-calls': 'customers',
+  'customer-work': 'customers',
 };
 
 export const isApiRole = (role: AssignableRole): role is ApiRole =>

@@ -22,6 +22,7 @@ import {
   ORDER_TABS,
   ORDER_TAB_LABELS,
   PAYMENT_STATUSES,
+  orderProblem,
   orderSummary,
   type IndexedOrder,
 } from './orderRules';
@@ -38,6 +39,11 @@ export { ORDER_RANGES, ORDER_SORTS, ORDER_TABS, ORDER_TAB_LABELS, PAYMENT_STATUS
 
 const productById = new Map(products.map((p) => [p.id, p]));
 const customerById = new Map(customers.map((c) => [c.id, c]));
+
+for (const o of orders) {
+  const problem = orderProblem(o);
+  if (problem) throw new Error(`Order ${o.id}: ${problem}`);
+}
 
 /** Rupees: the sum of the order's lines at current product prices. */
 export function orderTotal(order: Order): number {
@@ -70,6 +76,7 @@ const indexed: IndexedOrder[] = orders.map((o) => {
       area: customer?.area ?? '',
       itemCount: o.items.reduce((sum, i) => sum + i.quantity, 0),
       payment: o.payment,
+      method: o.method,
       status: o.status,
       total: orderTotal(o),
     },
@@ -258,6 +265,7 @@ export async function getOrder(id: number): Promise<OrderDetail | null> {
     daysAgo: row.daysAgo,
     status: o.status,
     payment: o.payment,
+    method: o.method,
     customer: {
       id: o.customerId,
       name: row.customerName,

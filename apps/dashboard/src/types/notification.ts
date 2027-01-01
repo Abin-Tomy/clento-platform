@@ -1,3 +1,5 @@
+import type { PermissionArea } from './team';
+
 export type NotificationKind = 'booking' | 'order' | 'stock' | 'complaint';
 
 export interface AppNotification {
@@ -9,6 +11,8 @@ export interface AppNotification {
   /** Second half of the meta line: a customer, "12 left" or a priority. */
   context: string;
   href: string;
+  /** Needed on top of the page it opens, e.g. a part of the customer pages. */
+  area?: PermissionArea;
   /** Happened today. Earlier ones count as already seen. */
   unread: boolean;
 }

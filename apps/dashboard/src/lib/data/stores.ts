@@ -1,12 +1,6 @@
 import 'server-only';
 import { products } from '@/mocks/products';
-import {
-  storeBatches,
-  storeIntimations,
-  storeLevels,
-  storeOwnProducts,
-  stores,
-} from '@/mocks/stores';
+import { storeBatches, storeLevels, storeOwnProducts, stores } from '@/mocks/stores';
 import { teamMembers } from '@/mocks/team';
 import type { StoreProduct, StoresData } from '@/types/store';
 import { barcodeError } from './storeRules';
@@ -52,7 +46,6 @@ export async function getStoresData(): Promise<StoresData> {
     products: sold,
     batches: storeBatches,
     levels: storeLevels,
-    intimations: storeIntimations,
     contacts: teamMembers.map(({ id, name, email, role, storeId }) => ({
       id,
       name,

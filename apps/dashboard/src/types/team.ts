@@ -1,5 +1,6 @@
 /** Sign-in roles (18-settings). Super admin is the account owner and sits outside the matrix. */
-export type TeamRole = 'super-admin' | 'owner' | 'operations' | 'inventory' | 'store' | 'finance';
+export type TeamRole =
+  'super-admin' | 'owner' | 'operations' | 'inventory' | 'store' | 'sales' | 'calls' | 'finance';
 
 /** Roles the permissions matrix and the role selects offer (one Super admin, never assignable). */
 export type AssignableRole = Exclude<TeamRole, 'super-admin'>;
@@ -19,7 +20,11 @@ export interface TeamMember {
   invited?: boolean;
 }
 
-/** Dashboard areas a role can be allowed into, in matrix order. */
+/**
+ * Dashboard areas a role can be allowed into, in matrix order. The three customer-* ones are the
+ * parts of the customer pages, and need customers: sales (suggestions, orders, money, stock
+ * requests), calls (phone, calling, complaints) and work (property, tasks, team, reports).
+ */
 export type PermissionArea =
   | 'orders'
   | 'discounts'
@@ -28,6 +33,9 @@ export type PermissionArea =
   | 'stores'
   | 'bookings'
   | 'customers'
+  | 'customer-sales'
+  | 'customer-calls'
+  | 'customer-work'
   | 'staff'
   | 'contracts'
   | 'complaints'

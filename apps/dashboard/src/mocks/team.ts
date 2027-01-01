@@ -58,13 +58,28 @@ export const teamMembers: TeamMember[] = [
     access: 'hyderabad',
     storeId: 'store-03',
   },
+  {
+    id: 'usr-09',
+    name: 'Nikhil V.',
+    email: 'nikhil@clento.in',
+    role: 'sales',
+    access: 'hyderabad',
+  },
+  {
+    id: 'usr-10',
+    name: 'Asha B.',
+    email: 'asha@clento.in',
+    role: 'calls',
+    access: 'hyderabad',
+  },
 ];
 
 /*
  * Orders to Bookings follow the reference's first rows, but the Main admin (owner) has Orders
- * too: they run everything. The
- * rest follow each role's job: Operations runs services and people, Inventory runs stock and
- * vendors, Store runs one store, Finance sees money. Only the Owner role reaches Settings.
+ * too: they run everything. The rest follow each role's job: Operations runs services and
+ * people, Inventory runs stock and vendors, Store runs one store, Sales and Calls each have only
+ * their side of the customer pages and what goes with it, Finance sees money. Only the Owner
+ * role reaches Settings.
  */
 export const rolePermissions: RolePermissions = {
   owner: {
@@ -75,6 +90,9 @@ export const rolePermissions: RolePermissions = {
     stores: true,
     bookings: true,
     customers: true,
+    'customer-sales': true,
+    'customer-calls': true,
+    'customer-work': true,
     staff: true,
     contracts: true,
     complaints: true,
@@ -89,6 +107,9 @@ export const rolePermissions: RolePermissions = {
     stores: true,
     bookings: true,
     customers: true,
+    'customer-sales': true,
+    'customer-calls': true,
+    'customer-work': true,
     staff: true,
     contracts: true,
     complaints: true,
@@ -103,6 +124,9 @@ export const rolePermissions: RolePermissions = {
     stores: true,
     bookings: false,
     customers: false,
+    'customer-sales': false,
+    'customer-calls': false,
+    'customer-work': false,
     staff: false,
     contracts: false,
     complaints: false,
@@ -117,9 +141,46 @@ export const rolePermissions: RolePermissions = {
     stores: true,
     bookings: false,
     customers: false,
+    'customer-sales': false,
+    'customer-calls': false,
+    'customer-work': false,
     staff: false,
     contracts: false,
     complaints: false,
+    finance: false,
+    settings: false,
+  },
+  sales: {
+    orders: true,
+    discounts: true,
+    products: false,
+    inventory: false,
+    stores: false,
+    bookings: true,
+    customers: true,
+    'customer-sales': true,
+    'customer-calls': false,
+    'customer-work': false,
+    staff: false,
+    contracts: false,
+    complaints: false,
+    finance: false,
+    settings: false,
+  },
+  calls: {
+    orders: false,
+    discounts: false,
+    products: false,
+    inventory: false,
+    stores: false,
+    bookings: false,
+    customers: true,
+    'customer-sales': false,
+    'customer-calls': true,
+    'customer-work': false,
+    staff: false,
+    contracts: false,
+    complaints: true,
     finance: false,
     settings: false,
   },
@@ -131,6 +192,9 @@ export const rolePermissions: RolePermissions = {
     stores: false,
     bookings: true,
     customers: true,
+    'customer-sales': true,
+    'customer-calls': true,
+    'customer-work': false,
     staff: false,
     contracts: true,
     complaints: false,
