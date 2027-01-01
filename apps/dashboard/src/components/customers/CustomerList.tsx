@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { FilterTabs } from '@/components/list/FilterTabs';
 import { ListEmptyState } from '@/components/list/ListEmptyState';
 import { ListSearch } from '@/components/list/ListSearch';
+import { ListSelect } from '@/components/list/ListSelect';
 import { ListToolbar } from '@/components/list/ListToolbar';
 import { Pagination } from '@/components/list/Pagination';
 import { useSession } from '@/components/session/SessionProvider';
@@ -22,6 +23,7 @@ import {
   newCustomerDetail,
   withSessionRecords,
 } from '@/lib/data/customerRules';
+import { INDUSTRIES, INDUSTRY_LABELS } from '@/lib/data/industryRules';
 import { formatINR } from '@/lib/format';
 import { hrefWith, paginate, pageSlice, parseEnum, parsePage, parseQuery } from '@/lib/list';
 import type { CustomerDetail } from '@/types/customer';
@@ -31,6 +33,7 @@ import { CustomerTable } from './CustomerTable';
 const PATH = '/customers';
 /** 14-customers: six rows on the card. */
 const PAGE_SIZE = 6;
+const ANY = 'any';
 
 /** Every customer, the stored ones and this session's, with this session's orders counted in. */
 export function useLiveCustomers(base: CustomerDetail[], sinceToday: string): CustomerDetail[] {
@@ -44,9 +47,16 @@ export function useLiveCustomers(base: CustomerDetail[], sinceToday: string): Cu
       changes.contracts.filter((c) => isInForce(c.status)).map((c) => c.customerId),
     );
     return withSessionRecords(
-      [...base, ...added].map((c) =>
-        contracted.has(c.id) ? { ...c, kind: 'contract' as const } : c,
-      ),
+      [...base, ...added].map((c) => {
+        // Business details corrected in this session.
+        const profile = changes.customerApp[c.id]?.profile ?? c.profile;
+        return {
+          ...c,
+          profile,
+          industry: profile.industry,
+          kind: contracted.has(c.id) ? ('contract' as const) : c.kind,
+        };
+      }),
       changes.orders,
       changes.bookings,
       baseline.today,
@@ -62,6 +72,7 @@ export function useLiveCustomers(base: CustomerDetail[], sinceToday: string): Cu
     base,
     sinceToday,
     changes.customers,
+    changes.customerApp,
     changes.contracts,
     changes.orders,
     changes.bookings,
@@ -70,8 +81,8 @@ export function useLiveCustomers(base: CustomerDetail[], sinceToday: string): Cu
 }
 
 /*
- * URL state: ?type= (all; contract, retail, overdue), ?q=, ?page= (1) and ?c= (the customer in
- * the panel). Defaults stay out of the URL. Filtering happens here, in the browser, so the list
+ * URL state: ?type= (all; contract, retail, overdue, low-stock), ?industry=, ?q=, ?page= (1) and
+ * ?c= (the customer in the panel). Defaults stay out of the URL. Filtering happens here, in the browser, so the list
  * follows the customers added in this session and the page stays static. An unknown ?c= falls
  * back to the first row; with ?c= and no ?page=, the page holding that customer opens (links
  * from an order, and saving a new customer, land on it).
@@ -89,10 +100,14 @@ export function CustomerList({
   const all = useLiveCustomers(customers, sinceToday);
   const tab = parseEnum(params.get('type') ?? undefined, CUSTOMER_TABS) ?? 'all';
   const q = parseQuery(params.get('q') ?? undefined);
+  const industry = parseEnum(params.get('industry') ?? undefined, INDUSTRIES);
   const wanted = params.get('c');
   const sheet = useSheet(wanted !== null);
 
-  const matching = all.filter((r) => customerMatches(r, q));
+  const matching = all.filter(
+    (r) => customerMatches(r, q) && (!industry || r.industry === industry),
+  );
+  const present = new Set(all.map((r) => r.industry));
   const counts = customerCounts(matching);
   const inTab = matching.filter(IN_CUSTOMER_TAB[tab]);
   const at = wanted ? inTab.findIndex((r) => r.id === wanted) : -1;
@@ -131,7 +146,22 @@ export function CustomerList({
               className="min-w-[200px] flex-1"
             />
           }
-        />
+        >
+          <ListSelect
+            param="industry"
+            label="Industry"
+            surface="card"
+            value={industry ?? ANY}
+            defaultValue={ANY}
+            options={[
+              { value: ANY, label: 'All industries' },
+              ...INDUSTRIES.filter((i) => present.has(i) || i === industry).map((i) => ({
+                value: i,
+                label: INDUSTRY_LABELS[i],
+              })),
+            ]}
+          />
+        </ListToolbar>
         <CustomerTable
           key={hrefWith(PATH, searchParams, { c: null })}
           rows={rows}
@@ -143,7 +173,7 @@ export function CustomerList({
               noun="customers"
               query={q}
               clearSearch={{ href: hrefWith(PATH, searchParams, { q: null, page: null, c: null }) }}
-              filtered={tab !== 'all'}
+              filtered={tab !== 'all' || industry !== undefined}
               clearFilters={{ href: PATH }}
               hasData={all.length > 0}
               noData={{

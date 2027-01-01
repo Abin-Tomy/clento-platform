@@ -1,4 +1,5 @@
 import type { ServiceId } from './booking';
+import type { BusinessProfile, Industry } from './customerApp';
 
 /** contract: a business on a service contract. retail: buys through the customer app. */
 export type CustomerKind = 'contract' | 'retail';
@@ -40,8 +41,8 @@ export interface CustomerSite {
   status: 'active' | 'paused';
 }
 
-/** Customers page tabs (14). */
-export type CustomerTab = 'all' | 'contract' | 'retail' | 'overdue';
+/** Customers page tabs (14). low-stock: a material at their site is running out. */
+export type CustomerTab = 'all' | 'contract' | 'retail' | 'overdue' | 'low-stock';
 
 export interface CustomerRow {
   id: string;
@@ -55,6 +56,9 @@ export interface CustomerRow {
   /** Orders with payment pending or overdue, in rupees. */
   outstanding: number;
   overdue: boolean;
+  industry: Industry;
+  /** Materials running low at their sites. */
+  lowMaterials: number;
 }
 
 export interface CustomerActivity {
@@ -72,6 +76,8 @@ export interface CustomerActivity {
 export interface CustomerDetail extends CustomerRow {
   /** "Mar 2026". */
   since: string;
+  /** What they said about their business when they signed up. */
+  profile: BusinessProfile;
   sites: (CustomerSite & { serviceLabel: string })[];
   activity: CustomerActivity[];
 }
@@ -82,6 +88,8 @@ export interface NewCustomer extends Customer {
   /** 15 characters, upper case; '' when not given. */
   gstin: string;
   contactName: string;
+  /** Their business, asked as the customer app asks it. */
+  profile: BusinessProfile;
   /** The first service site. */
   site: CustomerSite;
 }

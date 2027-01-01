@@ -96,7 +96,8 @@ function useSubjects({ bookings, orders, dayDates }: TicketFormProps) {
 /**
  * New ticket: who raised it, what it is about and what they said. Saved for the session only
  * (SessionProvider): it opens on the Complaints board, first in Open, and counts in the rail
- * badge. ?booking= (a booking's details) fills in the booking and its customer.
+ * badge. ?booking= (a booking's details) fills in the booking and its customer,
+ * ?customer= (a customer's page) the customer.
  */
 export function TicketForm(props: TicketFormProps) {
   const { meta, customers: storedCustomers, ids, me } = props;
@@ -109,7 +110,9 @@ export function TicketForm(props: TicketFormProps) {
   const formId = useId();
 
   const preset = subjects.bookings.find((b) => b.id === params.get('booking'));
-  const [customerId, setCustomerId] = useState(preset?.customerId ?? '');
+  const [customerId, setCustomerId] = useState(
+    preset?.customerId ?? customers.find((c) => c.id === params.get('customer'))?.id ?? '',
+  );
   const [subject, setSubject] = useState(preset ? `booking/${preset.id}` : NOTHING);
   const [contact, setContact] = useState('');
   const [title, setTitle] = useState('');

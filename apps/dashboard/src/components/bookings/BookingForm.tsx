@@ -78,9 +78,15 @@ export function BookingForm({
   const tomorrow = dayDates.tomorrow;
   const presetStatus = parseEnum(params.get('status') ?? undefined, BOOKING_STATUSES);
 
-  const [customerId, setCustomerId] = useState('');
-  const [siteId, setSiteId] = useState('');
-  const [service, setService] = useState<ServiceId | ''>('');
+  // ?customer= and ?service= (a customer's page and its suggestions) fill in the booking.
+  const preset = customers.find((c) => c.id === params.get('customer'));
+  const presetService = parseEnum(params.get('service') ?? undefined, BOOKING_SERVICES);
+  const presetSite = preset?.sites.length === 1 ? preset.sites[0] : undefined;
+  const [customerId, setCustomerId] = useState(preset?.id ?? '');
+  const [siteId, setSiteId] = useState(presetSite?.id ?? '');
+  const [service, setService] = useState<ServiceId | ''>(
+    presetService ?? presetSite?.service ?? '',
+  );
   const [date, setDate] = useState(today);
   const [slot, setSlot] = useState('');
   const [urgency, setUrgency] = useState<BookingUrgency>('scheduled');

@@ -25,6 +25,7 @@ import type { AssignedPerson, NewBooking } from '@/types/booking';
 import type { Complaint, TicketChange } from '@/types/complaint';
 import type { ContractRow } from '@/types/contract';
 import type { NewCustomer } from '@/types/customer';
+import type { CustomerAppChange } from '@/types/customerApp';
 import type { Invoice } from '@/types/finance';
 import type { NavBadges } from '@/types/nav';
 import type { Driver, NewOrder, PackedOrder } from '@/types/order';
@@ -35,6 +36,7 @@ import type { CustomerStaffChange, StaffDetail } from '@/types/staff';
 import type { StoreBatch, StoreIntimation, StoreProduct } from '@/types/store';
 import type { RolePermissions, TeamMember } from '@/types/team';
 import type { PurchaseOrder, Vendor, VendorBill } from '@/types/vendor';
+import { NO_APP_CHANGE } from '@/lib/data/customerAppRules';
 import { openTicketsAfter } from '@/lib/data/complaintRules';
 import { DRIVER_ROLE } from '@/lib/data/staffRules';
 import { mergePurchases } from '@/lib/data/purchaseRules';
@@ -53,6 +55,7 @@ type Action =
   | { type: 'adjust'; adjustment: StockAdjustment }
   | { type: 'receipt'; receipt: GoodsReceipt; receive: boolean }
   | { type: 'customer'; customer: NewCustomer }
+  | { type: 'customer-app'; id: string; change: Partial<CustomerAppChange> }
   | { type: 'booking'; booking: NewBooking }
   | { type: 'order'; order: NewOrder }
   | { type: 'assign'; bookingId: string; people: AssignedPerson[] }
@@ -92,6 +95,22 @@ function reducer(state: SessionChanges, action: Action): SessionChanges {
     return { ...state, adjustments: [...state.adjustments, action.adjustment] };
   if (action.type === 'customer')
     return { ...state, customers: [...state.customers, action.customer] };
+  if (action.type === 'customer-app') {
+    const { id, change } = action;
+    const before = state.customerApp[id] ?? NO_APP_CHANGE;
+    return {
+      ...state,
+      customerApp: {
+        ...state.customerApp,
+        [id]: {
+          ...before,
+          ...change,
+          tasks: { ...before.tasks, ...change.tasks },
+          rooms: [...before.rooms, ...(change.rooms ?? [])],
+        },
+      },
+    };
+  }
   if (action.type === 'booking') return { ...state, bookings: [...state.bookings, action.booking] };
   if (action.type === 'order') return { ...state, orders: [...state.orders, action.order] };
   if (action.type === 'assign')
@@ -180,6 +199,11 @@ interface SessionValue {
   saveReceipt: (receipt: GoodsReceipt) => void;
   /** Adds a customer (Add customer). */
   addCustomer: (customer: NewCustomer) => void;
+  /**
+   * Keeps what was changed on a customer's page: corrected business details, tasks (added to the
+   * ones changed before, by id), rooms added, a restock reminder.
+   */
+  changeCustomerApp: (id: string, change: Partial<CustomerAppChange>) => void;
   /** Adds a booking (New booking). It needs staff until someone is assigned. */
   addBooking: (booking: NewBooking) => void;
   /** Adds an order (Create order). It is to pack and reserves its units in the main warehouse. */
@@ -253,6 +277,7 @@ export function SessionProvider({
       saveReceipt: (receipt) =>
         add(receipt.id, { type: 'receipt', receipt, receive: receipt.status === 'received' }),
       addCustomer: (customer) => add(customer.id, { type: 'customer', customer }),
+      changeCustomerApp: (id, change) => dispatch({ type: 'customer-app', id, change }),
       addBooking: (booking) => add(booking.id, { type: 'booking', booking }),
       addOrder: (order) => add(order.id, { type: 'order', order }),
       assignStaff: (bookingId, people) => dispatch({ type: 'assign', bookingId, people }),

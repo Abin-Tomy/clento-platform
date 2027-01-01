@@ -71,6 +71,18 @@ const shiftsOf = (staffId: string) =>
     .map((s) => toShift(staffId, s))
     .sort((a, b) => b.date.localeCompare(a.date) || b.start.localeCompare(a.start));
 
+/** Shifts anyone with a page worked at a customer's sites, as on their own page. */
+export function recordedShifts(customerId: string): { staffId: string; shift: StaffShift }[] {
+  return staffProfiles.flatMap(({ staffId, shifts }) =>
+    shifts.flatMap((s) => {
+      const site = s.siteId === null ? undefined : siteById.get(s.siteId);
+      return site?.customerId === customerId
+        ? [{ staffId, shift: { ...toShift(staffId, s), place: site.label } }]
+        : [];
+    }),
+  );
+}
+
 /** A customer's worker as the staff page shows a person. */
 function asPerson(p: CustomerStaff): StaffDetail {
   const shifts = shiftsOf(p.id);

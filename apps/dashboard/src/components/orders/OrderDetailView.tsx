@@ -275,7 +275,7 @@ export function OrderDetailView({ order, meta, slotId: chosenSlot }: OrderDetail
               title="Customer"
               action={
                 <Link
-                  href={`/customers?c=${c.id}`}
+                  href={`/customers/${c.id}`}
                   aria-label={`View ${c.name}`}
                   className={cn(
                     'touch-area rounded-sm text-[13px] font-semibold text-link underline underline-offset-[3px] hover:text-ink',

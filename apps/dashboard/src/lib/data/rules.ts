@@ -19,6 +19,7 @@ import type { AssignedPerson, NewBooking } from '@/types/booking';
 import type { Complaint, TicketChange } from '@/types/complaint';
 import type { ContractRow } from '@/types/contract';
 import type { NewCustomer } from '@/types/customer';
+import type { CustomerAppChange } from '@/types/customerApp';
 import type { Invoice } from '@/types/finance';
 import type { NewOrder, PackedOrder } from '@/types/order';
 import type { SavedProduct } from '@/types/product';
@@ -48,6 +49,8 @@ export interface SessionChanges {
   receipts: Record<string, GoodsReceipt>;
   /** Customers added here, oldest first. */
   customers: NewCustomer[];
+  /** What was changed on a customer's page here, by customer id. */
+  customerApp: Record<string, CustomerAppChange>;
   /** Bookings made here, oldest first. They start in New: no staff yet. */
   bookings: NewBooking[];
   /** Orders created here, oldest first. They start to pack and reserve their units. */
@@ -93,6 +96,7 @@ export const NO_CHANGES: SessionChanges = {
   adjustments: [],
   receipts: {},
   customers: [],
+  customerApp: {},
   bookings: [],
   orders: [],
   assignments: {},

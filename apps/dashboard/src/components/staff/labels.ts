@@ -46,7 +46,7 @@ export const SHIFT_CHIP: Record<ShiftState, { variant: ChipVariant; label: strin
   upcoming: { variant: 'neutral', label: 'Upcoming' },
 };
 
-/** What a pair of sample pictures shows, for people who cannot see them. */
+/** What a pair of sample photos shows, for people who cannot see them. */
 export const SCENE_LABELS: Record<WorkScene, string> = {
   floor: 'Office floor',
   washroom: 'Washroom',

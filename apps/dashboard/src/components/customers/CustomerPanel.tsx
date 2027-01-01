@@ -1,17 +1,20 @@
 import Link from 'next/link';
 import { MapPin } from '@phosphor-icons/react/ssr';
 import { Avatar } from '@/components/ui/Avatar';
+import { Button } from '@/components/ui/Button';
 import { Card, CardBody } from '@/components/ui/Card';
 import { Chip } from '@/components/ui/Chip';
 import { StatCard } from '@/components/ui/StatCard';
 import { cn } from '@/lib/cn';
+import { INDUSTRY_LABELS, keyFacts } from '@/lib/data/industryRules';
 import { formatINR, formatNumber } from '@/lib/format';
 import { FOCUS_RING } from '@/lib/ui';
 import type { CustomerDetail } from '@/types/customer';
 import { KIND_LABELS } from './labels';
 
-/** The selected customer (14, right panel). Server-rendered from ?c=. */
+/** The selected customer (14, right panel): a summary that leads to their own page. */
 export function CustomerPanel({ customer: c }: { customer: CustomerDetail }) {
+  const facts = keyFacts(c.profile);
   return (
     <Card
       fill
@@ -30,7 +33,7 @@ export function CustomerPanel({ customer: c }: { customer: CustomerDetail }) {
               {c.name}
             </h2>
             <p className="text-[11px] text-muted">
-              Customer since {c.since} · {c.area}
+              {INDUSTRY_LABELS[c.industry]} · {c.area} · since {c.since}
             </p>
           </div>
           <Chip dot variant="neutral" className="mt-[14px]">
@@ -47,6 +50,44 @@ export function CustomerPanel({ customer: c }: { customer: CustomerDetail }) {
           <StatCard shape="pill" label="Orders" value={formatNumber(c.orders)} />
           <StatCard shape="pill" label="Outstanding" value={formatINR(c.outstanding)} />
         </div>
+
+        <div className="mt-[14px] flex flex-wrap gap-2">
+          <Button href={`/customers/${c.id}`}>View full profile</Button>
+          <Button variant="secondary" href={`/customers/${c.id}?tab=suggestions`}>
+            Suggestions
+          </Button>
+        </div>
+
+        {facts.length > 0 && (
+          <>
+            <h3 className="mt-[18px] text-[13px] font-semibold">Business details</h3>
+            <dl className="mt-[7px] grid grid-cols-2 gap-x-5">
+              {facts.map((f) => (
+                <div
+                  key={f.label}
+                  className="flex items-baseline justify-between gap-2 border-b border-line-soft py-1.5"
+                >
+                  <dt className="min-w-0 text-[11px] leading-[14px] text-muted">{f.label}</dt>
+                  <dd className="text-right text-xs leading-4 font-semibold">{f.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </>
+        )}
+        {c.lowMaterials > 0 && (
+          <p className="mt-3 text-xs">
+            <Link
+              href={`/customers/${c.id}?tab=materials`}
+              className={cn(
+                'touch-area rounded-sm font-bold text-link hover:underline',
+                FOCUS_RING,
+              )}
+            >
+              {formatNumber(c.lowMaterials)} {c.lowMaterials === 1 ? 'material' : 'materials'}
+            </Link>{' '}
+            running low at their property
+          </p>
+        )}
 
         <h3 className="mt-[18px] text-[13px] font-semibold">Sites and locations</h3>
         <ul className="mt-[5px]">

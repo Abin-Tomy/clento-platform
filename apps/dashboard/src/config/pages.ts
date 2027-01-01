@@ -57,25 +57,25 @@ const PAGES: Record<string, PageConfig> = {
   },
   // Sales
   '/orders': {
-    breadcrumb: 'Sales / Orders',
+    breadcrumb: 'Sales & finance / Orders',
     subtitle: 'Product orders from customers. Pack, dispatch and track in one list.',
   },
   '/orders/new': {
-    breadcrumb: 'Sales / Orders',
+    breadcrumb: 'Sales & finance / Orders',
     title: 'Create order',
     subtitle: 'New order · not saved yet',
   },
   '/orders/[id]': {
-    breadcrumb: 'Sales / Orders / {ref}',
+    breadcrumb: 'Sales & finance / Orders / {ref}',
     title: 'Order {ref}',
     subtitle: '{placed} · {customer} · {area}',
   },
   '/discounts': {
-    breadcrumb: 'Sales / Discounts',
+    breadcrumb: 'Sales & finance / Discounts',
     subtitle: 'Coupon codes customers enter when they order.',
   },
   '/discounts/new': {
-    breadcrumb: 'Sales / Discounts',
+    breadcrumb: 'Sales & finance / Discounts',
     title: 'Create discount',
     subtitle: 'New discount · not saved yet',
   },
@@ -141,7 +141,12 @@ const PAGES: Record<string, PageConfig> = {
   // People
   '/customers': {
     breadcrumb: 'People / Customers',
-    subtitle: 'Business customers. See orders, sites, balances and history.',
+    subtitle: 'Business customers: their property, cleaning, balances and history.',
+  },
+  '/customers/[id]': {
+    breadcrumb: 'People / Customers / {name}',
+    title: '{name}',
+    subtitle: '{industry} · {area}',
   },
   '/customers/new': {
     breadcrumb: 'People / Customers',
@@ -175,21 +180,21 @@ const PAGES: Record<string, PageConfig> = {
   },
   // Business
   '/finance': {
-    breadcrumb: 'Business / Finance',
+    breadcrumb: 'Sales & finance / Finance',
     subtitle: 'Revenue, expenses, invoices and GST in one view.',
   },
   '/finance/invoices': {
-    breadcrumb: 'Business / Finance',
+    breadcrumb: 'Sales & finance / Finance',
     title: 'Invoices',
     subtitle: 'Every order’s invoice, and the drafts you are writing.',
   },
   '/finance/invoices/new': {
-    breadcrumb: 'Business / Finance / Invoices',
+    breadcrumb: 'Sales & finance / Finance / Invoices',
     title: 'Create invoice',
     subtitle: 'New invoice · not saved yet',
   },
   '/settings': {
-    breadcrumb: 'Business / Settings',
+    breadcrumb: 'Settings',
     subtitle: 'Team members, roles and permissions, and cities.',
   },
 };

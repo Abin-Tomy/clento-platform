@@ -157,6 +157,10 @@ function RecordLoading({ label, actions = 2 }: { label: string; actions?: number
   );
 }
 
+export function CustomerDetailLoading() {
+  return <RecordLoading label="the customer" actions={2} />;
+}
+
 export function VendorDetailLoading() {
   return <RecordLoading label="the vendor" />;
 }
@@ -410,6 +414,7 @@ export const SKELETON_VIEWS = {
   'product-form': ProductFormLoading,
   inventory: InventoryLoading,
   customers: CustomersLoading,
+  customer: CustomerDetailLoading,
   'customer-form': CustomerFormLoading,
   vendors: VendorsLoading,
   vendor: VendorDetailLoading,

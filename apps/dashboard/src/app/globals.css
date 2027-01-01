@@ -1303,6 +1303,14 @@ html:has(dialog[open]:modal) [data-scroll-root] {
   margin: 0 0 0 auto;
 }
 
+/* A centred dialog taller than the screen scrolls inside its card, so its buttons stay in reach. */
+:where(.modal:not(.modal-side, .modal-top)) > .modal-card {
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
 .modal-side .modal-card {
   height: 100%;
   overflow-y: auto;
@@ -1641,5 +1649,40 @@ html:has(dialog[open]:modal) [data-scroll-root] {
         translate: 0 -24px;
       }
     }
+  }
+}
+
+/*
+ * A row that opens in place (the floors on a customer's Property tab): native <details>. The
+ * content keeps layout containment in both states, so the slide does not jump at the end.
+ */
+.disclosure::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+.disclosure:not([open])::details-content {
+  block-size: 0;
+}
+
+.disclosure > summary .disclosure-caret {
+  rotate: -90deg;
+}
+
+.disclosure[open] > summary .disclosure-caret {
+  rotate: 0deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .disclosure::details-content {
+    transition: block-size, content-visibility;
+    transition-duration: 280ms;
+    transition-timing-function: var(--ease-settle);
+    transition-behavior: allow-discrete;
+  }
+
+  .disclosure > summary .disclosure-caret {
+    transition: rotate 200ms var(--ease-settle);
   }
 }

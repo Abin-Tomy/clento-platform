@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Plus, X } from '@phosphor-icons/react/ssr';
 import { CustomerPicker, useCustomerChoices } from '@/components/form/CustomerPicker';
 import { FormSection } from '@/components/form/FormSection';
@@ -46,12 +46,26 @@ const PAYMENTS: { value: PaymentStatus; label: string }[] = [
 const LINE_GRID =
   'grid grid-cols-[minmax(0,1fr)_96px_40px] items-start gap-3 @max-[480px]:grid-cols-[minmax(0,1fr)_112px_40px] @min-[640px]:grid-cols-[minmax(0,1fr)_120px_96px_88px_40px]';
 
+/** ?items=prd-001:12,prd-004:3 as lines; one empty line without it. Unknown products are left out. */
+function presetLines(items: string | null, products: OrderProduct[]): LineDraft[] {
+  const wanted = (items ?? '').split(',').flatMap((item) => {
+    const [productId, quantity = ''] = item.split(':');
+    return products.some((p) => p.id === productId) && parseQuantity(quantity)
+      ? [{ productId, variantId: '', quantity }]
+      : [];
+  });
+  return (wanted.length > 0 ? wanted : [{ productId: '', variantId: '', quantity: '1' }]).map(
+    (line, i) => ({ key: i + 1, ...line }),
+  );
+}
+
 /**
  * Create order: customer and delivery address, product lines (variant where the product has
  * them, quantity; price and GST from the catalogue), delivery slot and payment. Totals follow
  * every change. Saved for the session only (SessionProvider): the order joins the Orders list
  * and figures to pack, and its units are reserved (committed) in the main warehouse. An order
  * below the minimum (MIN_ORDER_VALUE) is not created: a pop-up says how much is missing.
+ * ?customer= and ?items= (a customer's suggestions and low materials) fill in the order.
  */
 export function OrderForm({
   meta,
@@ -73,12 +87,12 @@ export function OrderForm({
   const products = useOrderProducts(storedProducts);
   const formId = useId();
 
-  const [customerId, setCustomerId] = useState('');
-  const [address, setAddress] = useState('');
-  const [lines, setLines] = useState<LineDraft[]>([
-    { key: 1, productId: '', variantId: '', quantity: '1' },
-  ]);
-  const [nextKey, setNextKey] = useState(2);
+  const params = useSearchParams();
+  const preset = customers.find((c) => c.id === params.get('customer'));
+  const [customerId, setCustomerId] = useState(preset?.id ?? '');
+  const [address, setAddress] = useState(preset?.address ?? preset?.sites[0]?.address ?? '');
+  const [lines, setLines] = useState<LineDraft[]>(() => presetLines(params.get('items'), products));
+  const [nextKey, setNextKey] = useState(lines.length + 1);
   const [slotId, setSlotId] = useState('');
   const [payment, setPayment] = useState<PaymentStatus>('pending');
   const [submitted, setSubmitted] = useState(false);

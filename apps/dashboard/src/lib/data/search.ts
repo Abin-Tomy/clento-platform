@@ -129,7 +129,7 @@ export function searchIndex(index: SearchIndex, query: string): SearchResult[] {
     label: c.name,
     detail: c.area,
     initials: initials(c.name),
-    href: `/customers?c=${c.id}`,
+    href: `/customers/${c.id}`,
   }));
 
   const digits = needle.replace(/^#/, '').trim();
